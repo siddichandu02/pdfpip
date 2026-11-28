@@ -14,6 +14,7 @@ import { useStillMotion } from '../../useStillMotion';
 import { handOff } from '../drop/handoff';
 import { IMAGE_RULES, PDF_RULES, extensionOf, formatBytes, rulesFor } from '../drop/validate';
 import { Pip } from '../pip/Pip';
+import { Pettable } from '../pip/Pettable';
 import { useIdle } from '../../useIdle';
 import { ToolIcon } from '../tools/ToolIcon';
 import { accentSoft, accentText } from '../ui/accent';
@@ -134,7 +135,7 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
 
   return (
     <div id={id} className={`relative scroll-mt-24 ${className}`} {...drag}>
-      {/* Pip perches on the top edge and leans in when a file hovers. */}
+      {/* Pip perches on the top edge and leans in when a file hovers. Click to pet. */}
       <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute right-6 bottom-full -mb-2 h-16 sm:right-10 sm:h-24"
@@ -150,13 +151,19 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
         }
         transition={{ type: 'spring', stiffness: 380, damping: 18 }}
       >
-        <Pip
-          pose={over ? 'celebrate' : tools.length ? 'hold' : asleep ? 'sit' : 'wave'}
-          watch
-          asleep={asleep}
-          accessory={showing}
-          className="h-full"
-        />
+        <Pettable className="h-full">
+          {({ flipping }) => (
+            <Pip
+              pose={
+                over || flipping ? 'celebrate' : tools.length ? 'hold' : asleep ? 'sit' : 'wave'
+              }
+              watch
+              asleep={asleep && !flipping}
+              accessory={showing}
+              className="h-full"
+            />
+          )}
+        </Pettable>
       </motion.div>
 
       <motion.div
