@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { whenIdle } from '../../lib/whenIdle';
 import { modKey, openOverlay } from '../palette/store';
 import { ThemeToggle } from '../ThemeToggle';
 import { Wordmark, WordmarkIcon } from './Wordmark';
@@ -14,9 +15,15 @@ export function Header() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    // Reading scrollY right away would force the whole first layout to happen
+    // inside this effect. Check once the page has settled instead (a restored
+    // scroll position also fires a scroll event).
+    const cancel = whenIdle(onScroll);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      cancel();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (

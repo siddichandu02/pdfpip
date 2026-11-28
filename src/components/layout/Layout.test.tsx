@@ -14,6 +14,31 @@ describe('app shell', () => {
     expect(within(header).getByRole('button', { name: /switch to/i })).toBeInTheDocument();
   });
 
+  it('frosts the header once the page scrolls, and clears it back at the top', async () => {
+    renderApp('/tools/merge');
+    const header = screen.getByRole('banner');
+    expect(header.className).not.toContain('backdrop-blur');
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 120 });
+    window.dispatchEvent(new Event('scroll'));
+    await waitFor(() => expect(header.className).toContain('backdrop-blur'));
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+    window.dispatchEvent(new Event('scroll'));
+    await waitFor(() => expect(header.className).not.toContain('backdrop-blur'));
+  });
+
+  it('picks up a page that is already scrolled when it settles', async () => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 300 });
+    try {
+      renderApp('/tools/merge');
+      const header = screen.getByRole('banner');
+      await waitFor(() => expect(header.className).toContain('backdrop-blur'), { timeout: 3000 });
+    } finally {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+    }
+  });
+
   it('opens the source link in a new tab', () => {
     renderApp('/');
     const link = screen.getByRole('link', { name: /source code on github/i });
