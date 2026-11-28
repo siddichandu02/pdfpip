@@ -63,6 +63,12 @@ every tool by name or by what you want to do ("join", "passport", "gps"). The to
 lately come first, and are also listed above the tool grid on the home page. They are kept in
 your browser's local storage and nowhere else. Press <kbd>?</kbd> to see every shortcut.
 
+## Sound
+
+The speaker next to the theme switch turns on small sound effects: a soft pop when a file is
+added, a paper swish when one is removed, a chime when a job is done. They are made in the browser
+with the Web Audio API (no audio files) and are off until you turn them on.
+
 ## On a phone
 
 Swipe a file to the left to remove it (Undo brings it back). When the list gets long, the main

@@ -4,6 +4,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { install, useInstallReach } from '../../offline/install';
 import { prefetchTool } from '../../routes/toolLoaders';
 import { useTheme } from '../../theme/useTheme';
+import { playSound, setSoundOn } from '../../lib/sound';
+import { useSoundOn } from '../../useSoundOn';
 import { getTool, rankTools, TOOLS, toolPath, type ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
 import { Pip } from '../pip/Pip';
@@ -35,6 +37,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const sound = useSoundOn();
   const recent = useRecentTools();
   const reach = useInstallReach();
   const { toast } = useToast();
@@ -70,6 +73,20 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         words: 'theme light dark mode colors',
         run: () => {
           toggleTheme();
+          onClose();
+        },
+      },
+      {
+        key: 'sound',
+        group: 'Actions',
+        title: sound ? 'Turn sound effects off' : 'Turn sound effects on',
+        detail: 'Soft paper sounds when files land, leave and finish.',
+        accent: 'mint',
+        icon: <SpeakerIcon />,
+        words: 'sound effects audio mute volume noise',
+        run: () => {
+          setSoundOn(!sound);
+          if (!sound) playSound('tick', { force: true });
           onClose();
         },
       },
@@ -147,7 +164,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         return words.every((w) => hay.includes(w));
       }),
     ];
-  }, [query, recent, theme, toggleTheme, navigate, pathname, onClose, reach, toast]);
+  }, [query, recent, theme, toggleTheme, sound, navigate, pathname, onClose, reach, toast]);
 
   const shown = Math.min(active, Math.max(commands.length - 1, 0));
   const current = commands[shown];
@@ -312,6 +329,15 @@ const s = {
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
 } as const;
+
+function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" {...s} />
+      <path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" {...s} />
+    </svg>
+  );
+}
 
 function SunIcon() {
   return (

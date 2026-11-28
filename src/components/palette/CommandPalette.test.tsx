@@ -7,6 +7,7 @@ import {
   resetInstall,
   type InstallPromptEvent,
 } from '../../offline/install';
+import { resetSoundForTests } from '../../lib/sound';
 import { renderApp } from '../../test/renderApp';
 import { rememberTool, resetRecentCache } from './recent';
 import { closeOverlay } from './store';
@@ -105,6 +106,24 @@ describe('command palette', () => {
     await user.keyboard('{Control>}k{/Control}');
     await user.keyboard('theme{Enter}');
     expect(document.documentElement.dataset.theme).not.toBe(before);
+  });
+
+  it('turns sound effects on from an action', async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem('pdfpip:sound');
+    resetSoundForTests();
+    renderApp('/');
+    await user.keyboard('{Control>}k{/Control}');
+    await user.keyboard('sound effects{Enter}');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Sound effects' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    );
+    expect(localStorage.getItem('pdfpip:sound')).toBe('on');
+    localStorage.removeItem('pdfpip:sound');
+    resetSoundForTests();
   });
 
   it('says so when nothing matches', async () => {
