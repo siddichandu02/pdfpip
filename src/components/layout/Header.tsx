@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { whenIdle } from '../../lib/whenIdle';
 import { modKey, openOverlay } from '../palette/store';
+import { SoundToggle } from '../SoundToggle';
 import { ThemeToggle } from '../ThemeToggle';
 import { Wordmark, WordmarkIcon } from './Wordmark';
 
@@ -73,6 +74,7 @@ export function Header() {
             <GitHubIcon className="size-5" />
           </a>
         </nav>
+        <SoundToggle />
         <ThemeToggle />
       </div>
     </header>
