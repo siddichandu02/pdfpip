@@ -79,7 +79,7 @@ export function PipDash() {
   );
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 h-36 overflow-hidden sm:h-44">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] h-36 overflow-hidden sm:h-44">
       <p role="status" className="sr-only">
         {showing ? 'Pip ran by to say hi.' : ''}
       </p>

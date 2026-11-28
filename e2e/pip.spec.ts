@@ -77,3 +77,20 @@ test('pip dozes off when home is left alone and wakes on a key press', async ({ 
   await expect(sleeping).toHaveCount(0);
   await expect(pip).toHaveCount(1);
 });
+
+test('typing pip calls pip over to say hi, but not inside a text field', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Search tools' }).click();
+  const palette = page.getByRole('dialog', { name: /search tools and actions/i });
+  await palette.getByRole('combobox').pressSequentially('pip');
+  await expect(page.getByTestId('pip-dash')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(palette).toHaveCount(0);
+
+  await page.keyboard.type('pip');
+  const dash = page.getByTestId('pip-dash');
+  await expect(dash).toBeVisible();
+  await expect(dash.getByText('Hi! You found me.')).toBeVisible();
+  await expect(dash).toHaveCount(0, { timeout: 8000 });
+});
