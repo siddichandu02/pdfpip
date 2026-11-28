@@ -374,9 +374,9 @@ export function Pip({
 /** Three z's that drift up and fade from beside Pip's head, one after another. */
 function Snooze({ animated }: { animated: boolean }) {
   const zs = [
-    { x: 118, y: 40, size: 12 },
-    { x: 128, y: 28, size: 15 },
-    { x: 140, y: 14, size: 18 },
+    { x: 116, y: 42, size: 15 },
+    { x: 128, y: 28, size: 19 },
+    { x: 142, y: 12, size: 23 },
   ];
   return (
     <motion.g

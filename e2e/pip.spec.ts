@@ -48,3 +48,30 @@ test('pip dresses up for the tool card under the mouse', async ({ page }, info) 
   await page.mouse.move(5, 5);
   await expect(hero.locator('[data-accessory]')).toHaveCount(0);
 });
+
+test('petting pip floats hearts and five quick pets make it flip', async ({ page }) => {
+  await page.goto('./');
+  const pet = page.getByTestId('pet-pip').filter({ visible: true });
+  await expect(pet).toBeVisible();
+  await pet.click();
+  await expect(pet.locator('[data-part="heart"]').first()).toBeAttached();
+  for (let i = 0; i < 4; i++) await pet.click({ delay: 20 });
+  await expect(pet).toHaveAttribute('data-flipping', 'true');
+  await expect(pet.locator('svg[data-pose="celebrate"]')).toHaveCount(1);
+  await expect(pet).not.toHaveAttribute('data-flipping', 'true');
+  await expect(pet.locator('svg[data-pose="wave"]')).toHaveCount(1);
+});
+
+test('pip dozes off when home is left alone and wakes on a key press', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('./');
+  const pip = page.locator('svg[data-pose="wave"]:visible');
+  await expect(pip).toHaveCount(1);
+  await page.clock.fastForward(46_000);
+  const sleeping = page.locator('svg[data-asleep="true"]:visible');
+  await expect(sleeping).toHaveCount(1);
+  await expect(sleeping.locator('[data-part="snooze"]')).toBeAttached();
+  await page.keyboard.press('Shift');
+  await expect(sleeping).toHaveCount(0);
+  await expect(pip).toHaveCount(1);
+});
