@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, startTransition } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App';
@@ -25,12 +25,16 @@ if (import.meta.env.PROD) {
 }
 
 // Hash URLs (#/tools/merge) work on GitHub Pages without a 404 redirect trick.
-createRoot(root).render(
-  <StrictMode>
-    <HashRouter>
-      <ToastProvider>
-        <App />
-      </ToastProvider>
-    </HashRouter>
-  </StrictMode>,
-);
+// The first render runs as a transition so React builds the page in small
+// slices instead of one long task that keeps the browser from answering input.
+startTransition(() => {
+  createRoot(root).render(
+    <StrictMode>
+      <HashRouter>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </HashRouter>
+    </StrictMode>,
+  );
+});
