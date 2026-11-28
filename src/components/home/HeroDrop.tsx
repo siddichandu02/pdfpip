@@ -14,6 +14,7 @@ import { useStillMotion } from '../../useStillMotion';
 import { handOff } from '../drop/handoff';
 import { IMAGE_RULES, PDF_RULES, extensionOf, formatBytes, rulesFor } from '../drop/validate';
 import { Pip } from '../pip/Pip';
+import { useIdle } from '../../useIdle';
 import { ToolIcon } from '../tools/ToolIcon';
 import { accentSoft, accentText } from '../ui/accent';
 import { accessoryFor } from '../pip/accessories';
@@ -37,6 +38,9 @@ function describe(sorted: Sorted): string {
 
 const ACCEPT = [...PDF_RULES.extensions, ...IMAGE_RULES.extensions].join(',');
 
+/** How long the page has to sit untouched before Pip naps. */
+const NAP_AFTER = 45_000;
+
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
 
 /**
@@ -57,6 +61,8 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
   // Pip stands a little taller to show off what it is wearing or holding.
   const showing = over ? null : accessoryFor(hovered);
   const sorted = page ? page.sorted : ownSorted;
+  // Left alone for a while with nothing picked, Pip dozes off on the edge.
+  const asleep = useIdle(NAP_AFTER, !over && !showing && !sorted);
   const setSorted = page ? page.setSorted : setOwnSorted;
   const headingId = useId();
 
@@ -145,8 +151,9 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
         transition={{ type: 'spring', stiffness: 380, damping: 18 }}
       >
         <Pip
-          pose={over ? 'celebrate' : tools.length ? 'hold' : 'wave'}
+          pose={over ? 'celebrate' : tools.length ? 'hold' : asleep ? 'sit' : 'wave'}
           watch
+          asleep={asleep}
           accessory={showing}
           className="h-full"
         />
