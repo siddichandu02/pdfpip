@@ -1,5 +1,6 @@
 import { AnimatePresence } from 'framer-motion';
 import { lazy, Suspense, useEffect } from 'react';
+import { isTyping } from '../../lib/isTyping';
 import { whenIdle } from '../../lib/whenIdle';
 import { closeOverlay, getOverlay, openOverlay, useOverlay } from './store';
 
@@ -16,12 +17,6 @@ const InstallSheet = lazy(() => loadInstall().then((m) => ({ default: m.InstallS
 function preloadSheets() {
   return Promise.all([loadPalette(), loadShortcuts(), loadInstall()]);
 }
-
-const isTyping = (el: Element | null) =>
-  el instanceof HTMLInputElement ||
-  el instanceof HTMLTextAreaElement ||
-  el instanceof HTMLSelectElement ||
-  (el instanceof HTMLElement && el.isContentEditable);
 
 /** Global keys: Ctrl/Cmd+K toggles the tool search, "?" opens the shortcuts list. */
 export function CommandCenter() {
