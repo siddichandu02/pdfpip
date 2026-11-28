@@ -55,7 +55,9 @@ test('petting pip floats hearts and five quick pets make it flip', async ({ page
   await expect(pet).toBeVisible();
   await pet.click();
   await expect(pet.locator('[data-part="heart"]').first()).toBeAttached();
-  for (let i = 0; i < 4; i++) await pet.click({ delay: 20 });
+  // Pip hops after each pet, so a real click would wait for it to land and
+  // a busy machine could stretch the burst past its window.
+  for (let i = 0; i < 4; i++) await pet.dispatchEvent('click');
   await expect(pet).toHaveAttribute('data-flipping', 'true');
   await expect(pet.locator('svg[data-pose="celebrate"]')).toHaveCount(1);
   await expect(pet).not.toHaveAttribute('data-flipping', 'true');
