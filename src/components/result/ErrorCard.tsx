@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
+import { playSound } from '../../lib/sound';
 import type { FailReason } from '../../workers/useWorkerJob';
 import { Pip } from '../pip/Pip';
 import { Button } from '../ui';
@@ -34,6 +35,7 @@ export function ErrorCard({
 }: ErrorCardProps) {
   const id = useId();
   const heading = useFocusOnMount<HTMLHeadingElement>();
+  useEffect(() => playSound('bonk'), []);
   const updated = reason === 'updated';
   const reload = (
     <Button key="reload" variant="primary" onClick={onReload}>

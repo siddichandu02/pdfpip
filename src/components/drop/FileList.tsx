@@ -23,6 +23,7 @@ import { accentSoft, accentText, type Accent } from '../ui/accent';
 import { isPdf, makePreview, type FilePreview } from './preview';
 import type { QueuedFile } from './useFileQueue';
 import { formatBytes } from './validate';
+import { playSound } from '../../lib/sound';
 import { addedMessage } from './announce';
 import { focusSoon } from './focusSoon';
 import { swipeRemoves, SWIPE_ARM } from './swipe';
@@ -94,6 +95,7 @@ export function FileList({
   useEffect(() => {
     const added = items.filter((i) => !seen.current.has(i.id));
     seen.current = new Set(items.map((i) => i.id));
+    if (added.length > 0) playSound('pop');
     if (added.length > 0)
       setAnnouncement(
         addedMessage(

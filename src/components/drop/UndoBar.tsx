@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { playSound } from '../../lib/sound';
 import { useStillMotion } from '../../useStillMotion';
 import { accentFill, accentText, type Accent } from '../ui/accent';
 import type { RemovedFiles } from './useFileQueue';
@@ -33,9 +34,10 @@ export function UndoBar({
   const left = useRef(UNDO_MS);
   const stamp = removed?.stamp;
 
-  // A fresh remove gets a full fuse.
+  // A fresh remove gets a full fuse (and a little paper swish).
   useEffect(() => {
     left.current = UNDO_MS;
+    if (stamp !== undefined) playSound('rustle');
   }, [stamp]);
 
   useEffect(() => {

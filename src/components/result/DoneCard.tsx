@@ -1,6 +1,7 @@
 import { FileName } from './FileName';
 import { motion } from 'framer-motion';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { playSound } from '../../lib/sound';
 import { useStillMotion } from '../../useStillMotion';
 import { Pip } from '../pip/Pip';
 import { accentButtonGlow, accentFill, accentText, type Accent } from '../ui/accent';
@@ -56,6 +57,8 @@ export function DoneCard({
   const open = phase === 'open';
   const heading = useFocusOnMount<HTMLHeadingElement>(open);
   const back = useRef<HTMLDivElement>(null);
+
+  useEffect(() => playSound('chime'), []);
 
   useEffect(() => {
     if (still) return;
