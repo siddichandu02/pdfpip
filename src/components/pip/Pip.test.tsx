@@ -56,6 +56,26 @@ describe('Pip', () => {
     expect(part(container, 'question')).not.toBeInTheDocument();
   });
 
+  it('shuts its eyes and snoozes when asleep', () => {
+    const { container, rerender } = render(<Pip watch />);
+    expect(part(container, 'snooze')).toBeNull();
+    rerender(<Pip watch asleep />);
+    expect(svgOf(container)).toHaveAttribute('data-asleep', 'true');
+    expect(svgOf(container)).toHaveAttribute('data-watching', 'false');
+    expect(part(container, 'eyes')).toBeNull();
+    expect(part(container, 'eyes-shut')).toBeInTheDocument();
+    expect(part(container, 'snooze').querySelectorAll('text')).toHaveLength(3);
+  });
+
+  it("still shows the z's with reduced motion", () => {
+    const { container } = render(
+      <MotionConfig reducedMotion="always">
+        <Pip asleep />
+      </MotionConfig>,
+    );
+    expect(part(container, 'snooze')).toHaveTextContent('zzz');
+  });
+
   it('blinks every few seconds', () => {
     vi.useFakeTimers();
     // Longest gap, so the blink lands exactly at the end of the range

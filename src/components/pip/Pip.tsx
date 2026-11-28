@@ -31,6 +31,8 @@ export interface PipProps {
   watch?: boolean;
   /** Something to wear or hold, like a chef hat over Merge. */
   accessory?: PipAccessory | null;
+  /** Dozing: eyes shut, head nodding, a few z's drifting up. */
+  asleep?: boolean;
 }
 
 /*
@@ -150,16 +152,17 @@ export function Pip({
   className,
   watch = false,
   accessory = null,
+  asleep = false,
 }: PipProps) {
   const reduced = useStillMotion();
   const animated = !reduced;
   const svgRef = useRef<SVGSVGElement>(null);
-  const look = useLook(svgRef, watch && animated);
+  const look = useLook(svgRef, watch && animated && !asleep);
   const [blink, setBlink] = useState(false);
   const leftEar = useAnimationControls();
   const rightEar = useAnimationControls();
 
-  useRandomTimer(animated, 2200, 5600, () => {
+  useRandomTimer(animated && !asleep, 2200, 5600, () => {
     setBlink(true);
     setTimeout(() => setBlink(false), 130);
   });
@@ -172,7 +175,7 @@ export function Pip({
     });
   });
 
-  const tilt = pose === 'puzzled' ? 9 : pose === 'shrug' ? -7 : 0;
+  const tilt = asleep ? 8 : pose === 'puzzled' ? 9 : pose === 'shrug' ? -7 : 0;
   const hop = animated && pose === 'celebrate';
 
   return (
@@ -186,7 +189,8 @@ export function Pip({
       aria-hidden={title ? undefined : true}
       data-pose={pose}
       data-animated={animated}
-      data-watching={watch && animated}
+      data-watching={watch && animated && !asleep}
+      data-asleep={asleep || undefined}
       overflow="visible"
     >
       <motion.ellipse
@@ -296,20 +300,27 @@ export function Pip({
           <line x1="80" y1="46" x2="80" y2="104" {...CREASE} />
           <polygon points="75,96 85,96 80,103" fill={INK} />
 
-          <motion.g
-            data-part="eyes"
-            data-blink={blink}
-            style={{ originY: 0.5 }}
-            animate={{ scaleY: blink ? 0.1 : 1 }}
-            transition={{ duration: 0.07 }}
-          >
-            <motion.g data-part="pupils" style={{ x: look.x, y: look.y }}>
-              <ellipse cx="66" cy="60" rx="3.6" ry="4.4" fill={INK} />
-              <ellipse cx="94" cy="60" rx="3.6" ry="4.4" fill={INK} />
-              <circle cx="67.2" cy="58.4" r="1.1" fill={WHITE} />
-              <circle cx="95.2" cy="58.4" r="1.1" fill={WHITE} />
+          {asleep ? (
+            <g data-part="eyes-shut" fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round">
+              <path d="M61 60 Q66 64 71 60" />
+              <path d="M89 60 Q94 64 99 60" />
+            </g>
+          ) : (
+            <motion.g
+              data-part="eyes"
+              data-blink={blink}
+              style={{ originY: 0.5 }}
+              animate={{ scaleY: blink ? 0.1 : 1 }}
+              transition={{ duration: 0.07 }}
+            >
+              <motion.g data-part="pupils" style={{ x: look.x, y: look.y }}>
+                <ellipse cx="66" cy="60" rx="3.6" ry="4.4" fill={INK} />
+                <ellipse cx="94" cy="60" rx="3.6" ry="4.4" fill={INK} />
+                <circle cx="67.2" cy="58.4" r="1.1" fill={WHITE} />
+                <circle cx="95.2" cy="58.4" r="1.1" fill={WHITE} />
+              </motion.g>
             </motion.g>
-          </motion.g>
+          )}
 
           <AnimatePresence>
             {accessory === 'chef-hat' || accessory === 'sunglasses' ? (
@@ -339,6 +350,8 @@ export function Pip({
         ) : null}
       </AnimatePresence>
 
+      <AnimatePresence>{asleep ? <Snooze key="z" animated={animated} /> : null}</AnimatePresence>
+
       {pose === 'puzzled' ? (
         <motion.text
           data-part="question"
@@ -355,6 +368,46 @@ export function Pip({
         </motion.text>
       ) : null}
     </svg>
+  );
+}
+
+/** Three z's that drift up and fade from beside Pip's head, one after another. */
+function Snooze({ animated }: { animated: boolean }) {
+  const zs = [
+    { x: 118, y: 40, size: 12 },
+    { x: 128, y: 28, size: 15 },
+    { x: 140, y: 14, size: 18 },
+  ];
+  return (
+    <motion.g
+      data-part="snooze"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.15 } }}
+      fontFamily="var(--font-display)"
+      fontWeight="800"
+      style={fill('base')}
+    >
+      {zs.map((z, i) =>
+        animated ? (
+          <motion.text
+            key={i}
+            x={z.x}
+            y={z.y}
+            fontSize={z.size}
+            initial={{ opacity: 0, y: z.y + 8 }}
+            animate={{ opacity: [0, 1, 1, 0], y: [z.y + 8, z.y, z.y - 6, z.y - 12] }}
+            transition={{ duration: 2.4, delay: i * 0.6, repeat: Infinity, ease: 'easeOut' }}
+          >
+            z
+          </motion.text>
+        ) : (
+          <text key={i} x={z.x} y={z.y} fontSize={z.size}>
+            z
+          </text>
+        ),
+      )}
+    </motion.g>
   );
 }
 
