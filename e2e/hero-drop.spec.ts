@@ -75,6 +75,7 @@ async function pdfTransfer(page: import('@playwright/test').Page, names: string[
 
 test('dragging a PDF anywhere lights up the tools that can open it', async ({ page }) => {
   await page.goto('./');
+  await expect(page.getByRole('link', { name: /merge pdf/i })).toBeVisible();
   const data = await pdfTransfer(page, ['a.pdf']);
   await page.locator('body').dispatchEvent('dragenter', { dataTransfer: data });
   await page.locator('body').dispatchEvent('dragover', { dataTransfer: data });

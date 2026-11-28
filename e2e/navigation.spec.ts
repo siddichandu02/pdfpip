@@ -28,6 +28,7 @@ test('unknown links show a friendly not found page', async ({ page }) => {
 test('skip link is the first tab stop', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard only');
   await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: /skip to content/i });
   await expect(skip).toBeFocused();

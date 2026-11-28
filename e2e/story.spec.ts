@@ -57,6 +57,7 @@ test('reduced motion gets a short calm version', async ({ page }) => {
 
 test('the helpers stand up in 3D while the story plays', async ({ page }) => {
   await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const webgl = await page.evaluate(() => {
     const c = document.createElement('canvas');
     return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
