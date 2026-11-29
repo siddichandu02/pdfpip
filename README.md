@@ -12,6 +12,12 @@ Most "free" online PDF and image tools send your files to a server to do the wor
 processes them locally, in your browser, using Web Workers. Your files are never sent anywhere, and
 there are no analytics, no trackers and no third-party requests at runtime. Fonts are self-hosted.
 
+The [privacy page](https://siddichandu02.github.io/pdfpip/#/privacy) shows the trip a file takes
+(all of it on your device), a live reading of every request the page has made, and the few
+settings kept in your browser, with a button to forget them. There is also a
+[questions page](https://siddichandu02.github.io/pdfpip/#/faq) and an
+[about page](https://siddichandu02.github.io/pdfpip/#/about) with the open source credits.
+
 ## Tools
 
 Ready now:
