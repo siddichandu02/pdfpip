@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { INFO_PAGES } from '../info/pages';
 import { GitHubIcon, REPO_URL } from './Header';
 
 const PROMISES = ['Stays on your device', 'No tracking', 'No accounts'];
@@ -36,6 +37,11 @@ export function Footer() {
           <Link to="/" className="rounded-md transition-colors hover:text-fg">
             All tools
           </Link>
+          {INFO_PAGES.map((p) => (
+            <Link key={p.path} to={p.path} className="rounded-md transition-colors hover:text-fg">
+              {p.title}
+            </Link>
+          ))}
           <a
             href={REPO_URL}
             target="_blank"

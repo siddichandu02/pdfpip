@@ -71,9 +71,28 @@ describe('command palette', () => {
     renderApp('/');
     await user.keyboard('{Control>}k{/Control}');
     await user.keyboard('{ArrowUp}');
-    expect(selected()).toHaveTextContent('Go to all tools');
+    expect(selected()).toHaveTextContent(/^About/);
     await user.keyboard('{ArrowDown}');
     expect(selected()).toHaveTextContent('Merge PDF');
+  });
+
+  it('finds the pages about the site and opens one', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+    await user.keyboard('{Control>}k{/Control}');
+    await user.keyboard('cookies');
+    const found = options();
+    expect(found).toHaveLength(1);
+    expect(found[0]).toHaveAttribute('data-group', 'Pages');
+    expect(found[0]).toHaveTextContent(/^Privacy/);
+    await user.keyboard('{Enter}');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'We never see your files.' },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
   });
 
   it('shows recent tools first', async () => {

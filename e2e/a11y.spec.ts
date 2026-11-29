@@ -65,6 +65,18 @@ for (const theme of ['dark', 'light'] as const) {
       expect(await scan(page)).toEqual([]);
     });
 
+    for (const [route, name] of [
+      ['privacy', 'We never see your files.'],
+      ['faq', 'Questions, answered.'],
+      ['about', 'Small tools, kept close.'],
+    ] as const) {
+      test(`${route} page has no WCAG AA problems`, async ({ page }) => {
+        await page.goto(`./#/${route}`);
+        await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+        expect(await scan(page)).toEqual([]);
+      });
+    }
+
     for (const id of TOOLS) {
       test(`${id} with a file added has no WCAG AA problems`, async ({ page }) => {
         await page.goto(`./#/tools/${id}`);

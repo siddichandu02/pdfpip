@@ -27,7 +27,11 @@ describe('privacy page', () => {
     ]);
     expect(diagram).toHaveAccessibleName(/nothing goes back/i);
     expect(screen.getByRole('region', { name: 'Privacy check' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('aria-current', 'page');
+    const nav = screen.getByRole('navigation', { name: 'About this site' });
+    expect(within(nav).getByRole('link', { name: 'Privacy' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   it('lists saved settings and forgets them', async () => {

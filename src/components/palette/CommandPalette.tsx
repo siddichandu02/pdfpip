@@ -18,7 +18,7 @@ import { openOverlay } from './store';
 
 interface Command {
   key: string;
-  group: 'Recent' | 'Tools' | 'Actions';
+  group: 'Recent' | 'Tools' | 'Actions' | 'Pages';
   title: string;
   detail: string;
   accent: Accent;
@@ -143,6 +143,20 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       });
     }
 
+    const pages: Command[] = PAGE_COMMANDS.map((page): Command => ({
+      key: page.path,
+      group: 'Pages',
+      title: page.title,
+      detail: page.detail,
+      accent: page.accent,
+      icon: page.icon,
+      words: page.words,
+      run: () => {
+        onClose();
+        if (pathname !== page.path) void navigate(page.path);
+      },
+    }));
+
     const q = fold(query);
     if (!q) {
       const recentTools = recent
@@ -154,12 +168,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         ...recentTools,
         ...TOOLS.filter((t) => !recentIds.has(t.id)).map((t) => toolCommand(t, 'Tools')),
         ...actions,
+        ...pages,
       ];
     }
     const words = q.split(' ');
     return [
       ...rankTools(TOOLS, q).map((t) => toolCommand(t, 'Tools')),
-      ...actions.filter((a) => {
+      ...[...actions, ...pages].filter((a) => {
         const hay = fold(`${a.title} ${a.words ?? ''}`);
         return words.every((w) => hay.includes(w));
       }),
@@ -381,6 +396,68 @@ function InstallIcon() {
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
       <rect x="6" y="2.5" width="12" height="19" rx="2.5" {...s} />
       <path d="M12 7v7m0 0-3-3m3 3 3-3M10 18.5h4" {...s} />
+    </svg>
+  );
+}
+
+/** The pages about the site itself. */
+const PAGE_COMMANDS: readonly {
+  path: string;
+  title: string;
+  detail: string;
+  accent: Accent;
+  icon: ReactNode;
+  words: string;
+}[] = [
+  {
+    path: '/privacy',
+    title: 'Privacy',
+    detail: 'How your files stay on your device, with a live check.',
+    accent: 'mint',
+    icon: <ShieldIcon />,
+    words: 'privacy safe secure upload data tracking cookies',
+  },
+  {
+    path: '/faq',
+    title: 'Questions',
+    detail: 'Answers about privacy, file limits and offline use.',
+    accent: 'violet',
+    icon: <QuestionIcon />,
+    words: 'faq questions help answers support',
+  },
+  {
+    path: '/about',
+    title: 'About',
+    detail: 'Who makes PDFPip, meet Pip, open source credits.',
+    accent: 'coral',
+    icon: <InfoIcon />,
+    words: 'about pip credits license open source who',
+  },
+];
+
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z" {...s} />
+      <path d="m9 12 2 2 4-4.5" {...s} />
+    </svg>
+  );
+}
+
+function QuestionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" {...s} />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5h.01" {...s} />
+    </svg>
+  );
+}
+
+function InfoIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" {...s} />
+      <path d="M12 11v6M12 7.5h.01" {...s} />
     </svg>
   );
 }
