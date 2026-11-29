@@ -22,6 +22,8 @@ export interface ToolInfo {
   keywords?: readonly string[];
   /** True once the tool works end to end. */
   ready?: boolean;
+  /** Redraws every photo on a worker canvas, so browsers without one (Safari before 16.4) can't run it. */
+  needsCanvas?: boolean;
 }
 
 /** Tools planned for v1, in build order. */
@@ -95,6 +97,7 @@ export const TOOLS: readonly ToolInfo[] = [
     input: { kind: 'image', multiple: true, ordered: false },
     keywords: ['shrink', 'smaller', 'reduce', 'optimize'],
     ready: true,
+    needsCanvas: true,
   },
   {
     id: 'convert',
@@ -105,6 +108,7 @@ export const TOOLS: readonly ToolInfo[] = [
     input: { kind: 'image', multiple: true, ordered: false },
     keywords: ['jpg', 'jpeg', 'png', 'webp', 'iphone', 'format'],
     ready: true,
+    needsCanvas: true,
   },
   {
     id: 'resize',
@@ -115,6 +119,7 @@ export const TOOLS: readonly ToolInfo[] = [
     input: { kind: 'image', multiple: true, ordered: false },
     keywords: ['crop', 'passport', 'instagram', 'linkedin', 'profile', 'dimensions'],
     ready: true,
+    needsCanvas: true,
   },
   {
     id: 'exif',

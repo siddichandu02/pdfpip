@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { BrowserTooOld } from '../components/pages/BrowserTooOld';
+import { canRedrawPhotos } from '../lib/browserSupport';
 import { Link, useParams } from 'react-router-dom';
 import { rememberTool } from '../components/palette/recent';
 import { PrivacyPill } from '../components/privacy/PrivacyPill';
@@ -56,7 +58,11 @@ function ToolView({ tool }: { tool: ToolInfo }) {
         </Badge>
       )}
       <div className="max-w-3xl">
-        <ToolPanel tool={tool} />
+        {tool.needsCanvas && !canRedrawPhotos() ? (
+          <BrowserTooOld toolName={tool.name} accent={tool.accent} />
+        ) : (
+          <ToolPanel tool={tool} />
+        )}
       </div>
     </div>
   );
