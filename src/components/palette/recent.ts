@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { getTool } from '../../tools';
 
-const KEY = 'pdfpip:recent-tools';
+export const RECENT_KEY = 'pdfpip:recent-tools';
+const KEY = RECENT_KEY;
 const MAX = 4;
 const listeners = new Set<() => void>();
 const EMPTY: readonly string[] = [];

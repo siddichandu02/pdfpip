@@ -14,7 +14,8 @@ export interface InstallPromptEvent extends Event {
  */
 export type InstallState = 'none' | 'prompt' | 'ios' | 'installed';
 
-const KEY = 'pdfpip:install-later';
+export const INSTALL_LATER_KEY = 'pdfpip:install-later';
+const KEY = INSTALL_LATER_KEY;
 /** "Not now" hides the offer for this long. */
 export const LATER_MS = 30 * 24 * 60 * 60 * 1000;
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AnimatedOutlet } from './components/layout/AnimatedOutlet';
 import { Footer } from './components/layout/Footer';
@@ -14,6 +14,10 @@ import ToolPage from './routes/ToolPage';
 
 // The scene bench pulls in every wait scene, so it loads only when visited.
 const PipLab = lazy(() => import('./routes/PipLab'));
+// Pages about the site itself are rarely the first stop, so they load on visit too.
+const Privacy = lazy(() => import('./routes/Privacy'));
+
+const later = (page: ReactNode) => <Suspense fallback={null}>{page}</Suspense>;
 
 function Layout() {
   return (
@@ -41,14 +45,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="tools/:id" element={<ToolPage />} />
-        <Route
-          path="lab/pip"
-          element={
-            <Suspense fallback={null}>
-              <PipLab />
-            </Suspense>
-          }
-        />
+        <Route path="privacy" element={later(<Privacy />)} />
+        <Route path="lab/pip" element={later(<PipLab />)} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
