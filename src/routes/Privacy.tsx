@@ -87,8 +87,8 @@ function SavedOnDevice() {
           {saved.length === 0 ? <li className="text-muted">Nothing saved right now.</li> : null}
         </ul>
         <p className="mt-4 text-sm leading-relaxed text-muted">
-          If you install the app, your browser also keeps a copy of the site&rsquo;s own code so the
-          tools open with no connection.
+          After your first visit the browser also keeps a copy of the site&rsquo;s own code, so the
+          tools open with no connection. That copy never holds anything you open.
         </p>
         <button
           type="button"
