@@ -16,6 +16,7 @@ import ToolPage from './routes/ToolPage';
 const PipLab = lazy(() => import('./routes/PipLab'));
 // Pages about the site itself are rarely the first stop, so they load on visit too.
 const Privacy = lazy(() => import('./routes/Privacy'));
+const Faq = lazy(() => import('./routes/Faq'));
 
 const later = (page: ReactNode) => <Suspense fallback={null}>{page}</Suspense>;
 
@@ -46,6 +47,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="tools/:id" element={<ToolPage />} />
         <Route path="privacy" element={later(<Privacy />)} />
+        <Route path="faq" element={later(<Faq />)} />
         <Route path="lab/pip" element={later(<PipLab />)} />
         <Route path="*" element={<NotFound />} />
       </Route>
