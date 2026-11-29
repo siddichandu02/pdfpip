@@ -6,7 +6,7 @@
 // and writes everything to docs/media. Sample files are made here, so nothing
 // personal ends up in a picture.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
@@ -267,7 +267,8 @@ try {
   }
 } finally {
   if (process.platform === 'win32') {
-    spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
+    // Wait for it: the script exiting first would leave the server running.
+    spawnSync('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
   } else {
     server.kill();
   }
