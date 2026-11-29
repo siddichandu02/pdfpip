@@ -1,0 +1,41 @@
+name: Idea or new tool
+description: Suggest a new tool or a way to make an existing one better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are very welcome. One thing to keep in mind: everything in PDFPip runs on the
+        user's device, so ideas that need a server (sending files somewhere, accounts, cloud
+        storage) can't be built here.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The job you want done, in your own words. The "why" helps more than the "how".
+      placeholder: I scan receipts on my phone and want them as one PDF, in date order, for my taxes.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: A new tool, an option on an existing one, a change to how something works...
+    validations:
+      required: true
+
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: Other apps or sites you use for this, and what you don't like about them.
+
+  - type: checkboxes
+    id: local
+    attributes:
+      label: Works on the device
+      options:
+        - label: As far as I know, this could work fully in the browser without sending files anywhere.
+          required: true

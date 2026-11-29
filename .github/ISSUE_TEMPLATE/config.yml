@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions about privacy and how PDFPip works
+    url: https://siddichandu02.github.io/pdfpip/#/faq
+    about: Most questions (is it really offline, what is kept, which files work) are answered here.
+  - name: Check what the page sends
+    url: https://siddichandu02.github.io/pdfpip/#/privacy
+    about: A live reading of every request the page has made, right in your browser.

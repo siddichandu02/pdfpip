@@ -1,0 +1,78 @@
+name: Bug report
+description: Something in PDFPip doesn't work the way it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this.
+
+        **Please don't attach private documents or photos.** PDFPip never sees your files, and
+        this issue is public. Describing the file (pages, size, which app made it) is usually
+        enough. If you can, try a made-up file that shows the same problem.
+
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Which tool?
+      options:
+        - Merge PDF
+        - Split PDF
+        - Rotate pages
+        - Images to PDF
+        - Sign PDF
+        - Compress PDF
+        - Compress image
+        - Convert image
+        - Resize and crop
+        - Remove EXIF
+        - Home page or search
+        - Privacy, questions or about page
+        - Offline or installed app
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. Added two PDFs to Merge PDF
+        2. Pressed Merge 2 PDFs
+        3. Got "Something went wrong while merging"
+    validations:
+      required: true
+
+  - type: textarea
+    id: file
+    attributes:
+      label: About the file
+      description: Type, size, number of pages, and where it came from (scanner, phone, Word export...).
+      placeholder: A 40 page PDF, about 12 MB, exported from Google Docs.
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on Windows 11, Safari on iPhone 15...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: version
+    attributes:
+      label: How were you using PDFPip?
+      options:
+        - In a browser tab
+        - Installed as an app
+        - Running it locally from this repo
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: A screenshot of the screen, or errors from the browser console (F12) if you have them.
