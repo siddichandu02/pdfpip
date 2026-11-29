@@ -38,7 +38,7 @@ test('lab page has no horizontal scroll', async ({ page }) => {
 });
 
 test('pip dresses up for the tool card under the mouse', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'needs a mouse');
+  test.skip(!!info.project.use.isMobile, 'needs a mouse');
   await page.goto('./');
   const hero = page.getByTestId('hero-drop').locator('..');
   await page.getByRole('link', { name: 'Merge PDF' }).hover();

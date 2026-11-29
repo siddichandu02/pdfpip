@@ -32,6 +32,15 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // Opt in with ALL_BROWSERS=1 (after `npx playwright install firefox webkit`).
+    // CI only installs Chromium.
+    ...(process.env.ALL_BROWSERS
+      ? [
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+          { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+          { name: 'iphone', use: { ...devices['iPhone 14'] } },
+        ]
+      : []),
   ],
   // Test the production build, served under the GitHub Pages base path.
   webServer: {

@@ -99,7 +99,7 @@ test('resizes the whole photo to a custom width and keeps PNG', async ({ page })
 });
 
 test('drags the photo inside the frame', async ({ page }, info) => {
-  test.skip(info.project.name === 'mobile', 'needs a mouse');
+  test.skip(!!info.project.use.isMobile, 'needs a mouse');
   await page.goto('./#/tools/resize');
   await page.getByTestId('file-input').setInputFiles({
     name: 'wide.jpg',

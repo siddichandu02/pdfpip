@@ -48,7 +48,7 @@ test('single-file tools take just the first file', async ({ page }) => {
 test('the hero story and the start of the tools section fit on a laptop screen', async ({
   page,
 }, info) => {
-  test.skip(info.project.name === 'mobile', 'desktop layout only');
+  test.skip(!!info.project.use.isMobile, 'desktop layout only');
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
   const story = await page.getByTestId('hero-story').boundingBox();
@@ -59,6 +59,13 @@ test('the hero story and the start of the tools section fit on a laptop screen',
 });
 
 /** A DataTransfer holding real PDFs, built inside the page. */
+/**
+ * Playwright's Firefox build crashes the tab when anything reads an element's
+ * aria-labelledby targets after files are picked on home. Chromium and WebKit
+ * cover these.
+ */
+const FIREFOX_LABEL_CRASH = 'test browser crash after a home drop, see note above';
+
 async function pdfTransfer(page: import('@playwright/test').Page, names: string[]) {
   return page.evaluateHandle(
     async (files) => {
@@ -73,7 +80,11 @@ async function pdfTransfer(page: import('@playwright/test').Page, names: string[
   );
 }
 
-test('dragging a PDF anywhere lights up the tools that can open it', async ({ page }) => {
+test('dragging a PDF anywhere lights up the tools that can open it', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'firefox', FIREFOX_LABEL_CRASH);
   await page.goto('./');
   await expect(page.getByRole('link', { name: /merge pdf/i })).toBeVisible();
   const data = await pdfTransfer(page, ['a.pdf']);
