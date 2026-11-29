@@ -11,7 +11,7 @@ vi.mock('../drop/preview', () => ({
   makePreview: vi.fn(async () => ({ url: null, pages: 3 })),
   openPdfPages: vi.fn(async () => ({
     count: 3,
-    render: vi.fn(async () => null),
+    render: vi.fn(async (page: number) => `blob:page-${page}`),
     close: vi.fn(),
   })),
 }));
@@ -70,6 +70,13 @@ describe('SignTool', () => {
     expect(screen.getByText('Draw or type your signature to begin.')).toBeVisible();
     expect(signButton()).toBeDisabled();
     expect(screen.getByText('Your signature lands here')).toBeVisible();
+  });
+
+  it('shows the page faintly before there is a signature', async () => {
+    const { user } = await setup();
+    expect(await screen.findByTestId('empty-sheet-page')).toHaveAttribute('src', 'blob:page-1');
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(await screen.findByTestId('empty-sheet-page')).toHaveAttribute('src', 'blob:page-2');
   });
 
   it('signs the page shown where the signature was placed', async () => {

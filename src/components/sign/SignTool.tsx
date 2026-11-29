@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Placement } from '../../lib/pdf/signature-place';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -8,6 +8,7 @@ import { ToolWorkbench } from '../drop/ToolWorkbench';
 import { useFileQueue } from '../drop/useFileQueue';
 import { formatBytes } from '../drop/validate';
 import { PdfOpenProblem } from '../pages/PdfOpenProblem';
+import type { PdfPages } from '../drop/preview';
 import { usePdfPages } from '../pages/usePdfPages';
 import { DoneCard } from '../result/DoneCard';
 import { ErrorCard } from '../result/ErrorCard';
@@ -252,7 +253,7 @@ function SignPanel({
                   accent={accent}
                 />
               ) : (
-                <EmptySheet />
+                <EmptySheet pages={doc.pages} page={page} />
               )}
               {count > 1 ? (
                 <div className="mt-3 flex items-center justify-center gap-1 text-sm text-muted">
@@ -320,15 +321,53 @@ function PlacedSignature({
   'signatureUrl' | 'aspect'
 >) {
   const url = useObjectUrl(signature.blob);
-  if (!url) return <EmptySheet />;
+  if (!url) return <EmptySheet pages={rest.pages} page={rest.page} />;
   return <SignaturePlacer signatureUrl={url} aspect={signature.aspect} {...rest} />;
 }
 
-function EmptySheet() {
+/**
+ * The page before there is a signature: drawn faintly under a dashed hint, so
+ * flipping through pages shows which one will be signed.
+ */
+function EmptySheet({ pages, page }: { pages: PdfPages; page: number }) {
+  const [shot, setShot] = useState<{ page: number; url: string | null } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    pages.render(page + 1, 480).then(
+      (url) => {
+        if (alive) setShot({ page, url });
+        else if (url) URL.revokeObjectURL(url);
+      },
+      () => {
+        if (alive) setShot({ page, url: null });
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [pages, page]);
+  useEffect(() => {
+    const url = shot?.url;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [shot?.url]);
+
+  const url = shot?.page === page ? shot.url : null;
   return (
     <div className="sign-desk grid aspect-[648/824] max-h-[min(70vh,40rem)] w-full place-items-center rounded-2xl border border-line p-6">
-      <div className="grid aspect-[612/792] h-full max-h-full place-items-center rounded-[3px] border-2 border-dashed border-line-strong p-6 text-center text-sm text-muted">
-        Your signature lands here
+      <div className="relative grid aspect-[612/792] h-full max-h-full place-items-center overflow-hidden rounded-[3px] border-2 border-dashed border-line-strong p-6 text-center text-sm text-muted">
+        {url ? (
+          <img
+            src={url}
+            alt=""
+            data-testid="empty-sheet-page"
+            className="absolute inset-0 h-full w-full object-contain opacity-40"
+          />
+        ) : null}
+        <span className="relative rounded-full bg-canvas/80 px-3 py-1.5 backdrop-blur-sm">
+          Your signature lands here
+        </span>
       </div>
     </div>
   );
