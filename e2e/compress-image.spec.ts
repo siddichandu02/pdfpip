@@ -31,6 +31,26 @@ async function photo(page: Page, width: number, height: number, type = 'image/jp
   return Buffer.from(base64, 'base64');
 }
 
+test('the compare line follows the slider and the keyboard', async ({ page }) => {
+  await page.goto('./#/tools/compress-image');
+  const buffer = await photo(page, 800, 600);
+  await page
+    .getByTestId('file-input')
+    .setInputFiles([{ name: 'beach.jpg', mimeType: 'image/jpeg', buffer }]);
+  await expect(page.getByTestId('photo-compare-after')).toHaveAttribute('src', /^blob:/, {
+    timeout: 15_000,
+  });
+  const slider = page.getByRole('slider', { name: 'Compare original and compressed' });
+  await slider.fill('20');
+  await expect(page.getByTestId('photo-compare-after')).toHaveCSS(
+    'clip-path',
+    'inset(0px 0px 0px 20%)',
+  );
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveValue('21');
+});
+
 test('compresses a photo on the device with a live before and after', async ({ page, baseURL }) => {
   const origin = new URL(baseURL ?? '').origin;
   const outside: string[] = [];

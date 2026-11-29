@@ -1,6 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Fragment, useId, useState } from 'react';
-import { CompressDemo } from '../components/home/CompressDemo';
 import { HeroDrop } from '../components/home/HeroDrop';
 import { HeroStory } from '../components/home/HeroStory';
 import { InstallSlip } from '../components/home/InstallSlip';
@@ -141,9 +140,7 @@ export default function Home() {
           <ToolBrowser tools={TOOLS} />
         </section>
 
-        <CompressDemo className="mt-20 later sm:mt-28" />
-
-        <PromiseStrip className="mt-16 later [contain-intrinsic-size:auto_220px] sm:mt-24" />
+        <PromiseStrip className="mt-12 later [contain-intrinsic-size:auto_220px] sm:mt-16" />
 
         <InstallSlip className="mt-6" />
       </div>
