@@ -9,7 +9,11 @@ import { moveItem, useFileQueue } from './useFileQueue';
 
 vi.mock('./preview', () => ({
   isPdf: (f: File) => f.name.endsWith('.pdf'),
-  makePreview: vi.fn(async (f: File) => ({ url: null, pages: f.name.startsWith('one') ? 1 : 4 })),
+  makePreview: vi.fn(async (f: File) =>
+    f.name.endsWith('.jpg')
+      ? { url: 'blob:photo', pages: null }
+      : { url: null, pages: f.name.startsWith('one') ? 1 : 4 },
+  ),
 }));
 
 const pdf = (name: string) => new File([new Uint8Array(2048)], name, { type: 'application/pdf' });
@@ -72,6 +76,32 @@ describe('FileList', () => {
     expect(names()).toEqual(['one.pdf', 'two.pdf', 'three.pdf']);
     expect(await screen.findByText('2 KB, 1 page')).toBeInTheDocument();
     expect(screen.getAllByText('2 KB, 4 pages')).toHaveLength(2);
+  });
+
+  it('shows the pixel size of a photo once its thumbnail loads', async () => {
+    const photo = new File([new Uint8Array(2048)], 'beach.jpg', { type: 'image/jpeg' });
+    const { container } = render(
+      <FileList
+        noun="images"
+        items={[{ id: 'a', file: photo }]}
+        accent="mint"
+        onReorder={() => {}}
+        onMove={() => {}}
+        onRemove={() => {}}
+      />,
+    );
+    const img = await waitFor(() => {
+      const el = container.querySelector('img');
+      expect(el).not.toBeNull();
+      return el as HTMLImageElement;
+    });
+    expect(screen.getByText('2 KB')).toBeInTheDocument();
+    Object.defineProperty(img, 'naturalWidth', { value: 4032 });
+    Object.defineProperty(img, 'naturalHeight', { value: 3024 });
+    act(() => {
+      img.dispatchEvent(new Event('load'));
+    });
+    expect(screen.getByText('2 KB, 4032 × 3024')).toBeInTheDocument();
   });
 
   it('moves files with buttons and announces it', async () => {

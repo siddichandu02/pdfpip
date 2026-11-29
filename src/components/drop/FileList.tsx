@@ -285,6 +285,8 @@ function FileRow({ item, index, count, accent, ordered, bump, onMove, onRemove }
   const preview = usePreview(item.file);
   const name = item.file.name;
   const pages = typeof preview === 'object' ? preview.pages : null;
+  const pdf = isPdf(item.file);
+  const [pixels, setPixels] = useState<{ width: number; height: number } | null>(null);
 
   const onGripKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -433,7 +435,7 @@ function FileRow({ item, index, count, accent, ordered, bump, onMove, onRemove }
           </button>
         ) : null}
 
-        <Thumb preview={preview} pdf={isPdf(item.file)} accent={accent} />
+        <Thumb preview={preview} pdf={pdf} accent={accent} onPixels={pdf ? undefined : setPixels} />
 
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold" title={name}>
@@ -453,6 +455,7 @@ function FileRow({ item, index, count, accent, ordered, bump, onMove, onRemove }
           <p className="mt-0.5 text-sm text-muted">
             {formatBytes(item.file.size)}
             {pages !== null ? `, ${pages} ${pages === 1 ? 'page' : 'pages'}` : null}
+            {pixels ? `, ${pixels.width} × ${pixels.height}` : null}
           </p>
         </div>
 
@@ -482,10 +485,13 @@ function Thumb({
   preview,
   pdf,
   accent,
+  onPixels,
 }: {
   preview: FilePreview | 'loading' | 'failed';
   pdf: boolean;
   accent: Accent;
+  /** Photos: the picture's real size, read once the thumbnail loads. */
+  onPixels?: (size: { width: number; height: number }) => void;
 }) {
   const [broken, setBroken] = useState(false);
   const url = typeof preview === 'object' ? preview.url : null;
@@ -512,6 +518,10 @@ function Thumb({
         alt=""
         className="size-full object-cover object-top"
         onError={() => setBroken(true)}
+        onLoad={(e) => {
+          const { naturalWidth: width, naturalHeight: height } = e.currentTarget;
+          if (width && height) onPixels?.({ width, height });
+        }}
         draggable={false}
       />
     </span>
