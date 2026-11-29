@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
 import { makePdf } from './make-pdf';
+import { hasWorkerCanvas } from './canvas';
 
 /** A big, noisy photo drawn on a canvas in the page, saved as a high-quality JPEG. */
 async function photo(page: Page, width: number, height: number) {
@@ -50,6 +51,7 @@ async function imageWidths(path: string) {
 }
 
 test('shrinks the photos in a pdf and shows the saving', async ({ page, baseURL }) => {
+  test.skip(!(await hasWorkerCanvas(page)), 'no worker canvas');
   const origin = new URL(baseURL ?? '').origin;
   const outside: string[] = [];
   page.on('request', (req) => {

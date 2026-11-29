@@ -1,3 +1,5 @@
+import { isMissingCanvas } from '../lib/browserSupport';
+
 /** Shown when the browser runs out of room for a job. */
 export const MEMORY_MESSAGE =
   'Your browser ran out of memory on this one. Try fewer or smaller files at a time.';
@@ -5,6 +7,10 @@ export const MEMORY_MESSAGE =
 /** Shown when the browser can no longer read a file the user picked. */
 export const UNREADABLE_MESSAGE =
   'One of your files could not be opened. It may have been moved or changed since you added it. Remove it and add it again.';
+
+/** Shown when the browser has no worker canvas to redraw a photo on (Safari before 16.4). */
+export const OLD_BROWSER_MESSAGE =
+  "This browser can't redraw photos yet. Update Safari (16.4 or later), or use Chrome, Firefox or Edge.";
 
 /** True when an error looks like the browser could not allocate memory. */
 export function isOutOfMemory(err: unknown): boolean {
@@ -20,6 +26,7 @@ export function isOutOfMemory(err: unknown): boolean {
  */
 export function unexpectedMessage(err: unknown, fallback: string): string {
   if (import.meta.env.DEV && import.meta.env.MODE !== 'test') console.error(err);
+  if (isMissingCanvas(err)) return OLD_BROWSER_MESSAGE;
   if (isOutOfMemory(err)) return MEMORY_MESSAGE;
   // A File is a snapshot: once the original is moved or edited, reading it
   // fails every time, so retrying alone will not help.

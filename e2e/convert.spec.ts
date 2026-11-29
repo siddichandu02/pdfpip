@@ -3,6 +3,9 @@ import { readFile } from 'node:fs/promises';
 import JSZip from 'jszip';
 import { makePng } from '../src/test/make-image';
 import { HEIC } from './heic';
+import { needsWorkerCanvas } from './canvas';
+
+needsWorkerCanvas();
 
 // The HEIC decoder is a big file and slow to start when many browsers share one
 // machine, so these tests get extra time.

@@ -1,3 +1,4 @@
+import { isMissingCanvas } from '../browserSupport';
 import {
   PDFArray,
   PDFDict,
@@ -306,7 +307,13 @@ export async function compressPdf(
   if (settings) {
     for (const [i, [ref, stream]] of candidates.entries()) {
       const source = safely(() => readImage(stream));
-      const result = source ? await recode(source, settings).catch(() => null) : null;
+      // A photo that won't redraw is kept as it is, unless the browser can't redraw at all.
+      const result = source
+        ? await recode(source, settings).catch((err: unknown) => {
+            if (isMissingCanvas(err)) throw err;
+            return null;
+          })
+        : null;
       if (result && result.bytes.length < stream.contents.length) {
         const dict = stream.dict.clone(doc.context);
         dict.set(N('Filter'), N('DCTDecode'));

@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import JSZip from 'jszip';
 import { HEIC } from './heic';
+import { needsWorkerCanvas } from './canvas';
+
+needsWorkerCanvas();
 
 /** A noisy photo drawn in the page and saved as a high-quality image. */
 async function photo(page: Page, width: number, height: number, type = 'image/jpeg') {

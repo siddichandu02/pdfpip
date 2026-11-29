@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 import { makePng, withOrientation } from '../src/test/make-image';
+import { needsWorkerCanvas } from './canvas';
 import { HEIC } from './heic';
 
 const png = (name: string, w: number, h: number) => ({
@@ -53,40 +54,44 @@ test('turns images into one pdf on the device', async ({ page, baseURL }) => {
   expect(outside).toEqual([]);
 });
 
-test('fit image sizes pages to each photo and turns phone photos upright', async ({ page }) => {
-  await page.goto('./#/tools/images-to-pdf');
-  // A real 40x20 JPEG from the browser, tagged as turned 90 degrees like a phone photo.
-  const jpeg = await page.evaluate(() => {
-    const c = document.createElement('canvas');
-    c.width = 40;
-    c.height = 20;
-    const ctx = c.getContext('2d') as CanvasRenderingContext2D;
-    ctx.fillStyle = '#3ddc97';
-    ctx.fillRect(0, 0, 40, 20);
-    return c.toDataURL('image/jpeg').split(',')[1] as string;
-  });
-  const phone = withOrientation(new Uint8Array(Buffer.from(jpeg, 'base64')), 6);
-  await page
-    .getByTestId('file-input')
-    .setInputFiles([
-      png('shot.png', 200, 100),
-      { name: 'phone.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(phone) },
+test.describe('redrawn photos', () => {
+  needsWorkerCanvas();
+
+  test('fit image sizes pages to each photo and turns phone photos upright', async ({ page }) => {
+    await page.goto('./#/tools/images-to-pdf');
+    // A real 40x20 JPEG from the browser, tagged as turned 90 degrees like a phone photo.
+    const jpeg = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 40;
+      c.height = 20;
+      const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+      ctx.fillStyle = '#3ddc97';
+      ctx.fillRect(0, 0, 40, 20);
+      return c.toDataURL('image/jpeg').split(',')[1] as string;
+    });
+    const phone = withOrientation(new Uint8Array(Buffer.from(jpeg, 'base64')), 6);
+    await page
+      .getByTestId('file-input')
+      .setInputFiles([
+        png('shot.png', 200, 100),
+        { name: 'phone.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(phone) },
+      ]);
+    await page.getByText('Fit image', { exact: true }).click();
+    await expect(page.getByRole('radio', { name: 'Portrait' })).toBeDisabled();
+    await page.getByText('None', { exact: true }).click();
+    await page.getByRole('button', { name: 'Make a 2-page PDF' }).click();
+    await expect(page.getByRole('heading', { name: 'Your PDF is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: 'Download PDF' }).click(),
     ]);
-  await page.getByText('Fit image', { exact: true }).click();
-  await expect(page.getByRole('radio', { name: 'Portrait' })).toBeDisabled();
-  await page.getByText('None', { exact: true }).click();
-  await page.getByRole('button', { name: 'Make a 2-page PDF' }).click();
-  await expect(page.getByRole('heading', { name: 'Your PDF is ready' })).toBeVisible({
-    timeout: 15_000,
+    expect(await pageSizes(await download.path())).toEqual([
+      [150, 75],
+      [15, 30],
+    ]);
   });
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('link', { name: 'Download PDF' }).click(),
-  ]);
-  expect(await pageSizes(await download.path())).toEqual([
-    [150, 75],
-    [15, 30],
-  ]);
 });
 
 test('says which image could not be read', async ({ page }) => {
@@ -105,6 +110,7 @@ test('says which image could not be read', async ({ page }) => {
 });
 
 test.describe('HEIC', () => {
+  needsWorkerCanvas();
   // The HEIC decoder is a big file and slow to start when many browsers share one machine.
   test.slow();
 

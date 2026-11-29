@@ -142,6 +142,16 @@ describe('compressPdf', () => {
     expect(doc.getAuthor()).toBeUndefined();
   });
 
+  it('stops on a browser with no worker canvas instead of claiming nothing shrank', async () => {
+    const bytes = await pdfWithImages();
+    const recode = vi.fn(() =>
+      Promise.reject(new ReferenceError('OffscreenCanvas is not defined')),
+    );
+    await expect(
+      compressPdf({ name: 'trip.pdf', bytes, level: 'balanced' }, recode, () => {}),
+    ).rejects.toThrow(ReferenceError);
+  });
+
   it('passes the strong settings', async () => {
     const recode = vi.fn(shrinkAll);
     await compressPdf({ name: 'a.pdf', bytes: await pdfWithImages(), level: 'strong' }, recode);

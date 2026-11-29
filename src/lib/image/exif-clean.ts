@@ -1,3 +1,4 @@
+import { isMissingCanvas } from '../browserSupport';
 import JSZip from 'jszip';
 import type { ImageEncoder, SkippedImage } from './compress';
 import { uniqueNames } from './compress-names';
@@ -83,7 +84,9 @@ export async function cleanImages(
       try {
         const e = await encode(source, { type, quality: 0.92, maxEdge: null });
         out = { bytes: e.bytes, mime: e.mime, method: 'redrawn' };
-      } catch {
+      } catch (err) {
+        // An old browser, not a broken photo: stop and say so.
+        if (isMissingCanvas(err)) throw err;
         out = null;
       }
     }

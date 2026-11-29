@@ -1,6 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import JSZip from 'jszip';
+import { needsWorkerCanvas } from './canvas';
+
+needsWorkerCanvas();
 
 /** A photo drawn in the page: left half red, right half blue, saved as JPEG or PNG. */
 async function photo(page: Page, width: number, height: number, type = 'image/jpeg') {

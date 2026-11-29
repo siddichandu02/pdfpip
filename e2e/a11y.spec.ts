@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { hasWorkerCanvas } from './canvas';
 import { makePdf } from './make-pdf';
 
 const TOOLS = [
@@ -14,6 +15,7 @@ const TOOLS = [
   'resize',
   'exif',
 ];
+const CANVAS_TOOLS = new Set(['compress-image', 'convert', 'resize']);
 const PDF_TOOLS = new Set(['merge', 'split', 'rotate', 'sign', 'compress-pdf']);
 
 const pdf = (name: string, pages = 1) => ({
@@ -80,6 +82,7 @@ for (const theme of ['dark', 'light'] as const) {
     for (const id of TOOLS) {
       test(`${id} with a file added has no WCAG AA problems`, async ({ page }) => {
         await page.goto(`./#/tools/${id}`);
+        if (CANVAS_TOOLS.has(id)) test.skip(!(await hasWorkerCanvas(page)), 'no worker canvas');
         const input = page.getByTestId('file-input');
         await input.waitFor({ state: 'attached' });
         expect(await scan(page)).toEqual([]);
@@ -104,6 +107,7 @@ for (const theme of ['dark', 'light'] as const) {
       await page.waitForTimeout(600);
       expect(await scan(page)).toEqual([]);
 
+      if (!(await hasWorkerCanvas(page))) return;
       await page.goto('./#/tools/convert');
       await page.getByTestId('file-input').setInputFiles([await photo(page)]);
       await page.getByRole('button', { name: /^Convert to/ }).click();

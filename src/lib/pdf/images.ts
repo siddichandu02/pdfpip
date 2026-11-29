@@ -1,4 +1,5 @@
 import { PDFDocument, type PDFImage } from 'pdf-lib';
+import { isMissingCanvas } from '../browserSupport';
 import { placeImage, type ImagesOptions } from './page-layout';
 
 export { DEFAULT_OPTIONS, MARGINS, PAGE_SIZES, placeImage } from './page-layout';
@@ -132,7 +133,9 @@ export async function imagesToPdf(
       if (source.undecoded) throw new Error('not decoded');
       // A decoded HEIC arrives as a lossless PNG copy; a JPEG keeps the PDF photo-sized.
       image = await embed(doc, bytes, source.type, decode, heic);
-    } catch {
+    } catch (err) {
+      // The browser is to blame, not the photo: let the worker say so.
+      if (isMissingCanvas(err)) throw err;
       throw new ImagesError(
         heic
           ? `${source.name} could not be read. It may be damaged, or a HEIC variant this browser cannot decode.`
