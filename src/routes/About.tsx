@@ -163,20 +163,23 @@ export default function About() {
         title="Built on open source"
         intro="These projects do the heavy lifting. All of them are bundled with the site, so nothing is fetched from anywhere else."
       >
-        <dl className="grid gap-x-8 sm:grid-cols-2">
+        <ul className="grid gap-x-8 sm:grid-cols-2">
           {CREDITS.map((c) => (
-            <div
+            <li
               key={c.name}
               className="flex items-baseline justify-between gap-4 border-t border-line py-3"
             >
               <div className="min-w-0">
-                <dt className="font-semibold">{c.name}</dt>
-                <dd className="text-sm text-muted">{c.does}</dd>
+                <p className="font-semibold">{c.name}</p>
+                <p className="text-sm text-muted">{c.does}</p>
               </div>
-              <dd className="shrink-0 text-xs font-semibold text-muted">{c.license}</dd>
-            </div>
+              <p className="shrink-0 text-xs font-semibold text-muted">
+                <span className="sr-only">License: </span>
+                {c.license}
+              </p>
+            </li>
           ))}
-        </dl>
+        </ul>
         <p className="mt-6 text-sm text-muted">
           PDFPip itself is released under the{' '}
           <a
