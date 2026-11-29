@@ -1,7 +1,7 @@
 {
   "name": "pdfpip",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Free, browser-only PDF and image tools. Your files never leave your device.",
   "license": "MIT",
   "type": "module",
