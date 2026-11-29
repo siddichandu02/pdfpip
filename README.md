@@ -1,10 +1,62 @@
-# PDFPip
+<p align="center">
+  <img src="public/favicon.svg" width="72" height="72" alt="">
+</p>
 
-Free PDF and image tools that stay on your device. Everything runs in your browser, so your files are never sent anywhere.
+<h1 align="center">PDFPip</h1>
 
-**Live site:** https://siddichandu02.github.io/pdfpip/
+<p align="center">
+  Free PDF and image tools that stay on your device.<br>
+  Everything runs in your browser, so your files are never sent anywhere.
+</p>
 
-> Work in progress. More tools are on the way.
+<p align="center">
+  <a href="https://siddichandu02.github.io/pdfpip/"><strong>Open PDFPip</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://siddichandu02.github.io/pdfpip/#/privacy">How privacy works</a>
+  &nbsp;·&nbsp;
+  <a href="https://siddichandu02.github.io/pdfpip/#/faq">Questions</a>
+  &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/home-light.png">
+  <img src="docs/media/home-dark.png" alt="The PDFPip home page: a big headline, a drop area for a file and a short animated story of a file staying on the device.">
+</picture>
+
+## Ten tools, no uploads
+
+| PDF                                                                | Images                                                                        |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| **Merge PDF**: join PDFs in the order you choose                   | **Compress image**: smaller JPG or WebP with a live before and after          |
+| **Split PDF**: extract pages, split into parts or split every page | **Convert image**: HEIC, PNG, WebP, JPG or GIF to JPG, PNG or WebP            |
+| **Rotate pages**: turn pages and drop the ones you do not need     | **Resize and crop**: passport, Instagram, LinkedIn and more, or your own size |
+| **Sign PDF**: draw or type a signature and place it exactly        | **Remove EXIF**: see what a photo gives away, then strip it                   |
+| **Compress PDF**: three levels, never hands back a bigger file     | **Images to PDF**: one page per photo, upright and with margins               |
+
+Details for each tool are [further down](#tools).
+
+## A story instead of a spinner
+
+While a file is being worked on, Pip, a folded paper fox, acts out the job with a few paper
+helpers: pages go into a jar for Merge, a loaf of pages gets sliced for Split, a suitcase gets
+sat on for Compress. The progress bar follows the real steps (reading, working, saving), and
+when it is done the card turns over to show the download.
+
+<p align="center">
+  <img src="docs/media/merge-story.gif" width="632" alt="Merging two PDFs: Pip stands next to a glass jar while paper helpers stir the pages in, the progress bar walks through reading, joining and saving, then the card flips to show Your PDF is ready with a Download button.">
+</p>
+
+<table>
+  <tr>
+    <td width="60%"><img src="docs/media/split.png" alt="Split PDF in light mode: three mode cards with Split into parts picked, ranges 1-3, 4-6, 7-8, a You will get preview of three files and the page grid coloured by the file each page goes to."></td>
+    <td width="40%"><img src="docs/media/phone-home.png" alt="The home page on a phone: the headline, the drop area and the story of what happens to a file."></td>
+  </tr>
+  <tr>
+    <td>Split PDF shows the files you will get before you press the button.</td>
+    <td>Every tool works on a phone too.</td>
+  </tr>
+</table>
 
 ## Why
 
@@ -19,8 +71,6 @@ settings kept in your browser, with a button to forget them. There is also a
 [about page](https://siddichandu02.github.io/pdfpip/#/about) with the open source credits.
 
 ## Tools
-
-Ready now:
 
 - **Merge PDF**: join PDFs in the order you choose.
 - **Split PDF**: three ways to cut a PDF. Extract pages into one new PDF, split into parts (your own ranges, every N pages or N equal parts, zipped), or split every page into its own PDF. A live preview shows each file that will come out, and pages on the grid take the colour of the file they go to.
@@ -93,7 +143,11 @@ npm run lint         # ESLint + Prettier check
 npm run test         # unit tests (Vitest)
 npm run test:e2e     # end-to-end tests (Playwright, builds first)
 npm run build        # type-check and production build
+npm run media        # retake the README screenshots and GIF (after a build)
 ```
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how
+the project is laid out and what a change needs before it is merged.
 
 ## Stack
 
