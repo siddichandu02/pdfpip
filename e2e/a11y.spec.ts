@@ -153,7 +153,8 @@ for (const theme of ['dark', 'light'] as const) {
       browserName,
     }) => {
       // Playwright's Firefox build crashes the tab when axe reads aria-labelledby
-      // targets after files are picked on home. Chromium and WebKit cover it.
+      // targets after files are picked on home. Release Firefox is fine, so
+      // this is a test-build issue only. Chromium and WebKit cover it.
       test.skip(browserName === 'firefox', 'test browser crash after a home drop');
       await page.goto('./');
       await page.getByTestId('hero-file-input').setInputFiles([pdf('a.pdf'), pdf('b.pdf')]);

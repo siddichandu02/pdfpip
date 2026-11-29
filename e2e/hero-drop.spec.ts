@@ -58,13 +58,15 @@ test('the hero story and the start of the tools section fit on a laptop screen',
   expect(tools?.y ?? 9999).toBeLessThan(800 - 16);
 });
 
-/** A DataTransfer holding real PDFs, built inside the page. */
 /**
  * Playwright's Firefox build crashes the tab when anything reads an element's
- * aria-labelledby targets after files are picked on home. Chromium and WebKit
- * cover these.
+ * aria-labelledby targets after files are picked on home. Release Firefox does
+ * not (checked by hand on the live site), so this is a test-build issue only.
+ * Chromium and WebKit cover these.
  */
 const FIREFOX_LABEL_CRASH = 'test browser crash after a home drop, see note above';
+
+/** A DataTransfer holding real PDFs, built inside the page. */
 
 async function pdfTransfer(page: import('@playwright/test').Page, names: string[]) {
   return page.evaluateHandle(
