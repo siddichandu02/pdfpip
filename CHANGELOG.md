@@ -1,0 +1,70 @@
+# Changelog
+
+All notable changes to PDFPip are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-11-29
+
+The first stable release. Ten PDF and image tools that run entirely in your
+browser: nothing is sent to a server, there are no accounts and no trackers.
+
+### Tools
+
+- **Merge PDF**: join several PDFs in the order you choose (drag, arrow keys or
+  buttons to reorder), with first-page thumbnails and page counts.
+- **Split PDF**: extract pages into one new PDF, split into parts (every page,
+  every N pages, N equal parts or custom ranges) or one PDF per page. A
+  "You will get" preview shows every file before you press the button.
+- **Rotate pages**: turn single pages or all of them, remove the ones you do
+  not need, with R / Shift+R / Delete on the keyboard.
+- **Images to PDF**: A4, Letter or fit-to-image pages, orientation and margins,
+  with a live page preview. Phone photos are turned upright.
+- **Sign PDF**: draw or type a signature, then place it on one page or every
+  page in a zoomable page view (buttons, Ctrl + wheel, pinch, keyboard nudges
+  and a magnifier while dragging).
+- **Compress PDF**: three strengths; if a file cannot get smaller you keep the
+  original.
+- **Compress image**: quality slider, JPG or WebP, size presets and a
+  before/after slider on your own photo with real sizes.
+- **Convert image**: HEIC, PNG, WebP, GIF and JPG to JPG, PNG or WebP. HEIC is
+  opened on your device.
+- **Resize and crop**: passport, social and banner presets or your own numbers,
+  with a drag, pinch and keyboard cropper.
+- **Remove EXIF**: see the location and camera details a photo carries, then
+  save clean copies.
+
+Image tools take many files at once and hand them back in one ZIP.
+
+### The experience
+
+- Pip, a folded-paper fox, acts out every job instead of a spinner (pancakes
+  for Merge, a loaf of pages for Split, pizza dough for Rotate, a quill for
+  Sign and more), with progress tied to real steps. Pip's paper helpers are
+  drawn in 3D where the browser supports it.
+- A done card that flips over to reveal the download, and a friendly error card
+  that says what went wrong and how to fix it.
+- Drop a file anywhere on the home page and PDFPip suggests the right tools.
+- Command palette (Ctrl/Cmd + K), a keyboard shortcuts sheet (?), recently
+  opened tools and undo for removed files.
+- Dark and light themes, optional sound effects, and a few small surprises.
+
+### Privacy
+
+- Every file is processed on your device, in Web Workers.
+- A live check on every tool page reads the browser's own request log and
+  shows that 0 bytes went to other sites.
+- Works offline once loaded, and can be installed as an app.
+- A privacy page with a diagram of a file's trip, a FAQ and an About page.
+
+### Accessibility and devices
+
+- WCAG AA checked with automated scans of every page in both themes, full
+  keyboard support, visible focus and screen reader announcements.
+- Reduced motion is respected everywhere.
+- Phone layouts with bottom sheets, swipe to remove and 44 px touch targets,
+  tested from 360 px wide up.
+- End-to-end tests run in Chromium, with optional Firefox and WebKit runs.
+  Photo tools explain clearly when a browser is too old to redraw images.
+
+[1.0.0]: https://github.com/siddichandu02/pdfpip/releases/tag/v1.0.0

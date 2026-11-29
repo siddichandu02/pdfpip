@@ -17,6 +17,8 @@
   <a href="https://siddichandu02.github.io/pdfpip/#/faq">Questions</a>
   &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contributing</a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <picture>
