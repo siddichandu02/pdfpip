@@ -179,7 +179,8 @@ function CompressPanel({ file, accent, level, onLevelChange, onCompress }: Compr
       />
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted">
-          {file.name} is {formatBytes(file.size)}. It stays as it is.
+          {file.name} is {formatBytes(file.size)}. You get a smaller copy; the original is not
+          changed.
         </p>
         <Button
           variant="accent"

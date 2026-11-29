@@ -65,7 +65,11 @@ describe('CompressTool', () => {
     await waitFor(() => expect(screen.getByText(/re-saves large photos/)).toBeVisible());
     await user.click(screen.getByRole('radio', { name: 'Light' }));
     await waitFor(() => expect(screen.getByText(/Photos stay exactly as they are/)).toBeVisible());
-    expect(screen.getByText('brochure.pdf is 2 KB. It stays as it is.')).toBeVisible();
+    expect(
+      screen.getByText(
+        'brochure.pdf is 2 KB. You get a smaller copy; the original is not changed.',
+      ),
+    ).toBeVisible();
   });
 
   it('sends the file and the picked level to the worker', async () => {

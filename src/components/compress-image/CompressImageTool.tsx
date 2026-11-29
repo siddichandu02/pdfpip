@@ -444,7 +444,7 @@ function CompressImagePanel({ items, accent, settings, onChange, onCompress }: P
         <p className="text-muted">
           {items.length > 1
             ? `${photosWord(items.length)}, ${formatBytes(total)} in total. You get them back in one ZIP.`
-            : `${file?.name} is ${formatBytes(total)}. It stays as it is.`}
+            : `${file?.name} is ${formatBytes(total)}. You get a smaller copy; the original is not changed.`}
         </p>
         <Button
           variant="accent"
