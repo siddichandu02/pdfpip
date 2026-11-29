@@ -1,0 +1,36 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderApp } from '../test/renderApp';
+
+describe('about page', () => {
+  it('lets you pick a tool for Pip with clicks and arrow keys', async () => {
+    renderApp('/about');
+    const group = await screen.findByRole(
+      'radiogroup',
+      { name: 'Tool for Pip' },
+      { timeout: 5000 },
+    );
+    const merge = screen.getByRole('radio', { name: 'Merge PDF' });
+    expect(merge).toBeChecked();
+    expect(screen.getByRole('img', { name: 'Pip, ready for Merge PDF' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'Sign PDF' }));
+    expect(screen.getByRole('radio', { name: 'Sign PDF' })).toBeChecked();
+    expect(screen.getByRole('link', { name: 'Open Sign PDF' })).toHaveAttribute(
+      'href',
+      '/tools/sign',
+    );
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('radio', { name: 'Compress PDF' })).toHaveFocus();
+    expect(screen.getByRole('radio', { name: 'Compress PDF' })).toBeChecked();
+    expect(group).toBeInTheDocument();
+  });
+
+  it('credits the open source it is built on', async () => {
+    renderApp('/about');
+    expect(await screen.findByText('pdf-lib', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Read the source on GitHub' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('github.com'),
+    );
+  });
+});
