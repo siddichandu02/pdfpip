@@ -107,12 +107,6 @@ async function phone(browser) {
   await page.getByRole('heading', { level: 1 }).waitFor();
   await settle(page, 3000);
   await page.screenshot({ path: `${OUT}/phone-home.png` });
-
-  await page.goto(`${BASE}#/tools/split`);
-  await page.getByTestId('file-input').setInputFiles([await asFile(await book())]);
-  await page.getByTestId('page-tile').first().waitFor({ timeout: 15_000 });
-  await settle(page, 2500);
-  await page.screenshot({ path: `${OUT}/phone-split.png` });
   await page.context().close();
 }
 
@@ -120,7 +114,7 @@ const report = () => samplePdf('Quarterly report', 3, [0.486, 0.361, 1]);
 const appendix = () => samplePdf('Appendix', 2, [1, 0.42, 0.545]);
 const book = () => samplePdf('Field notes', 8, [0.24, 0.86, 0.59]);
 
-/** The wait story or the done card, cut out with a little room around it. */
+/** The wait story or the done card, with a little room around it. */
 async function panelClip(page, inside) {
   const panel = page.locator('.rounded-panel', { has: inside }).last();
   const box = await panel.boundingBox();
@@ -142,30 +136,6 @@ async function addMergeFiles(page) {
   const button = page.getByRole('button', { name: 'Merge 2 PDFs' });
   await button.waitFor();
   return button;
-}
-
-async function merge(browser) {
-  const page = await newPage(browser);
-  await addMergeFiles(page);
-  await settle(page, 2500);
-  await page.screenshot({ path: `${OUT}/merge.png` });
-  await page.context().close();
-
-  // Tall enough that the card never sits under the sticky header.
-  const tall = await newPage(browser, { height: 1100, scale: 2 });
-  const button = await addMergeFiles(tall);
-  await settle(tall, 1500);
-  await button.click();
-  const scene = tall.getByTestId('scene');
-  await scene.waitFor();
-  await tall.waitForTimeout(2600);
-  await tall.screenshot({ path: `${OUT}/story.png`, clip: await panelClip(tall, scene) });
-
-  const download = tall.getByRole('link', { name: 'Download PDF' });
-  await download.waitFor({ timeout: 20_000 });
-  await settle(tall, 1500);
-  await tall.screenshot({ path: `${OUT}/done.png`, clip: await panelClip(tall, download) });
-  await tall.context().close();
 }
 
 async function split(browser) {
@@ -275,7 +245,6 @@ async function storyGif(browser) {
 
 const jobs = [
   ['home', (b) => home(b, 'dark').then(() => home(b, 'light'))],
-  ['merge', merge],
   ['split', split],
   ['phone', phone],
   ['gif', storyGif],
