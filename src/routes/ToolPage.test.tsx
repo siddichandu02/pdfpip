@@ -20,7 +20,7 @@ describe('tool page on an old browser', () => {
   });
 
   it('shows the tool when the browser can redraw photos', async () => {
-    vi.stubGlobal('OffscreenCanvas', class {});
+    vi.stubGlobal('OffscreenCanvas', function OffscreenCanvas() {});
     vi.stubGlobal('createImageBitmap', () => Promise.resolve());
     renderApp('/tools/resize');
     expect(await screen.findByTestId('file-input', {}, { timeout: 5000 })).toBeInTheDocument();
