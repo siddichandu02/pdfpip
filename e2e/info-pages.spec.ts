@@ -4,7 +4,11 @@ test('footer links reach privacy, questions and about', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   const footer = page.getByRole('contentinfo');
+  // Scroll from the page: Playwright's WebKit build on Windows won't scroll there itself.
+  const reach = (name: string) =>
+    footer.getByRole('link', { name }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
 
+  await reach('Privacy');
   await footer.getByRole('link', { name: 'Privacy' }).click();
   await expect(page).toHaveURL(/#\/privacy$/);
   await expect(
@@ -12,9 +16,11 @@ test('footer links reach privacy, questions and about', async ({ page }) => {
   ).toBeVisible();
   await expect(page).toHaveTitle('Privacy | PDFPip');
 
+  await reach('Questions');
   await footer.getByRole('link', { name: 'Questions' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Questions, answered.' })).toBeVisible();
 
+  await reach('About');
   await footer.getByRole('link', { name: 'About' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Small tools, kept close.' }),

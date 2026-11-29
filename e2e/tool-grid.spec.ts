@@ -26,8 +26,14 @@ test('category filter shows only image tools', async ({ page }) => {
   await expect(grid(page).first()).toHaveAccessibleName('Compress image');
 });
 
-test('keyboard: slash to search, enter on a card opens it', async ({ page, isMobile }) => {
+test('keyboard: slash to search, enter on a card opens it', async ({
+  page,
+  isMobile,
+  browserName,
+}) => {
   test.skip(isMobile, 'keyboard only');
+  // Safari only moves Tab onto links when the user turns that on.
+  test.skip(browserName === 'webkit', 'Safari skips links on Tab by default');
   await page.goto('./');
   await expect(page.getByRole('searchbox')).toBeVisible();
   await page.keyboard.press('/');

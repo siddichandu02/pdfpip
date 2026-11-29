@@ -25,8 +25,10 @@ test('unknown links show a friendly not found page', async ({ page }) => {
   await expect(page).toHaveURL(/#\/$/);
 });
 
-test('skip link is the first tab stop', async ({ page, isMobile }) => {
+test('skip link is the first tab stop', async ({ page, isMobile, browserName }) => {
   test.skip(isMobile, 'keyboard only');
+  // Safari only moves Tab onto links when the user turns that on.
+  test.skip(browserName === 'webkit', 'Safari skips links on Tab by default');
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.keyboard.press('Tab');
