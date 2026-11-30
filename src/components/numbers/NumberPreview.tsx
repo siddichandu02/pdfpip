@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   useEffect,
   useRef,
@@ -118,35 +118,30 @@ export function NumberPreview({
       ) : (
         <div className="size-full animate-pulse bg-black/5" />
       )}
-      <AnimatePresence initial={false}>
-        {label ? (
-          <motion.span
-            key={stampKey}
-            data-testid={stamp ? 'preview-label' : undefined}
-            data-position={stamp ? options.position : undefined}
-            className="absolute font-[Helvetica,Arial,sans-serif] whitespace-nowrap text-[#29263a]"
-            style={labelStyle(options.position, options, size)}
-            initial={still ? { opacity: 0 } : { opacity: 0, scale: 1.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.08 } }}
-            transition={
-              still ? { duration: 0.15 } : { type: 'spring', stiffness: 640, damping: 22 }
-            }
-          >
-            {label}
-            {still || !stamp ? null : (
-              <motion.span
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-[0.6em] rounded-full border-2"
-                style={{ borderColor: `var(--${accent})` }}
-                initial={{ opacity: 0.9, scale: 0.6 }}
-                animate={{ opacity: 0, scale: 1.5 }}
-                transition={{ duration: 0.5, ease: 'easeOut', delay: 0.06 }}
-              />
-            )}
-          </motion.span>
-        ) : null}
-      </AnimatePresence>
+      {label ? (
+        <motion.span
+          key={stampKey}
+          data-testid={stamp ? 'preview-label' : undefined}
+          data-position={stamp ? options.position : undefined}
+          className="absolute font-[Helvetica,Arial,sans-serif] whitespace-nowrap text-[#29263a]"
+          style={labelStyle(options.position, options, size)}
+          initial={still ? { opacity: 0 } : { opacity: 0, scale: 1.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={still ? { duration: 0.15 } : { type: 'spring', stiffness: 640, damping: 22 }}
+        >
+          {label}
+          {still || !stamp ? null : (
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-[0.6em] rounded-full border-2"
+              style={{ borderColor: `var(--${accent})` }}
+              initial={{ opacity: 0.9, scale: 0.6 }}
+              animate={{ opacity: 0, scale: 1.5 }}
+              transition={{ duration: 0.5, ease: 'easeOut', delay: 0.06 }}
+            />
+          )}
+        </motion.span>
+      ) : null}
     </>
   );
 
