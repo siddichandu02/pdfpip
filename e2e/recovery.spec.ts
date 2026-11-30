@@ -48,6 +48,16 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: 'page numbers',
+    path: 'page-numbers',
+    worker: 'numbers',
+    prepare: async (page) => {
+      await page.getByTestId('file-input').setInputFiles([pdf('thesis.pdf', 2)]);
+      await expect(page.getByTestId('preview-label')).toBeVisible({ timeout: 15_000 });
+      return page.getByRole('button', { name: 'Add page numbers' });
+    },
+  },
+  {
     name: 'images to pdf',
     path: 'images-to-pdf',
     worker: 'images',
@@ -84,7 +94,7 @@ const TOOLS: Tool[] = [
 ];
 
 const finished = (page: Page) =>
-  page.getByRole('heading', { name: /is ready|is smaller|already lean/ });
+  page.getByRole('heading', { name: /is ready|is smaller|already lean|are numbered/ });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */
 const loseWorker = (page: Page, worker: string) =>
