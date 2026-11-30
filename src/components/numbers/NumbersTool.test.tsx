@@ -83,7 +83,7 @@ describe('NumbersTool', () => {
     expect(label()).toBeNull();
     expect(screen.getByText('No number on this page')).toBeVisible();
     expect(
-      screen.getByText('4 pages. The first page stays clean, the rest run 1 to 3.'),
+      screen.getByText('4 pages. The first page stays clean, the rest are numbered 1 to 3.'),
     ).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Page 3, shows 2' }));
     expect(label()).toHaveTextContent('2');

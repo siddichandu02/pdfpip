@@ -64,14 +64,16 @@ export function NumbersPanel({
   const [picked, setPicked] = useState({ file, page: 1 });
   const page = picked.file === file ? Math.min(picked.page, Math.max(1, count)) : 1;
   const set = (patch: Partial<NumberOptions>) => onOptionsChange({ ...options, ...patch });
-  const sample = pageLabels(Math.max(count, 1), { ...options, skipFirst: false });
+  const sample = pageLabels(Math.max(count, 1), options).find(Boolean) ?? '1';
 
   if (doc.status === 'error') {
     return <PdfOpenProblem name={file.name} locked={doc.locked} accent={accent} />;
   }
 
-  const firstLabel = labels.find(Boolean);
-  const lastLabel = [...labels].reverse().find(Boolean);
+  // The summary speaks in plain numbers, whatever the style.
+  const plain = pageLabels(count, { ...options, style: 'plain' }).filter(Boolean);
+  const firstLabel = plain[0];
+  const lastLabel = plain[plain.length - 1];
 
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
@@ -82,7 +84,7 @@ export function NumbersPanel({
             ? 'Opening the pages...'
             : numbered === count
               ? `${pagesWord(count)}, numbered ${firstLabel} to ${lastLabel}.`
-              : `${pagesWord(count)}. The first page stays clean, the rest run ${firstLabel} to ${lastLabel}.`}
+              : `${pagesWord(count)}. The first page stays clean, the rest are numbered ${firstLabel} to ${lastLabel}.`}
         </p>
       </div>
 
@@ -138,7 +140,7 @@ export function NumbersPanel({
                   accent={accent}
                   onPick={() => set({ style })}
                 >
-                  {pageLabels(Math.max(count, 2), { ...options, style, skipFirst: false })[0]}
+                  {pageLabels(Math.max(count, 2), { ...options, style }).find(Boolean)}
                 </StyleCard>
               ))}
             </div>
@@ -152,11 +154,7 @@ export function NumbersPanel({
             accent={accent}
           />
 
-          <StartAt
-            value={options.start}
-            onChange={(start) => set({ start })}
-            sample={sample[0] ?? '1'}
-          />
+          <StartAt value={options.start} onChange={(start) => set({ start })} sample={sample} />
 
           <Switch
             on={options.skipFirst && count > 1}
@@ -452,7 +450,7 @@ function PageStrip({
       <p className="sr-only" id={labelId}>
         Preview another page
       </p>
-      <ul className="flex flex-wrap justify-center gap-2" aria-labelledby={labelId}>
+      <ul className="flex flex-wrap justify-center gap-1 sm:gap-2" aria-labelledby={labelId}>
         {shown.map((n, i) => {
           const on = n === page;
           const gapBefore = i > 0 && n - (shown[i - 1] ?? n) > 1;
@@ -468,7 +466,7 @@ function PageStrip({
                 onClick={() => onPick(n)}
                 aria-pressed={on}
                 aria-label={`Page ${n}${labels[n - 1] ? `, shows ${labels[n - 1]}` : ', no number'}`}
-                className={`group flex w-14 flex-col items-center gap-1 rounded-lg p-1 transition-colors ${on ? '' : 'hover:bg-line/50'}`}
+                className={`group flex w-12 flex-col items-center gap-1 rounded-lg p-1 transition-colors sm:w-14 ${on ? '' : 'hover:bg-line/50'}`}
                 style={
                   on
                     ? { background: `color-mix(in srgb, var(--${accent}) 16%, transparent)` }
