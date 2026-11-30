@@ -8,8 +8,8 @@ interface ToolGridProps {
   tools: readonly ToolInfo[];
   className?: string;
   /**
-   * Give the first and last tools wide cards on large screens. With ten tools
-   * in three columns that closes the grid into four full rows.
+   * Give the first tool a wide card on large screens, and the last one too
+   * when that is what it takes to close the three columns into full rows.
    */
   featureEnds?: boolean;
 }
@@ -69,7 +69,8 @@ export function ToolGrid({ tools, className = '', featureEnds = false }: ToolGri
     >
       <AnimatePresence initial={false} mode="popLayout">
         {tools.map((tool, i) => {
-          const featured = featureEnds && (i === 0 || i === tools.length - 1);
+          const featured =
+            featureEnds && (i === 0 || (i === tools.length - 1 && (tools.length + 1) % 3 === 2));
           return (
             <motion.li
               key={tool.id}

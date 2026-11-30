@@ -9,6 +9,7 @@ export type PipAccessory =
   | 'magnifier'
   | 'bubbles'
   | 'scissors'
+  | 'cards'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -22,6 +23,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   convert: 'bubbles',
   resize: 'scissors',
   exif: 'sunglasses',
+  organize: 'cards',
 };
 
 /** What Pip shows off while a tool's card is hovered. */

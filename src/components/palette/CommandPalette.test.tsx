@@ -8,6 +8,7 @@ import {
   type InstallPromptEvent,
 } from '../../offline/install';
 import { resetSoundForTests } from '../../lib/sound';
+import { TOOLS } from '../../tools';
 import { renderApp } from '../../test/renderApp';
 import { rememberTool, resetRecentCache } from './recent';
 import { closeOverlay } from './store';
@@ -31,7 +32,7 @@ describe('command palette', () => {
     await screen.findByRole('dialog', {}, { timeout: 5000 });
     const input = within(palette()).getByRole('combobox');
     expect(input).toHaveFocus();
-    expect(options().filter((o) => o.dataset.group === 'Tools')).toHaveLength(10);
+    expect(options().filter((o) => o.dataset.group === 'Tools')).toHaveLength(TOOLS.length);
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
@@ -107,7 +108,7 @@ describe('command palette', () => {
       expect.stringContaining('Remove EXIF'),
     ]);
     expect(within(palette()).getByText('Opened lately')).toBeInTheDocument();
-    expect(options().filter((o) => o.dataset.group === 'Tools')).toHaveLength(8);
+    expect(options().filter((o) => o.dataset.group === 'Tools')).toHaveLength(TOOLS.length - 2);
   });
 
   it('remembers tools you open', async () => {

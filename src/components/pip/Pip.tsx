@@ -578,6 +578,32 @@ function Held({
         />
       </>
     ),
+    cards: (
+      <>
+        {[-16, 0, 16].map((tilt, i) => (
+          <g key={tilt} transform={`rotate(${tilt} 138 116)`}>
+            <rect
+              x="129"
+              y="82"
+              width="18"
+              height="24"
+              rx="2.5"
+              fill={WHITE}
+              stroke={INK}
+              strokeOpacity={0.25}
+            />
+            <rect
+              x="129.5"
+              y="82.5"
+              width="2.5"
+              height="23"
+              rx="1"
+              fill={['var(--coral)', 'var(--sky)', 'var(--mint)'][i]}
+            />
+          </g>
+        ))}
+      </>
+    ),
     scissors: (
       <>
         <path

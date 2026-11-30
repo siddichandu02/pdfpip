@@ -59,6 +59,16 @@ export const TOOLS: readonly ToolInfo[] = [
     ready: true,
   },
   {
+    id: 'organize',
+    name: 'Organize PDF',
+    category: 'pdf',
+    accent: 'sky',
+    blurb: 'Move, copy and remove pages, add blank ones, and mix pages from several PDFs.',
+    input: { kind: 'pdf', multiple: true, ordered: false },
+    keywords: ['reorder', 'rearrange', 'sort', 'pages', 'blank page', 'duplicate', 'shuffle'],
+    ready: true,
+  },
+  {
     id: 'images-to-pdf',
     name: 'Images to PDF',
     category: 'pdf',

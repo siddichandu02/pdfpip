@@ -11,6 +11,7 @@ const loaders: Record<string, () => Promise<Panel>> = {
   merge: () => import('../components/merge/MergeTool').then((m) => m.MergeTool),
   split: () => import('../components/split/SplitTool').then((m) => m.SplitTool),
   rotate: () => import('../components/rotate/RotateTool').then((m) => m.RotateTool),
+  organize: () => import('../components/organize/OrganizeTool').then((m) => m.OrganizeTool),
   'images-to-pdf': () => import('../components/images/ImagesTool').then((m) => m.ImagesTool),
   sign: () => import('../components/sign/SignTool').then((m) => m.SignTool),
   'compress-pdf': () => import('../components/compress/CompressTool').then((m) => m.CompressTool),
