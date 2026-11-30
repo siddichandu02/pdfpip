@@ -10,6 +10,7 @@ import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
+import { StampScene } from '../components/wait/scenes/StampScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
 import { ShredderScene } from '../components/wait/scenes/ShredderScene';
 import { TailorScene } from '../components/wait/scenes/TailorScene';
@@ -125,6 +126,21 @@ export default function PipLab() {
         progress={within}
         accent="sky"
         scene={<CardsScene progress={scrub} accent="sky" thumbs={pages} />}
+      />
+      <WaitStage
+        className="mt-6"
+        title="Numbering report.pdf"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="coral"
+        scene={
+          <StampScene
+            progress={scrub}
+            accent="coral"
+            thumb={pages[1]}
+            labels={[null, 'Page 1', 'Page 2', 'Page 3', 'Page 4']}
+          />
+        }
       />
       <WaitStage
         className="mt-6"

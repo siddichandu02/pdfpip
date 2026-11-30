@@ -28,7 +28,7 @@ test('pip holds still with reduced motion', async ({ page }) => {
 
 test('lab page shows the wait screen progress', async ({ page }) => {
   await page.goto('./#/lab/pip');
-  // Ten 3D wait scenes start up at once here, which is slow on CI machines.
+  // Eleven 3D wait scenes start up at once here, which is slow on CI machines.
   await expect(page.getByRole('heading', { level: 1, name: 'Pip lab' })).toBeVisible({
     timeout: 15_000,
   });
@@ -38,7 +38,7 @@ test('lab page shows the wait screen progress', async ({ page }) => {
   await expect(bar).toHaveAttribute('aria-valuenow', '100');
   // Every lab stage shares the slider; all of them reach the last step.
   const last = page.getByRole('listitem').filter({ hasText: 'Packing it up' });
-  await expect(last).toHaveCount(10);
+  await expect(last).toHaveCount(11);
   for (const item of await last.all()) await expect(item).toHaveAttribute('aria-current', 'step');
   await expect(page.getByRole('progressbar', { name: 'Splitting report.pdf' })).toHaveAttribute(
     'aria-valuenow',
