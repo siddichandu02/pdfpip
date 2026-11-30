@@ -23,8 +23,8 @@ export function sortFiles(files: readonly File[]): Sorted {
 
 /** The order tools are offered in for one PDF, for several, and for photos. */
 const ORDER: Record<'onePdf' | 'manyPdf' | 'image' | 'heic', readonly string[]> = {
-  onePdf: ['compress-pdf', 'split', 'sign', 'organize', 'rotate', 'merge'],
-  manyPdf: ['merge', 'organize', 'compress-pdf', 'split', 'sign', 'rotate'],
+  onePdf: ['compress-pdf', 'split', 'sign', 'organize', 'page-numbers', 'rotate', 'merge'],
+  manyPdf: ['merge', 'organize', 'compress-pdf', 'split', 'sign', 'rotate', 'page-numbers'],
   image: ['images-to-pdf', 'compress-image', 'convert', 'resize', 'exif'],
   // iPhone photos most often need to become JPG before anything else.
   heic: ['convert', 'images-to-pdf', 'compress-image', 'resize', 'exif'],

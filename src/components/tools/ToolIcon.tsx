@@ -53,6 +53,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M14 17.5h6M17 14.5l3 3-3 3" {...s} />
     </>
   ),
+  'page-numbers': (
+    <>
+      <path d="M6 2.5h8l4.5 4.5v14.5H6z" {...s} />
+      <path d="M14 2.5V7h4.5" {...s} />
+      <path d="M11 17.5l1.5-1.2V19M11 19h3" {...s} />
+    </>
+  ),
   'images-to-pdf': (
     <>
       <rect x="2.5" y="3" width="11" height="9" rx="2" {...s} />

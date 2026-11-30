@@ -69,6 +69,16 @@ export const TOOLS: readonly ToolInfo[] = [
     ready: true,
   },
   {
+    id: 'page-numbers',
+    name: 'Add page numbers',
+    category: 'pdf',
+    accent: 'coral',
+    blurb: 'Number every page in the corner you like, with your own style and start number.',
+    input: { kind: 'pdf', multiple: false, ordered: false },
+    keywords: ['page numbers', 'numbering', 'paginate', 'footer', 'header', 'bates'],
+    ready: true,
+  },
+  {
     id: 'images-to-pdf',
     name: 'Images to PDF',
     category: 'pdf',

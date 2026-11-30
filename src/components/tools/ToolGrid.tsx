@@ -3,13 +3,14 @@ import { useRef, type PointerEvent } from 'react';
 import type { ToolInfo } from '../../tools';
 import { spotFor } from './spotlight';
 import { ToolCard } from './ToolCard';
+import { wideCards } from './wideCards';
 
 interface ToolGridProps {
   tools: readonly ToolInfo[];
   className?: string;
   /**
-   * Give the first tool a wide card on large screens, and the last one too
-   * when that is what it takes to close the three columns into full rows.
+   * Give the end tools wide cards on large screens when that closes the three
+   * columns into full rows: the first only, both ends, or none.
    */
   featureEnds?: boolean;
 }
@@ -69,8 +70,7 @@ export function ToolGrid({ tools, className = '', featureEnds = false }: ToolGri
     >
       <AnimatePresence initial={false} mode="popLayout">
         {tools.map((tool, i) => {
-          const featured =
-            featureEnds && (i === 0 || (i === tools.length - 1 && (tools.length + 1) % 3 === 2));
+          const featured = featureEnds && wideCards(tools.length).includes(i);
           return (
             <motion.li
               key={tool.id}

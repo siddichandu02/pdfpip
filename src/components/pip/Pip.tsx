@@ -578,6 +578,31 @@ function Held({
         />
       </>
     ),
+    stamp: (
+      <g transform="rotate(-12 138 112)">
+        <ellipse
+          cx="138"
+          cy="86"
+          rx="5.5"
+          ry="4.6"
+          fill="#c98a5b"
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <rect x="136" y="89" width="4" height="11" rx="1.6" fill="#b0774c" />
+        <rect
+          x="129"
+          y="99"
+          width="18"
+          height="7"
+          rx="2"
+          fill="#d79a68"
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <rect x="130" y="106" width="16" height="4" rx="1.2" fill="var(--coral)" />
+      </g>
+    ),
     cards: (
       <>
         {[-16, 0, 16].map((tilt, i) => (
