@@ -22,3 +22,7 @@ export const signName = (name: string) =>
 /** Share of the original size that was saved, as a whole percent (0 to 100). */
 export const savedPercent = (before: number, after: number) =>
   before <= 0 ? 0 : Math.max(0, Math.round((1 - after / before) * 100));
+
+/** "notes.pdf" -> "notes-organized.pdf". */
+export const organizeName = (name?: string) =>
+  `${name?.replace(/\.pdf$/i, '').trim() || 'document'}-organized.pdf`;
