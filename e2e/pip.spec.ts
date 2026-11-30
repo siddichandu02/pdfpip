@@ -1,4 +1,18 @@
 import { expect, test } from '@playwright/test';
+import { withoutWebGL } from './webgl';
+
+// The flat Pip on home. Where WebGL works a 3D Pip takes over the drop card
+// after load (see hero-pip.spec.ts), so these run as a browser without it.
+const FLAT_HOME = [
+  'pip waves on the home page',
+  'pip holds still with reduced motion',
+  'pip dresses up for the tool card under the mouse',
+  'petting pip floats hearts and five quick pets make it flip',
+  'pip dozes off when home is left alone and wakes on a key press',
+];
+test.beforeEach(async ({ page }, info) => {
+  if (FLAT_HOME.includes(info.title)) await withoutWebGL(page);
+});
 
 test('pip waves on the home page', async ({ page }) => {
   await page.goto('./');
