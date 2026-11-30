@@ -4,6 +4,15 @@ All notable changes to PDFPip are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Organize PDF**: put pages from one or more PDFs in any order on a drag and
+  drop board, copy pages, turn them, remove them and add blank pages (sized
+  like their neighbour). Works with the keyboard and with a long press on
+  touch screens. Pip shuffles the pages like a card dealer while it saves.
+
 ## [1.0.0] - 2026-11-29
 
 The first stable release. Ten PDF and image tools that run entirely in your
