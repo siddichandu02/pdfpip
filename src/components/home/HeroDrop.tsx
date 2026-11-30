@@ -13,14 +13,14 @@ import { TOUCH_QUERY, useMedia } from '../../useMedia';
 import { useStillMotion } from '../../useStillMotion';
 import { handOff } from '../drop/handoff';
 import { IMAGE_RULES, PDF_RULES, extensionOf, formatBytes, rulesFor } from '../drop/validate';
-import { Pip } from '../pip/Pip';
-import { Pettable } from '../pip/Pettable';
 import { useIdle } from '../../useIdle';
 import { ToolIcon } from '../tools/ToolIcon';
 import { accentSoft, accentText } from '../ui/accent';
 import { accessoryFor } from '../pip/accessories';
 import { useHoveredTool, usePageDrop } from './pageDrag';
 import { sortFiles, suggestTools, type Sorted } from './suggest';
+import { HeroPipLayer, HeroPipStage } from './HeroPipStage';
+import { useCaughtPicture, useHeroPip, useLate3D } from './heroPipHooks';
 
 function describe(sorted: Sorted): string {
   const files = [...sorted.pdf, ...sorted.image];
@@ -70,6 +70,19 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
   const usable = sorted ? sorted.pdf.length + sorted.image.length : 0;
   const tools = sorted && usable ? suggestTools(sorted) : [];
   const unsupported = sorted && usable === 0 ? sorted.other : [];
+
+  // Pip lives in the card's right-hand corner and reacts to all of this.
+  const small = useMedia('(max-width: 639px)');
+  const stage = useRef<HTMLDivElement>(null);
+  const late = useLate3D();
+  const [pip, tell] = useHeroPip({
+    dragging: over || !!page?.peek,
+    caught: tools.length > 0,
+    small,
+    still,
+  });
+  const firstFile = sorted ? (sorted.pdf[0] ?? sorted.image[0]) : undefined;
+  const picture = useCaughtPicture(firstFile, late.mode === 'ready' && tools.length > 0);
 
   const take = (files: File[]) => {
     if (files.length) setSorted(sortFiles(files));
@@ -135,37 +148,6 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
 
   return (
     <div id={id} className={`relative scroll-mt-24 ${className}`} {...drag}>
-      {/* Pip perches on the top edge and leans in when a file hovers. Click to pet. */}
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-6 bottom-full -mb-2 h-16 sm:right-10 sm:h-24"
-        style={{ originX: 0.5, originY: 1 }}
-        animate={
-          still
-            ? undefined
-            : over
-              ? { y: -8, rotate: -6, scale: 1 }
-              : showing
-                ? { y: -2, rotate: 0, scale: 1.18 }
-                : { y: 0, rotate: 0, scale: 1 }
-        }
-        transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-      >
-        <Pettable className="h-full">
-          {({ flipping }) => (
-            <Pip
-              pose={
-                over || flipping ? 'celebrate' : tools.length ? 'hold' : asleep ? 'sit' : 'wave'
-              }
-              watch
-              asleep={asleep && !flipping}
-              accessory={showing}
-              className="h-full"
-            />
-          )}
-        </Pettable>
-      </motion.div>
-
       <motion.div
         data-testid="hero-drop"
         data-dragging={over}
@@ -176,119 +158,147 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
             ? 'border-violet bg-violet/12 shadow-glow-violet'
             : 'border-line-strong bg-surface shadow-soft'
         }`}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') tell({ type: 'hover', on: true });
+        }}
+        onPointerLeave={() => tell({ type: 'hover', on: false })}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          {tools.length && sorted ? (
-            <motion.div
-              key="pick"
-              {...fade}
-              transition={{ duration: 0.2 }}
-              className="p-5 sm:p-6"
-              role="group"
-              aria-labelledby={headingId}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <h2 id={headingId} className="font-display text-xl font-bold tracking-tight">
-                    What should we do with it?
-                  </h2>
-                  <p className="mt-0.5 truncate text-sm text-muted" data-testid="hero-drop-file">
-                    {describe(sorted)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="shrink-0 rounded-lg text-sm font-semibold text-muted transition-colors hover:text-coral"
+        <HeroPipLayer stage={stage} state={pip} still={still} picture={picture} late={late} />
+        <div className="relative flex">
+          <div className="min-w-0 flex-1">
+            <AnimatePresence mode="wait" initial={false}>
+              {tools.length && sorted ? (
+                <motion.div
+                  key="pick"
+                  {...fade}
+                  transition={{ duration: 0.2 }}
+                  className="p-5 sm:p-6"
+                  role="group"
+                  aria-labelledby={headingId}
                 >
-                  Pick another
-                </button>
-              </div>
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {tools.map((tool, i) => (
-                  <motion.li
-                    key={tool.id}
-                    className={i === 0 ? 'sm:col-span-2' : undefined}
-                    initial={still ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: still ? 0 : 0.04 * i, duration: 0.2 }}
-                  >
-                    <motion.button
-                      type="button"
-                      onClick={() => pick(tool)}
-                      whileHover={still ? undefined : { y: -2 }}
-                      whileTap={still ? undefined : { scale: 0.97 }}
-                      className={`flex w-full items-center gap-3 rounded-control border border-line bg-surface p-2.5 text-left font-semibold transition-colors hover:border-line-strong hover:bg-surface-strong`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`flex size-9 shrink-0 items-center justify-center rounded-xl border ${accentSoft[tool.accent]}`}
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h2 id={headingId} className="font-display text-xl font-bold tracking-tight">
+                        What should we do with it?
+                      </h2>
+                      <p
+                        className="mt-0.5 truncate text-sm text-muted"
+                        data-testid="hero-drop-file"
                       >
-                        <ToolIcon id={tool.id} className="size-5" />
-                      </span>
-                      <span className="min-w-0">
-                        {tool.name}
-                        {i === 0 ? (
-                          <span className="block text-sm font-medium text-muted">{tool.blurb}</span>
-                        ) : null}
-                      </span>
-                    </motion.button>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-          ) : (
-            <motion.div key="drop" {...fade} transition={{ duration: 0.2 }}>
-              <div
-                id={`${headingId}-zone`}
-                role="button"
-                tabIndex={0}
-                aria-label={touch ? 'Choose a file to start' : 'Drop a file to start or choose one'}
-                aria-describedby={`${headingId}-hint`}
-                onClick={open}
-                onKeyDown={onKeyDown}
-                className="group flex cursor-pointer items-center gap-4 rounded-panel px-5 py-5 focus-visible:rounded-panel sm:gap-5 sm:px-7 sm:py-8"
-              >
-                <DropArt lifted={over} still={still} />
-                <div className="min-w-0">
-                  <p className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-                    {over ? (
-                      'Let go'
-                    ) : (
-                      <>
-                        <span className="pointer-coarse:hidden">Drop a file to start</span>
-                        <span className="hidden pointer-coarse:inline">Choose a file to start</span>
-                      </>
-                    )}
-                  </p>
-                  <p id={`${headingId}-hint`} className="mt-1.5 text-[0.95rem] text-muted">
-                    A PDF or a photo.{' '}
-                    <span className="font-semibold text-fg underline decoration-violet/60 decoration-2 underline-offset-4 group-hover:decoration-violet">
-                      Browse your files
-                    </span>
-                  </p>
-                </div>
-              </div>
-              {unsupported.length ? (
-                <p
-                  role="alert"
-                  className="mx-5 -mt-2 mb-5 rounded-xl bg-coral/12 px-4 py-3 text-sm sm:mx-7"
-                >
-                  <span className={`font-semibold ${accentText.coral}`}>
-                    {unsupported.length === 1
-                      ? `${
-                          extensionOf(unsupported[0]?.name ?? '')
-                            .toUpperCase()
-                            .slice(1) || 'This'
-                        } files can't be opened yet.`
-                      : "These files can't be opened yet."}
-                  </span>{' '}
-                  Try a PDF or a JPG, PNG, HEIC or WebP photo.
-                </p>
-              ) : null}
-            </motion.div>
-          )}
-        </AnimatePresence>
+                        {describe(sorted)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={reset}
+                      className="shrink-0 rounded-lg text-sm font-semibold text-muted transition-colors hover:text-coral"
+                    >
+                      Pick another
+                    </button>
+                  </div>
+                  <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                    {tools.map((tool, i) => (
+                      <motion.li
+                        key={tool.id}
+                        className={i === 0 ? 'sm:col-span-2' : undefined}
+                        initial={still ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: still ? 0 : 0.04 * i, duration: 0.2 }}
+                      >
+                        <motion.button
+                          type="button"
+                          onClick={() => pick(tool)}
+                          whileHover={still ? undefined : { y: -2 }}
+                          whileTap={still ? undefined : { scale: 0.97 }}
+                          className={`flex w-full items-center gap-3 rounded-control border border-line bg-surface p-2.5 text-left font-semibold transition-colors hover:border-line-strong hover:bg-surface-strong`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`flex size-9 shrink-0 items-center justify-center rounded-xl border ${accentSoft[tool.accent]}`}
+                          >
+                            <ToolIcon id={tool.id} className="size-5" />
+                          </span>
+                          <span className="min-w-0">
+                            {tool.name}
+                            {i === 0 ? (
+                              <span className="block text-sm font-medium text-muted">
+                                {tool.blurb}
+                              </span>
+                            ) : null}
+                          </span>
+                        </motion.button>
+                      </motion.li>
+                    ))}
+                  </ul>
+                </motion.div>
+              ) : (
+                <motion.div key="drop" {...fade} transition={{ duration: 0.2 }}>
+                  <div
+                    id={`${headingId}-zone`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={
+                      touch ? 'Choose a file to start' : 'Drop a file to start or choose one'
+                    }
+                    aria-describedby={`${headingId}-hint`}
+                    onClick={open}
+                    onKeyDown={onKeyDown}
+                    className="group flex cursor-pointer items-center rounded-panel py-6 pr-1 pl-5 focus-visible:rounded-panel sm:py-11 sm:pl-7"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                        {over ? (
+                          'Let go'
+                        ) : (
+                          <>
+                            <span className="pointer-coarse:hidden">Drop a file to start</span>
+                            <span className="hidden pointer-coarse:inline">
+                              Choose a file to start
+                            </span>
+                          </>
+                        )}
+                      </p>
+                      <p id={`${headingId}-hint`} className="mt-1.5 text-[0.95rem] text-muted">
+                        A PDF or a photo.{' '}
+                        <span className="font-semibold text-fg underline decoration-violet/60 decoration-2 underline-offset-4 group-hover:decoration-violet">
+                          Browse your files
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  {unsupported.length ? (
+                    <p
+                      role="alert"
+                      className="mx-5 -mt-2 mb-5 rounded-xl bg-coral/12 px-4 py-3 text-sm sm:mx-7"
+                    >
+                      <span className={`font-semibold ${accentText.coral}`}>
+                        {unsupported.length === 1
+                          ? `${
+                              extensionOf(unsupported[0]?.name ?? '')
+                                .toUpperCase()
+                                .slice(1) || 'This'
+                            } files can't be opened yet.`
+                          : "These files can't be opened yet."}
+                      </span>{' '}
+                      Try a PDF or a JPG, PNG, HEIC or WebP photo.
+                    </p>
+                  ) : null}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <HeroPipStage
+            stage={stage}
+            mode={late.mode}
+            state={pip}
+            dispatch={tell}
+            accessory={showing}
+            asleep={asleep}
+            className={`shrink-0 transition-[width] duration-300 ${
+              tools.length ? 'hidden w-36 sm:flex' : 'w-24 sm:w-44 lg:w-52'
+            }`}
+          />
+        </div>
       </motion.div>
 
       <input
@@ -303,53 +313,5 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
         data-testid="hero-file-input"
       />
     </div>
-  );
-}
-
-/** A PDF sheet and a photo, fanned. They spread apart when a file hovers. */
-function DropArt({ lifted, still }: { lifted: boolean; still: boolean }) {
-  const spring = { type: 'spring' as const, stiffness: 320, damping: 20 };
-  return (
-    <svg
-      viewBox="0 0 64 56"
-      className="h-14 w-16 shrink-0 sm:h-16 sm:w-[4.5rem]"
-      aria-hidden="true"
-    >
-      <motion.g
-        animate={still ? undefined : { rotate: lifted ? -16 : -8, x: lifted ? -4 : 0 }}
-        transition={spring}
-        style={{ originX: '28px', originY: '50px' }}
-      >
-        <rect x={10} y={8} width={30} height={40} rx={4} className="fill-coral" />
-        <path
-          d="M16 18h18M16 24h18M16 30h12"
-          stroke="white"
-          strokeWidth={2.4}
-          strokeLinecap="round"
-          opacity={0.9}
-        />
-      </motion.g>
-      <motion.g
-        animate={
-          still ? undefined : { rotate: lifted ? 16 : 8, x: lifted ? 4 : 0, y: lifted ? -3 : 0 }
-        }
-        transition={spring}
-        style={{ originX: '36px', originY: '50px' }}
-      >
-        <rect
-          x={26}
-          y={12}
-          width={30}
-          height={36}
-          rx={4}
-          fill="#fbf9ff"
-          stroke="#1b1633"
-          strokeOpacity={0.15}
-        />
-        <rect x={29} y={15} width={24} height={22} rx={2} className="fill-sky" />
-        <circle cx={47} cy={20} r={3} className="fill-sunshine" />
-        <path d="M29 37 L37 27 L43 33 L47 29 L53 37 Z" className="fill-mint" />
-      </motion.g>
-    </svg>
   );
 }
