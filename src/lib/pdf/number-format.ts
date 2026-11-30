@@ -2,12 +2,7 @@
 // share it for the live preview without loading the PDF library.
 
 export type NumberPosition =
-  | 'top-left'
-  | 'top-center'
-  | 'top-right'
-  | 'bottom-left'
-  | 'bottom-center'
-  | 'bottom-right';
+  'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
 export type NumberStyle = 'plain' | 'page' | 'of' | 'page-of' | 'roman';
 
