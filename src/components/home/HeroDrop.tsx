@@ -243,7 +243,7 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
                     aria-describedby={`${headingId}-hint`}
                     onClick={open}
                     onKeyDown={onKeyDown}
-                    className="group flex cursor-pointer items-center rounded-panel py-6 pr-1 pl-5 focus-visible:rounded-panel sm:py-11 sm:pl-7"
+                    className="group flex cursor-pointer items-center rounded-panel py-6 pr-1 pl-5 focus-visible:rounded-panel sm:py-10 sm:pl-7"
                   >
                     <div className="min-w-0">
                       <p className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">

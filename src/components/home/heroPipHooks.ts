@@ -36,7 +36,7 @@ export function useHeroPip({
   still: boolean;
 }): [HeroPipState, Dispatch<HeroPipEvent>] {
   const [state, dispatch] = useReducer(heroPipReducer, undefined, () =>
-    initialHeroPip(IDLE_SCENES[Math.floor(Math.random() * 3)]),
+    initialHeroPip((small ? SMALL_SCENES : IDLE_SCENES)[Math.floor(Math.random() * 3)]),
   );
 
   useEffect(() => dispatch({ type: 'drag', on: dragging }), [dragging]);

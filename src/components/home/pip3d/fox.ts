@@ -8,6 +8,7 @@ import {
   ConeGeometry,
   CylinderGeometry,
   DoubleSide,
+  FrontSide,
   Group,
   IcosahedronGeometry,
   Mesh,
@@ -88,7 +89,7 @@ export function buildFox(accent: Color, track: Track): Fox {
         color,
         flatShading: true,
         roughness: 0.85,
-        side: side ? DoubleSide : undefined,
+        side: side ? DoubleSide : FrontSide,
       }),
     );
 

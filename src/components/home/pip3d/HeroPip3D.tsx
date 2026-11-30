@@ -70,7 +70,12 @@ export default function HeroPip3D(props: HeroPip3DProps) {
       latest.current.onFail?.();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_DPR));
+    // Without a graphics chip the browser draws WebGL on the processor. Pip
+    // still plays there, at full size but fewer pixels and frames, so the
+    // rest of the page stays quick.
+    const software = isSoftware(renderer);
+    renderer.setPixelRatio(software ? 1 : Math.min(window.devicePixelRatio || 1, MAX_DPR));
+    const minGap = software ? 1000 / 24 : 0;
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = NeutralToneMapping;
     const canvas = renderer.domElement;
@@ -193,6 +198,10 @@ export default function HeroPip3D(props: HeroPip3DProps) {
 
     const tick = (now: number) => {
       frame = 0;
+      if (minGap && last && now - last < minGap) {
+        if (running) frame = requestAnimationFrame(tick);
+        return;
+      }
       const { mood, scene: game, take, reaction, still, stage } = latest.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
@@ -211,7 +220,7 @@ export default function HeroPip3D(props: HeroPip3DProps) {
 
       if (visible && spot) {
         // Fit Pip to its stage: about two thirds of its height, feet near the bottom.
-        const s = Math.min((spot.height * 0.8) / FOX_HEIGHT, (spot.width * 0.8) / 48);
+        const s = Math.min((spot.height * 0.8) / FOX_HEIGHT, (spot.width * 0.7) / 48);
         const sx = spot.left - box.left + spot.width / 2;
         const sy = spot.bottom - box.top - spot.height * 0.1;
         world.position.set(sx, -sy, 0);
@@ -306,6 +315,20 @@ export default function HeroPip3D(props: HeroPip3DProps) {
       className="pointer-events-none absolute inset-0"
     />
   );
+}
+
+/** Whether WebGL is drawn on the processor (SwiftShader, llvmpipe and the like). */
+function isSoftware(renderer: WebGLRenderer) {
+  try {
+    const gl = renderer.getContext();
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(
+      info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    );
+    return /swiftshader|llvmpipe|software|softpipe|basic render/i.test(name);
+  } catch {
+    return false;
+  }
 }
 
 function apply(fox: ReturnType<typeof buildFox>, p: Pose) {
