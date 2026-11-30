@@ -5,6 +5,7 @@ import { ErrorCard } from '../components/result/ErrorCard';
 import type { Accent } from '../components/ui';
 import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
+import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
@@ -116,6 +117,14 @@ export default function PipLab() {
         progress={within}
         accent="sunshine"
         scene={<PizzaScene progress={scrub} accent="sunshine" thumb={pages[2]} />}
+      />
+      <WaitStage
+        className="mt-6"
+        title="Organizing report.pdf"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="sky"
+        scene={<CardsScene progress={scrub} accent="sky" thumbs={pages} />}
       />
       <WaitStage
         className="mt-6"
