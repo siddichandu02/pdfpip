@@ -119,7 +119,16 @@ test('drags a page to a new place with the mouse', async ({ page }, info) => {
   await page.mouse.down();
   await page.mouse.move(from.x + from.width / 2 + 20, from.y + from.height / 2, { steps: 4 });
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
-  await page.waitForTimeout(250);
+  // The board reorders live after a short settle; on a busy machine give it a
+  // few small nudges and let go only once the page shows in its new place.
+  let nudge = 0;
+  await expect
+    .poll(async () => {
+      nudge = (nudge + 1) % 2;
+      await page.mouse.move(to.x + to.width / 2 + nudge * 3, to.y + to.height / 2);
+      return sources(page);
+    })
+    .toEqual(['A2', 'A3', 'A1', 'A4']);
   await page.mouse.up();
 
   await expect.poll(() => sources(page)).toEqual(['A2', 'A3', 'A1', 'A4']);
