@@ -88,25 +88,22 @@ export async function organizePdf(
     onProgress({ stage: 'reading', progress: (i + 1) / sources.length });
   }
 
-  for (const slot of slots) {
-    if (slot.kind !== 'page') continue;
+  const docOf = (slot: { file: number; page: number }) => {
     const doc = docs[slot.file];
     if (!doc || slot.page < 0 || slot.page >= doc.getPageCount()) {
       throw new OrganizeError('The page list is out of date. Add the files again.');
     }
-  }
+    return doc;
+  };
+  const sizes = slots.map((slot) =>
+    slot.kind === 'page' ? shownSize(docOf(slot).getPage(slot.page)) : null,
+  );
 
   onProgress({ stage: 'working', progress: 0 });
   const out = await PDFDocument.create();
   // Each use copies the page again: pdf-lib can't add one page object twice.
-  const sizes: ([number, number] | null)[] = slots.map((slot) =>
-    slot.kind === 'page' ? shownSize(docs[slot.file]!.getPage(slot.page)) : null,
-  );
-  const blankSize = (i: number): [number, number] => {
-    for (let j = i - 1; j >= 0; j--) if (sizes[j]) return sizes[j]!;
-    for (let j = i + 1; j < sizes.length; j++) if (sizes[j]) return sizes[j]!;
-    return A4;
-  };
+  const blankSize = (i: number): [number, number] =>
+    [...sizes.slice(0, i).reverse(), ...sizes.slice(i + 1)].find((s) => s !== null) ?? A4;
   let blanks = 0;
   for (const [i, slot] of slots.entries()) {
     let page: PDFPage;
@@ -117,7 +114,7 @@ export async function organizePdf(
     } else {
       const name = sources[slot.file]?.name ?? 'One of the files';
       try {
-        const [copy] = await out.copyPages(docs[slot.file]!, [slot.page]);
+        const [copy] = await out.copyPages(docOf(slot), [slot.page]);
         page = out.addPage(copy);
       } catch {
         throw new OrganizeError(
