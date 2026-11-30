@@ -12,6 +12,10 @@ All notable changes to PDFPip are listed here. The format follows
   drop board, copy pages, turn them, remove them and add blank pages (sized
   like their neighbour). Works with the keyboard and with a long press on
   touch screens. Pip shuffles the pages like a card dealer while it saves.
+- **Add page numbers**: number every page in one of six spots, as 1, Page 1,
+  1 of 9, Page 1 of 9 or roman numbers, small, medium or large, from any start
+  number, with the option to leave a cover page clean. A live preview with a
+  magnifier shows the result first. Pip stamps each page with a rubber stamp.
 
 ## [1.0.0] - 2026-11-29
 
