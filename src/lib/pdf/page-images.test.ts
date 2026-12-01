@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chosenPages,
   cleanImageOptions,
   DEFAULT_IMAGE_OPTIONS,
   estimateBytes,
@@ -60,5 +61,21 @@ describe('estimateBytes', () => {
     const px = 1275 * 1650;
     expect(estimateBytes(px, 'jpg', 0.9)).toBeLessThan(estimateBytes(px, 'png', 0.9));
     expect(estimateBytes(px, 'jpg', 0.6)).toBeLessThan(estimateBytes(px, 'jpg', 0.95));
+  });
+});
+
+describe('chosenPages', () => {
+  const opts = (which: 'all' | 'some', ranges = '') => ({
+    ...DEFAULT_IMAGE_OPTIONS,
+    which,
+    ranges,
+  });
+  it('takes every page, or the typed ones in page order', () => {
+    expect(chosenPages(opts('all'), 3)).toEqual({ pages: [1, 2, 3], error: null });
+    expect(chosenPages(opts('some', '5, 1-2'), 6)).toEqual({ pages: [1, 2, 5], error: null });
+    expect(chosenPages(opts('some', ''), 6)).toEqual({ pages: [], error: null });
+  });
+  it('passes on range mistakes', () => {
+    expect(chosenPages(opts('some', '9'), 3).error).toMatch(/past the end/);
   });
 });

@@ -1,5 +1,6 @@
 // Settings and names for turning PDF pages into pictures. No pdf.js or
 // JSZip in here, so the page and the worker can both use it cheaply.
+import { pagesIn, parseRanges } from './ranges';
 
 export type ImageFormat = 'png' | 'jpg';
 
@@ -114,4 +115,17 @@ export function cleanImageOptions(o: Partial<PageImageOptions>): PageImageOption
 export function estimateBytes(pixels: number, format: ImageFormat, quality: number): number {
   if (format === 'png') return pixels * 0.35;
   return pixels * (0.06 + 0.32 * Math.pow(Math.max(0.5, Math.min(1, quality)), 3));
+}
+
+/** The pages that will be saved for these options, or an error to show. */
+export function chosenPages(options: PageImageOptions, count: number) {
+  if (count === 0) return { pages: [] as number[], error: null };
+  if (options.which === 'all') {
+    return { pages: Array.from({ length: count }, (_, i) => i + 1), error: null };
+  }
+  if (!options.ranges.trim()) return { pages: [], error: null };
+  const parsed = parseRanges(options.ranges, count);
+  return parsed.ok
+    ? { pages: pagesIn(parsed.ranges).sort((a, b) => a - b), error: null }
+    : { pages: [], error: parsed.error };
 }
