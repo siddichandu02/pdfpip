@@ -5,6 +5,7 @@ import { ErrorCard } from '../components/result/ErrorCard';
 import type { Accent } from '../components/ui';
 import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
+import { CameraScene } from '../components/wait/scenes/CameraScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
@@ -156,6 +157,16 @@ export default function PipLab() {
             thumb={pages[0]}
             mark={{ text: 'CONFIDENTIAL', color: 'rgb(214 41 56)', angle: 45 }}
           />
+        }
+      />
+      <WaitStage
+        className="mt-6"
+        title="Turning report.pdf into pictures"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="sky"
+        scene={
+          <CameraScene progress={scrub} accent="sky" thumb={pages[0]} pages={[1, 2, 3, 4, 5, 6]} />
         }
       />
       <WaitStage
