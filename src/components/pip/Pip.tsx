@@ -627,6 +627,35 @@ function Held({
         <path d="M131 80.5 v6 M138 80.5 v6 M145 80.5 v6" stroke={WHITE} strokeOpacity={0.4} />
       </g>
     ),
+    instant: (
+      <g transform="rotate(-6 139 106)">
+        <rect
+          x="129"
+          y="78"
+          width="20"
+          height="16"
+          rx="1"
+          fill={WHITE}
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <rect x="131.5" y="80" width="15" height="10" fill="var(--sky)" opacity={0.55} />
+        <rect
+          x="121"
+          y="92"
+          width="36"
+          height="26"
+          rx="6"
+          fill="#efeaff"
+          stroke={INK}
+          strokeOpacity={0.35}
+        />
+        <rect x="121" y="104" width="36" height="4" fill="var(--sky)" />
+        <circle cx="139" cy="106" r="7.5" fill={INK} stroke={WHITE} strokeWidth={1.6} />
+        <circle cx="141" cy="104" r="1.8" fill={WHITE} opacity={0.7} />
+        <rect x="147" y="95" width="7" height="4" rx="1" fill="var(--sunshine)" />
+      </g>
+    ),
     cards: (
       <>
         {[-16, 0, 16].map((tilt, i) => (

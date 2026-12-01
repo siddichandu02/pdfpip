@@ -30,6 +30,7 @@ const ORDER: Record<'onePdf' | 'manyPdf' | 'image' | 'heic', readonly string[]> 
     'organize',
     'page-numbers',
     'watermark',
+    'pdf-to-images',
     'rotate',
     'merge',
   ],
@@ -42,6 +43,7 @@ const ORDER: Record<'onePdf' | 'manyPdf' | 'image' | 'heic', readonly string[]> 
     'rotate',
     'page-numbers',
     'watermark',
+    'pdf-to-images',
   ],
   image: ['images-to-pdf', 'compress-image', 'convert', 'resize', 'exif'],
   // iPhone photos most often need to become JPG before anything else.

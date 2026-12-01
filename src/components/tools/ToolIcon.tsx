@@ -67,6 +67,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M8.5 17 15.5 10" {...s} strokeDasharray="2.2 1.8" />
     </>
   ),
+  'pdf-to-images': (
+    <>
+      <path d="M4 2.5h7l3.5 3.5v8H4z" {...s} />
+      <rect x="10" y="12" width="11" height="9" rx="2" {...s} />
+      <path d="m10.5 19 3-2.5 2 1.5 2-1.5 3 2.5" {...s} />
+    </>
+  ),
   'images-to-pdf': (
     <>
       <rect x="2.5" y="3" width="11" height="9" rx="2" {...s} />

@@ -89,6 +89,16 @@ export const TOOLS: readonly ToolInfo[] = [
     ready: true,
   },
   {
+    id: 'pdf-to-images',
+    name: 'PDF to images',
+    category: 'pdf',
+    accent: 'sky',
+    blurb: 'Save every page, or just the ones you pick, as a sharp PNG or JPG.',
+    input: { kind: 'pdf', multiple: false, ordered: false },
+    keywords: ['png', 'jpg', 'jpeg', 'picture', 'image', 'export', 'convert', 'screenshot', 'dpi'],
+    ready: true,
+  },
+  {
     id: 'images-to-pdf',
     name: 'Images to PDF',
     category: 'pdf',

@@ -14,6 +14,8 @@ const loaders: Record<string, () => Promise<Panel>> = {
   organize: () => import('../components/organize/OrganizeTool').then((m) => m.OrganizeTool),
   'page-numbers': () => import('../components/numbers/NumbersTool').then((m) => m.NumbersTool),
   watermark: () => import('../components/watermark/WatermarkTool').then((m) => m.WatermarkTool),
+  'pdf-to-images': () =>
+    import('../components/pdf-images/PdfImagesTool').then((m) => m.PdfImagesTool),
   'images-to-pdf': () => import('../components/images/ImagesTool').then((m) => m.ImagesTool),
   sign: () => import('../components/sign/SignTool').then((m) => m.SignTool),
   'compress-pdf': () => import('../components/compress/CompressTool').then((m) => m.CompressTool),
