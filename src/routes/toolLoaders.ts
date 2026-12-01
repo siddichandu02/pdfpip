@@ -13,6 +13,7 @@ const loaders: Record<string, () => Promise<Panel>> = {
   rotate: () => import('../components/rotate/RotateTool').then((m) => m.RotateTool),
   organize: () => import('../components/organize/OrganizeTool').then((m) => m.OrganizeTool),
   'page-numbers': () => import('../components/numbers/NumbersTool').then((m) => m.NumbersTool),
+  watermark: () => import('../components/watermark/WatermarkTool').then((m) => m.WatermarkTool),
   'images-to-pdf': () => import('../components/images/ImagesTool').then((m) => m.ImagesTool),
   sign: () => import('../components/sign/SignTool').then((m) => m.SignTool),
   'compress-pdf': () => import('../components/compress/CompressTool').then((m) => m.CompressTool),

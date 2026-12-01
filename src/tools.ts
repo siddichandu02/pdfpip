@@ -79,6 +79,16 @@ export const TOOLS: readonly ToolInfo[] = [
     ready: true,
   },
   {
+    id: 'watermark',
+    name: 'Watermark PDF',
+    category: 'pdf',
+    accent: 'violet',
+    blurb: 'Lay words or your logo over every page, faint or bold, straight or tilted.',
+    input: { kind: 'pdf', multiple: false, ordered: false },
+    keywords: ['watermark', 'confidential', 'draft', 'stamp', 'logo', 'overlay'],
+    ready: true,
+  },
+  {
     id: 'images-to-pdf',
     name: 'Images to PDF',
     category: 'pdf',
