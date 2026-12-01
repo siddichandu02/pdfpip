@@ -38,7 +38,7 @@ test('lab page shows the wait screen progress', async ({ page }) => {
   await expect(bar).toHaveAttribute('aria-valuenow', '100');
   // Every lab stage shares the slider; all of them reach the last step.
   const last = page.getByRole('listitem').filter({ hasText: 'Packing it up' });
-  await expect(last).toHaveCount(11);
+  await expect(last).toHaveCount(12);
   for (const item of await last.all()) await expect(item).toHaveAttribute('aria-current', 'step');
   await expect(page.getByRole('progressbar', { name: 'Splitting report.pdf' })).toHaveAttribute(
     'aria-valuenow',

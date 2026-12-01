@@ -48,6 +48,16 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: 'watermark',
+    path: 'watermark',
+    worker: 'watermark',
+    prepare: async (page) => {
+      await page.getByTestId('file-input').setInputFiles([pdf('deal.pdf', 2)]);
+      await expect(page.getByTestId('mark-layer')).toBeVisible({ timeout: 15_000 });
+      return page.getByRole('button', { name: 'Add watermark' });
+    },
+  },
+  {
     name: 'page numbers',
     path: 'page-numbers',
     worker: 'numbers',
