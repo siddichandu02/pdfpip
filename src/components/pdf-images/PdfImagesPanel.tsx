@@ -250,7 +250,10 @@ function ContactSheet({
         backgroundImage: `radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--${accent}) 14%, transparent), transparent 70%)`,
       }}
     >
-      <ul className="grid grid-cols-3 gap-3 min-[520px]:grid-cols-4" aria-label="Pages">
+      <ul
+        className="grid grid-cols-3 gap-3 min-[520px]:grid-cols-4 lg:grid-cols-3"
+        aria-label="Pages"
+      >
         {Array.from({ length: shown }, (_, i) => i + 1).map((n) => {
           const on = picked.has(n);
           const name = pageImageName(file.name, n, count, format);
@@ -269,7 +272,7 @@ function ContactSheet({
                   initial={false}
                   animate={{ opacity: on ? 1 : 0.35, rotate: on || still ? 0 : -2 }}
                   transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-                  className="relative overflow-hidden rounded-md border-[3px] bg-white shadow-soft"
+                  className="relative aspect-[3/4] overflow-hidden rounded-md border-[3px] bg-white shadow-soft"
                   style={{ borderColor: on ? `var(--${accent})` : 'transparent' }}
                 >
                   <PageThumb pages={pages} page={n} />

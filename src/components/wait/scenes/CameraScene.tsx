@@ -213,7 +213,11 @@ export function CameraScene({
           <rect x={164} y={FLOOR_Y} width={134} height={6} rx={3} fill="#4b4466" />
 
           {/* Clothesline between two posts */}
-          <path d={`M${LINE.x1} ${LINE.y1 - 4} V${FLOOR_Y}`} stroke="#6c6590" strokeWidth={1.6} />
+          <path
+            d={`M${LINE.x1} ${LINE.y1 - 4} V${FLOOR_Y} M${LINE.x2} ${LINE.y2 - 4} V${FLOOR_Y}`}
+            stroke="#6c6590"
+            strokeWidth={1.6}
+          />
           <path
             d={`M${LINE.x1} ${LINE.y1} Q${(LINE.x1 + LINE.x2) / 2} ${(LINE.y1 + LINE.y2) / 2 + 14} ${LINE.x2} ${LINE.y2}`}
             stroke={edge}
