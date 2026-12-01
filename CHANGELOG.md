@@ -20,6 +20,10 @@ All notable changes to PDFPip are listed here. The format follows
   page, in five colours, from faint to solid, at any angle from -90 to 90
   degrees, once in the middle or tiled across the page. The preview matches
   the saved file. Pip paints each page with a paint roller.
+- **PDF to images**: save every page, or the pages you pick, as PNG or JPG at
+  72, 150 or 300 dpi, with the real pixel size shown before saving and a JPG
+  quality slider. Several pages come in a ZIP named in page order. Pip
+  photographs each page with an instant camera and pegs the prints on a line.
 
 ## [1.0.0] - 2026-11-29
 
