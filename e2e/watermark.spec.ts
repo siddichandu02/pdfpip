@@ -100,7 +100,7 @@ test('stamps a picture with the keyboard', async ({ page }) => {
   await page.getByTestId('file-input').setInputFiles([pdf('notes.pdf', 2)]);
   await expect(page.getByTestId('mark-preview')).toBeVisible({ timeout: 15_000 });
 
-  await page.getByRole('radio', { name: 'Picture' }).check();
+  await pick(page, 'Picture');
   await expect(page.getByRole('button', { name: 'Add watermark' })).toBeDisabled();
   await page.getByTestId('mark-picture-input').setInputFiles({
     name: 'logo.png',

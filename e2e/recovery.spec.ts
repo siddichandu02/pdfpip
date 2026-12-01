@@ -104,7 +104,9 @@ const TOOLS: Tool[] = [
 ];
 
 const finished = (page: Page) =>
-  page.getByRole('heading', { name: /is ready|is smaller|already lean|are numbered/ });
+  page.getByRole('heading', {
+    name: /is ready|is smaller|already lean|are numbered|watermark is on/,
+  });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */
 const loseWorker = (page: Page, worker: string) =>
