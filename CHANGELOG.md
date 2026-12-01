@@ -16,6 +16,10 @@ All notable changes to PDFPip are listed here. The format follows
   1 of 9, Page 1 of 9 or roman numbers, small, medium or large, from any start
   number, with the option to leave a cover page clean. A live preview with a
   magnifier shows the result first. Pip stamps each page with a rubber stamp.
+- **Watermark PDF**: put words or a picture (PNG, JPG, WebP or GIF) over every
+  page, in five colours, from faint to solid, at any angle from -90 to 90
+  degrees, once in the middle or tiled across the page. The preview matches
+  the saved file. Pip paints each page with a paint roller.
 
 ## [1.0.0] - 2026-11-29
 

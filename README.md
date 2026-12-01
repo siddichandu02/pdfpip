@@ -26,7 +26,7 @@
   <img src="docs/media/home-dark.png" alt="The PDFPip home page: a big headline, a drop area for a file and a short animated story of a file staying on the device.">
 </picture>
 
-## Twelve tools, no uploads
+## Thirteen tools, no uploads
 
 | PDF                                                                | Images                                                                        |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
@@ -37,6 +37,7 @@
 | **Compress PDF**: three levels, never hands back a bigger file     | **Images to PDF**: one page per photo, upright and with margins               |
 | **Organize PDF**: move, copy and mix pages, add blank ones         |                                                                               |
 | **Add page numbers**: six spots, five styles, skip the cover       |                                                                               |
+| **Watermark PDF**: words or a logo, any angle, centred or tiled    |                                                                               |
 
 Details for each tool are [further down](#tools).
 
@@ -81,6 +82,7 @@ settings kept in your browser, with a button to forget them. There is also a
 - **Rotate pages**: turn pages and drop the ones you do not need.
 - **Organize PDF**: every page of one or more PDFs on one board. Drag pages into any order (hold a page on a phone), copy them, turn them, remove them, or add blank pages anywhere. Pages from different files carry a coloured letter, so mixing two PDFs page by page stays easy to follow. Keyboard: Shift + arrows move a page, D copies, B adds a blank page, R turns, Delete removes, Ctrl + Z undoes.
 - **Add page numbers**: put numbers in any corner or the middle of the top or bottom edge, as 1, Page 1, 1 of 9, Page 1 of 9 or roman numbers, in three sizes. Pick the first number and leave a cover page clean. A live preview with a magnifier shows the real page with its number before you save. Pages saved sideways get level numbers too.
+- **Watermark PDF**: lay words (CONFIDENTIAL, DRAFT or your own) or a picture such as a logo over every page. Pick the colour, how strong it is, its size and its angle on a small dial, and place it once in the middle or tile it across the page. The live preview draws exactly what gets saved.
 - **Images to PDF**: one page per image, A4, Letter or sized to the photo, with margins.
   Phone photos are turned upright using their EXIF orientation.
 - **Sign PDF**: draw or type a signature, drag it into place on one page or all of them. Zoom
