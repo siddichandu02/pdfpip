@@ -28,7 +28,7 @@ let pdfReady: Promise<PdfKit> | null = null;
  * (no CDN), so the rest of the app stays light. One worker is shared by every
  * document; starting a new one per file is slow.
  */
-function loadPdfJs(): Promise<PdfKit> {
+export function loadPdfJs(): Promise<PdfKit> {
   pdfReady ??= Promise.all([
     import('pdfjs-dist'),
     import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
