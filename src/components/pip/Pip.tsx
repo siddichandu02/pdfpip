@@ -656,6 +656,33 @@ function Held({
         <rect x="147" y="95" width="7" height="4" rx="1" fill="var(--sunshine)" />
       </g>
     ),
+    rod: (
+      <g data-part="rod">
+        <path d="M139 120 L156 52" stroke="#b0774c" strokeWidth={3} strokeLinecap="round" />
+        <path d="M156 52 Q164 74 160 96" stroke={INK} strokeOpacity={0.55} fill="none" />
+        <circle cx="143" cy="108" r="3.6" fill="#efeaff" stroke={INK} strokeOpacity={0.4} />
+        <rect
+          x="154"
+          y="96"
+          width="12"
+          height="10"
+          rx="1.2"
+          fill={WHITE}
+          stroke={INK}
+          strokeOpacity={0.35}
+          transform="rotate(10 160 101)"
+        />
+        <rect
+          x="156"
+          y="98"
+          width="8"
+          height="6"
+          fill="var(--mint)"
+          opacity={0.7}
+          transform="rotate(10 160 101)"
+        />
+      </g>
+    ),
     cards: (
       <>
         {[-16, 0, 16].map((tilt, i) => (

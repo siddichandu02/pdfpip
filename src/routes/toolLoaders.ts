@@ -16,6 +16,7 @@ const loaders: Record<string, () => Promise<Panel>> = {
   watermark: () => import('../components/watermark/WatermarkTool').then((m) => m.WatermarkTool),
   'pdf-to-images': () =>
     import('../components/pdf-images/PdfImagesTool').then((m) => m.PdfImagesTool),
+  'extract-images': () => import('../components/extract/ExtractTool').then((m) => m.ExtractTool),
   'images-to-pdf': () => import('../components/images/ImagesTool').then((m) => m.ImagesTool),
   sign: () => import('../components/sign/SignTool').then((m) => m.SignTool),
   'compress-pdf': () => import('../components/compress/CompressTool').then((m) => m.CompressTool),

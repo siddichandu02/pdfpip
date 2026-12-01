@@ -74,6 +74,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="m10.5 19 3-2.5 2 1.5 2-1.5 3 2.5" {...s} />
     </>
   ),
+  'extract-images': (
+    <>
+      <path d="M3 2.5h8l3.5 3.5v11H3z" {...s} />
+      <rect x="5.5" y="9" width="6" height="5" rx="1" {...s} />
+      <path d="M18 3v9.5a2.5 2.5 0 0 1-5 0V12" {...s} />
+    </>
+  ),
   'images-to-pdf': (
     <>
       <rect x="2.5" y="3" width="11" height="9" rx="2" {...s} />

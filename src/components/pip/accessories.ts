@@ -13,6 +13,7 @@ export type PipAccessory =
   | 'stamp'
   | 'roller'
   | 'instant'
+  | 'rod'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -30,6 +31,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   'page-numbers': 'stamp',
   watermark: 'roller',
   'pdf-to-images': 'instant',
+  'extract-images': 'rod',
 };
 
 /** What Pip shows off while a tool's card is hovered. */

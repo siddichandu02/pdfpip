@@ -99,6 +99,16 @@ export const TOOLS: readonly ToolInfo[] = [
     ready: true,
   },
   {
+    id: 'extract-images',
+    name: 'Extract images',
+    category: 'pdf',
+    accent: 'mint',
+    blurb: 'Pull out the photos and pictures inside a PDF, at the quality they were stored.',
+    input: { kind: 'pdf', multiple: false, ordered: false },
+    keywords: ['photos', 'pictures', 'jpg', 'png', 'save', 'pull', 'get', 'embedded', 'rip'],
+    ready: true,
+  },
+  {
     id: 'images-to-pdf',
     name: 'Images to PDF',
     category: 'pdf',
