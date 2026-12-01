@@ -78,7 +78,7 @@ export function ExtractPanel({
     onLeftChange(next);
   };
 
-  const pageSpan = result ? new Set(images.map((i) => i.pages[0])).size : 0;
+  const pageSpan = new Set(images.flatMap((i) => i.pages)).size;
 
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
@@ -221,7 +221,7 @@ function LightTable({
       {images.map((img) => {
         const on = !left.has(img.key);
         // Keep the shape, but don't let a long thin rule take a whole row.
-        const ratio = Math.min(2.4, Math.max(0.5, img.width / Math.max(1, img.height)));
+        const ratio = Math.min(2.4, Math.max(0.9, img.width / Math.max(1, img.height)));
         const where =
           img.pages.length > 1 ? `pages ${img.pages.join(', ')}` : `page ${img.pages[0] ?? 1}`;
         return (
@@ -267,9 +267,9 @@ function LightTable({
               <span
                 className={`mt-1.5 block truncate text-[11px] font-semibold tabular-nums ${on ? 'text-fg' : 'text-muted line-through'}`}
               >
-                {img.width} × {img.height}, p. {img.pages[0]}
-                {img.pages.length > 1 ? ` +${img.pages.length - 1}` : ''}
+                {img.width} × {img.height}
               </span>
+              <span className="block truncate text-[11px] text-muted capitalize">{where}</span>
             </button>
           </li>
         );

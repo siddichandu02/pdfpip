@@ -26,14 +26,14 @@ const W = 300;
 const H = 180;
 const FLOOR_Y = 162;
 /** The page lies flat like a pond: drawn upright at POND, then squashed and leaned back. */
-const POND = { x: 218, y: 132, w: 70, h: 58, skew: -18, squash: 0.42 };
-const HOOK = { x: 249, y: 144 };
+const POND = { x: 216, y: 120, w: 80, h: 72, skew: -16, squash: 0.5 };
+const HOOK = { x: 251, y: 138 };
 const GRIP = { x: 140, y: 119 };
-const TIP = { x: 214, y: 38 };
+const TIP = { x: 214, y: 30 };
 /** Where a catch hangs under the rod tip before it swings to the bucket. */
-const DANGLE = { x: 214, y: 62 };
-const BUCKET = { x: 180, y: FLOOR_Y - 20, w: 26, h: 20 };
-const CARD = { w: 13, h: 11 };
+const DANGLE = { x: 214, y: 58 };
+const BUCKET = { x: 164, y: FLOOR_Y - 22, w: 28, h: 22 };
+const CARD = { w: 16, h: 13 };
 const CATCH_S = 1.6;
 const SHOW_IN_BUCKET = 4;
 
@@ -206,10 +206,10 @@ export function FishingScene({
               opacity={0.22}
             />
             {/* Little waves drifting across the page */}
-            {[14, 30, 46].map((y, i) => (
+            {[16, 34, 52].map((y, i) => (
               <motion.path
                 key={y}
-                d={`M6 ${y} q6 -4 12 0 t12 0 t12 0 t12 0 t12 0`}
+                d={`M6 ${y} q7 -4 14 0 t14 0 t14 0 t14 0 t14 0`}
                 stroke="#ffffff"
                 strokeWidth={1.6}
                 strokeLinecap="round"
@@ -271,20 +271,23 @@ export function FishingScene({
           {/* Rod and line: in Pip's paw while fishing, leaning on the bucket at the end */}
           {finished ? (
             <g data-part="rod-resting">
+              {/* Laid down on the bank, line wound up */}
               <line
-                x1={BUCKET.x + BUCKET.w - 2}
-                y1={FLOOR_Y}
-                x2={BUCKET.x + BUCKET.w + 22}
-                y2={58}
+                x1={BUCKET.x + BUCKET.w + 22}
+                y1={FLOOR_Y - 1.4}
+                x2={292}
+                y2={FLOOR_Y - 2.6}
                 stroke="#b0774c"
                 strokeWidth={2.2}
                 strokeLinecap="round"
               />
-              <path
-                d={`M${BUCKET.x + BUCKET.w + 22} 58 q4 30 -2 70`}
+              <circle
+                cx={BUCKET.x + BUCKET.w + 30}
+                cy={FLOOR_Y - 3.4}
+                r={3}
+                fill="#efeaff"
                 stroke={edge}
-                strokeWidth={0.5}
-                fill="none"
+                strokeWidth={0.7}
               />
             </g>
           ) : (
