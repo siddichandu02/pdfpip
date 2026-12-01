@@ -6,6 +6,7 @@ import type { Accent } from '../components/ui';
 import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { CameraScene } from '../components/wait/scenes/CameraScene';
+import { FishingScene } from '../components/wait/scenes/FishingScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
@@ -167,6 +168,22 @@ export default function PipLab() {
         accent="sky"
         scene={
           <CameraScene progress={scrub} accent="sky" thumb={pages[0]} pages={[1, 2, 3, 4, 5, 6]} />
+        }
+      />
+      <WaitStage
+        className="mt-6"
+        title="Fishing 5 pictures out of report.pdf"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="mint"
+        scene={
+          <FishingScene
+            progress={scrub}
+            accent="mint"
+            thumb={pages[0]}
+            pictures={photos}
+            count={5}
+          />
         }
       />
       <WaitStage
