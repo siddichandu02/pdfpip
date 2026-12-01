@@ -603,6 +603,30 @@ function Held({
         <rect x="130" y="106" width="16" height="4" rx="1.2" fill="var(--coral)" />
       </g>
     ),
+    roller: (
+      <g transform="rotate(-18 138 112)">
+        <path
+          d="M151 84 h3 v9 h-16 v20"
+          fill="none"
+          stroke={INK}
+          strokeOpacity={0.55}
+          strokeWidth={2}
+          strokeLinejoin="round"
+        />
+        <rect x="135.5" y="111" width="5" height="11" rx="2" fill="#d79a68" />
+        <rect
+          x="124"
+          y="78"
+          width="27"
+          height="11"
+          rx="5.5"
+          fill="var(--violet)"
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <path d="M131 80.5 v6 M138 80.5 v6 M145 80.5 v6" stroke={WHITE} strokeOpacity={0.4} />
+      </g>
+    ),
     cards: (
       <>
         {[-16, 0, 16].map((tilt, i) => (

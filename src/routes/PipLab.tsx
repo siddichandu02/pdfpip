@@ -10,6 +10,7 @@ import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
+import { RollerScene } from '../components/wait/scenes/RollerScene';
 import { StampScene } from '../components/wait/scenes/StampScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
 import { ShredderScene } from '../components/wait/scenes/ShredderScene';
@@ -139,6 +140,21 @@ export default function PipLab() {
             accent="coral"
             thumb={pages[1]}
             labels={[null, 'Page 1', 'Page 2', 'Page 3', 'Page 4']}
+          />
+        }
+      />
+      <WaitStage
+        className="mt-6"
+        title="Watermarking report.pdf"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="violet"
+        scene={
+          <RollerScene
+            progress={scrub}
+            accent="violet"
+            thumb={pages[0]}
+            mark={{ text: 'CONFIDENTIAL', color: 'rgb(214 41 56)', angle: 45 }}
           />
         }
       />

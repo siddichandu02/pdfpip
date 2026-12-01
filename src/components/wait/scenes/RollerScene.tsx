@@ -1,0 +1,379 @@
+import { motion } from 'framer-motion';
+import { useId } from 'react';
+import { useStillMotion } from '../../../useStillMotion';
+import { Pip } from '../../pip/Pip';
+import type { Accent } from '../../ui/accent';
+import { Helper } from './Helper';
+import { PageFace } from './PageFace';
+import { Sparkles } from './Sparkles';
+import { With3DHelpers } from './With3DHelpers';
+
+export interface SceneMark {
+  /** The words, or nothing for a picture mark. */
+  text?: string;
+  /** Picture to paint instead of words. */
+  picture?: string;
+  /** CSS colour of the words. */
+  color?: string;
+  /** Degrees counter-clockwise. */
+  angle?: number;
+  tiled?: boolean;
+}
+
+export interface RollerSceneProps {
+  /** Overall progress, 0 to 1. Each page is painted over its share. */
+  progress: number;
+  accent?: Accent;
+  /** How many pages Pip paints in the story. */
+  pages?: number;
+  /** What gets painted on; a plain "DRAFT" when missing. */
+  mark?: SceneMark;
+  /** The user's first page, shown on every sheet. Ruled paper when missing. */
+  thumb?: string;
+  className?: string;
+}
+
+/* Same coordinate space as Pip (left 160 of 300 units, full height). */
+const W = 300;
+const H = 180;
+const FLOOR_Y = 166;
+const PAGE = { x: 192, y: 52, w: 64, h: 86 };
+const ROLLER_W = 72;
+const PILE_X = 272;
+const MAX_PAGES = 8;
+
+const edge = '#3b3358';
+
+/** The watermark drawn on a page whose top left is (0, 0). */
+function MarkArt({ mark, clip }: { mark: SceneMark; clip: string }) {
+  const { w, h } = PAGE;
+  const angle = mark.angle ?? 45;
+  const spots = mark.tiled
+    ? [
+        [w * 0.25, h * 0.18],
+        [w * 0.75, h * 0.18],
+        [w * 0.5, h * 0.4],
+        [w * 0.0, h * 0.4],
+        [w * 1.0, h * 0.4],
+        [w * 0.25, h * 0.62],
+        [w * 0.75, h * 0.62],
+        [w * 0.5, h * 0.84],
+        [w * 0.0, h * 0.84],
+        [w * 1.0, h * 0.84],
+      ]
+    : [[w / 2, h / 2]];
+  const size = mark.tiled ? 0.42 : 0.82;
+  const text = mark.picture ? '' : mark.text?.trim() || 'DRAFT';
+  return (
+    <g clipPath={`url(#${clip}-page)`} data-part="roller-mark">
+      {spots.map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${-angle})`}>
+          {mark.picture ? (
+            <image
+              href={mark.picture}
+              x={(-w * size) / 2}
+              y={(-w * size) / 4}
+              width={w * size}
+              height={(w * size) / 2}
+              preserveAspectRatio="xMidYMid meet"
+            />
+          ) : (
+            <text
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontWeight={800}
+              fontSize={Math.min(14, (w * size * 1.6) / Math.max(text.length, 1))}
+              fill={mark.color ?? '#d6293a'}
+              fillOpacity={0.55}
+            >
+              {text}
+            </text>
+          )}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** A paint roller drawn with its drum centred at (0, 0) and its handle running down-left. */
+function Roller({ accent }: { accent: Accent }) {
+  return (
+    <g data-part="roller">
+      <path
+        d={`M${ROLLER_W / 2 + 3} 0 h4 v12 h-${ROLLER_W / 2 + 18} l-26 30`}
+        fill="none"
+        stroke="#9b97b4"
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <rect
+        x={-36}
+        y={38}
+        width={13}
+        height={7}
+        rx={3}
+        fill="#d79a68"
+        stroke={edge}
+        strokeWidth={0.8}
+        transform="rotate(-48 -30 41)"
+      />
+      <rect
+        x={-ROLLER_W / 2}
+        y={-6}
+        width={ROLLER_W}
+        height={12}
+        rx={6}
+        fill={`var(--${accent})`}
+        stroke={edge}
+        strokeWidth={0.8}
+      />
+      {[-24, -8, 8, 24].map((x) => (
+        <path
+          key={x}
+          d={`M${x} -4.5 v9`}
+          stroke="#fff"
+          strokeOpacity={0.35}
+          strokeWidth={1.4}
+          strokeLinecap="round"
+        />
+      ))}
+    </g>
+  );
+}
+
+/**
+ * Watermark story in three acts. Intro: a clean page stands on an easel and
+ * a paper helper carries in a tray of paint. Action: Pip rolls the page top
+ * to bottom with a big paint roller, and the user's real watermark (their
+ * words, colour, angle and layout, or their picture) appears behind it as
+ * real progress comes in; each finished page slides onto a small pile and a
+ * fresh one goes up. Finale: the roller rests in the tray, Pip cheers and the
+ * last page sparkles. With reduced motion the roller sits still beside the
+ * page and the mark fades in.
+ */
+export function RollerScene({
+  progress,
+  accent = 'sunshine',
+  pages = 4,
+  mark = {},
+  thumb,
+  className = '',
+}: RollerSceneProps) {
+  const still = useStillMotion();
+  const clip = `roller-${useId().replace(/:/g, '')}`;
+  const total = Math.max(1, Math.min(pages, MAX_PAGES));
+  const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
+  const done = Math.min(total, Math.floor(p * total + 1e-9));
+  const finished = done >= total;
+  // How far down the current page the paint has got.
+  const share = finished ? 1 : p * total - done;
+  const line = PAGE.y + PAGE.h * share;
+  const rolling = !still && !finished;
+  const pip = accent === 'coral' ? 'violet' : 'coral';
+  const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 160, damping: 20 };
+  const trayX = 176;
+
+  return (
+    <div
+      className={`relative h-full ${className}`}
+      style={{ aspectRatio: `${W} / ${H}` }}
+      data-testid="roller-scene"
+      data-painted={done}
+      data-act={finished ? 'finale' : 'action'}
+    >
+      <With3DHelpers width={W} height={H}>
+        <Pip
+          pose={finished ? 'celebrate' : 'hold'}
+          accent={pip}
+          className="absolute top-0 left-0 h-full"
+        />
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="absolute inset-0 h-full w-full"
+          aria-hidden="true"
+          overflow="visible"
+        >
+          <defs>
+            <clipPath id={`${clip}-page`}>
+              <rect x={0} y={0} width={PAGE.w} height={PAGE.h} rx={2.5} />
+            </clipPath>
+            <clipPath id={`${clip}-wet`}>
+              <motion.rect
+                x={-4}
+                y={-4}
+                width={PAGE.w + 8}
+                initial={false}
+                animate={{ height: Math.max(0, line - PAGE.y) + 4 }}
+                transition={still ? { duration: 0 } : { duration: 0.35, ease: 'easeOut' }}
+              />
+            </clipPath>
+          </defs>
+
+          {/* Easel */}
+          <path
+            d={`M${PAGE.x + 10} ${PAGE.y + PAGE.h} L${PAGE.x + 2} ${FLOOR_Y} M${PAGE.x + PAGE.w - 10} ${PAGE.y + PAGE.h} L${PAGE.x + PAGE.w - 2} ${FLOOR_Y} M${PAGE.x + PAGE.w / 2} ${PAGE.y - 6} V${FLOOR_Y}`}
+            stroke="#8a6a52"
+            strokeWidth={3}
+            strokeLinecap="round"
+          />
+          <rect
+            x={PAGE.x - 4}
+            y={PAGE.y + PAGE.h - 1}
+            width={PAGE.w + 8}
+            height={5}
+            rx={2}
+            fill="#a57f60"
+          />
+          <rect x={166} y={FLOOR_Y} width={130} height={3} rx={1.5} fill="#4b4466" />
+
+          {/* The page on the easel; a fresh one slides up after each finished page. */}
+          <motion.g
+            key={finished ? 'last' : `page-${done}`}
+            initial={still || done === 0 ? false : { y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={spring}
+          >
+            <g transform={`translate(${PAGE.x} ${PAGE.y})`} data-part="easel-page">
+              <rect
+                width={PAGE.w}
+                height={PAGE.h}
+                rx={2.5}
+                fill="#fbf9ff"
+                stroke={edge}
+                strokeWidth={0.8}
+              />
+              <PageFace
+                x={5}
+                y={8}
+                w={PAGE.w - 10}
+                h={PAGE.h - 16}
+                href={thumb}
+                accent={accent}
+                clip={`${clip}-face`}
+              />
+              <g clipPath={`url(#${clip}-wet)`}>
+                <MarkArt mark={mark} clip={clip} />
+              </g>
+            </g>
+          </motion.g>
+
+          {/* Little pile of finished pages. */}
+          {Array.from({ length: finished ? total - 1 : done }, (_, i) => (
+            <motion.g
+              key={`done-${i}`}
+              data-part="page-done"
+              initial={
+                still ? false : { x: PAGE.x + PAGE.w / 2, y: PAGE.y + 30, rotate: -10, scale: 2.6 }
+              }
+              animate={{ x: PILE_X, y: FLOOR_Y - 14 - i * 2.4, rotate: i % 2 ? 3 : -3, scale: 1 }}
+              transition={spring}
+            >
+              <rect
+                x={-11}
+                y={-14}
+                width={22}
+                height={28}
+                rx={1.6}
+                fill="#fbf9ff"
+                stroke={edge}
+                strokeWidth={0.7}
+              />
+              <path
+                d="M-7 4 L7 -6"
+                stroke={mark.color ?? `var(--${accent})`}
+                strokeOpacity={0.6}
+                strokeWidth={2.2}
+                strokeLinecap="round"
+              />
+            </motion.g>
+          ))}
+
+          {/* Paint tray on the floor. */}
+          <path
+            d={`M${trayX - 14} ${FLOOR_Y - 8} h28 l-4 8 h-20 z`}
+            fill="#6c6590"
+            stroke={edge}
+            strokeWidth={0.8}
+          />
+          <rect
+            x={trayX - 12}
+            y={FLOOR_Y - 7}
+            width={24}
+            height={3}
+            rx={1.2}
+            fill={`var(--${accent})`}
+          />
+
+          {/* The roller: rides the wet edge down the page, rolling up and down. */}
+          <g data-part="roller-arm" data-rolling={rolling}>
+            <motion.g
+              initial={false}
+              animate={
+                finished
+                  ? { x: trayX + 8, y: FLOOR_Y - 12, rotate: -12 }
+                  : still
+                    ? { x: PAGE.x + PAGE.w / 2, y: PAGE.y + PAGE.h + 12, rotate: 0 }
+                    : { x: PAGE.x + PAGE.w / 2, y: Math.max(PAGE.y + 4, line), rotate: 0 }
+              }
+              transition={spring}
+            >
+              <motion.g
+                animate={rolling ? { y: [-7, 5, -7], x: [0, 1.5, 0] } : { y: 0, x: 0 }}
+                transition={
+                  rolling
+                    ? { duration: 0.8, ease: 'easeInOut', repeat: Infinity }
+                    : { duration: 0.2 }
+                }
+              >
+                <Roller accent={accent} />
+              </motion.g>
+            </motion.g>
+            {rolling ? (
+              <motion.circle
+                data-part="drip"
+                r={1.6}
+                fill={`var(--${accent})`}
+                initial={{ cx: PAGE.x + 12, cy: line, opacity: 1 }}
+                animate={{ cy: [line, line + 14], opacity: [1, 0] }}
+                transition={{ duration: 1.1, repeat: Infinity, ease: 'easeIn' }}
+              />
+            ) : null}
+          </g>
+
+          {/* The helper carries the tray in, then cheers at the end. */}
+          <motion.g
+            initial={still ? false : { x: 60 }}
+            animate={{ x: 0 }}
+            transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
+          >
+            <motion.g
+              key={finished ? 'cheer' : `nod-${done}`}
+              data-part="helper-nod"
+              animate={still ? undefined : done > 0 && !finished ? { y: [0, -6, 0] } : undefined}
+              transition={{ duration: 0.4, ease: 'easeOut' }}
+            >
+              <Helper
+                x={294}
+                y={FLOOR_Y - 20}
+                color={accent === 'mint' ? 'sky' : 'mint'}
+                hopping={!still && finished}
+              />
+            </motion.g>
+          </motion.g>
+
+          {finished ? (
+            <Sparkles
+              still={still}
+              points={[
+                { x: PAGE.x - 6, y: PAGE.y + 6 },
+                { x: PAGE.x + PAGE.w + 6, y: PAGE.y + 18 },
+                { x: PAGE.x + PAGE.w / 2, y: PAGE.y - 12 },
+              ]}
+            />
+          ) : null}
+        </svg>
+      </With3DHelpers>
+    </div>
+  );
+}
