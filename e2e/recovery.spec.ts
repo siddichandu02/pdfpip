@@ -58,6 +58,16 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: 'pdf to images',
+    path: 'pdf-to-images',
+    worker: 'shots',
+    prepare: async (page) => {
+      await page.getByTestId('file-input').setInputFiles([pdf('slides.pdf', 2)]);
+      await expect(page.getByTestId('px-150')).toBeVisible({ timeout: 15_000 });
+      return page.getByRole('button', { name: 'Save 2 pictures' });
+    },
+  },
+  {
     name: 'page numbers',
     path: 'page-numbers',
     worker: 'numbers',
@@ -105,7 +115,7 @@ const TOOLS: Tool[] = [
 
 const finished = (page: Page) =>
   page.getByRole('heading', {
-    name: /is ready|is smaller|already lean|are numbered|watermark is on/,
+    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on/,
   });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */

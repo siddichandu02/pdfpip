@@ -8,7 +8,7 @@ const grid = (page: import('@playwright/test').Page) =>
 
 test('search narrows the grid and can be reset', async ({ page }) => {
   await page.goto('./');
-  await expect(grid(page)).toHaveCount(13);
+  await expect(grid(page)).toHaveCount(14);
 
   await page.getByRole('searchbox', { name: /search tools/i }).fill('compress');
   await expect(grid(page)).toHaveCount(2);
@@ -16,7 +16,7 @@ test('search narrows the grid and can be reset', async ({ page }) => {
   await page.getByRole('searchbox').fill('teleport');
   await expect(page.getByRole('heading', { name: /no tool called/i })).toBeVisible();
   await page.getByRole('button', { name: /show all tools/i }).click();
-  await expect(grid(page)).toHaveCount(13);
+  await expect(grid(page)).toHaveCount(14);
 });
 
 test('category filter shows only image tools', async ({ page }) => {

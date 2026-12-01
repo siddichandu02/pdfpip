@@ -30,7 +30,7 @@ test('lab page shows the wait screen progress', async ({ page }) => {
   await page.goto('./#/lab/pip');
   // Twelve 3D wait scenes start up at once here, which is slow on CI machines.
   await expect(page.getByRole('heading', { level: 1, name: 'Pip lab' })).toBeVisible({
-    timeout: 15_000,
+    timeout: 25_000,
   });
   const bar = page.getByRole('progressbar', { name: 'Merging 3 PDFs' });
   await expect(bar).toHaveAttribute('aria-valuenow', '40');
