@@ -331,7 +331,7 @@ function ColorPicker({
                 />
               ) : null}
               <span
-                className="size-7 rounded-full ring-1 ring-black/15 transition-transform hover:scale-110"
+                className="size-7 rounded-full ring-1 ring-line-strong transition-transform hover:scale-110"
                 style={{ background: markCss(c) }}
               />
             </label>
@@ -539,7 +539,7 @@ function AngleDial({
   const fromPointer = (e: PointerEvent<SVGSVGElement>) => {
     const box = svg.current?.getBoundingClientRect();
     if (!box || box.width === 0) return;
-    const k = 124 / box.width;
+    const k = 72 / box.width;
     onChange(dialAngle((e.clientX - box.left) * k - cx, (e.clientY - box.top) * k - cy));
   };
 
@@ -574,7 +574,7 @@ function AngleDial({
       <div className="flex items-center gap-4">
         <svg
           ref={svg}
-          viewBox="0 0 124 124"
+          viewBox="0 0 72 124"
           role="slider"
           tabIndex={0}
           aria-labelledby={labelId}
@@ -598,12 +598,12 @@ function AngleDial({
           onPointerCancel={() => {
             dragging.current = false;
           }}
-          className="w-28 shrink-0 cursor-grab touch-none rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)] active:cursor-grabbing"
+          className="h-32 w-auto shrink-0 cursor-grab touch-none rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)] active:cursor-grabbing"
           style={{ '--pick': `var(--${accent})` } as CSSProperties}
         >
           <path
             d={`M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r}`}
-            fill="color-mix(in srgb, var(--line) 50%, transparent)"
+            fill={`color-mix(in srgb, var(--${accent}) 10%, transparent)`}
             stroke="var(--line-strong)"
             strokeWidth="1.5"
           />

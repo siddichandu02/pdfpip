@@ -149,8 +149,8 @@ function Roller({ accent }: { accent: Accent }) {
  * words, colour, angle and layout, or their picture) appears behind it as
  * real progress comes in; each finished page slides onto a small pile and a
  * fresh one goes up. Finale: the roller rests in the tray, Pip cheers and the
- * last page sparkles. With reduced motion the roller sits still beside the
- * page and the mark fades in.
+ * last page sparkles. With reduced motion the roller rests in the tray and
+ * the mark appears without the rolling.
  */
 export function RollerScene({
   progress,
@@ -171,7 +171,7 @@ export function RollerScene({
   const line = PAGE.y + PAGE.h * share;
   const rolling = !still && !finished;
   const pip = accent === 'coral' ? 'violet' : 'coral';
-  const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 160, damping: 20 };
+  const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 170, damping: 28 };
   const trayX = 176;
 
   return (
@@ -199,11 +199,13 @@ export function RollerScene({
               <rect x={0} y={0} width={PAGE.w} height={PAGE.h} rx={2.5} />
             </clipPath>
             <clipPath id={`${clip}-wet`}>
+              {/* Starts dry on every new page. */}
               <motion.rect
+                key={finished ? 'last' : `wet-${done}`}
                 x={-4}
                 y={-4}
                 width={PAGE.w + 8}
-                initial={false}
+                initial={still || done === 0 ? false : { height: 0 }}
                 animate={{ height: Math.max(0, line - PAGE.y) + 4 }}
                 transition={still ? { duration: 0 } : { duration: 0.35, ease: 'easeOut' }}
               />
@@ -310,11 +312,9 @@ export function RollerScene({
             <motion.g
               initial={false}
               animate={
-                finished
+                finished || still
                   ? { x: trayX + 8, y: FLOOR_Y - 12, rotate: -12 }
-                  : still
-                    ? { x: PAGE.x + PAGE.w / 2, y: PAGE.y + PAGE.h + 12, rotate: 0 }
-                    : { x: PAGE.x + PAGE.w / 2, y: Math.max(PAGE.y + 4, line), rotate: 0 }
+                  : { x: PAGE.x + PAGE.w / 2, y: Math.max(PAGE.y + 4, line), rotate: 0 }
               }
               transition={spring}
             >
