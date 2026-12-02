@@ -170,7 +170,7 @@ function ReadyPanel({
             Add a box
           </Button>
           <Button variant="ghost" size="sm" onClick={() => add(whole)} disabled={pageHidden}>
-            Cover the whole page
+            Cover page
           </Button>
           <Button
             variant="ghost"
@@ -180,19 +180,21 @@ function ReadyPanel({
             disabled={here.length === 0}
             className={peek && here.length > 0 ? 'border-[var(--pick)]!' : ''}
           >
-            Look under the boxes
+            Look under
           </Button>
-          {chosen ? (
-            <>
-              <Button variant="ghost" size="sm" onClick={() => remove(chosen.id)}>
-                Remove this box
-              </Button>
-              {pages.count > 1 ? (
-                <Button variant="ghost" size="sm" onClick={repeat}>
-                  Repeat on every page
-                </Button>
-              ) : null}
-            </>
+          {/* Always there: a row that comes and goes would move the page under the pointer. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => chosen && remove(chosen.id)}
+            disabled={!chosen}
+          >
+            Remove box
+          </Button>
+          {pages.count > 1 ? (
+            <Button variant="ghost" size="sm" onClick={repeat} disabled={!chosen}>
+              On every page
+            </Button>
           ) : null}
         </div>
 

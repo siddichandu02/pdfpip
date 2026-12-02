@@ -134,10 +134,10 @@ describe('RedactTool', () => {
   it('repeats a box on every page and covers whole pages', async () => {
     const { user } = await open();
     await user.click(screen.getByRole('button', { name: 'Add a box' }));
-    await user.click(screen.getByRole('button', { name: 'Repeat on every page' }));
+    await user.click(screen.getByRole('button', { name: 'On every page' }));
     expect(screen.getByTestId('redact-summary')).toHaveTextContent('2 boxes on 2 pages.');
-    await user.click(screen.getByRole('button', { name: 'Cover the whole page' }));
-    expect(screen.getByRole('button', { name: 'Cover the whole page' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Cover page' }));
+    expect(screen.getByRole('button', { name: 'Cover page' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Remove all boxes' }));
     expect(screen.getByTestId('redact-summary')).toHaveTextContent('Draw a box to get started.');
   });
@@ -145,7 +145,7 @@ describe('RedactTool', () => {
   it('warns before saving and sums up after', async () => {
     const { user } = await open();
     expect(screen.getByText('Covered pages become pictures')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Look under the boxes' }));
+    await user.click(screen.getByRole('button', { name: 'Look under' }));
     state.job = {
       status: 'done',
       blob: new Blob(['x']),
