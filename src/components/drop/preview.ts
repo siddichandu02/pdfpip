@@ -1,5 +1,6 @@
 import { isHeic } from '../../lib/image/convert-names';
 import { decodeHeicOnce } from '../../lib/image/heic';
+import type { PageText } from '../../lib/pdf/redact-find';
 import { extensionOf } from './validate';
 
 export interface FilePreview {
@@ -151,6 +152,8 @@ export interface PdfPages {
   render: (page: number, width: number) => Promise<string | null>;
   /** A page's shown size (after its own rotation) in PDF points. */
   size?: (page: number) => Promise<{ width: number; height: number }>;
+  /** The words on a page and where they are, for searching. */
+  text?: (page: number) => Promise<PageText>;
   close: () => void;
 }
 
@@ -202,6 +205,20 @@ export async function openPdfPages(file: File, hideFields = false): Promise<PdfP
       const page = await doc.getPage(n);
       const { width, height } = page.getViewport({ scale: 1 });
       return { width, height };
+    },
+    text: async (n) => {
+      const page = await doc.getPage(n);
+      const viewport = page.getViewport({ scale: 1 });
+      const { items } = await page.getTextContent();
+      const unit = Math.hypot(viewport.transform[0] ?? 1, viewport.transform[1] ?? 0);
+      const runs = items.flatMap((item) => {
+        if (!('str' in item) || !item.str) return [];
+        const m = pdfjs.Util.transform(viewport.transform, item.transform) as number[];
+        const [a = 1, b = 0, c = 0, d = 1, x = 0, y = 0] = m;
+        const angle = Math.atan2(b, a);
+        return [{ text: item.str, x, y, angle, width: item.width * unit, size: Math.hypot(c, d) }];
+      });
+      return { width: viewport.width, height: viewport.height, runs };
     },
     close: () => {
       closed = true;
