@@ -49,6 +49,16 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: 'redact',
+    path: 'redact',
+    worker: 'redact',
+    prepare: async (page) => {
+      await page.getByTestId('file-input').setInputFiles([pdf('lease.pdf', 2)]);
+      await page.getByRole('button', { name: 'Add a box' }).click({ timeout: 15_000 });
+      return page.getByRole('button', { name: 'Redact for good' });
+    },
+  },
+  {
     name: 'watermark',
     path: 'watermark',
     worker: 'watermark',
