@@ -26,7 +26,7 @@
   <img src="docs/media/home-dark.png" alt="The PDFPip home page: a big headline, a drop area for a file and a short animated story of a file staying on the device.">
 </picture>
 
-## Fifteen tools, no uploads
+## Sixteen tools, no uploads
 
 | PDF                                                                 | Images                                                                        |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -40,6 +40,7 @@
 | **Watermark PDF**: words or a logo, any angle, centred or tiled     |                                                                               |
 | **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi |                                                                               |
 | **Extract images**: the photos inside a PDF, as they were stored    |                                                                               |
+| **Edit PDF metadata**: change the title and keywords, or wipe them  |                                                                               |
 
 Details for each tool are [further down](#tools).
 
@@ -87,6 +88,7 @@ settings kept in your browser, with a button to forget them. There is also a
 - **Watermark PDF**: lay words (CONFIDENTIAL, DRAFT or your own) or a picture such as a logo over every page. Pick the colour, how strong it is, its size and its angle on a small dial, and place it once in the middle or tile it across the page. The live preview draws exactly what gets saved.
 - **PDF to images**: save every page, or only the pages you tap on the contact sheet or type (like 1-3, 5), as PNG or JPG. Pick Screen (72 dpi), Standard (150 dpi) or Print (300 dpi); each choice shows the real pixel size of your page. One page comes back as a single picture, more come in a ZIP with names that sort in page order.
 - **Extract images**: pull out the photos and pictures inside a PDF. Every picture shows on a light table with its size and the pages it is on; tap one to leave it out, and tiny ones like icons and lines are skipped unless you ask for them. Photos stored as JPEG come out byte for byte, with nothing re-saved, and other pictures are saved as PNG (see-through parts stay see-through). A picture used on several pages is saved once.
+- **Edit PDF metadata**: see and change what a PDF says about itself: its title, author, subject and keywords, plus the apps that made it, the dates and any extra entries other apps left behind. A folder label on the side shows the result as you type. "Remove all" saves a clean copy with nothing left inside. The old values are deleted from the file, not just hidden, and the hidden XMP copy of the details goes too. The pages themselves are not touched.
 - **Images to PDF**: one page per image, A4, Letter or sized to the photo, with margins.
   Phone photos are turned upright using their EXIF orientation.
 - **Sign PDF**: draw or type a signature, drag it into place on one page or all of them. Zoom

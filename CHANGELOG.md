@@ -29,6 +29,11 @@ All notable changes to PDFPip are listed here. The format follows
   default. JPEG photos come out exactly as stored, everything else as PNG
   with its transparency. Pip fishes each picture out of the page and drops it
   in a bucket.
+- **Edit PDF metadata**: change the title, author, subject and keywords a
+  PDF carries, keep or remove the app names, dates and extra entries, or
+  remove everything at once for a clean copy. Old values and the hidden XMP
+  copy are deleted from the file. Pip peels the old label off a folder and
+  writes a new one.
 
 ## [1.0.0] - 2026-11-29
 
