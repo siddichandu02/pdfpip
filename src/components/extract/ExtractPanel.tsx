@@ -8,6 +8,7 @@ import type { ScanJob } from '../../workers/usePicturesJob';
 import { formatBytes } from '../drop/validate';
 import { PdfOpenProblem } from '../pages/PdfOpenProblem';
 import { Pip } from '../pip/Pip';
+import { ErrorCard } from '../result/ErrorCard';
 import { pipFor } from '../result/panel';
 import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
@@ -24,6 +25,8 @@ export interface ExtractPanelProps {
   /** Preview URLs by picture key. */
   urls: Map<string, string>;
   onRescan: () => void;
+  /** Take the PDF away to pick another. */
+  onClear: () => void;
   /** Keys of the pictures left out by tapping. */
   left: ReadonlySet<string>;
   onLeftChange: (left: Set<string>) => void;
@@ -39,6 +42,7 @@ export function ExtractPanel({
   scan,
   urls,
   onRescan,
+  onClear,
   left,
   onLeftChange,
   hideTiny,
@@ -56,14 +60,14 @@ export function ExtractPanel({
     if (locked || /could not be read/i.test(scan.message))
       return <PdfOpenProblem name={file.name} locked={locked} accent={accent} />;
     return (
-      <div className="rounded-panel border border-coral/30 bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
-        <p role="alert" className="font-semibold">
-          {scan.message}
-        </p>
-        <Button variant="ghost" className="mt-4" onClick={onRescan}>
-          Look again
-        </Button>
-      </div>
+      <ErrorCard
+        reason={scan.reason}
+        title="The pictures could not be listed"
+        message={scan.message}
+        onRetry={onRescan}
+        onBack={onClear}
+        backLabel="Choose another PDF"
+      />
     );
   }
 

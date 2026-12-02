@@ -99,6 +99,7 @@ export function ExtractTool({ tool }: { tool: ToolInfo }) {
                     scan={scan}
                     urls={urls}
                     onRescan={rescan}
+                    onClear={queue.clear}
                     left={left}
                     onLeftChange={setLeft}
                     hideTiny={hideTiny}

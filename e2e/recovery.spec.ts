@@ -115,7 +115,7 @@ const TOOLS: Tool[] = [
 
 const finished = (page: Page) =>
   page.getByRole('heading', {
-    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on/,
+    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out/,
   });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */
@@ -167,6 +167,48 @@ for (const tool of TOOLS) {
     });
   });
 }
+
+// Extract images looks through the PDF in its worker as soon as it is added,
+// so a missing worker shows up there first, before Save is ever pressed.
+test.describe('extract images', () => {
+  const pngPdf = async () => {
+    const { PDFDocument } = await import('pdf-lib');
+    const doc = await PDFDocument.create();
+    doc.addPage().drawImage(await doc.embedPng(makePng(80, 60)), { x: 10, y: 10 });
+    return { name: 'pics.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
+  };
+
+  test('a failed look-through never sticks: try again works', async ({ page }) => {
+    await page.goto('./#/tools/extract-images');
+    await loseWorker(page, 'pictures');
+    await page.getByTestId('file-input').setInputFiles([await pngPdf()]);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await page.getByRole('button', { name: 'Save the picture' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload, and the reload works', async ({ page }) => {
+    await page.goto('./#/tools/extract-images');
+    await loseWorker(page, 'pictures');
+    await announceNewVersion(page);
+    await page.getByTestId('file-input').setInputFiles([await pngPdf()]);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.unrouteAll();
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Reload page' }).click(),
+    ]);
+    await page.getByTestId('file-input').setInputFiles([await pngPdf()]);
+    await page.getByRole('button', { name: 'Save the picture' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+});
 
 test('merge recovers from a broken file without a reload', async ({ page }) => {
   await page.goto('./#/tools/merge');
