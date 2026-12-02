@@ -115,7 +115,7 @@ const TOOLS: Tool[] = [
 
 const finished = (page: Page) =>
   page.getByRole('heading', {
-    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out/,
+    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on/,
   });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */
@@ -206,6 +206,46 @@ test.describe('extract images', () => {
     ]);
     await page.getByTestId('file-input').setInputFiles([await pngPdf()]);
     await page.getByRole('button', { name: 'Save the picture' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+});
+
+// Edit metadata also reads the file in its worker as soon as it is added.
+test.describe('edit metadata', () => {
+  const plain = () => ({ name: 'plain.pdf', mimeType: 'application/pdf', buffer: makePdf(1) });
+  const retitle = async (page: Page) => {
+    await page.getByLabel('Title', { exact: true }).fill('New title');
+    await page.getByRole('button', { name: 'Save the PDF' }).click();
+  };
+
+  test('a failed read never sticks: try again works', async ({ page }) => {
+    await page.goto('./#/tools/edit-metadata');
+    await loseWorker(page, 'details');
+    await page.getByTestId('file-input').setInputFiles([plain()]);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await retitle(page);
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload, and the reload works', async ({ page }) => {
+    await page.goto('./#/tools/edit-metadata');
+    await loseWorker(page, 'details');
+    await announceNewVersion(page);
+    await page.getByTestId('file-input').setInputFiles([plain()]);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.unrouteAll();
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Reload page' }).click(),
+    ]);
+    await page.getByTestId('file-input').setInputFiles([plain()]);
+    await retitle(page);
     await expect(finished(page)).toBeVisible({ timeout: 15_000 });
   });
 });
