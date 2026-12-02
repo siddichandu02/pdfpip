@@ -10,6 +10,7 @@ import { FishingScene } from '../components/wait/scenes/FishingScene';
 import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { PencilScene } from '../components/wait/scenes/PencilScene';
+import { MarkerScene } from '../components/wait/scenes/MarkerScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
@@ -205,6 +206,14 @@ export default function PipLab() {
         progress={within}
         accent="coral"
         scene={<PencilScene progress={scrub} accent="coral" thumb={pages[0]} flatten />}
+      />
+      <WaitStage
+        className="mt-6"
+        title="Blacking out statement.pdf"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="violet"
+        scene={<MarkerScene progress={scrub} accent="violet" thumb={pages[0]} />}
       />
       <WaitStage
         className="mt-6"
