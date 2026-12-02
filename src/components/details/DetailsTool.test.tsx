@@ -113,7 +113,6 @@ describe('DetailsTool', () => {
   it('says when the file is locked', async () => {
     state.read = {
       status: 'error',
-      reason: 'failed',
       message: 'plan.pdf is password protected. Unlock it first, then try again.',
       fileName: 'plan.pdf',
     } as ReadDetailsJob;

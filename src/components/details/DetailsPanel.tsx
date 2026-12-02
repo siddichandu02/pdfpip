@@ -127,39 +127,41 @@ export function DetailsPanel({
         </div>
       </div>
 
-      <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-10">
-        <div className="grid content-start gap-5">
-          <TextField
-            label="Title"
-            value={edits.title}
-            max={LIMITS.title}
-            placeholder="Shown in the browser tab and in search results"
-            onChange={(title) => set({ title })}
-            large
-          />
-          <div className="grid gap-5 sm:grid-cols-2">
+      <div className="@container mt-7">
+        <div className="grid grid-cols-1 gap-8 @2xl:grid-cols-[minmax(0,1fr)_16.5rem] @2xl:gap-8 @5xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="grid min-w-0 grid-cols-1 content-start gap-5">
             <TextField
-              label="Author"
-              value={edits.author}
-              max={LIMITS.author}
-              placeholder="Your name, or leave it empty"
-              onChange={(author) => set({ author })}
+              label="Title"
+              value={edits.title}
+              max={LIMITS.title}
+              placeholder="Shown in the browser tab and in search results"
+              onChange={(title) => set({ title })}
+              large
             />
-            <TextField
-              label="Subject"
-              value={edits.subject}
-              max={LIMITS.subject}
-              placeholder="What it is about"
-              onChange={(subject) => set({ subject })}
-            />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 @2xl:grid-cols-1 @5xl:grid-cols-2">
+              <TextField
+                label="Author"
+                value={edits.author}
+                max={LIMITS.author}
+                placeholder="Your name, or leave it empty"
+                onChange={(author) => set({ author })}
+              />
+              <TextField
+                label="Subject"
+                value={edits.subject}
+                max={LIMITS.subject}
+                placeholder="What it is about"
+                onChange={(subject) => set({ subject })}
+              />
+            </div>
+            <KeywordField value={edits.keywords} onChange={(keywords) => set({ keywords })} />
+
+            <AlsoInside details={details} edits={edits} onChange={set} accent={accent} />
           </div>
-          <KeywordField value={edits.keywords} onChange={(keywords) => set({ keywords })} />
 
-          <AlsoInside details={details} edits={edits} onChange={set} accent={accent} />
-        </div>
-
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <FolderPreview details={details} edits={edits} fileName={file.name} />
+          <div className="order-first mx-auto w-full max-w-[22rem] @2xl:sticky @2xl:top-24 @2xl:order-none @2xl:max-w-none @2xl:self-start">
+            <FolderPreview details={details} edits={edits} fileName={file.name} />
+          </div>
         </div>
       </div>
 
@@ -225,7 +227,7 @@ function TextField({
         autoComplete="off"
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className={`${field} placeholder:text-muted/70 ${large ? 'font-display text-lg font-bold' : ''}`}
+        className={`${field} placeholder:text-muted/70 ${large ? 'font-display text-lg font-bold placeholder:font-sans placeholder:text-base placeholder:font-normal' : ''}`}
       />
     </div>
   );
