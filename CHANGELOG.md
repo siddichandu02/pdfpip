@@ -34,6 +34,10 @@ All notable changes to PDFPip are listed here. The format follows
   remove everything at once for a clean copy. Old values and the hidden XMP
   copy are deleted from the file. Pip peels the old label off a folder and
   writes a new one.
+- **Fill PDF form**: type into a form on the page itself or as a plain list,
+  then lock the answers in (flatten) or keep the form fillable. Flattened
+  copies keep links and lose every field. Pip fills in a clipboard with a
+  pencil longer than Pip is tall.
 
 ## [1.0.0] - 2026-11-29
 
