@@ -24,6 +24,11 @@ All notable changes to PDFPip are listed here. The format follows
   72, 150 or 300 dpi, with the real pixel size shown before saving and a JPG
   quality slider. Several pages come in a ZIP named in page order. Pip
   photographs each page with an instant camera and pegs the prints on a line.
+- **Extract images**: pull the pictures out of a PDF. They show on a light
+  table first, so you can leave some out; tiny icons and lines are skipped by
+  default. JPEG photos come out exactly as stored, everything else as PNG
+  with its transparency. Pip fishes each picture out of the page and drops it
+  in a bucket.
 
 ## [1.0.0] - 2026-11-29
 
