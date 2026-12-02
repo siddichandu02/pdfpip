@@ -81,6 +81,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M18 3v9.5a2.5 2.5 0 0 1-5 0V12" {...s} />
     </>
   ),
+  'edit-metadata': (
+    <>
+      <path d="M3 2.5h8l3.5 3.5v11H3z" {...s} />
+      <path d="M6 9.5h5.5M6 12.5h3.5" {...s} />
+      <path d="M13 13.5h5.2l2.8 2.8-2.8 2.8H13z" {...s} />
+    </>
+  ),
   'images-to-pdf': (
     <>
       <rect x="2.5" y="3" width="11" height="9" rx="2" {...s} />

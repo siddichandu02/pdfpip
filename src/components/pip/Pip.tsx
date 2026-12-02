@@ -683,6 +683,27 @@ function Held({
         />
       </g>
     ),
+    tag: (
+      <g data-part="tag">
+        <path d="M141 118 L150 104" stroke={INK} strokeOpacity={0.45} strokeWidth={1} />
+        <path
+          d="M146 92 h14 l5 6 -5 6 h-14 z"
+          fill="var(--sunshine)"
+          stroke={INK}
+          strokeOpacity={0.4}
+          transform="rotate(-18 155 98)"
+        />
+        <circle cx="160" cy="96" r="1.4" fill={WHITE} transform="rotate(-18 155 98)" />
+        <path
+          d="M148.5 96.5 h7 M148.5 99.5 h5"
+          stroke={INK}
+          strokeOpacity={0.55}
+          strokeWidth={1.1}
+          strokeLinecap="round"
+          transform="rotate(-18 155 98)"
+        />
+      </g>
+    ),
     cards: (
       <>
         {[-16, 0, 16].map((tilt, i) => (
