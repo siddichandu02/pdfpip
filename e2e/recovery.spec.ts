@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { makePng } from '../src/test/make-image';
+import { makeForm } from './make-form';
 import { makePdf } from './make-pdf';
 
 const pdf = (name: string, pages = 1) => ({
@@ -246,6 +247,43 @@ test.describe('edit metadata', () => {
     ]);
     await page.getByTestId('file-input').setInputFiles([plain()]);
     await retitle(page);
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+});
+
+// Fill form looks for fields in its worker as soon as the file is added.
+test.describe('fill form', () => {
+  const flatten = async (page: Page) =>
+    page.getByRole('button', { name: 'Flatten the form' }).click();
+
+  test('a failed read never sticks: try again works', async ({ page }) => {
+    await page.goto('./#/tools/fill-form');
+    await loseWorker(page, 'forms');
+    await page.getByTestId('file-input').setInputFiles([await makeForm()]);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await flatten(page);
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload, and the reload works', async ({ page }) => {
+    await page.goto('./#/tools/fill-form');
+    await loseWorker(page, 'forms');
+    await announceNewVersion(page);
+    await page.getByTestId('file-input').setInputFiles([await makeForm()]);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.unrouteAll();
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.getByRole('button', { name: 'Reload page' }).click(),
+    ]);
+    await page.getByTestId('file-input').setInputFiles([await makeForm()]);
+    await flatten(page);
     await expect(finished(page)).toBeVisible({ timeout: 15_000 });
   });
 });
