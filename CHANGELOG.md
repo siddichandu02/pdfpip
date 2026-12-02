@@ -38,6 +38,11 @@ All notable changes to PDFPip are listed here. The format follows
   then lock the answers in (flatten) or keep the form fillable. Flattened
   copies keep links and lose every field. Pip fills in a clipboard with a
   pencil longer than Pip is tall.
+- **Redact PDF**: draw black boxes by hand, or find a word and cover it on
+  every page. Covered pages become pictures and everything underneath is
+  deleted from the file, hidden copies included. A check of the saved file
+  stops anything that did not come out clean. Pip swipes a fat black marker
+  and the letters fall out into a bin.
 
 ## [1.0.0] - 2026-11-29
 

@@ -26,7 +26,7 @@
   <img src="docs/media/home-dark.png" alt="The PDFPip home page: a big headline, a drop area for a file and a short animated story of a file staying on the device.">
 </picture>
 
-## Seventeen tools, no uploads
+## Eighteen tools, no uploads
 
 | PDF                                                                 | Images                                                                        |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -42,6 +42,7 @@
 | **Extract images**: the photos inside a PDF, as they were stored    |                                                                               |
 | **Edit PDF metadata**: change the title and keywords, or wipe them  |                                                                               |
 | **Fill PDF form**: type on the page, tick boxes, flatten            |                                                                               |
+| **Redact PDF**: black boxes that delete what they cover             |                                                                               |
 
 Details for each tool are [further down](#tools).
 
@@ -91,6 +92,7 @@ settings kept in your browser, with a button to forget them. There is also a
 - **Extract images**: pull out the photos and pictures inside a PDF. Every picture shows on a light table with its size and the pages it is on; tap one to leave it out, and tiny ones like icons and lines are skipped unless you ask for them. Photos stored as JPEG come out byte for byte, with nothing re-saved, and other pictures are saved as PNG (see-through parts stay see-through). A picture used on several pages is saved once.
 - **Edit PDF metadata**: see and change what a PDF says about itself: its title, author, subject and keywords, plus the apps that made it, the dates and any extra entries other apps left behind. A folder label on the side shows the result as you type. "Remove all" saves a clean copy with nothing left inside. The old values are deleted from the file, not just hidden, and the hidden XMP copy of the details goes too. The pages themselves are not touched.
 - **Fill PDF form**: type straight onto the page, or fill the form in as a list (easier on a phone). Text boxes, tick boxes, radio buttons, drop-downs and lists all work, "Next empty field" takes you through what is left, and a pencil shows how far along you are. Then lock the answers in, which turns them into plain page content (flattening), or keep the form fillable. Adobe-only (XFA) forms and letters outside the Western alphabet are not supported yet, and totals a form works out by script are not updated.
+- **Redact PDF**: drag black boxes over names and numbers, cover a word everywhere it is written, or cover whole pages. Each covered page becomes a picture with the boxes painted into its pixels, and its old text, pictures, links and fields are deleted from the file, along with document details, bookmarks, attachments, scripts and reading tags, which can repeat what was covered. Other pages keep their text. Covered pages can no longer be searched or read aloud, and words inside scans have to be boxed by hand.
 - **Images to PDF**: one page per image, A4, Letter or sized to the photo, with margins.
   Phone photos are turned upright using their EXIF orientation.
 - **Sign PDF**: draw or type a signature, drag it into place on one page or all of them. Zoom
