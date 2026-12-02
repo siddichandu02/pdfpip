@@ -129,6 +129,16 @@ export const TOOLS: readonly ToolInfo[] = [
     ready: true,
   },
   {
+    id: 'fill-form',
+    name: 'Fill PDF form',
+    category: 'pdf',
+    accent: 'coral',
+    blurb: 'Type into a PDF form, tick its boxes and lock it in.',
+    input: { kind: 'pdf', multiple: false, ordered: false },
+    keywords: ['form', 'fields', 'flatten', 'type', 'checkbox', 'acroform', 'answers', 'fillable'],
+    ready: true,
+  },
+  {
     id: 'images-to-pdf',
     name: 'Images to PDF',
     category: 'pdf',

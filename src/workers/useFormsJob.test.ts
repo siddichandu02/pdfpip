@@ -76,6 +76,7 @@ describe('useScanForm', () => {
         signatures: 0,
         signed: false,
         xfa: true,
+        calculates: false,
       }),
     );
     expect(hook.result.current.scan).toMatchObject({ status: 'done', pages: 2, xfa: true });

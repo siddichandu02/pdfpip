@@ -229,6 +229,24 @@ describe('fillForm', () => {
     }
   });
 
+  it('keeps short answers at a normal size and the form settings as they were', async () => {
+    const bytes = await makeForm((doc) => {
+      const dict = doc.getForm().getTextField('note').acroField.getWidgets()[0]?.dict;
+      dict?.set(PDFName.of('DA'), PDFString.of('0 0 1 rg /Helv 0 Tf'));
+    });
+    const req = { name: 'f.pdf', bytes, changes: { note: 'Hi' } };
+    const flat = await fillForm({ ...req, flatten: true });
+    const look = drawn(await reopen(flat.bytes), 0).fields.find((f) => f.includes(hex('Hi')));
+    expect(look).toMatch(/ 12 Tf/);
+    expect(look).toContain('0 0 1 rg');
+    const open = await reopen((await fillForm({ ...req, flatten: false })).bytes);
+    const widget = open.getForm().getTextField('note').acroField.getWidgets()[0];
+    expect(widget?.getDefaultAppearance()).toBe('0 0 1 rg /Helv 0 Tf');
+    const long = await fillForm({ ...req, changes: { note: 'words '.repeat(150) }, flatten: true });
+    const tight = drawn(await reopen(long.bytes), 0).fields.find((f) => f.includes(hex('words')));
+    expect(Number(/ ([\d.]+) Tf/.exec(tight ?? '')?.[1])).toBeLessThan(10);
+  });
+
   it('puts a flattened drawing exactly on the field rectangle', async () => {
     const bytes = await makeForm((doc) => {
       const w = doc.getForm().getTextField('note').acroField.getWidgets()[0];

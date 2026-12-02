@@ -5,6 +5,7 @@ import { usePageImage, usePageSize } from '../pages/pageView';
 import {
   badChars,
   isFilled,
+  textSize,
   type FieldBox,
   type FieldValue,
   type FormField,
@@ -112,8 +113,7 @@ function PlacedField({
   const listId = useId();
   const boxH = box.h * size.height;
   const boxW = box.w * size.width;
-  const points =
-    field.fontSize || (field.multiline || field.kind === 'list' ? 11 : Math.min(boxH * 0.66, 14));
+  const points = textSize(field.fontSize, boxH, field.multiline || field.kind === 'list');
   const cq = (pt: number) => `${(pt / size.width) * 100}cqw`;
   const bad = badChars(value).length > 0;
   const filled = isFilled(value);
@@ -135,9 +135,9 @@ function PlacedField({
         : filled
           ? 'bg-[color-mix(in_srgb,var(--field)_45%,white)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--rim)_35%,transparent)]'
           : 'bg-[var(--field)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--rim)_55%,transparent)] hover:shadow-[inset_0_0_0_1.5px_var(--rim)]'
-  } focus-within:z-10 focus-within:bg-white focus-within:shadow-[inset_0_0_0_1px_var(--rim),0_0_0_3px_color-mix(in_srgb,var(--rim)_45%,transparent)]`;
+  } focus-within:z-10 focus-within:bg-white focus-within:shadow-[inset_0_0_0_1px_var(--rim),0_0_0_3px_color-mix(in_srgb,var(--rim)_80%,white)]`;
   const inner =
-    'size-full border-0 bg-transparent font-[Helvetica,Arial,sans-serif] leading-tight outline-none disabled:opacity-100 disabled:cursor-not-allowed';
+    'size-full border-0 bg-transparent font-[Helvetica,Arial,sans-serif] leading-tight outline-none! disabled:opacity-100 disabled:cursor-not-allowed';
   // The same field can show in several places; only the first is in the tab order.
   const tab = index === 0 || field.kind === 'radio' ? undefined : -1;
   const common = {

@@ -704,6 +704,24 @@ function Held({
         />
       </g>
     ),
+    pencil: (
+      <g data-part="pencil" transform="translate(150 106) rotate(-62)">
+        <path d="M-26 0 l9 -5 v10 z" fill="#f3d9b1" stroke={INK} strokeOpacity={0.4} />
+        <path d="M-26 0 l3.6 -2 v4 z" fill={INK} />
+        <rect
+          x={-17}
+          y={-5}
+          width={42}
+          height={10}
+          fill="var(--coral)"
+          stroke={INK}
+          strokeOpacity={0.4}
+        />
+        <rect x={-17} y={-5} width={42} height={3.4} fill={WHITE} opacity={0.3} />
+        <rect x={25} y={-5.3} width={5} height={10.6} fill="#c9c4da" />
+        <path d="M30 -5 h3 a5 5 0 0 1 0 10 h-3 z" fill="#ff9fb3" />
+      </g>
+    ),
     cards: (
       <>
         {[-16, 0, 16].map((tilt, i) => (

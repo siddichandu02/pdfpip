@@ -19,9 +19,7 @@ export function PencilRail({
   const still = useStillMotion();
   const wave = `wave-${useId().replace(/:/g, '')}`;
   const share = total > 0 ? filled / total : 0;
-  const spring = still
-    ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 150, damping: 17 };
+  const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 150, damping: 17 };
   return (
     <div
       role="progressbar"

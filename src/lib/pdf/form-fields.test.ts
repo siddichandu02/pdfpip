@@ -8,6 +8,7 @@ import {
   nextEmpty,
   readingOrder,
   shownBox,
+  textSize,
   tidyName,
   valuesFrom,
   type FormField,
@@ -100,6 +101,14 @@ describe('form fields', () => {
     expect(round(shownBox(rect, crop, 90))).toEqual([0.1, 0.1, 0.1, 0.3]);
     expect(round(shownBox(rect, crop, 180))).toEqual([0.6, 0.1, 0.3, 0.1]);
     expect(round(shownBox(rect, crop, -90))).toEqual([0.8, 0.6, 0.1, 0.3]);
+  });
+
+  it('picks a readable text size', () => {
+    expect(textSize(10, 24, false)).toBe(10);
+    expect(textSize(0, 20, false)).toBeCloseTo(13.2);
+    expect(textSize(0, 90, true)).toBe(12);
+    expect(textSize(70, 90, true)).toBe(12);
+    expect(textSize(30, 10, false)).toBeCloseTo(6.6);
   });
 
   it('names the copy', () => {

@@ -88,6 +88,16 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M13 13.5h5.2l2.8 2.8-2.8 2.8H13z" {...s} />
     </>
   ),
+  'fill-form': (
+    <>
+      <path
+        d="M20 9V4a1.5 1.5 0 0 0-1.5-1.5h-13A1.5 1.5 0 0 0 4 4v15.5A1.5 1.5 0 0 0 5.5 21H10"
+        {...s}
+      />
+      <path d="M7.5 6.5h9v3h-9zM7.5 13.5H12" {...s} />
+      <path d="M13 20.5l.8-3.2 5.6-5.6a1.6 1.6 0 0 1 2.3 2.3l-5.6 5.6z" {...s} />
+    </>
+  ),
   'images-to-pdf': (
     <>
       <rect x="2.5" y="3" width="11" height="9" rx="2" {...s} />

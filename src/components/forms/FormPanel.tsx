@@ -40,8 +40,7 @@ export interface FormPanelProps {
   onSave: (changes: FormValues, flatten: boolean) => void;
 }
 
-const panel =
-  'rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7';
+const panel = 'rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7';
 const fieldsWord = (n: number) => (n === 1 ? '1 field' : `${n} fields`);
 
 /** Fill in a PDF's form on the page itself or as a list, then save it. */
@@ -103,9 +102,9 @@ function ReadyPanel({
   const changed = Object.keys(changes).length;
   const bad = scan.fields.find((f) => badChars(changes[f.name]).length > 0);
   const answered = fillable.some((f) => isFilled(values[f.name]));
-  const pagesWithFields = [
-    ...new Set(scan.fields.flatMap((f) => f.boxes.map((b) => b.page))),
-  ].sort((a, b) => a - b);
+  const pagesWithFields = [...new Set(scan.fields.flatMap((f) => f.boxes.map((b) => b.page)))].sort(
+    (a, b) => a - b,
+  );
   const set = (name: string, value: FieldValue) => onValuesChange({ ...values, [name]: value });
 
   const goTo = (name: string) => {
@@ -128,11 +127,7 @@ function ReadyPanel({
   const unchanged = !flatten && changed === 0;
 
   return (
-    <div
-      ref={root}
-      className={panel}
-      style={{ '--pick': `var(--${accent})` } as CSSProperties}
-    >
+    <div ref={root} className={panel} style={{ '--pick': `var(--${accent})` } as CSSProperties}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h2 className="font-display text-xl font-bold tracking-tight">Fill in the form</h2>
@@ -159,13 +154,7 @@ function ReadyPanel({
                 Object.fromEntries(
                   scan.fields.map((f) => [
                     f.name,
-                    f.readOnly
-                      ? f.value
-                      : f.kind === 'check'
-                        ? false
-                        : f.kind === 'list'
-                          ? []
-                          : '',
+                    f.readOnly ? f.value : f.kind === 'check' ? false : f.kind === 'list' ? [] : '',
                   ]),
                 ),
               )
@@ -339,8 +328,14 @@ function Pager({
 }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        Previous<span className="sr-only"> page</span>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={page <= 1}
+        aria-label="Previous page"
+        onClick={() => onPage(page - 1)}
+      >
+        Previous
       </Button>
       <p className="text-center text-sm" aria-live="polite">
         <span className="font-semibold">
@@ -350,8 +345,14 @@ function Pager({
           {!hasFields ? 'No fields here' : left === 0 ? 'All filled in' : `${left} still empty`}
         </span>
       </p>
-      <Button variant="ghost" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        Next<span className="sr-only"> page</span>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={page >= pages}
+        aria-label="Next page"
+        onClick={() => onPage(page + 1)}
+      >
+        Next
       </Button>
     </div>
   );
@@ -371,7 +372,10 @@ function Notes({ scan }: { scan: FormScan }) {
       text: (
         <>
           It also has a place for a signature. After saving, add yours with{' '}
-          <Link to={toolPath('sign')} className="font-semibold text-fg underline underline-offset-4">
+          <Link
+            to={toolPath('sign')}
+            className="font-semibold text-fg underline underline-offset-4"
+          >
             Sign PDF
           </Link>
           .
@@ -451,7 +455,16 @@ const Line = ({ y, w = 30 }: { y: number; w?: number }) => (
 function FlatArt({ accent }: { accent: Accent }) {
   return (
     <svg viewBox="0 0 64 56" aria-hidden="true" className="w-full">
-      <rect x="6" y="3" width="46" height="50" rx="3" fill="#fffdf7" stroke="#2b2440" strokeOpacity="0.3" />
+      <rect
+        x="6"
+        y="3"
+        width="46"
+        height="50"
+        rx="3"
+        fill="#fffdf7"
+        stroke="#2b2440"
+        strokeOpacity="0.3"
+      />
       <Line y={18} />
       <Line y={30} w={24} />
       <Line y={42} w={28} />
@@ -471,7 +484,16 @@ function FlatArt({ accent }: { accent: Accent }) {
 function OpenArt({ accent }: { accent: Accent }) {
   return (
     <svg viewBox="0 0 64 56" aria-hidden="true" className="w-full">
-      <rect x="6" y="3" width="46" height="50" rx="3" fill="#fffdf7" stroke="#2b2440" strokeOpacity="0.3" />
+      <rect
+        x="6"
+        y="3"
+        width="46"
+        height="50"
+        rx="3"
+        fill="#fffdf7"
+        stroke="#2b2440"
+        strokeOpacity="0.3"
+      />
       {[9, 23, 37].map((y) => (
         <rect
           key={y}

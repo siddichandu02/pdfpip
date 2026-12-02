@@ -24,12 +24,20 @@ const finishFill = ({ bytes, name, changed, flattened }: FillFormDone): FormOutp
   flattened,
 });
 
-const finishScan = ({ fields, pages, signatures, signed, xfa }: FormScan): FormScan => ({
+const finishScan = ({
   fields,
   pages,
   signatures,
   signed,
   xfa,
+  calculates,
+}: FormScan): FormScan => ({
+  fields,
+  pages,
+  signatures,
+  signed,
+  xfa,
+  calculates,
 });
 
 /** Fill a PDF form in a Web Worker. */

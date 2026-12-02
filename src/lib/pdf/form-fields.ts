@@ -52,6 +52,8 @@ export interface FormScan {
   signed: boolean;
   /** An Adobe-only (XFA) form. */
   xfa: boolean;
+  /** Has totals the form works out with its own script. */
+  calculates: boolean;
 }
 
 export type FormValues = Record<string, FieldValue>;
@@ -133,6 +135,16 @@ export function readingOrder(fields: readonly FormField[]): FormField[] {
 export function filledName(name: string, changed: number): string {
   const base = name.replace(/\.pdf$/i, '').trim() || 'document';
   return `${base}-${changed > 0 ? 'filled' : 'flat'}.pdf`;
+}
+
+/**
+ * Text size in points for a box `height` points tall: the form's own size, or
+ * one that suits the box when the form leaves it open (or asks for letters
+ * taller than the box).
+ */
+export function textSize(own: number, height: number, multiline: boolean): number {
+  if (own > 0 && own <= height) return multiline && own * 2 > height && own > 14 ? 12 : own;
+  return multiline ? Math.min(12, height * 0.8) : Math.min(14, height * 0.66);
 }
 
 /** Where a rectangle on the page lands on screen, given the page's own turn. */

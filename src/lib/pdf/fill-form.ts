@@ -29,6 +29,7 @@ import {
   filledName,
   readingOrder,
   shownBox,
+  textSize,
   tidyName,
   type FieldBox,
   type FieldKind,
@@ -243,10 +244,12 @@ export async function scanForm(name: string, bytes: ArrayBuffer | Uint8Array): P
     signatures: 0,
     signed: false,
     xfa: false,
+    calculates: false,
   };
   const dict = acroForm(doc);
   if (!dict) return scan;
   scan.xfa = dict.has(N('XFA'));
+  scan.calculates = (dict.lookupMaybe(N('CO'), PDFArray)?.size() ?? 0) > 0;
   if (scan.xfa) dict.delete(N('XFA'));
   const pageOf = boxPages(doc);
   const seen = new Set<string>();
@@ -299,6 +302,61 @@ function writeChoice(field: ChoiceField, value: string[], font: PDFFont) {
   }
 }
 
+const PAD = 4;
+
+/** Lines `text` takes in a box `width` points wide. */
+function lineCount(text: string, font: PDFFont, size: number, width: number): number {
+  return text.split(/\r\n|\r|\n/).reduce((sum, line) => {
+    let used = 0;
+    let lines = 1;
+    for (const word of line.split(' ')) {
+      const w = font.widthOfTextAtSize(`${word} `, size);
+      if (used > 0 && used + w > width) {
+        lines += 1;
+        used = 0;
+      }
+      used += w;
+    }
+    return sum + lines;
+  }, 0);
+}
+
+/**
+ * Draw the new text at a size that fits. Left alone, pdf-lib blows short text
+ * up until it fills the whole box. The form's own text settings are put back
+ * afterwards, so other readers still follow them.
+ */
+function drawText(field: PDFTextField, text: string, font: PDFFont) {
+  const multiline = field.isMultiline();
+  const kept: [PDFDict, PDFObject][] = [];
+  const own = field.acroField.dict.get(N('DA'));
+  if (own) kept.push([field.acroField.dict, own]);
+  const wholeForm = field.acroField.getInheritableAttribute(N('DA'));
+  for (const widget of widgetsOf(field)) {
+    const mine = widget.dict.get(N('DA'));
+    if (mine && widget.dict !== field.acroField.dict) kept.push([widget.dict, mine]);
+    const da =
+      widget.getDefaultAppearance() ?? (decode(wholeForm as PDFObject) || '0 g /Helv 0 Tf');
+    const asked = Number(/([\d.]+)\s+Tf/.exec(da)?.[1] ?? 0);
+    const { width, height } = widget.getRectangle();
+    let size = textSize(asked, height, multiline);
+    const fits = () =>
+      multiline
+        ? lineCount(text, font, size, width - PAD * 2) * size * 1.2 <= height - PAD
+        : font.widthOfTextAtSize(text.replace(/[\r\n\t]/g, ' '), size) <= width - PAD;
+    if (size !== asked && !field.isCombed()) while (size > 4 && !fits()) size -= 0.5;
+    const sized = /[\d.]+\s+Tf/.test(da)
+      ? da.replace(/[\d.]+(\s+Tf)/, `${size}$1`)
+      : `${da} /Helv ${size} Tf`;
+    widget.setDefaultAppearance(sized);
+  }
+  field.updateAppearances(font);
+  for (const widget of widgetsOf(field)) widget.dict.delete(N('DA'));
+  for (const [dict, da] of kept) dict.set(N('DA'), da);
+  if (!own && !wholeForm && kept.length === 0)
+    field.acroField.setDefaultAppearance('0 g /Helv 0 Tf');
+}
+
 function write(field: PDFField, value: FieldValue, font: PDFFont) {
   if (field instanceof PDFTextField) {
     let text = typeof value === 'string' ? value : '';
@@ -306,7 +364,7 @@ function write(field: PDFField, value: FieldValue, font: PDFFont) {
     if (max !== undefined) text = text.slice(0, max);
     if (field.isRichFormatted()) field.disableRichFormatting();
     field.setText(text || undefined);
-    field.updateAppearances(font);
+    drawText(field, text, font);
   } else if (isGroup(field)) {
     pickOption(field, typeof value === 'string' ? value : '');
   } else if (field instanceof PDFCheckBox) {
