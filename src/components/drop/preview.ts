@@ -154,8 +154,11 @@ export interface PdfPages {
   close: () => void;
 }
 
-/** Open a PDF to draw any of its pages on demand, e.g. for a page picker. */
-export async function openPdfPages(file: File): Promise<PdfPages> {
+/**
+ * Open a PDF to draw any of its pages on demand, e.g. for a page picker.
+ * `hideFields` leaves form fields out, for drawing our own on top.
+ */
+export async function openPdfPages(file: File, hideFields = false): Promise<PdfPages> {
   const { pdfjs, worker } = await loadPdfJs();
   const data = new Uint8Array(await file.arrayBuffer());
   const task = pdfjs.getDocument({ data, worker });
@@ -178,7 +181,10 @@ export async function openPdfPages(file: File): Promise<PdfPages> {
     canvas.height = Math.ceil(viewport.height);
     const context = canvas.getContext('2d');
     if (!context || closed) return null;
-    await page.render({ canvas, canvasContext: context, viewport }).promise;
+    const annotationMode = hideFields
+      ? pdfjs.AnnotationMode.ENABLE_FORMS
+      : pdfjs.AnnotationMode.ENABLE;
+    await page.render({ canvas, canvasContext: context, viewport, annotationMode }).promise;
     page.cleanup();
     if (closed) return null;
     const blob = await canvasToBlob(canvas);
