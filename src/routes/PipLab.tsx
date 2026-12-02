@@ -9,6 +9,7 @@ import { CameraScene } from '../components/wait/scenes/CameraScene';
 import { FishingScene } from '../components/wait/scenes/FishingScene';
 import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
+import { PencilScene } from '../components/wait/scenes/PencilScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
@@ -196,6 +197,14 @@ export default function PipLab() {
         scene={
           <FolderScene progress={scrub} accent="sunshine" thumb={pages[0]} title="Q3 report" />
         }
+      />
+      <WaitStage
+        className="mt-6"
+        title="Filling in lease.pdf"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="coral"
+        scene={<PencilScene progress={scrub} accent="coral" thumb={pages[0]} flatten />}
       />
       <WaitStage
         className="mt-6"
