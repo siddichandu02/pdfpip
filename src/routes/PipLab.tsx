@@ -7,6 +7,7 @@ import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { CameraScene } from '../components/wait/scenes/CameraScene';
 import { FishingScene } from '../components/wait/scenes/FishingScene';
+import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
@@ -184,6 +185,16 @@ export default function PipLab() {
             pictures={photos}
             count={5}
           />
+        }
+      />
+      <WaitStage
+        className="mt-6"
+        title="Relabelling report.pdf"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="sunshine"
+        scene={
+          <FolderScene progress={scrub} accent="sunshine" thumb={pages[0]} title="Q3 report" />
         }
       />
       <WaitStage
