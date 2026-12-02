@@ -19,6 +19,7 @@ const loaders: Record<string, () => Promise<Panel>> = {
   'extract-images': () => import('../components/extract/ExtractTool').then((m) => m.ExtractTool),
   'edit-metadata': () => import('../components/details/DetailsTool').then((m) => m.DetailsTool),
   'fill-form': () => import('../components/forms/FormTool').then((m) => m.FormTool),
+  redact: () => import('../components/redact/RedactTool').then((m) => m.RedactTool),
   'images-to-pdf': () => import('../components/images/ImagesTool').then((m) => m.ImagesTool),
   sign: () => import('../components/sign/SignTool').then((m) => m.SignTool),
   'compress-pdf': () => import('../components/compress/CompressTool').then((m) => m.CompressTool),

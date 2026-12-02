@@ -722,6 +722,16 @@ function Held({
         <path d="M30 -5 h3 a5 5 0 0 1 0 10 h-3 z" fill="#ff9fb3" />
       </g>
     ),
+    marker: (
+      <g data-part="marker" transform="translate(150 104) rotate(-62)">
+        <path d="M-28 -3 l10 -2 v10 l-6 -2 z" fill={INK} />
+        <path d="M-19 -6 l8 -2 v16 l-8 -2 z" fill="#c9c4da" stroke={INK} strokeOpacity={0.4} />
+        <rect x={-11} y={-9} width={42} height={18} rx={3.5} fill="#26222f" />
+        <rect x={-11} y={-9} width={42} height={6} rx={3} fill={WHITE} opacity={0.2} />
+        <rect x={0} y={-9} width={15} height={18} fill="var(--violet)" />
+        <rect x={31} y={-7} width={6} height={14} rx={2.5} fill={INK} />
+      </g>
+    ),
     cards: (
       <>
         {[-16, 0, 16].map((tilt, i) => (

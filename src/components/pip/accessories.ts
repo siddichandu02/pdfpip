@@ -16,6 +16,7 @@ export type PipAccessory =
   | 'rod'
   | 'tag'
   | 'pencil'
+  | 'marker'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -36,6 +37,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   'extract-images': 'rod',
   'edit-metadata': 'tag',
   'fill-form': 'pencil',
+  redact: 'marker',
 };
 
 /** What Pip shows off while a tool's card is hovered. */
