@@ -312,6 +312,34 @@ test.describe('fill form', () => {
   });
 });
 
+test.describe('qr code', () => {
+  const make = async (page: Page) => {
+    await page.getByRole('textbox', { name: 'Link' }).fill('example.com');
+    await page.getByRole('button', { name: 'Make QR code' }).click();
+  };
+
+  test('a failed run never sticks: try again works in the same session', async ({ page }) => {
+    await page.goto('./#/tools/qr-code');
+    await loseWorker(page, 'qr');
+    await make(page);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload', async ({ page }) => {
+    await page.goto('./#/tools/qr-code');
+    await loseWorker(page, 'qr');
+    await announceNewVersion(page);
+    await make(page);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+});
+
 test('merge recovers from a broken file without a reload', async ({ page }) => {
   await page.goto('./#/tools/merge');
   await page
