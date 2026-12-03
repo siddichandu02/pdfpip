@@ -260,7 +260,7 @@ function Inks({ value, onChange }: { value: string; onChange: (ink: string) => v
     />
   );
   const cell =
-    'relative grid size-11 cursor-pointer place-items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--pick)]';
+    'relative grid size-10 cursor-pointer sm:size-11 place-items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--pick)]';
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1 text-sm font-semibold text-muted">
