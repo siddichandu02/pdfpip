@@ -12,7 +12,7 @@ const MAX_AREA = canvasAreaFor(self.navigator.userAgent);
  */
 export const canvasEncode: ImageEncoder = async (
   source,
-  { type, quality, maxEdge, crop: askedCrop, size: askedSize, fit },
+  { type, quality, maxEdge, crop: askedCrop, size: askedSize, fit, paint },
 ) => {
   const bitmap = await createImageBitmap(new Blob([source.bytes], { type: source.type }), {
     imageOrientation: 'from-image',
@@ -40,6 +40,7 @@ export const canvasEncode: ImageEncoder = async (
   }
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, width, height);
+  paint?.(ctx, width, height);
   const sourceWidth = bitmap.width;
   const sourceHeight = bitmap.height;
   bitmap.close();
