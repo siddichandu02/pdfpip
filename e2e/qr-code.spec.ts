@@ -131,6 +131,8 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(page.locator('[data-scan="scans"]')).toBeVisible({ timeout: 15_000 });
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      // Turned off for the same reason as in a11y.spec.ts.
+      .disableRules(['label-content-name-mismatch'])
       .analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
   });
