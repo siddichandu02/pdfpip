@@ -31,7 +31,7 @@ export function peekItems(items: DataTransferItemList | undefined | null): DragP
 
 /** Whether a tool card should light up for the file being dragged. */
 export function canTake(tool: ToolInfo, peek: DragPeek): boolean {
-  if (!tool.ready) return false;
+  if (!tool.ready || !tool.input) return false;
   return peek[tool.input.kind] > 0 || peek.unknown > 0;
 }
 

@@ -24,7 +24,7 @@ describe('suggestTools', () => {
   it('offers images to PDF for photos and only working tools', () => {
     const list = suggestTools(sortFiles([jpg('a.jpg')]));
     expect(list[0]?.id).toBe('images-to-pdf');
-    expect(list.every((t) => t.ready && t.input.kind === 'image')).toBe(true);
+    expect(list.every((t) => t.ready && t.input?.kind === 'image')).toBe(true);
   });
 
   it('leads with convert when every photo is HEIC', () => {

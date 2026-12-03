@@ -159,6 +159,14 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M8 9V7.5h8V9M12 7.5v9M10 16.5h4" {...s} />
     </>
   ),
+  'qr-code': (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" {...s} />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" {...s} />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" {...s} />
+      <path d="M14 14h3v3M21 14v3M14 21v-.5M17.5 21H21v-.5" {...s} />
+    </>
+  ),
   exif: (
     <>
       <path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10Z" {...s} />

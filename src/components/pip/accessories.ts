@@ -18,6 +18,7 @@ export type PipAccessory =
   | 'pencil'
   | 'marker'
   | 'reading-glass'
+  | 'block'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -40,6 +41,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   'fill-form': 'pencil',
   redact: 'marker',
   'image-to-text': 'reading-glass',
+  'qr-code': 'block',
 };
 
 /** What Pip shows off while a tool's card is hovered. */

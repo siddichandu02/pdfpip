@@ -95,7 +95,7 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
   };
 
   const pick = (tool: ToolInfo) => {
-    if (!sorted) return;
+    if (!sorted || !tool.input) return;
     const files = sorted[tool.input.kind];
     const max = rulesFor(tool.input).maxFiles;
     handOff(tool.id, max ? files.slice(0, max) : files);

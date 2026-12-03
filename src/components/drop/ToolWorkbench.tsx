@@ -11,6 +11,9 @@ import { UndoBar } from './UndoBar';
 import { useFileQueue, type FileQueue } from './useFileQueue';
 import { formatBytes, rulesFor, type Rejection } from './validate';
 
+/** Only tools that take files use the workbench; this keeps it whole if one slips through. */
+const ANY_PDF = { kind: 'pdf', multiple: false, ordered: false } as const;
+
 /**
  * Where a tool's files are gathered: a big drop sheet to start, then the file
  * list with a slim "add more" strip under it.
@@ -32,7 +35,8 @@ export function ToolWorkbench({
   const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
   // Shared by the full and compact zones so a message survives the swap.
   const [rejected, setRejected] = useState<Rejection[]>([]);
-  const rules = rulesFor(tool.input);
+  const input = tool.input ?? ANY_PDF;
+  const rules = rulesFor(input);
   const { items, forget } = queue;
   // Undo only makes sense while the list is on screen.
   useEffect(() => forget, [forget]);
@@ -71,7 +75,7 @@ export function ToolWorkbench({
             <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
               <p className="font-display text-2xl font-bold tracking-tight">
                 {items.length === 1
-                  ? `1 ${tool.input.kind === 'pdf' ? 'PDF' : 'image'}`
+                  ? `1 ${input.kind === 'pdf' ? 'PDF' : 'image'}`
                   : `${items.length} ${rules.kindLabel}`}
                 <span className="ml-3 font-sans text-base font-medium text-muted">
                   {formatBytes(total)}
@@ -91,7 +95,7 @@ export function ToolWorkbench({
                 {items.length === 1 ? 'Remove' : 'Remove all'}
               </button>
             </div>
-            {tool.input.ordered && items.length > 1 ? (
+            {input.ordered && items.length > 1 ? (
               <p className="mb-4 text-sm text-muted">
                 Files are used top to bottom. Drag the grip or use the arrows to change the order.
               </p>
@@ -99,8 +103,8 @@ export function ToolWorkbench({
             <FileList
               items={items}
               accent={tool.accent}
-              ordered={tool.input.ordered}
-              noun={tool.input.kind === 'pdf' ? 'PDFs' : 'images'}
+              ordered={input.ordered}
+              noun={input.kind === 'pdf' ? 'PDFs' : 'images'}
               onReorder={queue.setItems}
               onMove={queue.move}
               onRemove={(id) => {

@@ -16,8 +16,11 @@ export interface ToolInfo {
   accent: Accent;
   /** One plain sentence about what the tool does. */
   blurb: string;
-  /** What the tool takes: file kind, one or many, and whether order matters. */
-  input: ToolInput;
+  /**
+   * What the tool takes: file kind, one or many, and whether order matters.
+   * Null when it starts from nothing.
+   */
+  input: ToolInput | null;
   /** Other words people search with, e.g. "join" for merge. */
   keywords?: readonly string[];
   /** True once the tool works end to end. */
@@ -238,6 +241,16 @@ export const TOOLS: readonly ToolInfo[] = [
     blurb: 'Read the words in photos and screenshots so you can copy them.',
     input: { kind: 'image', multiple: true, ordered: false },
     keywords: ['ocr', 'copy text', 'recognize', 'read', 'scan', 'receipt', 'extract', 'words'],
+    ready: true,
+  },
+  {
+    id: 'qr-code',
+    name: 'QR code maker',
+    category: 'image',
+    accent: 'mint',
+    blurb: 'Turn a link, text or your Wi-Fi into a code anyone can scan.',
+    input: null,
+    keywords: ['qr', 'barcode', 'wifi', 'url', 'scan', 'link', 'svg', 'code'],
     ready: true,
   },
 ];

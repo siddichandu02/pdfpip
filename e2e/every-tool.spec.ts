@@ -23,6 +23,13 @@ for (const tool of TOOLS) {
       return;
     }
 
+    if (!tool.input) {
+      await expect(page.locator('[data-main-action]')).toBeVisible();
+      await expect(page.getByTestId('file-input')).toHaveCount(0);
+      expect(errors).toEqual([]);
+      return;
+    }
+
     const input = page.getByTestId('file-input');
     const accept = (await input.getAttribute('accept')) ?? '';
     if (tool.input.kind === 'pdf') expect(accept).toContain('pdf');

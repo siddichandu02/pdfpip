@@ -745,6 +745,25 @@ function Held({
         />
       </g>
     ),
+    block: (
+      <g data-part="block" transform="translate(144 106) rotate(-8)">
+        <rect x={-19} y={-19} width={38} height={38} rx={5} fill="#fff" stroke={INK} />
+        <rect
+          x={-16}
+          y={-16}
+          width={32}
+          height={32}
+          rx={3}
+          fill="none"
+          stroke="var(--mint)"
+          strokeWidth={4}
+        />
+        <path
+          d="M-11 -11h9v9h-9z M2 -11h4v4h-4z M7 -6h4v4h-4z M-11 2h4v4h-4z M-6 7h4v4h-4z M2 2h9v4h-4v5h-5z"
+          fill={INK}
+        />
+      </g>
+    ),
     marker: (
       <g data-part="marker" transform="translate(150 104) rotate(-62)">
         <path d="M-28 -3 l10 -2 v10 l-6 -2 z" fill={INK} />

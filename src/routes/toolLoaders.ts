@@ -28,6 +28,7 @@ const loaders: Record<string, () => Promise<Panel>> = {
   convert: () => import('../components/convert/ConvertTool').then((m) => m.ConvertTool),
   resize: () => import('../components/resize/ResizeTool').then((m) => m.ResizeTool),
   'image-to-text': () => import('../components/ocr/ImageTextTool').then((m) => m.ImageTextTool),
+  'qr-code': () => import('../components/qr/QrTool').then((m) => m.QrTool),
   exif: () => import('../components/exif/ExifTool').then((m) => m.ExifTool),
 };
 const workbench = () => import('../components/drop/ToolWorkbench').then((m) => m.ToolWorkbench);

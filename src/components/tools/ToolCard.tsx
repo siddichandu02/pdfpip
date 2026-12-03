@@ -84,7 +84,7 @@ export function ToolCard({ tool, featured = false }: ToolCardProps) {
     },
     onDrop: (e: DragEvent) => {
       setHot(false);
-      if (!takes) return;
+      if (!takes || !tool.input) return;
       const files = sortFiles(Array.from(e.dataTransfer.files))[tool.input.kind];
       // Not the kind this tool takes after all: the page shows what can open it.
       if (!files.length) return;

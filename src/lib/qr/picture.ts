@@ -17,8 +17,7 @@ export interface LogoHole {
 
 /** About a quarter of the code's width, odd like the code itself so it sits dead centre. */
 export function logoHole(size: number): LogoHole {
-  let span = Math.round(size * 0.24);
-  if (span % 2 === 0) span -= 1;
+  const span = 2 * Math.round((size * 0.27 - 1) / 2) + 1;
   return { start: (size - span) / 2, span };
 }
 
@@ -114,7 +113,7 @@ export function modulesPath(grid: QrGrid, shape: QrShape, hole?: LogoHole): stri
 
 /** Where the logo goes inside its hole (module units), keeping its own proportions. */
 export function logoBox(hole: LogoHole, aspect: number) {
-  const room = hole.span - 0.8;
+  const room = hole.span - 0.6;
   const w = aspect >= 1 ? room : room * aspect;
   const h = aspect >= 1 ? room / aspect : room;
   const mid = hole.start + hole.span / 2;

@@ -2,8 +2,6 @@ import { TOOLS, type ToolInfo } from '../../tools';
 import { isHeic } from '../../lib/image/convert-names';
 import { IMAGE_RULES, PDF_RULES, matchesType } from '../drop/validate';
 
-type Kind = 'pdf' | 'image';
-
 export interface Sorted {
   pdf: File[];
   image: File[];
@@ -67,6 +65,8 @@ export function suggestTools(sorted: Sorted, tools: readonly ToolInfo[] = TOOLS)
   const ready = tools.filter((t) => t.ready);
   const picked = ids.flatMap((id) => ready.filter((t) => t.id === id));
   // Anything ready that the order list does not know about yet goes last.
-  const rest = ready.filter((t) => !picked.includes(t) && sorted[t.input.kind as Kind].length > 0);
+  const rest = ready.filter(
+    (t) => !picked.includes(t) && t.input && sorted[t.input.kind].length > 0,
+  );
   return [...picked, ...rest];
 }
