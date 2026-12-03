@@ -108,6 +108,7 @@ export const FAQ: readonly FaqTopic[] = [
         q: 'Does it work offline?',
         a: [
           'Yes. After your first visit your browser keeps the whole app, so it opens and works with no connection. You can also install it: Chrome, Edge and Android offer it on the home page, and on iPhone or iPad you add it from Safari’s Share menu.',
+          'Image to text is the one exception: its reader and language packs are a few megabytes each, so they are only downloaded when you first use them. After that they work offline too.',
         ],
         words: 'offline install app wifi internet pwa',
       },

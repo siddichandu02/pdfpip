@@ -75,8 +75,8 @@ describe('rankTools', () => {
   it('puts name matches before keyword and blurb matches', () => {
     // "Images to PDF" starts with "im"; three more tools have a name word starting with it.
     const found = ids(rankTools(TOOLS, 'im'));
-    expect(found[0]).toBe('images-to-pdf');
-    expect(found.slice(1, 4).sort()).toEqual(['compress-image', 'extract-images', 'pdf-to-images']);
+    expect(found.slice(0, 2)).toEqual(['images-to-pdf', 'image-to-text']);
+    expect(found.slice(2, 5).sort()).toEqual(['compress-image', 'extract-images', 'pdf-to-images']);
   });
 
   it('finds tools by keyword prefix', () => {

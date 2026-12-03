@@ -722,6 +722,29 @@ function Held({
         <path d="M30 -5 h3 a5 5 0 0 1 0 10 h-3 z" fill="#ff9fb3" />
       </g>
     ),
+    'reading-glass': (
+      <g data-part="reading-glass">
+        <path d="M134 106 L122 124" stroke="#6b4a36" strokeWidth={6} strokeLinecap="round" />
+        <circle
+          cx="144"
+          cy="91"
+          r="17"
+          fill="#f4fbff"
+          fillOpacity={0.94}
+          stroke="var(--sunshine)"
+          strokeWidth={4}
+        />
+        <circle cx="144" cy="91" r="19.4" fill="none" stroke={INK} strokeOpacity={0.5} />
+        <path
+          d="M137 100 L144 81 L151 100 M139.5 94 H148.5"
+          fill="none"
+          stroke={INK}
+          strokeWidth={3.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+    ),
     marker: (
       <g data-part="marker" transform="translate(150 104) rotate(-62)">
         <path d="M-28 -3 l10 -2 v10 l-6 -2 z" fill={INK} />

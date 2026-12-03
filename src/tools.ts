@@ -230,6 +230,16 @@ export const TOOLS: readonly ToolInfo[] = [
     keywords: ['gps', 'location', 'metadata', 'privacy', 'strip'],
     ready: true,
   },
+  {
+    id: 'image-to-text',
+    name: 'Image to text',
+    category: 'image',
+    accent: 'coral',
+    blurb: 'Read the words in photos and screenshots so you can copy them.',
+    input: { kind: 'image', multiple: true, ordered: false },
+    keywords: ['ocr', 'copy text', 'recognize', 'read', 'scan', 'receipt', 'extract', 'words'],
+    ready: true,
+  },
 ];
 
 export function getTool(id: string | undefined): ToolInfo | undefined {

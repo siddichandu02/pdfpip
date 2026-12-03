@@ -17,6 +17,7 @@ export type PipAccessory =
   | 'tag'
   | 'pencil'
   | 'marker'
+  | 'reading-glass'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -38,6 +39,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   'edit-metadata': 'tag',
   'fill-form': 'pencil',
   redact: 'marker',
+  'image-to-text': 'reading-glass',
 };
 
 /** What Pip shows off while a tool's card is hovered. */

@@ -77,7 +77,7 @@ function OfflineLine() {
       />
       <span>
         {offline === 'ready'
-          ? 'Already saved on this device, so every tool works offline in this browser too.'
+          ? 'Already saved on this device, so the tools work offline in this browser too.'
           : 'Saving the tools on this device for offline use...'}
       </span>
     </p>
