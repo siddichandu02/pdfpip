@@ -13,9 +13,10 @@ const TOOLS = [
   'compress-image',
   'convert',
   'resize',
+  'image-watermark',
   'exif',
 ];
-const CANVAS_TOOLS = new Set(['compress-image', 'convert', 'resize']);
+const CANVAS_TOOLS = new Set(['compress-image', 'convert', 'resize', 'image-watermark']);
 const PDF_TOOLS = new Set(['merge', 'split', 'rotate', 'sign', 'compress-pdf']);
 
 const pdf = (name: string, pages = 1) => ({
