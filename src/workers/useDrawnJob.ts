@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LockedPdfError, type DrawProgress } from '../components/pdf-images/drawPages';
+import { LangPackError } from '../lib/ocr/langData';
 import { hasNewerVersion } from './appVersion';
 import { unexpectedMessage } from './fail';
 import {
@@ -13,6 +14,10 @@ import {
 /** A failed pdf.js load after a deploy means the tab is out of date. */
 async function failMessage(err: unknown, failed: string) {
   if (err instanceof LockedPdfError) return { message: err.message };
+  if (err instanceof LangPackError) {
+    if (await hasNewerVersion()) return { message: UPDATED_MESSAGE, reason: 'updated' as const };
+    return { message: err.message };
+  }
   if (err instanceof TypeError && /dynamically imported module|import/i.test(err.message)) {
     if (await hasNewerVersion()) return { message: UPDATED_MESSAGE, reason: 'updated' as const };
   }
@@ -34,12 +39,14 @@ interface Options<D extends object, R extends object> {
   crashMessage: string;
   /** Shown when drawing fails for no known reason. */
   drawMessage: string;
+  /** The stage the worker starts in, when it does more than pack. */
+  workerStage?: Stage;
 }
 
 /**
  * A job in two parts. Pages are drawn on the page with pdf.js (it needs a real
  * canvas and parses the PDF in its own worker), which shows as "reading" and
- * "working"; then our worker takes the pictures for "packing".
+ * "working"; then our worker takes over for "packing" (or the stage it is given).
  */
 export function useDrawnJob<Q extends object, D extends object, R extends object>({
   createWorker,
@@ -47,11 +54,12 @@ export function useDrawnJob<Q extends object, D extends object, R extends object
   finish,
   crashMessage,
   drawMessage,
+  workerStage = 'packing',
 }: Options<D, R>) {
   const { job, clock, start, reset } = useWorkerJob<Q, Stage, D, R>({
     createWorker,
     warm,
-    firstStage: 'packing',
+    firstStage: workerStage,
     finish,
     crashMessage,
   });
