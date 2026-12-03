@@ -102,6 +102,20 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: 'image to text',
+    path: 'image-to-text',
+    worker: 'ocr',
+    prepare: async (page) => {
+      // Any picture will do: no words is also an answer.
+      await page
+        .getByTestId('file-input')
+        .setInputFiles([
+          { name: 'p.png', mimeType: 'image/png', buffer: Buffer.from(makePng(40, 30)) },
+        ]);
+      return page.getByRole('button', { name: 'Read the text' });
+    },
+  },
+  {
     name: 'sign',
     path: 'sign',
     worker: 'sign',
@@ -126,7 +140,7 @@ const TOOLS: Tool[] = [
 
 const finished = (page: Page) =>
   page.getByRole('heading', {
-    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on/,
+    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on|No words found/,
   });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */
