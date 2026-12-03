@@ -17,6 +17,7 @@ import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
+import { PrintScene } from '../components/wait/scenes/PrintScene';
 import { RollerScene } from '../components/wait/scenes/RollerScene';
 import { StampScene } from '../components/wait/scenes/StampScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
@@ -224,6 +225,14 @@ export default function PipLab() {
         progress={within}
         accent="coral"
         scene={<LensScene progress={scrub} accent="coral" thumb={photos[0]} />}
+      />
+      <WaitStage
+        className="mt-6"
+        title="Watermarking 4 photos"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="sunshine"
+        scene={<PrintScene progress={scrub} accent="sunshine" photos={photos} />}
       />
       <WaitStage
         className="mt-6"
