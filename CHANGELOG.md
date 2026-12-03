@@ -49,6 +49,10 @@ All notable changes to PDFPip are listed here. The format follows
   fix them, then copy or save as .txt. Language packs are served from this
   site and kept for offline use once downloaded. Pip slides a magnifying
   glass over the photo and the letters hop into a notebook.
+- **QR code maker**: links, text and Wi-Fi networks as QR codes, in three shapes,
+  your own colours and with a logo in the middle. The code builds itself as you
+  type and is test scanned on your device, with the smallest size to print it
+  at. Saves PNG and SVG. Pip builds it from toy blocks and scans it.
 
 ## [1.0.0] - 2026-11-29
 

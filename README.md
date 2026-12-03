@@ -36,7 +36,7 @@
 | **Sign PDF**: draw or type a signature and place it exactly         | **Remove EXIF**: see what a photo gives away, then strip it                   |
 | **Compress PDF**: three levels, never hands back a bigger file      | **Images to PDF**: one page per photo, upright and with margins               |
 | **Organize PDF**: move, copy and mix pages, add blank ones          | **Image to text**: read the words in photos, in nine languages                |
-| **Add page numbers**: six spots, five styles, skip the cover        |                                                                               |
+| **Add page numbers**: six spots, five styles, skip the cover        | **QR code maker**: links, text and Wi-Fi, with your colours and logo          |
 | **Watermark PDF**: words or a logo, any angle, centred or tiled     |                                                                               |
 | **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi |                                                                               |
 | **Extract images**: the photos inside a PDF, as they were stored    |                                                                               |
@@ -122,6 +122,10 @@ settings kept in your browser, with a button to forget them. There is also a
   are marked. Copy it or save it as a text file, with the photo's line breaks or as paragraphs. The
   reader and its language packs come from this site, are downloaded the first time you use them and
   work offline after that.
+- **QR code maker**: a link, any text or a Wi-Fi network becomes a code you can shape, colour and put
+  a logo in. Every code is test scanned on the device while you design it and again before you save
+  it as PNG and SVG. The words themselves are in the code: no short links, so it never expires and
+  nobody counts the scans.
 
 Compress image, Convert image, Resize and crop and Remove EXIF all take batches. The results come
 back in one ZIP, and the finished card lists each file with its own save button for when you only need one or two.
