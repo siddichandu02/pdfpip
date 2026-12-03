@@ -21,12 +21,12 @@ export interface LensSceneProps {
 const W = 300;
 const H = 180;
 const FLOOR_Y = 166;
-const PHOTO = { x: 182, y: 16, w: 104, h: 74 };
+const PHOTO = { x: 176, y: 31, w: 98, h: 64 };
 /** Where the writing is on the photo. */
 const ROWS = [
-  { y: PHOTO.y + 18, x: PHOTO.x + 14, w: 72 },
-  { y: PHOTO.y + 36, x: PHOTO.x + 14, w: 78 },
-  { y: PHOTO.y + 54, x: PHOTO.x + 14, w: 58 },
+  { y: PHOTO.y + 14, x: PHOTO.x + 14, w: 72 },
+  { y: PHOTO.y + 30, x: PHOTO.x + 14, w: 78 },
+  { y: PHOTO.y + 46, x: PHOTO.x + 14, w: 58 },
 ];
 const BOOK = { x: 186, y: 112, w: 82, h: 50 };
 const PAW = { x: 141, y: 120 };
@@ -72,7 +72,7 @@ export function LensScene({ progress, accent = 'coral', thumb, className = '' }:
   const lens =
     act === 'read'
       ? { x: mix(here.x, next.x, move), y: mix(here.y, next.y, move) }
-      : { x: 168, y: 78 };
+      : { x: 160, y: 84 };
   // The handle runs from the rim of the glass to Pip's paw.
   const dx = PAW.x - lens.x;
   const dy = PAW.y - lens.y;
