@@ -11,6 +11,7 @@ import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { PencilScene } from '../components/wait/scenes/PencilScene';
 import { MarkerScene } from '../components/wait/scenes/MarkerScene';
+import { BlocksScene } from '../components/wait/scenes/BlocksScene';
 import { LensScene } from '../components/wait/scenes/LensScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
@@ -223,6 +224,14 @@ export default function PipLab() {
         progress={within}
         accent="coral"
         scene={<LensScene progress={scrub} accent="coral" thumb={photos[0]} />}
+      />
+      <WaitStage
+        className="mt-6"
+        title="Building your QR code"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="mint"
+        scene={<BlocksScene progress={scrub} accent="mint" />}
       />
       <WaitStage
         className="mt-6"
