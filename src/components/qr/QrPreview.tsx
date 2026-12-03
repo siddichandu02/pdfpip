@@ -72,7 +72,7 @@ export function QrPreview({ design, label }: { design: QrDesign; label?: string 
         if (v < 0.02) continue;
         if (look.shape === 'dots') {
           ctx.beginPath();
-          ctx.arc(c + 0.5, r + 0.5, 0.44 * v, 0, Math.PI * 2);
+          ctx.arc(c + 0.5, r + 0.5, 0.5 * v, 0, Math.PI * 2);
           ctx.fill();
         } else ctx.fillRect(c + (1 - v) / 2, r + (1 - v) / 2, v, v);
       }

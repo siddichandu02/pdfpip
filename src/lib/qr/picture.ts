@@ -83,7 +83,8 @@ export function eyesPath(size: number, shape: QrShape): string {
 /** One module. Neighbours overlap a hair so no paper shows through between them. */
 function modulePath(on: (r: number, c: number) => boolean, r: number, c: number, shape: QrShape) {
   if (shape === 'dots') {
-    const k = 0.44;
+    // Full size: smaller dots leave gaps that up-close scanners trip over.
+    const k = 0.5;
     return box(c + 0.5 - k, r + 0.5 - k, k * 2, k * 2, [k, k, k, k]);
   }
   const right = on(r, c + 1);
