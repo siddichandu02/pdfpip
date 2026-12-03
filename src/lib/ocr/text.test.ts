@@ -112,7 +112,7 @@ describe('saving', () => {
   });
 
   it('marks words worth a second look', () => {
-    const page = { name: 'a', paragraphs: [[[word('sure'), word('hmm', 50)]]] };
+    const page = { name: 'a', picture: 0, paragraphs: [[[word('sure'), word('hmm', 50)]]] };
     expect(wordsOf(page).filter(isUnsure)).toHaveLength(1);
   });
 });

@@ -15,6 +15,8 @@ export type OcrParagraph = OcrLine[];
 /** What was read on one photo. */
 export interface OcrPage {
   name: string;
+  /** Which of the prepared pictures it is; two photos can share a name. */
+  picture: number;
   paragraphs: OcrParagraph[];
 }
 

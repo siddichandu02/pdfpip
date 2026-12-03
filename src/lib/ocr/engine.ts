@@ -59,6 +59,7 @@ export async function readPictures(
   if (api.Init(null, packs.map((p) => p.code).join('+'), LSTM_ONLY) !== 0)
     throw new OcrError('The language pack did not load properly. Reload the page and try again.');
   api.SetVariable('tessedit_pageseg_mode', AUTO_LAYOUT);
+  api.SetVariable('debug_file', '/dev/null'); // Its chatter would show up as console errors.
 
   const pages: OcrPage[] = [];
   const unreadable: string[] = [];
@@ -72,7 +73,7 @@ export async function readPictures(
       paragraphs = readBlocks(found.blocks ?? [], picture.width, picture.height);
     }
     core.FS.unlink('/input');
-    if (paragraphs) pages.push({ name: picture.name, paragraphs });
+    if (paragraphs) pages.push({ name: picture.name, picture: at, paragraphs });
     else unreadable.push(picture.name);
     at += 1;
     onProgress('working', at / pictures.length);

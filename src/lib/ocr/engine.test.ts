@@ -35,10 +35,8 @@ function fakeCore(over: { init?: number; open?: (n: number) => number } = {}) {
   const FS = { writeFile: vi.fn(), unlink: vi.fn() };
   const core = {
     FS,
-    TessBaseAPI: class {
-      constructor() {
-        return api as unknown as this;
-      }
+    TessBaseAPI: function () {
+      return api;
     },
   } as unknown as OcrCore;
   return { core, api, FS };
@@ -80,7 +78,7 @@ describe('readPictures', () => {
       () => {},
     );
     expect(got.unreadable).toEqual(['bad.png']);
-    expect(got.pages.map((p) => p.name)).toEqual(['ok.png']);
+    expect(got.pages).toMatchObject([{ name: 'ok.png', picture: 1 }]);
   });
 
   it('says so when nothing can be opened or a language is broken', async () => {
