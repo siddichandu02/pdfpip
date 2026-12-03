@@ -26,7 +26,7 @@
   <img src="docs/media/home-dark.png" alt="The PDFPip home page: a big headline, a drop area for a file and a short animated story of a file staying on the device.">
 </picture>
 
-## Nineteen tools, no uploads
+## Twenty-one tools, no uploads
 
 | PDF                                                                 | Images                                                                        |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -37,7 +37,7 @@
 | **Compress PDF**: three levels, never hands back a bigger file      | **Images to PDF**: one page per photo, upright and with margins               |
 | **Organize PDF**: move, copy and mix pages, add blank ones          | **Image to text**: read the words in photos, in nine languages                |
 | **Add page numbers**: six spots, five styles, skip the cover        | **QR code maker**: links, text and Wi-Fi, with your colours and logo          |
-| **Watermark PDF**: words or a logo, any angle, centred or tiled     |                                                                               |
+| **Watermark PDF**: words or a logo, any angle, centred or tiled     | **Watermark image**: your name or logo on a whole batch of photos             |
 | **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi |                                                                               |
 | **Extract images**: the photos inside a PDF, as they were stored    |                                                                               |
 | **Edit PDF metadata**: change the title and keywords, or wipe them  |                                                                               |
@@ -116,6 +116,10 @@ settings kept in your browser, with a button to forget them. There is also a
   strip all of it. JPG, PNG and WebP are cut losslessly, so every pixel stays the same and the
   photo keeps its colour profile and stays upright. HEIC is saved as JPG. The cleaned photo is
   read again on the device to check nothing is left.
+- **Watermark image**: your name (in any language, in three fonts) or your logo on a whole batch of
+  photos, at full size. Drag it anywhere or tile it across. Auto colour picks white on dark photos and
+  ink on light ones, a logo's white background can be made see-through, and a film strip shows every
+  photo with its mark before you save.
 - **Image to text**: read the words in photos and screenshots in English, Spanish, French, German,
   Italian, Portuguese, Dutch, Polish or Hindi, up to three at a time. Turn sideways photos first,
   then check the result next to the photo: click a word to find it in the text, and doubtful words
@@ -127,7 +131,7 @@ settings kept in your browser, with a button to forget them. There is also a
   it as PNG and SVG. The words themselves are in the code: no short links, so it never expires and
   nobody counts the scans.
 
-Compress image, Convert image, Resize and crop and Remove EXIF all take batches. The results come
+Compress image, Convert image, Resize and crop, Remove EXIF and Watermark image all take batches. The results come
 back in one ZIP, and the finished card lists each file with its own save button for when you only need one or two.
 
 Every image tool opens iPhone HEIC photos, decoded on the device. Compress image saves them as

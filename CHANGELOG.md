@@ -53,6 +53,11 @@ All notable changes to PDFPip are listed here. The format follows
   your own colours and with a logo in the middle. The code builds itself as you
   type and is test scanned on your device, with the smallest size to print it
   at. Saves PNG and SVG. Pip builds it from toy blocks and scans it.
+- **Watermark image**: words in any language or a logo on a batch of photos, once
+  (drag it anywhere, or pick one of nine spots) or tiled, with size, strength,
+  angle, font, colour and edge. Auto colour reads each photo and picks white or
+  ink. A film strip shows every photo with its mark first. Pip cranks the photos
+  under a printing drum.
 
 ## [1.0.0] - 2026-11-29
 
