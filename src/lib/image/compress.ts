@@ -24,6 +24,13 @@ export interface CompressSource extends SourceImage {
   size?: number;
 }
 
+/** Draws on top of a photo that is already on the canvas at its final size. */
+export type PhotoPainter = (
+  ctx: OffscreenCanvasRenderingContext2D,
+  width: number,
+  height: number,
+) => void;
+
 export interface EncodeRequest {
   type: string;
   quality: number;
@@ -40,6 +47,8 @@ export interface EncodeRequest {
     srcW: number,
     srcH: number,
   ) => { crop: CropBox | null; size: { width: number; height: number } };
+  /** Draw something over the photo before it is saved, such as a watermark. */
+  paint?: PhotoPainter;
 }
 
 export interface Encoded {
