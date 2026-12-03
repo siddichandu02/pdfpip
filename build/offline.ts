@@ -19,9 +19,16 @@ function walk(dir: string, root = dir): string[] {
   });
 }
 
-/** The files the offline copy keeps: everything built, minus source maps and the worker itself. */
+/**
+ * The text reader and its language packs: several megabytes each. They are
+ * stored the first time they are used instead of on everyone's first visit.
+ */
+const ON_USE = /\.traineddata|tesseract-core.*\.wasm$/;
+
+/** The files the offline copy keeps: everything built, minus maps, big extras and the worker itself. */
 export function offlineFiles(built: readonly string[], publicFiles: readonly string[]): string[] {
-  const keep = (file: string) => !file.endsWith('.map') && file !== 'sw.js' && file !== '404.html';
+  const keep = (file: string) =>
+    !file.endsWith('.map') && !ON_USE.test(file) && file !== 'sw.js' && file !== '404.html';
   return [...new Set([...built, ...publicFiles].filter(keep))].sort();
 }
 

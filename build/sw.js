@@ -5,6 +5,10 @@
 const VERSION = '__VERSION__';
 const FILES = __FILES__;
 const CACHE = `ptk-${VERSION}`;
+// The text reader and its language packs are big and rarely change, so once
+// used they are kept apart from the app's own files and survive its updates.
+const BIG_CACHE = 'big-files';
+const BIG = /\.traineddata-|tesseract-core[^/]*\.wasm$/;
 const SCOPE = self.registration.scope;
 const SHELL = new URL('index.html', SCOPE).href;
 const ASSETS = new URL('assets/', SCOPE).href;
@@ -54,6 +58,15 @@ async function page(request) {
   }
 }
 
+/** Keep one copy of a big file, and drop any older build of the same one. */
+async function keepBig(request, response) {
+  const cache = await caches.open(BIG_CACHE);
+  const base = (url) => url.replace(/-[\w-]{8}(?=\.\w+$)/, '');
+  for (const old of await cache.keys())
+    if (base(old.url) === base(request.url)) await cache.delete(old);
+  await cache.put(request, response);
+}
+
 /** Hashed files never change, so a saved copy is always right. */
 async function asset(request) {
   // Module scripts are asked for with an Origin header; servers that answer
@@ -63,7 +76,8 @@ async function asset(request) {
   const live = await fetch(request);
   if (live.ok && request.url.startsWith(ASSETS)) {
     const copy = live.clone();
-    caches.open(CACHE).then((cache) => cache.put(request, copy));
+    if (BIG.test(request.url)) keepBig(request, copy).catch(() => {});
+    else caches.open(CACHE).then((cache) => cache.put(request, copy));
   }
   return live;
 }

@@ -12,6 +12,19 @@ describe('offline copy', () => {
     ).toEqual(['assets/index-a1.js', 'favicon.svg', 'index.html', 'manifest.webmanifest']);
   });
 
+  it('leaves the text reader and its languages for when they are used', () => {
+    expect(
+      offlineFiles(
+        [
+          'assets/eng.traineddata-Ab12cd34.gz',
+          'assets/tesseract-core-simd-lstm-Ab12cd34.wasm',
+          'assets/ocr.worker-a1.js',
+        ],
+        [],
+      ),
+    ).toEqual(['assets/ocr.worker-a1.js']);
+  });
+
   it('gets a new version whenever a file name changes', () => {
     const a = offlineVersion(['assets/index-a1.js']);
     expect(a).toMatch(/^[0-9a-f]{12}$/);
