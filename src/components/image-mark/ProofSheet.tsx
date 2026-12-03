@@ -37,7 +37,7 @@ export function ProofSheet({
   const [all, setAll] = useState(false);
   const shown = all ? items : items.slice(0, FIRST);
   return (
-    <div className="mt-5">
+    <div className="min-w-0 lg:mt-5">
       <div
         className="rounded-md bg-[#17131f] px-2 py-5"
         style={{

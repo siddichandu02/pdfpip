@@ -89,7 +89,7 @@ export function PhotoStage({
         ref={frame}
         data-testid="photo-stage"
         className="relative overflow-hidden rounded-lg shadow-[0_1px_2px_rgba(20,16,42,0.25),0_22px_44px_-20px_rgba(20,16,42,0.6)]"
-        style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc(30rem * ${w / h}))` }}
+        style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc(var(--stage) * ${w / h}))` }}
       >
         <motion.div
           key={`${file.name}-${file.size}-${file.lastModified}`}

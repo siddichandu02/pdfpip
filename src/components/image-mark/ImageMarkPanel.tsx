@@ -38,16 +38,19 @@ export function ImageMarkPanel({
           : 'Saved at the full size of your photo.'}
       </p>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-10">
-        <div className="min-w-0">
-          <div className="lg:sticky lg:top-24">
-            <PhotoStage
-              file={picked.file}
-              mark={mark}
-              art={art}
-              accent={accent}
-              onMove={(spot) => onChange({ ...mark, spot })}
-            />
+      <div className="mt-6 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-10">
+        {/* On phones the photo alone stays in view while the settings scroll under it. */}
+        <div className="contents lg:block lg:min-w-0">
+          <div className="contents lg:sticky lg:top-24 lg:block">
+            <div className="sticky top-16 z-10 -mx-5 -my-3 bg-canvas-raised px-5 py-3 [--stage:34svh] sm:-mx-7 sm:px-7 lg:static lg:m-0 lg:bg-transparent lg:p-0 lg:[--stage:30rem]">
+              <PhotoStage
+                file={picked.file}
+                mark={mark}
+                art={art}
+                accent={accent}
+                onMove={(spot) => onChange({ ...mark, spot })}
+              />
+            </div>
             {many ? (
               <ProofSheet
                 items={items}
