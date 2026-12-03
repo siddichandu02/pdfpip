@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { makePng } from '../src/test/make-image';
+import { hasWorkerCanvas } from './canvas';
 import { makeForm } from './make-form';
 import { makePdf } from './make-pdf';
 
@@ -195,6 +196,42 @@ for (const tool of TOOLS) {
 
 // Extract images looks through the PDF in its worker as soon as it is added,
 // so a missing worker shows up there first, before Save is ever pressed.
+test.describe('image watermark', () => {
+  const mark = async (page: Page) => {
+    await page.getByTestId('file-input').setInputFiles([
+      {
+        name: 'a.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(makePng(60, 40, [90, 80, 200])),
+      },
+    ]);
+    await page.getByRole('button', { name: 'Watermark photo' }).click();
+  };
+
+  test('a failed run never sticks: try again works in the same session', async ({ page }) => {
+    await page.goto('./#/tools/image-watermark');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'mark-photos');
+    await mark(page);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload', async ({ page }) => {
+    await page.goto('./#/tools/image-watermark');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'mark-photos');
+    await announceNewVersion(page);
+    await mark(page);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+});
+
 test.describe('extract images', () => {
   const pngPdf = async () => {
     const { PDFDocument } = await import('pdf-lib');
