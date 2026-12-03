@@ -159,6 +159,14 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M8 9V7.5h8V9M12 7.5v9M10 16.5h4" {...s} />
     </>
   ),
+  'image-watermark': (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" {...s} />
+      <path d="m3.5 16 4.5-5 4 4" {...s} />
+      <path d="M13 16.5h5.5M15 13.5h3.5" {...s} />
+      <circle cx="15.5" cy="8.5" r="1.4" {...s} />
+    </>
+  ),
   'qr-code': (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1.5" {...s} />

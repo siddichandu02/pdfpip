@@ -234,6 +234,17 @@ export const TOOLS: readonly ToolInfo[] = [
     ready: true,
   },
   {
+    id: 'image-watermark',
+    name: 'Watermark image',
+    category: 'image',
+    accent: 'sunshine',
+    blurb: 'Put your name or logo on a whole batch of photos at once.',
+    input: { kind: 'image', multiple: true, ordered: false },
+    keywords: ['watermark', 'logo', 'copyright', 'photos', 'stamp', 'proof', 'batch', 'brand'],
+    ready: true,
+    needsCanvas: true,
+  },
+  {
     id: 'image-to-text',
     name: 'Image to text',
     category: 'image',

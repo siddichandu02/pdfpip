@@ -627,6 +627,36 @@ function Held({
         <path d="M131 80.5 v6 M138 80.5 v6 M145 80.5 v6" stroke={WHITE} strokeOpacity={0.4} />
       </g>
     ),
+    'inked-roller': (
+      <g transform="rotate(8 138 108)">
+        <path
+          d="M128 84 v12 h20 v-12 M138 96 v10"
+          fill="none"
+          stroke={INK}
+          strokeOpacity={0.55}
+          strokeWidth={2}
+          strokeLinejoin="round"
+        />
+        <rect x="135" y="105" width="6" height="16" rx="3" fill="#d79a68" />
+        <rect
+          x="126"
+          y="75"
+          width="24"
+          height="13"
+          rx="4"
+          fill="var(--sunshine)"
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <path
+          d="M130.5 84 l2.2 -5.5 l2.2 5.5 M138 79 v5 M141.5 81.5 a2.4 2.4 0 1 0 4.4 -0.2"
+          fill="none"
+          stroke={INK}
+          strokeOpacity={0.65}
+          strokeWidth={1.2}
+        />
+      </g>
+    ),
     instant: (
       <g transform="rotate(-6 139 106)">
         <rect

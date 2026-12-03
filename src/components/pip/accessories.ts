@@ -19,6 +19,7 @@ export type PipAccessory =
   | 'marker'
   | 'reading-glass'
   | 'block'
+  | 'inked-roller'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -40,6 +41,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   'edit-metadata': 'tag',
   'fill-form': 'pencil',
   redact: 'marker',
+  'image-watermark': 'inked-roller',
   'image-to-text': 'reading-glass',
   'qr-code': 'block',
 };

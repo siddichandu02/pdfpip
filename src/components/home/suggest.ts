@@ -51,9 +51,25 @@ const ORDER: Record<'onePdf' | 'manyPdf' | 'image' | 'heic', readonly string[]> 
     'redact',
     'edit-metadata',
   ],
-  image: ['images-to-pdf', 'compress-image', 'convert', 'resize', 'image-to-text', 'exif'],
+  image: [
+    'images-to-pdf',
+    'compress-image',
+    'convert',
+    'resize',
+    'image-watermark',
+    'image-to-text',
+    'exif',
+  ],
   // iPhone photos most often need to become JPG before anything else.
-  heic: ['convert', 'images-to-pdf', 'compress-image', 'resize', 'image-to-text', 'exif'],
+  heic: [
+    'convert',
+    'images-to-pdf',
+    'compress-image',
+    'resize',
+    'image-watermark',
+    'image-to-text',
+    'exif',
+  ],
 };
 
 /** Working tools that can open these files, most likely first. */
