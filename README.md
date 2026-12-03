@@ -26,7 +26,7 @@
   <img src="docs/media/home-dark.png" alt="The PDFPip home page: a big headline, a drop area for a file and a short animated story of a file staying on the device.">
 </picture>
 
-## Eighteen tools, no uploads
+## Nineteen tools, no uploads
 
 | PDF                                                                 | Images                                                                        |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@
 | **Rotate pages**: turn pages and drop the ones you do not need      | **Resize and crop**: passport, Instagram, LinkedIn and more, or your own size |
 | **Sign PDF**: draw or type a signature and place it exactly         | **Remove EXIF**: see what a photo gives away, then strip it                   |
 | **Compress PDF**: three levels, never hands back a bigger file      | **Images to PDF**: one page per photo, upright and with margins               |
-| **Organize PDF**: move, copy and mix pages, add blank ones          |                                                                               |
+| **Organize PDF**: move, copy and mix pages, add blank ones          | **Image to text**: read the words in photos, in nine languages                |
 | **Add page numbers**: six spots, five styles, skip the cover        |                                                                               |
 | **Watermark PDF**: words or a logo, any angle, centred or tiled     |                                                                               |
 | **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi |                                                                               |
@@ -116,6 +116,12 @@ settings kept in your browser, with a button to forget them. There is also a
   strip all of it. JPG, PNG and WebP are cut losslessly, so every pixel stays the same and the
   photo keeps its colour profile and stays upright. HEIC is saved as JPG. The cleaned photo is
   read again on the device to check nothing is left.
+- **Image to text**: read the words in photos and screenshots in English, Spanish, French, German,
+  Italian, Portuguese, Dutch, Polish or Hindi, up to three at a time. Turn sideways photos first,
+  then check the result next to the photo: click a word to find it in the text, and doubtful words
+  are marked. Copy it or save it as a text file, with the photo's line breaks or as paragraphs. The
+  reader and its language packs come from this site, are downloaded the first time you use them and
+  work offline after that.
 
 Compress image, Convert image, Resize and crop and Remove EXIF all take batches. The results come
 back in one ZIP, and the finished card lists each file with its own save button for when you only need one or two.
@@ -170,7 +176,7 @@ the project is laid out and what a change needs before it is merged.
 ## Stack
 
 React 18, Vite, TypeScript (strict), Tailwind CSS, Framer Motion, React Router, pdf-lib, pdfjs-dist,
-exifr (reading photo details), heic2any,
+exifr (reading photo details), heic2any, Tesseract (reading text from photos),
 three.js (the 3D paper helpers in the wait animations, loaded only when a tool has files),
 Vitest, Testing Library and Playwright. Deployed to GitHub Pages by GitHub Actions on every push to
 `main`.

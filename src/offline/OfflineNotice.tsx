@@ -12,7 +12,8 @@ export function OfflineNotice() {
     told.current = true;
     toast({
       title: 'Ready to work offline',
-      description: 'Every tool is saved on this device. It keeps working with no connection.',
+      description:
+        'The tools are saved on this device and keep working with no connection. Image to text joins them after its first use.',
       tone: 'success',
     });
   }, [state, toast]);

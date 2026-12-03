@@ -43,6 +43,12 @@ All notable changes to PDFPip are listed here. The format follows
   deleted from the file, hidden copies included. A check of the saved file
   stops anything that did not come out clean. Pip swipes a fat black marker
   and the letters fall out into a bin.
+- **Image to text**: read the words in photos and screenshots, in nine
+  languages (up to three at once), on your own device. The photo and its text
+  sit side by side: click a word to find it, step through the doubtful ones,
+  fix them, then copy or save as .txt. Language packs are served from this
+  site and kept for offline use once downloaded. Pip slides a magnifying
+  glass over the photo and the letters hop into a notebook.
 
 ## [1.0.0] - 2026-11-29
 
