@@ -1,0 +1,90 @@
+import { expect, test, type Page } from '@playwright/test';
+import { makePdf } from './make-pdf';
+import { hasWebGL, withoutWebGL } from './webgl';
+
+const pdf = (name: string, pages = 1) => ({
+  name,
+  mimeType: 'application/pdf',
+  buffer: makePdf(pages, name),
+});
+
+/** Requests that left this site (none are allowed). */
+function watchOutside(page: Page, baseURL: string | undefined) {
+  const origin = new URL(baseURL ?? '').origin;
+  const outside: string[] = [];
+  page.on('request', (req) => {
+    const url = req.url();
+    if (/^(blob|data):/.test(url)) return;
+    if (new URL(url).origin !== origin) outside.push(url);
+  });
+  return outside;
+}
+
+const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
+
+test('the lab plays both 3D pilots to the end', async ({ page, baseURL }) => {
+  const outside = watchOutside(page, baseURL);
+  await page.goto('./#/lab/pip');
+  test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
+  const bench = pilots(page);
+  const marker = bench.getByTestId('marker-scene');
+  const jar = bench.getByTestId('jar-scene');
+
+  // The 3D Pip takes over from the flat one in both scenes.
+  await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(marker.getByTestId('pip-3d').locator('canvas')).toBeAttached();
+  await expect(jar.getByTestId('pip-3d').locator('canvas')).toBeAttached();
+
+  // The flat ink still follows the story under the 3D marker, and both reach their finales.
+  await expect(marker).toHaveAttribute('data-marked', /[1-4]/, { timeout: 8_000 });
+  await expect(marker).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(jar).toHaveAttribute('data-act', 'finale');
+  // With the 3D Pip stirring, three helpers toss pages instead of two.
+  await expect(jar.locator('[data-job="toss"]')).toHaveCount(3);
+
+  // Play again starts the story over.
+  await bench.getByRole('button', { name: 'Play again' }).click();
+  await expect(marker).toHaveAttribute('data-act', 'mark');
+  expect(outside).toEqual([]);
+});
+
+test.describe('with the real story length', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('merging a real file plays the 3D jar scene', async ({ page, baseURL }) => {
+    const outside = watchOutside(page, baseURL);
+    await page.goto('./#/tools/merge');
+    test.skip(!(await hasWebGL(page)), 'this browser has no WebGL');
+    await page.getByTestId('file-input').setInputFiles([pdf('one.pdf', 2), pdf('two.pdf')]);
+    await page.getByRole('button', { name: 'Merge 2 PDFs' }).click();
+    const jar = page.getByTestId('jar-scene');
+    await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+    await expect(page.getByRole('heading', { name: 'Your PDF is ready' })).toBeVisible({
+      timeout: 20_000,
+    });
+    expect(outside).toEqual([]);
+  });
+});
+
+test('without WebGL the pilots stay flat and still finish', async ({ page }) => {
+  await withoutWebGL(page);
+  await page.goto('./#/lab/pip');
+  const bench = pilots(page);
+  const marker = bench.getByTestId('marker-scene');
+  await expect(marker).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(marker).toHaveAttribute('data-pip-3d', 'false');
+  await expect(bench.getByTestId('pip-3d')).toHaveCount(0);
+  await expect(bench.getByTestId('jar-scene')).toHaveAttribute('data-pip-3d', 'false');
+  await expect(bench.getByTestId('jar-scene').locator('[data-job="toss"]')).toHaveCount(2);
+});
+
+test('with reduced motion no 3D layer loads', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/lab/pip');
+  const bench = pilots(page);
+  // The calm wait screen shows a progress bar instead of the scenes.
+  await expect(bench.getByRole('progressbar', { name: 'Redacting contract.pdf' })).toBeVisible();
+  await expect(bench.getByText(/asks for less motion/)).toBeVisible();
+  await expect(bench.getByTestId('pip-3d')).toHaveCount(0);
+});
