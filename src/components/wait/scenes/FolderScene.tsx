@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -275,26 +275,33 @@ export function FolderScene({
             </motion.g>
           </g>
 
-          {/* The helper hands over the fresh label, then pats the folder. */}
+          {/* The helper clears the old label's scraps into the bin, then cheers. */}
           <motion.g
             initial={still ? false : { x: 40 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <motion.g
-              key={act}
-              data-part="helper"
-              animate={still ? undefined : act === 'stick' ? { y: [0, -7, 0] } : undefined}
-              transition={{ duration: 0.45, ease: 'easeOut' }}
-            >
-              <Helper
-                x={FOLDER.x + FOLDER.w - 6}
-                y={FOLDER.y - 6}
-                color={accent === 'mint' ? 'sky' : 'mint'}
-                sitting
-                hopping={!still && act === 'finale'}
-              />
-            </motion.g>
+            <Shuttle
+              job="clear"
+              from={FOLDER.x + FOLDER.w - 22}
+              to={BIN.x - 4}
+              rest={FOLDER.x + FOLDER.w - 14}
+              y={TABLE_Y - 20}
+              cycle={2.2}
+              color={accent === 'mint' ? 'sky' : 'mint'}
+              working={act !== 'finale'}
+              still={still}
+              hopping={!still && act === 'finale'}
+              load={
+                <path
+                  d="M-5 -2 l4 -3 l3 2 l4 -1 l-1 5 l-5 1 z"
+                  fill={MANILA}
+                  stroke={edge}
+                  strokeWidth={0.5}
+                  strokeLinejoin="round"
+                />
+              }
+            />
           </motion.g>
 
           {act === 'finale' ? (

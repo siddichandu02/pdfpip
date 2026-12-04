@@ -334,7 +334,7 @@ export function TailorScene({
             </>
           )}
 
-          {/* Tape measure along the front of the table, held by the helper. */}
+          {/* Tape measure along the front of the table, pulled taut by the helper. */}
           <path
             d={`M180 ${TABLE_Y - 2} Q232 ${TABLE_Y + 10} 292 ${TABLE_Y + 3}`}
             fill="none"
@@ -350,13 +350,25 @@ export function TailorScene({
             strokeWidth={2.6}
             strokeDasharray="0.6 4"
           />
-          <Helper
-            x={172}
-            y={TABLE_Y - 20}
-            color={accent === 'sky' ? 'mint' : 'sky'}
-            sitting={!finished}
-            hopping={!still && finished}
-          />
+          <motion.g
+            data-part="helper-job"
+            data-job="measure"
+            data-working={!still && !finished}
+            animate={!still && !finished ? { x: [0, -3, -3, 0] } : { x: 0 }}
+            transition={
+              !still && !finished
+                ? { duration: 1.4, times: [0, 0.3, 0.7, 1], repeat: Infinity, ease: 'easeInOut' }
+                : undefined
+            }
+          >
+            <Helper
+              x={172}
+              y={TABLE_Y - 20}
+              color={accent === 'sky' ? 'mint' : 'sky'}
+              carrying={!still && !finished}
+              hopping={!still && finished}
+            />
+          </motion.g>
 
           {finished ? (
             <Sparkles

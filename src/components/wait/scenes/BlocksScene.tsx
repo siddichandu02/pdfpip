@@ -299,7 +299,7 @@ export function BlocksScene({
             </motion.g>
           ) : null}
 
-          {/* The helper rides the wall up, hopping as each row fills. */}
+          {/* The helper rides the wall up, tapping each new row level with a mallet. */}
           <motion.g
             initial={false}
             animate={{ y: act === 'build' ? top : WALL.y }}
@@ -309,9 +309,44 @@ export function BlocksScene({
               x={WALL.x + SIDE - 12}
               y={-20}
               color={accent === 'sky' ? 'sunshine' : 'sky'}
-              sitting
               hopping={!still && done}
             />
+            {!done ? (
+              <motion.g
+                data-part="helper-job"
+                data-job="tap"
+                data-working={!still && act === 'build'}
+                style={{
+                  transformBox: 'view-box',
+                  originX: `${WALL.x + SIDE - 18}px`,
+                  originY: '-6px',
+                }}
+                animate={!still && act === 'build' ? { rotate: [10, -55, 10] } : { rotate: 0 }}
+                transition={
+                  !still && act === 'build'
+                    ? { duration: 0.5, repeat: Infinity, ease: [0.6, 0, 1, 1] }
+                    : { duration: 0 }
+                }
+              >
+                {/* A little paper mallet. */}
+                <path
+                  d={`M${WALL.x + SIDE - 18} -6 L${WALL.x + SIDE - 30} -2`}
+                  stroke="#8a6a4f"
+                  strokeWidth={1.4}
+                  strokeLinecap="round"
+                />
+                <rect
+                  x={WALL.x + SIDE - 35}
+                  y={-6}
+                  width={6}
+                  height={8}
+                  rx={1.5}
+                  fill="#c98f4a"
+                  stroke={edge}
+                  strokeWidth={0.5}
+                />
+              </motion.g>
+            ) : null}
           </motion.g>
 
           {done ? (

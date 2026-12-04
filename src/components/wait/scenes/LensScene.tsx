@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -327,11 +327,35 @@ export function LensScene({ progress, accent = 'coral', thumb, className = '' }:
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <Helper
-              x={BOOK.x + BOOK.w + 16}
+            {/* The helper carries letter tiles over to the notebook, then cheers. */}
+            <Shuttle
+              job="carry"
+              from={BOOK.x + BOOK.w + 24}
+              to={BOOK.x + BOOK.w + 4}
+              rest={BOOK.x + BOOK.w + 16}
               y={FLOOR_Y}
+              cycle={1.9}
               color={accent === 'mint' ? 'sky' : 'mint'}
+              working={!tidy}
+              still={still}
               hopping={!still && tidy}
+              load={
+                <g>
+                  <rect
+                    x={-5}
+                    y={-5}
+                    width={10}
+                    height={10}
+                    rx={1.5}
+                    fill="#fbf9ff"
+                    stroke={edge}
+                    strokeWidth={0.6}
+                  />
+                  <text y={3} textAnchor="middle" fontSize={8} fontWeight={800} fill={INK}>
+                    A
+                  </text>
+                </g>
+              }
             />
           </motion.g>
 

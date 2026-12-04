@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
@@ -372,14 +372,34 @@ export function WashScene({
               />
             </motion.g>
 
-            {/* The helper sits on the lid, bobbing with the spin. */}
-            <Helper
-              x={HELPER.x}
+            {/* The helper walks the lid with the soap box, shaking flakes in, then cheers. */}
+            <Shuttle
+              job="soap"
+              from={HELPER.x}
+              to={BOX.x + 22}
+              rest={HELPER.x}
               y={HELPER.y}
+              cycle={2.4}
               color={accent === 'mint' ? 'sunshine' : 'mint'}
-              sitting={!done}
-              hopping={!still}
-              delay={0.1}
+              working={!done}
+              still={still}
+              hopping={!still && done}
+              load={
+                <g>
+                  <rect
+                    x={-5}
+                    y={-4}
+                    width={10}
+                    height={9}
+                    rx={1}
+                    fill="var(--sky)"
+                    stroke={INK}
+                    strokeWidth={0.6}
+                  />
+                  <circle cx={-1} cy={1} r={1.6} fill="#fbf9ff" />
+                  <circle cx={2} cy={-1} r={1} fill="#fbf9ff" />
+                </g>
+              }
             />
           </motion.g>
 
