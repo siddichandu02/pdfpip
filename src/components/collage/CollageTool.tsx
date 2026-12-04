@@ -31,7 +31,7 @@ import { BoardScene } from '../wait/scenes/BoardScene';
 import { useStory } from '../wait/useStory';
 import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
-import type { CollageLook } from './CollageFields';
+import { gapOf, type CollageLook } from './collageLook';
 import { CollagePanel } from './CollagePanel';
 import { usePhotos } from './usePhotos';
 
@@ -40,9 +40,6 @@ const STEPS: readonly WaitStep[] = [
   { id: 'working', label: 'Pinning them to the board' },
   { id: 'packing', label: 'Hanging up the lights' },
 ];
-
-/** Prints lean, so they always keep a little room around them. */
-const PRINT_GAP = 26;
 
 const FIRST_LOOK: CollageLook = {
   shape: 'square',
@@ -94,7 +91,7 @@ export function CollageTool({ tool }: { tool: ToolInfo }) {
   const changes = sizes[key];
   const { plan, seams } = useMemo(() => {
     const board = boardSize(aspect);
-    const gap = look.style === 'prints' ? Math.max(PRINT_GAP, look.gap) : look.gap;
+    const gap = gapOf(look);
     const placed = placeFrames(layout?.tree ?? 'photo', board, gap, changes);
     const next: CollagePlan = {
       ...board,
@@ -265,7 +262,7 @@ function Result({ blob, width, height }: { blob: Blob; width: number; height: nu
       alt="The finished collage"
       width={width}
       height={height}
-      className="mx-auto h-auto max-h-80 w-auto max-w-full rounded-sm shadow-soft"
+      className="mx-auto mt-6 h-auto max-h-80 w-auto max-w-full rounded-sm shadow-soft"
     />
   ) : null;
 }

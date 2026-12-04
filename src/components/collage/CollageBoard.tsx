@@ -7,7 +7,13 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
-import { paintFrame, paintGround, photoBox, type CollagePlan } from '../../lib/image/collage';
+import {
+  leanOf,
+  paintFrame,
+  paintGround,
+  photoBox,
+  type CollagePlan,
+} from '../../lib/image/collage';
 import type { Frame, Seam } from '../../lib/image/collage-layout';
 import { CENTERED, clampView, cropBox, type CropView } from '../../lib/image/resize-names';
 import { useStillMotion } from '../../useStillMotion';
@@ -280,7 +286,10 @@ export function CollageBoard({
                     ? 'shadow-[inset_0_0_0_2px_#fff,0_0_0_3px_var(--pick)]'
                     : 'hover:shadow-[inset_0_0_0_2px_rgb(255_255_255/0.8)]'
               } focus-visible:shadow-[inset_0_0_0_2px_#fff,0_0_0_4px_var(--pick)]`}
-              style={pos(f)}
+              style={{
+                ...pos(f),
+                rotate: plan.style === 'prints' ? `${leanOf(i, f)}deg` : undefined,
+              }}
             >
               {p.canvas ? null : (
                 <span className="absolute inset-0 animate-pulse bg-line motion-reduce:animate-none" />

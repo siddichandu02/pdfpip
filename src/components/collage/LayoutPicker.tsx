@@ -25,7 +25,7 @@ export function LayoutPicker({
         Layout{' '}
         <span className="font-normal">({layouts.find((l) => l.id === value)?.name ?? ''})</span>
       </legend>
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-4">
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-5">
         {layouts.map((l) => {
           const on = l.id === value;
           return (

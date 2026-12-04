@@ -45,9 +45,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const collageName = (type: string, day: Date) =>
   `collage-${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}.${type === 'image/png' ? 'png' : 'jpg'}`;
 
-/** How far each print leans, in degrees. Never the same for two neighbours. */
 const LEANS = [-2.2, 1.6, -1.1, 2.4, -1.7, 1, 2];
-export const leanOf = (i: number) => LEANS[i % LEANS.length] ?? 0;
+/**
+ * How far a print leans, in degrees. Never the same for two neighbours, and
+ * less for a big one, whose corners would otherwise swing off the board.
+ */
+export const leanOf = (i: number, frame: Frame) =>
+  (LEANS[i % LEANS.length] ?? 0) * Math.min(1, 460 / Math.max(frame.width, frame.height));
 
 /** The photo's part of a frame: all of it, or the inside of a print's white border. */
 export function photoBox(frame: Frame, style: CollageStyle): Frame {
@@ -135,7 +139,7 @@ export function paintFrame(
     const cx = frame.x + frame.width / 2;
     const cy = frame.y + frame.height / 2;
     ctx.translate(cx, cy);
-    ctx.rotate((leanOf(index) * Math.PI) / 180);
+    ctx.rotate((leanOf(index, frame) * Math.PI) / 180);
     ctx.translate(-cx, -cy);
     ctx.save();
     ctx.shadowColor = 'rgb(16 14 34 / 0.38)';

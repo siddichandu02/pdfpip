@@ -106,7 +106,7 @@ export function fitTree(aspects: readonly number[], boardAspect: number): Layout
     const total = heights.reduce((s, h) => s + h, 0);
     const even = Math.log(Math.max(...heights) / Math.min(...heights));
     // Cropping matters most; after that, rows of about the same height look calmer.
-    const score = Math.abs(Math.log(total * boardAspect)) + even * 0.15;
+    const score = Math.abs(Math.log(total * boardAspect)) + even * 0.25;
     if (!best || score < best.score) best = { score, rows };
   }
   const rows = best?.rows ?? [[...aspects]];

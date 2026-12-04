@@ -95,6 +95,7 @@ describe('collage drawing numbers', () => {
     expect(photoBox(frame, 'flat')).toBe(frame);
     const inside = photoBox(frame, 'prints');
     expect(300 - inside.y - inside.height).toBeGreaterThan(inside.y * 2);
-    for (let i = 0; i < 12; i++) expect(leanOf(i)).not.toBe(leanOf(i + 1));
+    for (let i = 0; i < 12; i++) expect(leanOf(i, frame)).not.toBe(leanOf(i + 1, frame));
+    expect(Math.abs(leanOf(0, { ...frame, height: 900 }))).toBeLessThan(Math.abs(leanOf(0, frame)));
   });
 });

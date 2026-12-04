@@ -12,17 +12,7 @@ import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
 import { Segmented, type SegmentOption } from '../ui/Segmented';
 import { ToneSlider } from '../watermark/ToneSlider';
-
-export interface CollageLook {
-  shape: ShapeId;
-  layout: string;
-  gap: number;
-  radius: number;
-  style: CollageStyle;
-  ground: CollageGround;
-  size: SizeId;
-  type: CollageType;
-}
+import { gapOf, PRINT_GAP, type CollageLook } from './collageLook';
 
 const STYLES: readonly SegmentOption<CollageStyle>[] = [
   { id: 'flat', label: 'Plain' },
@@ -114,6 +104,7 @@ export function CollageFields({
   pixels: { width: number; height: number };
   accent: Accent;
 }) {
+  const gap = gapOf(look);
   return (
     <>
       <Segmented
@@ -126,13 +117,13 @@ export function CollageFields({
       <ToneSlider
         id="collage-gap"
         label="Spacing"
-        value={look.gap}
-        min={0}
+        value={gap}
+        min={look.style === 'prints' ? PRINT_GAP : 0}
         max={60}
         step={2}
         accent={accent}
-        shown={look.gap ? `${look.gap / 10}%` : 'None'}
-        ends={['Touching', 'Roomy']}
+        shown={gap ? `${gap / 10}%` : 'None'}
+        ends={[look.style === 'prints' ? 'Close' : 'Touching', 'Roomy']}
         onChange={(gap) => onChange({ gap })}
       />
       {look.style === 'flat' ? (

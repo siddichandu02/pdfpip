@@ -8,7 +8,8 @@ import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
 import { ToneSlider } from '../watermark/ToneSlider';
 import { CollageBoard } from './CollageBoard';
-import { CollageFields, ShapePicker, type CollageLook } from './CollageFields';
+import { CollageFields, ShapePicker } from './CollageFields';
+import type { CollageLook } from './collageLook';
 import { LayoutPicker } from './LayoutPicker';
 import type { CollagePhoto } from './usePhotos';
 
@@ -88,13 +89,13 @@ export function CollagePanel({
       ) : null}
 
       <div
-        className="mt-6 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-10"
+        className="mt-6 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] lg:gap-8"
         style={{ '--pick': `var(--${accent})` } as CSSProperties}
       >
         {/* On phones the board stays in view while the settings scroll under it. */}
         <div className="contents lg:block lg:min-w-0">
           <div className="contents lg:sticky lg:top-24 lg:block">
-            <div className="sticky top-16 z-10 -mx-5 -my-3 bg-canvas-raised px-5 py-3 [--stage:40svh] sm:-mx-7 sm:px-7 lg:static lg:m-0 lg:bg-transparent lg:p-0 lg:[--stage:32rem]">
+            <div className="sticky top-16 z-10 -mx-5 -my-3 bg-canvas-raised px-5 py-3 [--stage:36svh] sm:-mx-7 sm:px-7 lg:static lg:m-0 lg:bg-transparent lg:p-0 lg:[--stage:32rem]">
               <CollageBoard
                 plan={plan}
                 seams={seams}
@@ -135,7 +136,8 @@ export function CollagePanel({
             </div>
           </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-6">
+        {/* Focus moved by keyboard stops clear of the pinned board and the button dock. */}
+        <div className="flex min-w-0 flex-col gap-6 max-lg:[&_:is(label,input)]:scroll-mt-[calc(36svh+7rem)] max-lg:[&_:is(label,input)]:scroll-mb-28">
           <ShapePicker value={look.shape} accent={accent} onChange={(shape) => onLook({ shape })} />
           {layouts.length > 1 ? (
             <LayoutPicker
