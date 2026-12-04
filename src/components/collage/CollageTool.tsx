@@ -89,9 +89,9 @@ export function CollageTool({ tool }: { tool: ToolInfo }) {
   // Sizes set by hand belong to this exact cut of the board.
   const key = JSON.stringify(layout?.tree);
   const changes = sizes[key];
+  const gap = gapOf(look);
   const { plan, seams } = useMemo(() => {
     const board = boardSize(aspect);
-    const gap = gapOf(look);
     const placed = placeFrames(layout?.tree ?? 'photo', board, gap, changes);
     const next: CollagePlan = {
       ...board,
@@ -102,7 +102,7 @@ export function CollageTool({ tool }: { tool: ToolInfo }) {
       ground: look.ground,
     };
     return { plan: next, seams: placed.seams };
-  }, [aspect, look.style, look.gap, look.radius, look.ground, layout, changes, photos, views]);
+  }, [aspect, gap, look.style, look.radius, look.ground, layout, changes, photos, views]);
   const pixels = collagePixels(aspect, SIZES[look.size]);
 
   const swap = (a: string, b: string) =>
