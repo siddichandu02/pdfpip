@@ -5,6 +5,9 @@ import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
 import { Helper } from './Helper';
 import { With3DHelpers } from './With3DHelpers';
+import { JAR_3D } from './pilots/mergePlan';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 
 export interface JarSceneProps {
   /** Story progress, 0 to 1. Fills the jar; 1 plays the finale. */
@@ -37,9 +40,16 @@ const jarPath = `M${JAR.cx - 22} ${JAR.mouth} L${JAR.cx - 22} ${JAR.mouth + 8}
 /** Page tosses from the helpers: the 2D page and the 3D throw share this timing. */
 const TOSS = { throwAt: 1, duration: 2.1, repeatDelay: 0.3, release: 0.2 };
 
-const HELPERS: { color: Accent; x: number; delay: number }[] = [
+type Tosser = { color: Accent; x: number; delay: number };
+const HELPERS: Tosser[] = [
   { color: 'mint', x: 278, delay: 0 },
   { color: 'sunshine', x: 304, delay: 0.9 },
+];
+/** With the 3D Pip stirring, the helper who rode the spoon joins the tossing. */
+const HELPERS_3D: Tosser[] = [
+  { color: 'sky', x: 270, delay: 0.45 },
+  { color: 'mint', x: 292, delay: 0 },
+  { color: 'sunshine', x: 314, delay: 0.9 },
 ];
 
 /**
@@ -64,6 +74,10 @@ export function JarScene({
   const tint = `var(--${accent})`;
   const thumb = (i: number) => (thumbs.length ? thumbs[i % thumbs.length] : undefined);
   const moving = !still && !finished;
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
+  const mouth = ghost ? { x: JAR_3D.cx, y: JAR_3D.mouth } : { x: JAR.cx, y: JAR.mouth };
+  const tossers = ghost ? HELPERS_3D : HELPERS;
 
   return (
     <div
@@ -72,12 +86,13 @@ export function JarScene({
       data-testid="jar-scene"
       data-in-jar={inJar}
       data-act={finished ? 'finale' : 'action'}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <Pip
           pose={finished ? 'celebrate' : 'hold'}
           accent={pip}
-          className="absolute bottom-[4.4%] left-[0.6%] h-[66.7%]"
+          className={`absolute bottom-[4.4%] left-[0.6%] h-[66.7%] transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         />
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -96,165 +111,177 @@ export function JarScene({
             </linearGradient>
           </defs>
 
-          {/* Ground shadow under the jar */}
-          <ellipse cx={JAR.cx} cy={GROUND} rx={54} ry={4} fill="rgb(27 16 51 / 0.18)" />
+          {ghost ? null : (
+            <>
+              {/* Ground shadow under the jar */}
+              <ellipse cx={JAR.cx} cy={GROUND} rx={54} ry={4} fill="rgb(27 16 51 / 0.18)" />
 
-          <motion.g
-            initial={still ? false : { y: -30, opacity: 0 }}
-            animate={
-              finished && !still
-                ? {
-                    y: 0,
-                    opacity: 1,
-                    x: [0, -3, 3, -2.5, 2.5, -1, 0],
-                    rotate: [0, -2, 2, -1.5, 1.5, 0, 0],
-                  }
-                : { y: 0, opacity: 1 }
-            }
-            transition={
-              finished
-                ? { duration: 0.6, ease: 'easeInOut' }
-                : { type: 'spring', stiffness: 260, damping: 16 }
-            }
-            style={{ originX: `${JAR.cx}px`, originY: `${JAR.bottom}px`, transformBox: 'view-box' }}
-          >
-            {/* Inside the glass: liquid, swirl, bubbles and the pages */}
-            <g clipPath={`url(#${id}-glass)`}>
-              <path d={jarPath} fill={tint} opacity={0.07} />
-              <motion.rect
-                x={JAR.left}
-                width={JAR.right - JAR.left}
-                initial={false}
-                animate={{
-                  y: JAR.bottom - level * (JAR.bottom - JAR.mouth),
-                  height: level * (JAR.bottom - JAR.mouth) + 4,
-                }}
-                transition={{ type: 'spring', stiffness: 60, damping: 18 }}
-                fill={tint}
-                opacity={0.26}
-              />
-              {moving ? (
-                <motion.path
-                  d={`M${JAR.cx} ${JAR.bottom - 46} m-30 0 a30 18 0 1 0 60 0 a22 13 0 1 0 -44 0 a14 8 0 1 0 28 0`}
-                  fill="none"
-                  stroke={tint}
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  opacity={0.5}
-                  style={{
-                    originX: `${JAR.cx}px`,
-                    originY: `${JAR.bottom - 46}px`,
-                    transformBox: 'view-box',
-                  }}
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
-                />
-              ) : null}
-              {/* Pages already in, swirling round the spoon */}
               <motion.g
+                initial={still ? false : { y: -30, opacity: 0 }}
+                animate={
+                  finished && !still
+                    ? {
+                        y: 0,
+                        opacity: 1,
+                        x: [0, -3, 3, -2.5, 2.5, -1, 0],
+                        rotate: [0, -2, 2, -1.5, 1.5, 0, 0],
+                      }
+                    : { y: 0, opacity: 1 }
+                }
+                transition={
+                  finished
+                    ? { duration: 0.6, ease: 'easeInOut' }
+                    : { type: 'spring', stiffness: 260, damping: 16 }
+                }
                 style={{
                   originX: `${JAR.cx}px`,
-                  originY: `${JAR.bottom - 44}px`,
+                  originY: `${JAR.bottom}px`,
                   transformBox: 'view-box',
                 }}
-                animate={moving ? { rotate: 360 } : { rotate: 0 }}
-                transition={
-                  moving ? { duration: 5, repeat: Infinity, ease: 'linear' } : { duration: 0 }
-                }
               >
-                {Array.from({ length: inJar }, (_, i) => {
-                  const a = (i / SLOTS) * Math.PI * 2;
-                  const r = 16 + (i % 2) * 12;
-                  return (
-                    <motion.g
-                      key={i}
-                      initial={still ? false : { y: -60, opacity: 0 }}
-                      animate={{ y: 0, opacity: finished ? 0 : 1 }}
-                      transition={{ type: 'spring', stiffness: 160, damping: 14 }}
-                    >
-                      <Page
-                        x={JAR.cx + Math.cos(a) * r - PAGE.w / 2}
-                        y={JAR.bottom - 44 + Math.sin(a) * r * 0.5 - PAGE.h / 2}
-                        rotate={i * 47}
-                        href={thumb(i)}
-                        accent={accent}
-                        clip={`${id}-p${i}`}
-                      />
-                    </motion.g>
-                  );
-                })}
-              </motion.g>
-              {moving
-                ? [0, 1, 2, 3, 4].map((i) => (
-                    <motion.circle
-                      key={i}
-                      cx={JAR.left + 18 + i * 17}
-                      r={1.6 + (i % 3) * 0.8}
+                {/* Inside the glass: liquid, swirl, bubbles and the pages */}
+                <g clipPath={`url(#${id}-glass)`}>
+                  <path d={jarPath} fill={tint} opacity={0.07} />
+                  <motion.rect
+                    x={JAR.left}
+                    width={JAR.right - JAR.left}
+                    initial={false}
+                    animate={{
+                      y: JAR.bottom - level * (JAR.bottom - JAR.mouth),
+                      height: level * (JAR.bottom - JAR.mouth) + 4,
+                    }}
+                    transition={{ type: 'spring', stiffness: 60, damping: 18 }}
+                    fill={tint}
+                    opacity={0.26}
+                  />
+                  {moving ? (
+                    <motion.path
+                      d={`M${JAR.cx} ${JAR.bottom - 46} m-30 0 a30 18 0 1 0 60 0 a22 13 0 1 0 -44 0 a14 8 0 1 0 28 0`}
                       fill="none"
-                      stroke="#fff"
-                      strokeOpacity={0.7}
-                      strokeWidth={0.9}
-                      animate={{ cy: [JAR.bottom - 4, JAR.mouth + 30], opacity: [0, 1, 0] }}
-                      transition={{
-                        duration: 1.6 + (i % 2) * 0.5,
-                        delay: i * 0.35,
-                        repeat: Infinity,
-                        ease: 'easeIn',
+                      stroke={tint}
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      opacity={0.5}
+                      style={{
+                        originX: `${JAR.cx}px`,
+                        originY: `${JAR.bottom - 46}px`,
+                        transformBox: 'view-box',
                       }}
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }}
                     />
-                  ))
-                : null}
-            </g>
+                  ) : null}
+                  {/* Pages already in, swirling round the spoon */}
+                  <motion.g
+                    style={{
+                      originX: `${JAR.cx}px`,
+                      originY: `${JAR.bottom - 44}px`,
+                      transformBox: 'view-box',
+                    }}
+                    animate={moving ? { rotate: 360 } : { rotate: 0 }}
+                    transition={
+                      moving ? { duration: 5, repeat: Infinity, ease: 'linear' } : { duration: 0 }
+                    }
+                  >
+                    {Array.from({ length: inJar }, (_, i) => {
+                      const a = (i / SLOTS) * Math.PI * 2;
+                      const r = 16 + (i % 2) * 12;
+                      return (
+                        <motion.g
+                          key={i}
+                          initial={still ? false : { y: -60, opacity: 0 }}
+                          animate={{ y: 0, opacity: finished ? 0 : 1 }}
+                          transition={{ type: 'spring', stiffness: 160, damping: 14 }}
+                        >
+                          <Page
+                            x={JAR.cx + Math.cos(a) * r - PAGE.w / 2}
+                            y={JAR.bottom - 44 + Math.sin(a) * r * 0.5 - PAGE.h / 2}
+                            rotate={i * 47}
+                            href={thumb(i)}
+                            accent={accent}
+                            clip={`${id}-p${i}`}
+                          />
+                        </motion.g>
+                      );
+                    })}
+                  </motion.g>
+                  {moving
+                    ? [0, 1, 2, 3, 4].map((i) => (
+                        <motion.circle
+                          key={i}
+                          cx={JAR.left + 18 + i * 17}
+                          r={1.6 + (i % 3) * 0.8}
+                          fill="none"
+                          stroke="#fff"
+                          strokeOpacity={0.7}
+                          strokeWidth={0.9}
+                          animate={{ cy: [JAR.bottom - 4, JAR.mouth + 30], opacity: [0, 1, 0] }}
+                          transition={{
+                            duration: 1.6 + (i % 2) * 0.5,
+                            delay: i * 0.35,
+                            repeat: Infinity,
+                            ease: 'easeIn',
+                          }}
+                        />
+                      ))
+                    : null}
+                </g>
 
-            {/* The giant spoon, ridden by a helper who stirs */}
-            <motion.g
-              data-part="helper-job"
-              data-job="stir"
-              data-working={moving}
-              style={{
-                originX: `${JAR.cx}px`,
-                originY: `${JAR.mouth + 4}px`,
-                transformBox: 'view-box',
-              }}
-              animate={moving ? { rotate: [-9, 9, -9] } : { rotate: 0, opacity: finished ? 0 : 1 }}
-              transition={
-                moving ? { duration: 1.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.3 }
-              }
-            >
-              <ellipse cx={JAR.cx - 6} cy={JAR.bottom - 26} rx={11} ry={6} fill="#c79a6b" />
-              <path
-                d={`M${JAR.cx - 6} ${JAR.bottom - 30} L${JAR.cx + 11} ${JAR.mouth - 20}`}
-                stroke="#b4855a"
-                strokeWidth={5}
-                strokeLinecap="round"
-              />
-              <Helper x={JAR.cx + 12} y={JAR.mouth - 23} color="sky" sitting />
-            </motion.g>
+                {/* The giant spoon, ridden by a helper who stirs */}
+                <motion.g
+                  data-part="helper-job"
+                  data-job="stir"
+                  data-working={moving}
+                  style={{
+                    originX: `${JAR.cx}px`,
+                    originY: `${JAR.mouth + 4}px`,
+                    transformBox: 'view-box',
+                  }}
+                  animate={
+                    moving ? { rotate: [-9, 9, -9] } : { rotate: 0, opacity: finished ? 0 : 1 }
+                  }
+                  transition={
+                    moving
+                      ? { duration: 1.4, repeat: Infinity, ease: 'easeInOut' }
+                      : { duration: 0.3 }
+                  }
+                >
+                  <ellipse cx={JAR.cx - 6} cy={JAR.bottom - 26} rx={11} ry={6} fill="#c79a6b" />
+                  <path
+                    d={`M${JAR.cx - 6} ${JAR.bottom - 30} L${JAR.cx + 11} ${JAR.mouth - 20}`}
+                    stroke="#b4855a"
+                    strokeWidth={5}
+                    strokeLinecap="round"
+                  />
+                  <Helper x={JAR.cx + 12} y={JAR.mouth - 23} color="sky" sitting />
+                </motion.g>
 
-            {/* Glass on top: outline, lip and shine */}
-            <path d={jarPath} fill={`url(#${id}-shine)`} />
-            <path d={jarPath} fill="none" stroke="var(--line-strong)" strokeWidth={1.6} />
-            <rect
-              x={JAR.cx - 26}
-              y={JAR.mouth - 6}
-              width={52}
-              height={8}
-              rx={3}
-              fill="rgb(255 255 255 / 0.12)"
-              stroke="var(--line-strong)"
-              strokeWidth={1.4}
-            />
-            <path
-              d={`M${JAR.left + 9} ${JAR.mouth + 36} L${JAR.left + 9} ${JAR.bottom - 22}`}
-              stroke="#fff"
-              strokeOpacity={0.45}
-              strokeWidth={3}
-              strokeLinecap="round"
-            />
-          </motion.g>
+                {/* Glass on top: outline, lip and shine */}
+                <path d={jarPath} fill={`url(#${id}-shine)`} />
+                <path d={jarPath} fill="none" stroke="var(--line-strong)" strokeWidth={1.6} />
+                <rect
+                  x={JAR.cx - 26}
+                  y={JAR.mouth - 6}
+                  width={52}
+                  height={8}
+                  rx={3}
+                  fill="rgb(255 255 255 / 0.12)"
+                  stroke="var(--line-strong)"
+                  strokeWidth={1.4}
+                />
+                <path
+                  d={`M${JAR.left + 9} ${JAR.mouth + 36} L${JAR.left + 9} ${JAR.bottom - 22}`}
+                  stroke="#fff"
+                  strokeOpacity={0.45}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                />
+              </motion.g>
+            </>
+          )}
 
           {/* Pip tosses a page from its paw into the jar, over and over */}
-          {moving ? (
+          {moving && !ghost ? (
             <Toss
               from={PAW}
               delay={0.4}
@@ -262,11 +289,12 @@ export function JarScene({
               accent={accent}
               clip={`${id}-tp`}
               duration={1.8}
+              to={mouth}
             />
           ) : null}
 
           {/* Helpers march in with a page each, then throw it in */}
-          {HELPERS.map((h, i) => (
+          {tossers.map((h, i) => (
             <motion.g
               key={h.color}
               data-part="helper-job"
@@ -304,6 +332,7 @@ export function JarScene({
                   href={thumb(i + 1)}
                   accent={accent}
                   clip={`${id}-th${i}`}
+                  to={mouth}
                   duration={TOSS.duration}
                   repeatDelay={TOSS.repeatDelay}
                 />
@@ -312,7 +341,7 @@ export function JarScene({
           ))}
 
           {/* Finale: one bound document pops out of the jar */}
-          {finished ? (
+          {finished && !ghost ? (
             <motion.g
               data-part="bound-document"
               initial={still ? false : { y: 40, scale: 0.4, opacity: 0 }}
@@ -373,7 +402,7 @@ export function JarScene({
               ))}
             </motion.g>
           ) : null}
-          {finished && !still
+          {finished && !still && !ghost
             ? [
                 [-34, -60],
                 [32, -66],
@@ -398,6 +427,16 @@ export function JarScene({
               ))
             : null}
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="merge"
+          width={W}
+          height={H}
+          progress={progress}
+          pip={pip}
+          accent={accent}
+          thumbs={thumbs}
+        />
       </With3DHelpers>
     </div>
   );
@@ -474,8 +513,11 @@ function Toss({
   accent,
   clip,
   repeatDelay = 0.3,
+  to: mouth,
 }: {
   from: { x: number; y: number };
+  /** The middle of the jar's mouth. */
+  to: { x: number; y: number };
   delay: number;
   duration: number;
   repeatDelay?: number;
@@ -483,7 +525,7 @@ function Toss({
   accent: Accent;
   clip: string;
 }) {
-  const to = { x: JAR.cx - PAGE.w / 2, y: JAR.mouth + 6 };
+  const to = { x: mouth.x - PAGE.w / 2, y: mouth.y + 6 };
   const peak = Math.min(from.y, to.y) - 34;
   const mid = (from.x + to.x) / 2;
   return (
