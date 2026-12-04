@@ -58,6 +58,11 @@ All notable changes to PDFPip are listed here. The format follows
   angle, font, colour and edge. Auto colour reads each photo and picks white or
   ink. A film strip shows every photo with its mark first. Pip cranks the photos
   under a printing drum.
+- **Collage maker**: up to twelve photos on a live board in five shapes. The first
+  layout crops as little as it can, with grids and big-photo layouts after it. Drag
+  photos to swap or move them, drag the gaps to resize, plain or printed-photo
+  style, blurred photo or colour background. Pip pins the photos to a cork board
+  and the lights come on.
 
 ## [1.0.0] - 2026-11-29
 

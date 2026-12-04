@@ -26,7 +26,7 @@
   <img src="docs/media/home-dark.png" alt="The PDFPip home page: a big headline, a drop area for a file and a short animated story of a file staying on the device.">
 </picture>
 
-## Twenty-one tools, no uploads
+## Twenty-two tools, no uploads
 
 | PDF                                                                 | Images                                                                        |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@
 | **Organize PDF**: move, copy and mix pages, add blank ones          | **Image to text**: read the words in photos, in nine languages                |
 | **Add page numbers**: six spots, five styles, skip the cover        | **QR code maker**: links, text and Wi-Fi, with your colours and logo          |
 | **Watermark PDF**: words or a logo, any angle, centred or tiled     | **Watermark image**: your name or logo on a whole batch of photos             |
-| **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi |                                                                               |
+| **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi | **Collage maker**: up to 12 photos on one page, with gaps you can drag        |
 | **Extract images**: the photos inside a PDF, as they were stored    |                                                                               |
 | **Edit PDF metadata**: change the title and keywords, or wipe them  |                                                                               |
 | **Fill PDF form**: type on the page, tick boxes, flatten            |                                                                               |
@@ -120,6 +120,10 @@ settings kept in your browser, with a button to forget them. There is also a
   photos, at full size. Drag it anywhere or tile it across. Auto colour picks white on dark photos and
   ink on light ones, a logo's white background can be made see-through, and a film strip shows every
   photo with its mark before you save.
+- **Collage maker**: up to twelve photos on a square, portrait, story or wide page. The first layout crops
+  as little as it can; others are grids or one big photo. Drag a photo onto another to swap them, drag the
+  gaps to resize, zoom in, pick spacing, corners, printed-photo borders and a background. Saves JPG or PNG
+  up to 4800 pixels.
 - **Image to text**: read the words in photos and screenshots in English, Spanish, French, German,
   Italian, Portuguese, Dutch, Polish or Hindi, up to three at a time. Turn sideways photos first,
   then check the result next to the photo: click a word to find it in the text, and doubtful words
