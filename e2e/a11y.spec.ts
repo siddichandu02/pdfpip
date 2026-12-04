@@ -94,6 +94,11 @@ for (const theme of ['dark', 'light'] as const) {
           ]);
         else await input.setInputFiles([await photo(page)]);
         await expect(page.getByTestId('file-row')).toHaveCount(1);
+        // A collage only shows everything once there are two photos.
+        if (id === 'collage') {
+          await input.setInputFiles([await photo(page)]);
+          await page.getByTestId('collage-frame').first().click();
+        }
         await page.waitForTimeout(800);
         expect(await scan(page)).toEqual([]);
       });

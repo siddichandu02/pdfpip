@@ -232,6 +232,41 @@ test.describe('image watermark', () => {
   });
 });
 
+test.describe('collage', () => {
+  const make = async (page: Page) => {
+    const png = (name: string) => ({
+      name,
+      mimeType: 'image/png',
+      buffer: Buffer.from(makePng(60, 40, [90, 80, 200])),
+    });
+    await page.getByTestId('file-input').setInputFiles([png('a.png'), png('b.png')]);
+    await page.getByRole('button', { name: 'Make the collage' }).click();
+  };
+
+  test('a failed run never sticks: try again works in the same session', async ({ page }) => {
+    await page.goto('./#/tools/collage');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'collage');
+    await make(page);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload', async ({ page }) => {
+    await page.goto('./#/tools/collage');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'collage');
+    await announceNewVersion(page);
+    await make(page);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+});
+
 test.describe('extract images', () => {
   const pngPdf = async () => {
     const { PDFDocument } = await import('pdf-lib');
