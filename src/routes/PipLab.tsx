@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { OnScreen, PilotBench } from './PilotBench';
 import { Pip, type PipPose } from '../components/pip/Pip';
 import { DoneCard } from '../components/result/DoneCard';
 import { ErrorCard } from '../components/result/ErrorCard';
@@ -65,7 +66,9 @@ export default function PipLab() {
         Every pose in every accent. Toggle the theme to check both.
       </p>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
+      <PilotBench pages={SAMPLE_PAGES} />
+
+      <div className="mt-16 grid gap-4 sm:grid-cols-3">
         {POSES.map((pose) => (
           <figure
             key={pose}
@@ -105,208 +108,234 @@ export default function PipLab() {
         />
         Sample pages in the scenes
       </label>
-      <WaitStage
-        className="mt-6"
-        title="Merging 3 PDFs"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="violet"
-        scene={<JarScene progress={scrub} accent="violet" thumbs={pages} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Splitting report.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="coral"
-        scene={<BreadScene progress={scrub} accent="coral" thumb={pages[1]} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Turning scan.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sunshine"
-        scene={<PizzaScene progress={scrub} accent="sunshine" thumb={pages[2]} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Organizing report.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sky"
-        scene={<CardsScene progress={scrub} accent="sky" thumbs={pages} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Numbering report.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="coral"
-        scene={
-          <StampScene
-            progress={scrub}
-            accent="coral"
-            thumb={pages[1]}
-            labels={[null, 'Page 1', 'Page 2', 'Page 3', 'Page 4']}
-          />
-        }
-      />
-      <WaitStage
-        className="mt-6"
-        title="Watermarking report.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="violet"
-        scene={
-          <RollerScene
-            progress={scrub}
-            accent="violet"
-            thumb={pages[0]}
-            mark={{ text: 'CONFIDENTIAL', color: 'rgb(214 41 56)', angle: 45 }}
-          />
-        }
-      />
-      <WaitStage
-        className="mt-6"
-        title="Turning report.pdf into pictures"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sky"
-        scene={
-          <CameraScene progress={scrub} accent="sky" thumb={pages[0]} pages={[1, 2, 3, 4, 5, 6]} />
-        }
-      />
-      <WaitStage
-        className="mt-6"
-        title="Fishing 5 pictures out of report.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="mint"
-        scene={
-          <FishingScene
-            progress={scrub}
-            accent="mint"
-            thumb={pages[0]}
-            pictures={photos}
-            count={5}
-          />
-        }
-      />
-      <WaitStage
-        className="mt-6"
-        title="Relabelling report.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sunshine"
-        scene={
-          <FolderScene progress={scrub} accent="sunshine" thumb={pages[0]} title="Q3 report" />
-        }
-      />
-      <WaitStage
-        className="mt-6"
-        title="Filling in lease.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="coral"
-        scene={<PencilScene progress={scrub} accent="coral" thumb={pages[0]} flatten />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Blacking out statement.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="violet"
-        scene={<MarkerScene progress={scrub} accent="violet" thumb={pages[0]} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Reading note.jpg"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="coral"
-        scene={<LensScene progress={scrub} accent="coral" thumb={photos[0]} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Watermarking 4 photos"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sunshine"
-        scene={<PrintScene progress={scrub} accent="sunshine" photos={photos} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Making a collage of 6 photos"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sky"
-        scene={<BoardScene progress={scrub} accent="sky" photos={photos} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Building your QR code"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="mint"
-        scene={<BlocksScene progress={scrub} accent="mint" />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Making a PDF of 4 photos"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="mint"
-        scene={<ScrapbookScene progress={scrub} accent="mint" photos={photos} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Signing lease.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sky"
-        scene={<QuillScene progress={scrub} accent="sky" thumb={pages[0]} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Shrinking brochure.pdf"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="coral"
-        scene={<SuitcaseScene progress={scrub} accent="coral" thumb={pages[3]} />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Converting 2 photos to JPG"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sky"
-        scene={<WashScene progress={scrub} accent="sky" thumb={photos[0]} label="JPG" />}
-      />
-      <WaitStage
-        className="mt-6"
-        title="Cutting beach.jpg to 1080 × 1350"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="sunshine"
-        scene={
-          <TailorScene
-            progress={scrub}
-            accent="sunshine"
-            thumb={photos[1]}
-            aspect={4 / 5}
-            label="1080 × 1350"
-          />
-        }
-      />
-      <WaitStage
-        className="mt-6"
-        title="Removing details from 3 photos"
-        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
-        progress={within}
-        accent="violet"
-        scene={<ShredderScene progress={scrub} accent="violet" thumb={photos[0]} />}
-      />
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Merging 3 PDFs"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="violet"
+          scene={<JarScene progress={scrub} accent="violet" thumbs={pages} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Splitting report.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="coral"
+          scene={<BreadScene progress={scrub} accent="coral" thumb={pages[1]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Turning scan.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sunshine"
+          scene={<PizzaScene progress={scrub} accent="sunshine" thumb={pages[2]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Organizing report.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sky"
+          scene={<CardsScene progress={scrub} accent="sky" thumbs={pages} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Numbering report.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="coral"
+          scene={
+            <StampScene
+              progress={scrub}
+              accent="coral"
+              thumb={pages[1]}
+              labels={[null, 'Page 1', 'Page 2', 'Page 3', 'Page 4']}
+            />
+          }
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Watermarking report.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="violet"
+          scene={
+            <RollerScene
+              progress={scrub}
+              accent="violet"
+              thumb={pages[0]}
+              mark={{ text: 'CONFIDENTIAL', color: 'rgb(214 41 56)', angle: 45 }}
+            />
+          }
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Turning report.pdf into pictures"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sky"
+          scene={
+            <CameraScene
+              progress={scrub}
+              accent="sky"
+              thumb={pages[0]}
+              pages={[1, 2, 3, 4, 5, 6]}
+            />
+          }
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Fishing 5 pictures out of report.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="mint"
+          scene={
+            <FishingScene
+              progress={scrub}
+              accent="mint"
+              thumb={pages[0]}
+              pictures={photos}
+              count={5}
+            />
+          }
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Relabelling report.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sunshine"
+          scene={
+            <FolderScene progress={scrub} accent="sunshine" thumb={pages[0]} title="Q3 report" />
+          }
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Filling in lease.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="coral"
+          scene={<PencilScene progress={scrub} accent="coral" thumb={pages[0]} flatten />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Blacking out statement.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="violet"
+          scene={<MarkerScene progress={scrub} accent="violet" thumb={pages[0]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Reading note.jpg"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="coral"
+          scene={<LensScene progress={scrub} accent="coral" thumb={photos[0]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Watermarking 4 photos"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sunshine"
+          scene={<PrintScene progress={scrub} accent="sunshine" photos={photos} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Making a collage of 6 photos"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sky"
+          scene={<BoardScene progress={scrub} accent="sky" photos={photos} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Building your QR code"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="mint"
+          scene={<BlocksScene progress={scrub} accent="mint" />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Making a PDF of 4 photos"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="mint"
+          scene={<ScrapbookScene progress={scrub} accent="mint" photos={photos} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Signing lease.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sky"
+          scene={<QuillScene progress={scrub} accent="sky" thumb={pages[0]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Shrinking brochure.pdf"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="coral"
+          scene={<SuitcaseScene progress={scrub} accent="coral" thumb={pages[3]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Converting 2 photos to JPG"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sky"
+          scene={<WashScene progress={scrub} accent="sky" thumb={photos[0]} label="JPG" />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Cutting beach.jpg to 1080 × 1350"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sunshine"
+          scene={
+            <TailorScene
+              progress={scrub}
+              accent="sunshine"
+              thumb={photos[1]}
+              aspect={4 / 5}
+              label="1080 × 1350"
+            />
+          }
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Removing details from 3 photos"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="violet"
+          scene={<ShredderScene progress={scrub} accent="violet" thumb={photos[0]} />}
+        />
+      </OnScreen>
 
       <div className="mt-16 flex flex-wrap items-baseline justify-between gap-4">
         <h2 className="font-display text-3xl font-bold tracking-tight">Result cards</h2>

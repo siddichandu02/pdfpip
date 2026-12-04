@@ -1,0 +1,138 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { DEFAULT_STEPS } from '../components/wait/progress';
+import { JarScene } from '../components/wait/scenes/JarScene';
+import { MarkerScene } from '../components/wait/scenes/MarkerScene';
+import { WaitStage } from '../components/wait/WaitStage';
+import { useStillMotion } from '../useStillMotion';
+
+/** How long one run of the pilots takes, like a real job's story. */
+const RUN_MS = 8000;
+
+/** Progress from 0 to 1 over RUN_MS, starting again whenever `run` changes. */
+function usePlayback(run: number, paused: boolean) {
+  const [progress, setProgress] = useState(0);
+  const elapsed = useRef(0);
+  useEffect(() => {
+    if (paused) return;
+    let frame = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      elapsed.current = Math.min(RUN_MS, elapsed.current + (now - last));
+      last = now;
+      setProgress(elapsed.current / RUN_MS);
+      if (elapsed.current < RUN_MS) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [run, paused]);
+  const restart = () => {
+    elapsed.current = 0;
+    setProgress(0);
+  };
+  return { progress, restart };
+}
+
+/**
+ * The 3D pilot scenes (Redact and Merge) playing a whole story on their own,
+ * so they can be watched without running a tool.
+ */
+export function PilotBench({ pages }: { pages: readonly string[] }) {
+  const [run, setRun] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const still = useStillMotion();
+  const { progress, restart } = usePlayback(run, paused);
+  const slice = Math.min(DEFAULT_STEPS.length - 1, Math.floor(progress * DEFAULT_STEPS.length));
+  const within = progress * DEFAULT_STEPS.length - slice;
+  const step = DEFAULT_STEPS[slice]?.id ?? 'reading';
+  const done = progress >= 1;
+
+  return (
+    <section aria-labelledby="pilots-heading" className="mt-12">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="pilots-heading" className="font-display text-3xl font-bold tracking-tight">
+            3D pilots
+          </h2>
+          <p className="mt-2 max-w-xl text-muted">
+            Pip in real 3D, holding its tools. In Redact it draws each black bar with a marker, then
+            caps it. In Merge it stirs the pages in the jar until one document pops out.
+            {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setPaused((v) => !v)}
+            disabled={done}
+            className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5 active:scale-95 disabled:opacity-50"
+          >
+            {paused ? 'Resume' : 'Pause'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPaused(false);
+              restart();
+              setRun((n) => n + 1);
+            }}
+            className="rounded-full bg-violet px-4 py-2 text-sm font-semibold text-white shadow-soft transition-transform hover:-translate-y-0.5 active:scale-95"
+          >
+            Play again
+          </button>
+        </div>
+      </div>
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+        <WaitStage
+          title="Redacting contract.pdf"
+          current={step}
+          progress={within}
+          accent="violet"
+          scene={<MarkerScene progress={progress} accent="violet" thumb={pages[0]} />}
+        />
+        <WaitStage
+          title="Merging 4 PDFs"
+          current={step}
+          progress={within}
+          accent="violet"
+          scene={<JarScene progress={progress} accent="violet" thumbs={pages} />}
+        />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Mounts its children only while they are near the screen. The lab shows
+ * every scene, and each 3D layer needs its own WebGL context; browsers only
+ * keep a handful, so far-away scenes give theirs back.
+ */
+export function OnScreen({
+  className = '',
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(true);
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        if (!entry.isIntersecting) setHeight(el.offsetHeight);
+        setNear(entry.isIntersecting);
+      },
+      { rootMargin: '300px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={box} className={className} style={near ? undefined : { minHeight: height }}>
+      {near ? children : null}
+    </div>
+  );
+}
