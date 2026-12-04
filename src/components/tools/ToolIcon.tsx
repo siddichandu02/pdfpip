@@ -167,6 +167,15 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="15.5" cy="8.5" r="1.4" {...s} />
     </>
   ),
+  collage: (
+    <>
+      <rect x="3" y="3" width="10" height="12" rx="2" {...s} />
+      <rect x="16" y="3" width="5" height="7" rx="1.5" {...s} />
+      <rect x="3" y="18" width="10" height="3" rx="1.2" {...s} />
+      <rect x="16" y="13" width="5" height="8" rx="1.5" {...s} />
+      <path d="m3.5 12.5 3.5-4 5.5 5.5" {...s} />
+    </>
+  ),
   'qr-code': (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1.5" {...s} />

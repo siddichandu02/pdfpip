@@ -657,6 +657,18 @@ function Held({
         />
       </g>
     ),
+    pushpin: (
+      <g transform="rotate(-18 140 104)">
+        <path d="M140 108 V127" stroke="#8f88b3" strokeWidth={2.4} strokeLinecap="round" />
+        <path
+          d="M134 84 h12 l-1.5 4 v8 l5 7 q1 4 -2 4 h-15 q-3 0 -2 -4 l5 -7 v-8 Z"
+          fill="var(--sky)"
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <path d="M138 89 v8 l-3 5" fill="none" stroke={WHITE} strokeOpacity={0.6} />
+      </g>
+    ),
     instant: (
       <g transform="rotate(-6 139 106)">
         <rect

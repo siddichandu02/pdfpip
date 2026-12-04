@@ -20,6 +20,7 @@ export type PipAccessory =
   | 'reading-glass'
   | 'block'
   | 'inked-roller'
+  | 'pushpin'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -42,6 +43,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   'fill-form': 'pencil',
   redact: 'marker',
   'image-watermark': 'inked-roller',
+  collage: 'pushpin',
   'image-to-text': 'reading-glass',
   'qr-code': 'block',
 };

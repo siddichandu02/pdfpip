@@ -245,6 +245,17 @@ export const TOOLS: readonly ToolInfo[] = [
     needsCanvas: true,
   },
   {
+    id: 'collage',
+    name: 'Collage maker',
+    category: 'image',
+    accent: 'sky',
+    blurb: 'Arrange up to 12 photos on one page and save it as a picture.',
+    input: { kind: 'image', multiple: true, ordered: true },
+    keywords: ['collage', 'grid', 'layout', 'photos', 'combine', 'moodboard', 'poster', 'frames'],
+    ready: true,
+    needsCanvas: true,
+  },
+  {
     id: 'image-to-text',
     name: 'Image to text',
     category: 'image',

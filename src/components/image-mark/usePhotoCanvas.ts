@@ -4,7 +4,7 @@ import { decodeHeicOnce } from '../../lib/image/heic';
 import { limitConcurrency } from '../drop/preview';
 
 /** One photo drawn upright on a canvas no longer than `edge`. */
-async function drawPhoto(file: File, edge: number): Promise<HTMLCanvasElement> {
+export async function drawPhoto(file: File, edge: number): Promise<HTMLCanvasElement> {
   const source = isHeic(file) ? await decodeHeicOnce(file) : file;
   const bitmap = await createImageBitmap(source, { imageOrientation: 'from-image' });
   const k = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
