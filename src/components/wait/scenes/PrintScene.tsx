@@ -281,6 +281,9 @@ export function PrintScene({
 
           {/* The helper runs on the drum, then hops for joy. */}
           <motion.g
+            data-part="helper-job"
+            data-job="run"
+            data-working={turning}
             animate={turning ? { y: [0, -3, 0], rotate: [-5, 5, -5] } : { y: 0, rotate: 0 }}
             transition={
               turning ? { duration: 0.5, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }

@@ -333,7 +333,7 @@ export function LensScene({ progress, accent = 'coral', thumb, className = '' }:
               from={BOOK.x + BOOK.w + 24}
               to={BOOK.x + BOOK.w + 4}
               rest={BOOK.x + BOOK.w + 16}
-              y={FLOOR_Y}
+              y={FLOOR_Y - 20}
               cycle={1.9}
               color={accent === 'mint' ? 'sky' : 'mint'}
               working={!tidy}

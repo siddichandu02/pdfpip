@@ -301,6 +301,9 @@ export function BlocksScene({
 
           {/* The helper rides the wall up, tapping each new row level with a mallet. */}
           <motion.g
+            data-part="helper-job"
+            data-job="tap"
+            data-working={!still && act === 'build'}
             initial={false}
             animate={{ y: act === 'build' ? top : WALL.y }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 16 }}
@@ -313,9 +316,7 @@ export function BlocksScene({
             />
             {!done ? (
               <motion.g
-                data-part="helper-job"
-                data-job="tap"
-                data-working={!still && act === 'build'}
+                data-part="mallet"
                 style={{
                   transformBox: 'view-box',
                   originX: `${WALL.x + SIDE - 18}px`,

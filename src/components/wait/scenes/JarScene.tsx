@@ -208,6 +208,9 @@ export function JarScene({
 
             {/* The giant spoon, ridden by a helper who stirs */}
             <motion.g
+              data-part="helper-job"
+              data-job="stir"
+              data-working={moving}
               style={{
                 originX: `${JAR.cx}px`,
                 originY: `${JAR.mouth + 4}px`,
@@ -266,6 +269,9 @@ export function JarScene({
           {HELPERS.map((h, i) => (
             <motion.g
               key={h.color}
+              data-part="helper-job"
+              data-job="toss"
+              data-working={moving}
               initial={still ? false : { x: 70, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               transition={{

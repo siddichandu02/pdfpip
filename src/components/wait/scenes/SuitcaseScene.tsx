@@ -248,7 +248,12 @@ export function SuitcaseScene({
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 15 }}
           >
             {/* Leans into the case, pivoting on its feet, while it shoves. */}
-            <g transform={zipped ? undefined : `rotate(9 ${HELPER.x} ${DESK_Y})`}>
+            <g
+              data-part="helper-job"
+              data-job="shove"
+              data-working={!still && !zipped}
+              transform={zipped ? undefined : `rotate(9 ${HELPER.x} ${DESK_Y})`}
+            >
               <Helper
                 x={HELPER.x}
                 y={HELPER.y}

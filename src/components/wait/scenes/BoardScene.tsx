@@ -235,6 +235,9 @@ export function BoardScene({
 
           {/* The helper runs along the top to the next pin. */}
           <motion.g
+            data-part="helper-job"
+            data-job="pin"
+            data-working={!still && !finished}
             initial={false}
             animate={{ x: finished ? BOARD.x + BOARD.w / 2 : next.x, y: BOARD.y - 22 }}
             transition={

@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Broom, Sheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -47,8 +47,10 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
  * Redact story in three acts, tied to real progress. Mark: Pip swipes a fat
  * black marker over line after line, and the letters underneath really fall out
  * of the page into a bin. Frame: photo corners snap on, because the page is a
- * picture now, and a gloss runs over it. Finale: the helper tips its lid shut
- * and hops. Reduced motion: no falling letters or gloss.
+ * picture now, and a gloss runs over it. Meanwhile one helper sweeps stray
+ * letters into the bin and another brings the next page up. Finale: the bin
+ * lid tips shut and the helpers hop. Reduced motion: no falling letters or
+ * gloss.
  */
 export function MarkerScene({
   progress,
@@ -331,18 +333,58 @@ export function MarkerScene({
             opacity={act === 'finale' ? 0 : 1}
           />
 
+          {/* Two helpers: one sweeps the fallen letters into the bin, one brings the next page up. */}
           <motion.g
             initial={still ? false : { x: 40 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <Helper
-              x={bin.x + 44}
-              y={FLOOR_Y}
+            <Shuttle
+              job="sweep"
+              from={bin.x + 50}
+              to={bin.x + 32}
+              rest={bin.x + 44}
+              y={FLOOR_Y - 20}
+              cycle={1.6}
               color={accent === 'mint' ? 'sky' : 'mint'}
+              working={act === 'mark'}
+              still={still}
               hopping={!still && act !== 'mark'}
+              tool={<Broom />}
+            />
+            <Shuttle
+              job="feed"
+              from={W + 4}
+              to={SHEET.x + SHEET.w + 2}
+              rest={SHEET.x + SHEET.w + 10}
+              y={FLOOR_Y - 20}
+              cycle={2.8}
+              delay={0.6}
+              color={accent === 'sunshine' ? 'coral' : 'sunshine'}
+              working={act === 'mark'}
+              still={still}
+              hopping={!still && act === 'finale'}
+              load={<Sheet />}
             />
           </motion.g>
+          {/* Scraps pushed along the floor ahead of the broom. */}
+          {marking
+            ? [0, 1].map((k) => (
+                <motion.text
+                  key={k}
+                  data-part="scrap-swept"
+                  x={bin.x + 44}
+                  y={FLOOR_Y - 1}
+                  fontSize={6}
+                  fontWeight={700}
+                  fill={`var(--${accent})`}
+                  animate={{ x: [0, -14, -18], opacity: [0, 1, 0] }}
+                  transition={{ duration: 1.6, delay: k * 0.8, repeat: Infinity, ease: 'easeOut' }}
+                >
+                  {LETTERS[k + 4]}
+                </motion.text>
+              ))
+            : null}
 
           {act === 'finale' ? (
             <Sparkles
