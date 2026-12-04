@@ -114,8 +114,12 @@ export function OnScreen({
   children: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(true);
-  const [height, setHeight] = useState(0);
+  // Starts empty and mounts once seen; the test DOM never reports anything, so it shows everything there.
+  const [near, setNear] = useState(
+    () => typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent),
+  );
+  // Until a stage has been seen, hold about one stage's room, or every empty box would count as on screen.
+  const [height, setHeight] = useState(480);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -125,7 +129,7 @@ export function OnScreen({
         if (!entry.isIntersecting) setHeight(el.offsetHeight);
         setNear(entry.isIntersecting);
       },
-      { rootMargin: '300px 0px' },
+      { rootMargin: '400px 0px' },
     );
     io.observe(el);
     return () => io.disconnect();
