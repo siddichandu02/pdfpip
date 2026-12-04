@@ -25,7 +25,7 @@ import { TailorScene } from './TailorScene';
 import { WashScene } from './WashScene';
 
 /** Every wait scene, at a given progress. */
-const SCENES: Record<string, (p: number) => ReactElement> = {
+const SCENES = {
   blocks: (p) => <BlocksScene progress={p} />,
   board: (p) => <BoardScene progress={p} />,
   bread: (p) => <BreadScene progress={p} />,
@@ -47,14 +47,15 @@ const SCENES: Record<string, (p: number) => ReactElement> = {
   suitcase: (p) => <SuitcaseScene progress={p} />,
   tailor: (p) => <TailorScene progress={p} />,
   wash: (p) => <WashScene progress={p} />,
-};
+} satisfies Record<string, (p: number) => ReactElement>;
+const NAMES = Object.keys(SCENES) as (keyof typeof SCENES)[];
 
 const helpers = (c: HTMLElement) => [...c.querySelectorAll('[data-helper-anchor]')];
 const jobOf = (el: Element) => el.closest('[data-part="helper-job"]');
 
 describe('wait scene helpers', () => {
-  it.each(Object.keys(SCENES))('%s: every helper has a job while the work runs', (name) => {
-    const { container } = render(SCENES[name]!(0.3));
+  it.each(NAMES)('%s: every helper has a job while the work runs', (name) => {
+    const { container } = render(SCENES[name](0.3));
     const all = helpers(container);
     expect(all.length).toBeGreaterThan(0);
     for (const helper of all) {
@@ -64,16 +65,16 @@ describe('wait scene helpers', () => {
     }
   });
 
-  it.each(Object.keys(SCENES))('%s: helpers stop working at the finale', (name) => {
-    const { container } = render(SCENES[name]!(1));
+  it.each(NAMES)('%s: helpers stop working at the finale', (name) => {
+    const { container } = render(SCENES[name](1));
     for (const helper of helpers(container)) {
       expect(jobOf(helper)).not.toHaveAttribute('data-working', 'true');
     }
   });
 
-  it.each(Object.keys(SCENES))('%s: helpers keep still with reduced motion', (name) => {
+  it.each(NAMES)('%s: helpers keep still with reduced motion', (name) => {
     const { container } = render(
-      <MotionConfig reducedMotion="always">{SCENES[name]!(0.3)}</MotionConfig>,
+      <MotionConfig reducedMotion="always">{SCENES[name](0.3)}</MotionConfig>,
     );
     for (const helper of helpers(container)) {
       expect(jobOf(helper)).not.toHaveAttribute('data-working', 'true');
