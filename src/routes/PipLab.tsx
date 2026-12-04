@@ -15,6 +15,7 @@ import { BlocksScene } from '../components/wait/scenes/BlocksScene';
 import { LensScene } from '../components/wait/scenes/LensScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
+import { BoardScene } from '../components/wait/scenes/BoardScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { PrintScene } from '../components/wait/scenes/PrintScene';
@@ -233,6 +234,14 @@ export default function PipLab() {
         progress={within}
         accent="sunshine"
         scene={<PrintScene progress={scrub} accent="sunshine" photos={photos} />}
+      />
+      <WaitStage
+        className="mt-6"
+        title="Making a collage of 6 photos"
+        current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+        progress={within}
+        accent="sky"
+        scene={<BoardScene progress={scrub} accent="sky" photos={photos} />}
       />
       <WaitStage
         className="mt-6"

@@ -1,0 +1,277 @@
+import { motion } from 'framer-motion';
+import { useId } from 'react';
+import { useStillMotion } from '../../../useStillMotion';
+import { Pip } from '../../pip/Pip';
+import type { Accent } from '../../ui/accent';
+import { Helper } from './Helper';
+import { Sparkles } from './Sparkles';
+import { With3DHelpers } from './With3DHelpers';
+
+export interface BoardSceneProps {
+  /** Overall progress, 0 to 1. A photo is pinned up as each share passes. */
+  progress: number;
+  accent?: Accent;
+  /** The user's photos, in turn. Plain landscapes when missing. */
+  photos?: readonly string[];
+  className?: string;
+}
+
+/* Same coordinate space as Pip (left 160 of 300 units, full height). */
+const W = 300;
+const H = 180;
+const FLOOR_Y = 168;
+const BOARD = { x: 166, y: 44, w: 128, h: 92 };
+const PAW = { x: 146, y: 100 };
+
+/** Where each photo hangs, as a little collage. */
+const SLOTS = [
+  { x: 194, y: 73, w: 42, h: 32, r: -2 },
+  { x: 234, y: 73, w: 28, h: 32, r: 2 },
+  { x: 269, y: 73, w: 32, h: 32, r: -1.5 },
+  { x: 188, y: 110, w: 30, h: 32, r: 1.5 },
+  { x: 224, y: 110, w: 32, h: 32, r: -2 },
+  { x: 265, y: 110, w: 42, h: 32, r: 2 },
+] as const;
+const COUNT = SLOTS.length;
+
+const BULBS = Array.from({ length: 9 }, (_, i) => {
+  const t = i / 8;
+  // Two swags of wire across the top of the board.
+  const sag = Math.abs(Math.sin(t * Math.PI * 2)) * 7;
+  return { x: BOARD.x + 6 + t * (BOARD.w - 12), y: BOARD.y - 2 + sag };
+});
+const BULB_COLORS = ['var(--sunshine)', 'var(--coral)', 'var(--mint)', 'var(--sky)'];
+
+const edge = '#3b3358';
+
+/** A little landscape for when there is no real photo. */
+function Landscape({ i, w, h }: { i: number; w: number; h: number }) {
+  const sky = ['#4cc9f0', '#ffc857', '#ff9db1', '#b9a6ff', '#8be0bd', '#ffb38a'][i % 6];
+  return (
+    <g>
+      <rect width={w} height={h} fill={sky} />
+      <circle cx={w * 0.72} cy={h * 0.3} r={4} fill="#fff8dc" />
+      <path
+        d={`M0 ${h} L${w * 0.35} ${h * 0.45} L${w * 0.6} ${h * 0.8} L${w * 0.75} ${h * 0.6} L${w} ${h} Z`}
+        fill="#3d7d6b"
+      />
+    </g>
+  );
+}
+
+/**
+ * Collage story: Pip dresses a cork board. Intro: an empty board with a dead
+ * string of lights, Pip holding the first photo. Action: one photo after
+ * another sails from Pip's paw to its place and swings on its pin, while a
+ * paper helper runs along the top of the board to push each pin in, and every
+ * photo lights more bulbs. Finale: the whole string glows. With reduced motion
+ * photos simply appear.
+ */
+export function BoardScene({
+  progress,
+  accent = 'sky',
+  photos = [],
+  className = '',
+}: BoardSceneProps) {
+  const still = useStillMotion();
+  const id = `board-${useId().replace(/:/g, '')}`;
+  const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
+  const finished = p >= 1;
+  const pinned = Math.min(COUNT, Math.floor(p * COUNT * 1.08 + 0.001));
+  const lit = finished ? BULBS.length : Math.floor((pinned / COUNT) * (BULBS.length - 1));
+  const hrefOf = (i: number) => (photos.length ? photos[i % photos.length] : undefined);
+  const next = SLOTS[Math.min(COUNT - 1, pinned)] ?? SLOTS[0];
+
+  return (
+    <div
+      className={`relative h-full ${className}`}
+      style={{ aspectRatio: `${W} / ${H}` }}
+      data-testid="board-scene"
+      data-pinned={pinned}
+      data-lit={lit}
+      data-act={finished ? 'finale' : 'action'}
+    >
+      <With3DHelpers width={W} height={H}>
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          <defs>
+            {SLOTS.map((s, i) => (
+              <clipPath key={i} id={`${id}-${i}`}>
+                <rect width={s.w - 4} height={s.h - 4} rx={1} />
+              </clipPath>
+            ))}
+            <pattern id={`${id}-cork`} width={11} height={9} patternUnits="userSpaceOnUse">
+              <rect width={11} height={9} fill="#d6a671" />
+              <circle cx={2} cy={2} r={0.8} fill="#b98450" />
+              <circle cx={7.5} cy={5} r={0.6} fill="#eac497" />
+              <circle cx={5} cy={8} r={0.5} fill="#b98450" />
+              <circle cx={9.5} cy={1} r={0.5} fill="#c8935c" />
+            </pattern>
+          </defs>
+
+          {/* Easel legs and floor */}
+          <path
+            d={`M${BOARD.x + 18} ${BOARD.y + BOARD.h} L${BOARD.x + 8} ${FLOOR_Y} M${BOARD.x + BOARD.w - 18} ${BOARD.y + BOARD.h} L${BOARD.x + BOARD.w - 8} ${FLOOR_Y}`}
+            stroke="#8a6a52"
+            strokeWidth={5}
+            strokeLinecap="round"
+          />
+          <rect x={160} y={FLOOR_Y} width={136} height={3} rx={1.5} fill="#4b4466" />
+
+          <rect
+            x={BOARD.x}
+            y={BOARD.y}
+            width={BOARD.w}
+            height={BOARD.h}
+            rx={3}
+            fill={`url(#${id}-cork)`}
+            stroke="#8a6a52"
+            strokeWidth={4}
+          />
+
+          {/* Photos: the held one waits at the paw, the pinned ones hang. */}
+          {SLOTS.map((s, i) => {
+            const up = i < pinned;
+            const held = i === pinned && !finished;
+            if (!up && !held) return null;
+            const href = hrefOf(i);
+            const at = up
+              ? { x: s.x, y: s.y, rotate: s.r, scale: 1 }
+              : { x: PAW.x + 3, y: PAW.y, rotate: 6, scale: 0.85 };
+            return (
+              <motion.g
+                key={i}
+                data-part={up ? 'pinned-photo' : 'held-photo'}
+                initial={
+                  still || up ? false : { x: PAW.x - 4, y: PAW.y + 14, rotate: -14, scale: 0.4 }
+                }
+                animate={at}
+                transition={
+                  still
+                    ? { duration: 0 }
+                    : {
+                        type: 'spring',
+                        stiffness: 110,
+                        damping: 15,
+                        // It swings a while on its pin after it lands.
+                        rotate: { type: 'spring', stiffness: 160, damping: 6 },
+                      }
+                }
+                style={{ transformBox: 'fill-box', transformOrigin: '50% 8%' }}
+              >
+                <g transform={`translate(${-s.w / 2} ${-s.h / 2})`}>
+                  <rect y={1.5} width={s.w} height={s.h} rx={1.5} fill="#1b1033" opacity={0.22} />
+                  <rect
+                    width={s.w}
+                    height={s.h}
+                    rx={1.5}
+                    fill="#fffdf8"
+                    stroke={edge}
+                    strokeWidth={0.5}
+                  />
+                  <g transform="translate(2 2)" clipPath={`url(#${id}-${i})`}>
+                    {href ? (
+                      <image
+                        href={href}
+                        width={s.w - 4}
+                        height={s.h - 4}
+                        preserveAspectRatio="xMidYMid slice"
+                      />
+                    ) : (
+                      <Landscape i={i} w={s.w - 4} h={s.h - 4} />
+                    )}
+                  </g>
+                </g>
+              </motion.g>
+            );
+          })}
+          {SLOTS.slice(0, pinned).map((s, i) => (
+            <motion.g
+              key={i}
+              data-part="pin"
+              initial={still ? false : { opacity: 0, y: -14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: still ? 0 : 0.22, duration: 0.16 }}
+            >
+              <circle cx={s.x} cy={s.y - s.h / 2 + 2} r={2.6} fill={edge} opacity={0.25} />
+              <circle cx={s.x} cy={s.y - s.h / 2 + 1} r={2.6} fill={`var(--${accent})`} />
+              <circle cx={s.x - 0.8} cy={s.y - s.h / 2 + 0.2} r={0.8} fill="#fff" opacity={0.8} />
+            </motion.g>
+          ))}
+
+          {/* A string of lights along the top; each photo wakes some of it. */}
+          <polyline
+            points={BULBS.map((b) => `${b.x},${b.y}`).join(' ')}
+            fill="none"
+            stroke={edge}
+            strokeWidth={1}
+          />
+          {BULBS.map((b, i) => {
+            const on = i < lit;
+            const color = BULB_COLORS[i % BULB_COLORS.length];
+            return (
+              <g key={i} data-part="bulb" data-on={on}>
+                <motion.circle
+                  cx={b.x}
+                  cy={b.y + 3.4}
+                  r={7}
+                  fill={color}
+                  initial={false}
+                  animate={{ opacity: on ? (finished && !still ? [0.2, 0.5, 0.2] : 0.28) : 0 }}
+                  transition={
+                    on && finished && !still
+                      ? { duration: 1.1, repeat: Infinity, delay: (i % 3) * 0.2 }
+                      : { duration: 0.25 }
+                  }
+                />
+                <rect x={b.x - 1.1} y={b.y - 0.6} width={2.2} height={2.2} fill={edge} />
+                <circle cx={b.x} cy={b.y + 3.4} r={2.3} fill={on ? color : '#6c6590'} />
+              </g>
+            );
+          })}
+
+          {/* The helper runs along the top to the next pin. */}
+          <motion.g
+            initial={false}
+            animate={{ x: finished ? BOARD.x + BOARD.w / 2 : next.x, y: BOARD.y - 22 }}
+            transition={
+              still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16, mass: 0.7 }
+            }
+          >
+            <motion.g
+              key={pinned}
+              animate={still || pinned === 0 ? { y: 0 } : { y: [0, -9, 0] }}
+              transition={{ duration: 0.32 }}
+            >
+              <Helper
+                x={0}
+                y={0}
+                color={accent === 'mint' ? 'sunshine' : 'mint'}
+                hopping={!still && finished}
+              />
+            </motion.g>
+          </motion.g>
+
+          {finished ? (
+            <Sparkles
+              still={still}
+              points={[
+                { x: 172, y: 26 },
+                { x: 280, y: 24 },
+                { x: 290, y: 146 },
+              ]}
+            />
+          ) : null}
+        </svg>
+        <Pip
+          pose={finished ? 'celebrate' : 'hold'}
+          accent={accent === 'coral' ? 'violet' : 'coral'}
+          className="absolute top-0 left-0 h-full"
+        />
+      </With3DHelpers>
+    </div>
+  );
+}
