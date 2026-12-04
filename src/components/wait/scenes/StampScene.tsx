@@ -4,7 +4,7 @@ import type { NumberPosition } from '../../../lib/pdf/number-format';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Sheet as BlankSheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -294,25 +294,25 @@ export function StampScene({
             ) : null}
           </g>
 
-          {/* The helper pats the finished pile each time a page lands. */}
+          {/* The helper brings the next page over to the stamping spot, then cheers. */}
           <motion.g
             initial={still ? false : { x: 50 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <motion.g
-              key={finished ? 'cheer' : `pat-${done}`}
-              data-part="helper-pat"
-              animate={still ? undefined : done > 0 && !finished ? { y: [0, -6, 0] } : undefined}
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-            >
-              <Helper
-                x={294}
-                y={TABLE_Y - 20}
-                color={accent === 'mint' ? 'sunshine' : 'mint'}
-                hopping={!still && finished}
-              />
-            </motion.g>
+            <Shuttle
+              job="feed"
+              from={294}
+              to={SPOT_X + 26}
+              rest={294}
+              y={TABLE_Y - 20}
+              cycle={2.6}
+              color={accent === 'mint' ? 'sunshine' : 'mint'}
+              working={!finished}
+              still={still}
+              hopping={!still && finished}
+              load={<BlankSheet w={10} h={13} />}
+            />
           </motion.g>
 
           {finished ? (

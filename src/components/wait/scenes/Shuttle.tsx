@@ -97,7 +97,7 @@ export function Shuttle({
             times: [0, 0.42, 0.48, 0.97, 1],
           }}
         >
-          <g transform={`translate(0 ${y - 9})`}>{load}</g>
+          <g transform={`translate(0 ${y - 17})`}>{load}</g>
         </motion.g>
       ) : null}
     </motion.g>

@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Shuttle } from './Shuttle';
 import { With3DHelpers } from './With3DHelpers';
 import { Sparkles } from './Sparkles';
 
@@ -284,28 +284,40 @@ export function ScrapbookScene({
             </g>
           ) : null}
 
-          {/* The helper scoots in, perches on the page and hops as photos land. */}
+          {/* The helper scoots in and walks the page's top edge with the glue pot, then hops. */}
           <motion.g
             data-part="helper-wrap"
             initial={still ? false : { x: 70, opacity: 0 }}
             animate={{ x: closed ? -32 : 0, opacity: 1 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 80, damping: 14 }}
           >
-            <motion.g
-              key={`hop-${pinned}`}
-              data-part="helper-hop"
-              initial={false}
-              animate={!still && pinned > 0 && !closed ? { y: [0, -7, 0] } : { y: 0 }}
-              transition={{ duration: 0.45, ease: 'easeOut', delay: 0.2 }}
-            >
-              <Helper
-                x={PERCH.x}
-                y={PERCH.y}
-                color={accent === 'sunshine' ? 'sky' : 'sunshine'}
-                sitting={!closed}
-                hopping={!still && closed}
-              />
-            </motion.g>
+            <Shuttle
+              job="glue"
+              from={PERCH.x}
+              to={SPINE + 12}
+              rest={PERCH.x}
+              y={PERCH.y}
+              cycle={2.6}
+              color={accent === 'sunshine' ? 'sky' : 'sunshine'}
+              working={!closed}
+              still={still}
+              hopping={!still && closed}
+              load={
+                <g>
+                  <rect
+                    x={-4}
+                    y={-3}
+                    width={8}
+                    height={7}
+                    rx={1.5}
+                    fill="#fbf9ff"
+                    stroke={INK}
+                    strokeWidth={0.6}
+                  />
+                  <path d="M-1 -3 v-3 h2 v3" fill="#e9d36b" stroke={INK} strokeWidth={0.5} />
+                </g>
+              }
+            />
           </motion.g>
 
           {closed ? (

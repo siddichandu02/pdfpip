@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Broom, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -301,7 +301,7 @@ export function PencilScene({
             opacity={act === 'finale' ? 0 : 1}
           />
 
-          {/* The helper watches from the floor, then hops on top to press. */}
+          {/* The helper sweeps eraser crumbs off the table, then hops on top to press. */}
           <motion.g
             initial={still ? false : { x: 40 }}
             animate={{ x: 0 }}
@@ -312,11 +312,18 @@ export function PencilScene({
               animate={act === 'write' ? { x: 0, y: 0 } : { x: -34, y: BOARD.y - TABLE_Y + 2 }}
               transition={still ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 15 }}
             >
-              <Helper
-                x={BOARD.x + BOARD.w + 8}
+              <Shuttle
+                job="sweep"
+                from={BOARD.x + BOARD.w + 12}
+                to={BOARD.x + BOARD.w - 6}
+                rest={BOARD.x + BOARD.w + 8}
                 y={TABLE_Y}
+                cycle={1.7}
                 color={accent === 'mint' ? 'sky' : 'mint'}
+                working={act === 'write'}
+                still={still}
                 hopping={!still && act === 'finale'}
+                tool={<Broom />}
               />
             </motion.g>
           </motion.g>

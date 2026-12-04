@@ -251,7 +251,7 @@ export function QuillScene({ progress, accent = 'sky', thumb, className = '' }: 
             </g>
           </motion.g>
 
-          {/* The helper sits on the sheet's corner, then hops when it is signed. */}
+          {/* The helper holds the sheet's corner down and fans the wet ink dry, then hops. */}
           <motion.g
             initial={still ? false : { x: 90 }}
             animate={{ x: phase === 'done' ? -32 : 0 }}
@@ -264,6 +264,37 @@ export function QuillScene({ progress, accent = 'sky', thumb, className = '' }: 
               sitting={phase !== 'done'}
               hopping={!still && phase === 'done'}
             />
+            {phase !== 'done' ? (
+              <motion.g
+                data-part="helper-job"
+                data-job="fan"
+                data-working={!still}
+                style={{
+                  transformBox: 'view-box',
+                  originX: `${SHEET.x + SHEET.w - 18}px`,
+                  originY: `${SHEET.y - 4}px`,
+                }}
+                animate={still ? { rotate: -20 } : { rotate: [-40, 5, -40] }}
+                transition={
+                  still ? { duration: 0 } : { duration: 0.6, repeat: Infinity, ease: 'easeInOut' }
+                }
+              >
+                {/* A folded paper fan, held out over the signature. */}
+                <path
+                  d={`M${SHEET.x + SHEET.w - 18} ${SHEET.y - 4} l-15 -9 a17 17 0 0 1 6 -9 z`}
+                  fill={`color-mix(in srgb, var(--${accent}) 35%, #fbf9ff)`}
+                  stroke={INK}
+                  strokeWidth={0.5}
+                  strokeLinejoin="round"
+                />
+                <path
+                  d={`M${SHEET.x + SHEET.w - 18} ${SHEET.y - 4} l-13 -13 M${SHEET.x + SHEET.w - 18} ${SHEET.y - 4} l-10 -16`}
+                  stroke={INK}
+                  strokeOpacity={0.35}
+                  strokeWidth={0.5}
+                />
+              </motion.g>
+            ) : null}
           </motion.g>
 
           {/* Ink well */}

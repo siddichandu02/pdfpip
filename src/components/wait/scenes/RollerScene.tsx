@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -341,25 +341,30 @@ export function RollerScene({
             ) : null}
           </g>
 
-          {/* The helper carries the tray in, then cheers at the end. */}
+          {/* The helper keeps topping up the paint tray, then cheers at the end. */}
           <motion.g
             initial={still ? false : { x: 60 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <motion.g
-              key={finished ? 'cheer' : `nod-${done}`}
-              data-part="helper-nod"
-              animate={still ? undefined : done > 0 && !finished ? { y: [0, -6, 0] } : undefined}
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-            >
-              <Helper
-                x={294}
-                y={FLOOR_Y - 20}
-                color={accent === 'mint' ? 'sky' : 'mint'}
-                hopping={!still && finished}
-              />
-            </motion.g>
+            <Shuttle
+              job="refill"
+              from={292}
+              to={trayX + 24}
+              rest={294}
+              y={FLOOR_Y - 20}
+              cycle={3.2}
+              color={accent === 'mint' ? 'sky' : 'mint'}
+              working={!finished}
+              still={still}
+              hopping={!still && finished}
+              load={
+                <g>
+                  <path d="M-5 -4 h10 l-1 9 h-8 z" fill="#c9c4da" stroke={edge} strokeWidth={0.6} />
+                  <path d="M-5 -4 h10 v2.5 h-10 z" fill={`var(--${accent})`} />
+                </g>
+              }
+            />
           </motion.g>
 
           {finished ? (
