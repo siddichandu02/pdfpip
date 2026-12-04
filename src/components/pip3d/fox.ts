@@ -34,6 +34,12 @@ export interface Fox {
   /** Screen-left and screen-right arms, hinged at the shoulder. */
   armL: Group;
   armR: Group;
+  /** Elbows: bend about their own x axis (negative bends the paw forward). */
+  elbowL: Group;
+  elbowR: Group;
+  /** The middle of each paw. A prop added here is held in that paw. */
+  gripL: Group;
+  gripR: Group;
   legL: Group;
   legR: Group;
   tail: Group;
@@ -42,6 +48,10 @@ export interface Fox {
   /** Where a held thing sits, in front of the chest, in the root's space. */
   hands: { x: number; y: number; z: number };
 }
+
+/** Shoulder to elbow and elbow to the middle of the paw, in model units. */
+export const UPPER_ARM = 6.5;
+export const FOREARM = 7;
 
 /** About how tall Pip stands, ears included, in model units. */
 export const FOX_HEIGHT = 74;
@@ -159,13 +169,18 @@ export function buildFox(accent: Color, track: Track): Fox {
   tip.rotation.y = Math.PI / 4;
   tail.rotation.set(-0.5, 0, -1.0);
 
-  // Arms, hinged at the shoulders, with white paws.
+  // Arms, hinged at the shoulder and the elbow, with white paws. Each paw has
+  // a grip point where a held prop is attached, so it moves with the paw.
   const arms = [-1, 1].map((side) => {
     const arm = joint(body, side * 8.2, 21, 1);
-    add(arm, hinged(new CylinderGeometry(2.3, 2.7, 13, 4), 13, true), side < 0 ? light : base);
-    const paw = add(arm, new IcosahedronGeometry(2.9, 0), white);
-    paw.position.y = -13.5;
-    return arm;
+    const sleeve = side < 0 ? light : base;
+    add(arm, hinged(new CylinderGeometry(2.3, 2.5, UPPER_ARM, 4), UPPER_ARM, true), sleeve);
+    const elbow = joint(arm, 0, -UPPER_ARM);
+    add(elbow, hinged(new CylinderGeometry(2.5, 2.7, FOREARM, 4), FOREARM, true), sleeve);
+    const paw = add(elbow, new IcosahedronGeometry(2.9, 0), white);
+    paw.position.y = -FOREARM - 0.5;
+    const grip = joint(elbow, 0, -FOREARM - 0.5, 0);
+    return { arm, elbow, grip };
   });
 
   // Head: one sheet folded like the flat Pip's, wide at the brow and creased
@@ -246,8 +261,12 @@ export function buildFox(accent: Color, track: Track): Fox {
     head,
     earL: ears[0] as Group,
     earR: ears[1] as Group,
-    armL: arms[0] as Group,
-    armR: arms[1] as Group,
+    armL: (arms[0] as (typeof arms)[number]).arm,
+    armR: (arms[1] as (typeof arms)[number]).arm,
+    elbowL: (arms[0] as (typeof arms)[number]).elbow,
+    elbowR: (arms[1] as (typeof arms)[number]).elbow,
+    gripL: (arms[0] as (typeof arms)[number]).grip,
+    gripR: (arms[1] as (typeof arms)[number]).grip,
     legL: legs[0] as Group,
     legR: legs[1] as Group,
     tail,

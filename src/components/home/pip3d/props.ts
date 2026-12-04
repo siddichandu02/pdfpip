@@ -13,7 +13,7 @@ import {
   SRGBColorSpace,
   type Texture,
 } from 'three';
-import type { Track } from './fox';
+import type { Track } from '../../pip3d/fox';
 
 /** Page size in model units (about A4 in proportion). */
 export const PAGE_W = 11;

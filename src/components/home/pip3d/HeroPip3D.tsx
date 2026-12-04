@@ -13,7 +13,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import type { IdleScene, Mood, Reaction } from '../heroPip';
-import { FOX_HEIGHT, buildFox, type Track } from './fox';
+import { FOX_HEIGHT, buildFox, type Track } from '../../pip3d/fox';
 import { placeProps } from './place';
 import { SMOOTHED, poseFor, type Look, type Pose, restPose } from './pose';
 import { buildProps } from './props';
