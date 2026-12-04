@@ -2,7 +2,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
+import { prefetchPip3D } from '../wait/scenes/pilots/usePip3D';
 import { prefetchHelpers3D } from '../wait/scenes/three';
+
+/** Tools whose wait story has the 3D Pip. */
+const PIP_3D = new Set(['merge', 'redact']);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
 import { FileList } from './FileList';
@@ -52,11 +56,13 @@ export function ToolWorkbench({
     if (back && (fromSlip || focusIsLost()))
       focusSoon(root.current, `[data-file-id="${back}"] [data-remove]`);
   };
-  // Fetch the 3D helpers for the wait story once there are files, so they are
-  // ready (even offline) by the time the tool runs.
+  // Fetch the 3D helpers (and Pip, where the story has it) once there are
+  // files, so they are ready (even offline) by the time the tool runs.
   useEffect(() => {
-    if (hasFiles && !still) prefetchHelpers3D();
-  }, [hasFiles, still]);
+    if (!hasFiles || still) return;
+    prefetchHelpers3D();
+    if (PIP_3D.has(tool.id)) prefetchPip3D();
+  }, [hasFiles, still, tool.id]);
   const room = rules.maxFiles === undefined || items.length < rules.maxFiles;
   const total = items.reduce((sum, item) => sum + item.file.size, 0);
   const swap = still
