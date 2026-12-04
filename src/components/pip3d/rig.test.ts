@@ -114,4 +114,16 @@ describe('Pip moves', () => {
     proud(fox, 'R');
     expect(fox.elbowL.rotation.x).toBeLessThan(-1.5);
   });
+
+  it('lands a held tool on its target when Pip is drawn bigger', () => {
+    const fox = make();
+    fox.root.scale.setScalar(2);
+    fox.root.position.set(100, -166, 14);
+    const marker = buildTool('marker', new Color('#7c5cff'), track);
+    fox.gripR.add(marker.group);
+    const target = new Vector3(140, -120, 0);
+    const shoulder = fox.armR.getWorldPosition(new Vector3());
+    const aim = target.clone().sub(shoulder).normalize();
+    expect(reachWithTip(fox, 'R', marker, target, aim)).toBeLessThan(0.05);
+  });
 });

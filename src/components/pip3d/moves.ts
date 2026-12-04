@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Quaternion, Vector3 } from 'three';
 import type { Fox } from './fox';
 import type { Side } from './reach';
 
@@ -109,4 +109,24 @@ export function rest(fox: Fox) {
   fox.armR.rotation.set(-0.12, 0, 0.16);
   fox.elbowL.rotation.set(0, 0, 0);
   fox.elbowR.rotation.set(0, 0, 0);
+}
+
+/** The arm joints a pose sets, in a fixed order. */
+const joints = (fox: Fox) => [fox.armL, fox.armR, fox.elbowL, fox.elbowR, fox.gripL, fox.gripR];
+
+export type ArmPose = Quaternion[];
+
+/** The arms' current pose, to blend from later. */
+export function snapshot(fox: Fox): ArmPose {
+  return joints(fox).map((j) => j.quaternion.clone());
+}
+
+/** Sets the arms partway (k from 0 to 1) from pose `a` to pose `b`. */
+export function mixPose(fox: Fox, a: ArmPose, b: ArmPose, k: number) {
+  const w = smooth(k);
+  joints(fox).forEach((j, i) => {
+    const from = a[i];
+    const to = b[i];
+    if (from && to) j.quaternion.slerpQuaternions(from, to, w);
+  });
 }

@@ -73,9 +73,15 @@ export function reachWithTip(
   const turn = new Quaternion().setFromUnitVectors(DOWN, aim.clone().normalize());
   // Where the tip sits relative to the grip once the tool points along aim.
   tool.group.updateMatrix();
-  const offset = tool.tip.position.clone().applyMatrix4(tool.group.matrix).applyQuaternion(turn);
-
   fox.root.updateMatrixWorld(true);
+  // In world units: the fox (and so the tool in its paw) may be drawn bigger.
+  const size = grip.getWorldScale(new Vector3());
+  const offset = tool.tip.position
+    .clone()
+    .applyMatrix4(tool.group.matrix)
+    .multiply(size)
+    .applyQuaternion(turn);
+
   const paw = target.clone().sub(offset);
   fox.body.worldToLocal(paw);
   reach(fox, side, paw, pole);
@@ -97,4 +103,19 @@ export function pawWorld(fox: Fox, side: Side, out = new Vector3()) {
 
 function clamp(v: number) {
   return Math.min(1, Math.max(-1, v));
+}
+
+/**
+ * Puts a paw at `paw` (body space) and turns the tool in it to point along
+ * `aim` (world space), e.g. a marker held upright in front of the chest.
+ */
+export function holdAt(fox: Fox, side: Side, paw: Vector3, aim: Vector3, pole?: Vector3) {
+  const grip = side === 'L' ? fox.gripL : fox.gripR;
+  fox.root.updateMatrixWorld(true);
+  reach(fox, side, paw, pole);
+  fox.root.updateMatrixWorld(true);
+  const turn = new Quaternion().setFromUnitVectors(DOWN, aim.clone().normalize());
+  const parentTurn = (grip.parent ?? grip).getWorldQuaternion(new Quaternion());
+  grip.quaternion.copy(parentTurn.invert().multiply(turn));
+  grip.updateMatrixWorld(true);
 }

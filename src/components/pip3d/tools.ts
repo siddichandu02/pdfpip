@@ -39,7 +39,7 @@ function kit(track: Track) {
         color,
         flatShading: true,
         roughness: 0.75,
-        side: side ? DoubleSide : undefined,
+        ...(side ? { side: DoubleSide } : {}),
       }),
     );
   const part = (parent: Object3D, g: BufferGeometry, m: Material, y = 0) => {
