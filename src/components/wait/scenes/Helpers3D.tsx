@@ -146,6 +146,7 @@ export default function Helpers3D({ width, height, onReady, onFail }: Helpers3DP
         const t = now / 1000;
         const sitting = marker.dataset.sitting === 'true';
         const hopping = marker.dataset.hopping === 'true';
+        const carrying = marker.dataset.carrying === 'true';
         let lean = 0;
         let wing = 0.12 + Math.sin(t * 9 + index) * 0.06;
         let spin = 0;
@@ -178,6 +179,10 @@ export default function Helpers3D({ width, height, onReady, onFail }: Helpers3DP
               spin = easeInOut((p - hold - 0.55) / 0.7) * Math.PI * 2;
             }
           }
+        } else if (carrying) {
+          // Wings up round the load, wobbling a little with each step.
+          wing = 0.9 + Math.sin(t * 18 + index) * 0.05;
+          lean = Math.sin(t * 9 + index) * 0.06;
         } else if (hopping) {
           // Cheering: wings up and flapping, and a twirl every few seconds.
           wing = 0.65 + 0.35 * Math.sin(t * 13 + index);

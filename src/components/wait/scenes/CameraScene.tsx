@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Sheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -344,25 +344,25 @@ export function CameraScene({
             );
           })}
 
-          {/* The helper hops each time a print goes up. */}
+          {/* The helper feeds the next page up to the copy stand, then cheers. */}
           <motion.g
             initial={still ? false : { x: 40 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <motion.g
-              key={finished ? 'cheer' : `hop-${done}`}
-              data-part="helper-hop"
-              animate={still ? undefined : done > 0 && !finished ? { y: [0, -6, 0] } : undefined}
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-            >
-              <Helper
-                x={216}
-                y={FLOOR_Y - 20}
-                color={accent === 'mint' ? 'sunshine' : 'mint'}
-                hopping={!still && finished}
-              />
-            </motion.g>
+            <Shuttle
+              job="feed"
+              from={290}
+              to={STAND.x + STAND.w / 2 + 6}
+              rest={216}
+              y={FLOOR_Y - 20}
+              cycle={SHOT_S * 2}
+              color={accent === 'mint' ? 'sunshine' : 'mint'}
+              working={!finished}
+              still={still}
+              hopping={!still && finished}
+              load={<Sheet />}
+            />
           </motion.g>
 
           {finished ? (

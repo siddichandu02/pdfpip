@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Broom, Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
@@ -332,15 +332,36 @@ export function ShredderScene({
             />
           </motion.g>
 
-          {/* A paper helper sits on the shredder and bounces with the buzz. */}
-          <Helper
-            x={HEAD.x + HEAD.w - 14}
-            y={HEAD.y - 19}
+          {/* A paper helper sweeps stray strips back under the shredder, then cheers. */}
+          <Shuttle
+            job="sweep"
+            from={BIN.x + BIN.w + 26}
+            to={BIN.x + BIN.w + 6}
+            rest={BIN.x + BIN.w + 18}
+            y={FLOOR_Y - 20}
+            cycle={1.8}
             color={accent === 'mint' ? 'sunshine' : 'mint'}
-            sitting={!done}
-            hopping={!still}
-            delay={0.15}
+            working={!done && shredded > 0}
+            still={still}
+            hopping={!still && done}
+            tool={<Broom />}
           />
+          {buzzing
+            ? [0, 1].map((k) => (
+                <motion.rect
+                  key={k}
+                  data-part="strip-swept"
+                  x={BIN.x + BIN.w + 18}
+                  y={FLOOR_Y - 2}
+                  width={5}
+                  height={1.4}
+                  rx={0.7}
+                  fill={tone}
+                  animate={{ x: [0, -14, -16], opacity: [0, 1, 0] }}
+                  transition={{ duration: 1.8, delay: k * 0.9, repeat: Infinity, ease: 'easeOut' }}
+                />
+              ))
+            : null}
 
           {done ? (
             <Sparkles

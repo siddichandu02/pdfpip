@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Broom, Shuttle } from './Shuttle';
 import { With3DHelpers } from './With3DHelpers';
 import { Sparkles } from './Sparkles';
 import { PageFace } from './PageFace';
@@ -172,26 +172,41 @@ export function PizzaScene({
             </motion.g>
           ))}
 
-          {/* The helper strolls in, hops each time a page lands, cheers at the end. */}
+          {/* The helper strolls in and sweeps the flour off the counter, cheers at the end. */}
           <motion.g
             initial={still ? false : { x: 70 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <motion.g
-              key={finished ? 'cheer' : `hop-${landed}`}
-              data-part="helper-hop"
-              animate={still || finished ? undefined : landed > 0 ? { y: [0, -7, 0] } : undefined}
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-            >
-              <Helper
-                x={HELPER_X}
-                y={COUNTER_Y - 20}
-                color={accent === 'sky' ? 'mint' : 'sky'}
-                hopping={!still && finished}
-              />
-            </motion.g>
+            <Shuttle
+              job="sweep"
+              from={HELPER_X - 8}
+              to={HELPER_X + 12}
+              rest={HELPER_X}
+              y={COUNTER_Y - 20}
+              cycle={1.6}
+              color={accent === 'sky' ? 'mint' : 'sky'}
+              working={!finished}
+              still={still}
+              hopping={!still && finished}
+              tool={<Broom />}
+            />
           </motion.g>
+          {/* Flour dust swept along in front of the broom. */}
+          {spinning
+            ? [0, 1, 2].map((k) => (
+                <motion.circle
+                  key={k}
+                  data-part="flour-swept"
+                  cx={HELPER_X + 8}
+                  cy={COUNTER_Y - 1.5}
+                  r={1.2}
+                  fill="#ffffff"
+                  animate={{ x: [0, 22, 30], opacity: [0, 0.9, 0] }}
+                  transition={{ duration: 1.6, delay: k * 0.5, repeat: Infinity, ease: 'easeOut' }}
+                />
+              ))
+            : null}
 
           {finished ? (
             <Sparkles

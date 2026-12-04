@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -371,27 +371,50 @@ export function FishingScene({
             </motion.g>
           ) : null}
 
-          {/* The helper hops each time a picture lands in the bucket. */}
+          {/* The helper dips a little net at the pond's edge, then cheers. */}
           <motion.g
             initial={still ? false : { x: 40 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <motion.g
-              key={finished ? 'cheer' : `hop-${caught}`}
-              data-part="helper-hop"
-              animate={
-                still ? undefined : caught > 0 && !finished ? { y: [0, 0, -6, 0] } : undefined
+            <Shuttle
+              job="net"
+              from={200}
+              to={214}
+              rest={204}
+              y={FLOOR_Y - 20}
+              cycle={CATCH_S * 1.25}
+              color={accent === 'mint' ? 'sunshine' : 'mint'}
+              working={!finished}
+              still={still}
+              hopping={!still && finished}
+              tool={
+                <g>
+                  <path
+                    d="M2 -8 L14 -18"
+                    stroke="#8a6a4f"
+                    strokeWidth={1.4}
+                    strokeLinecap="round"
+                  />
+                  <ellipse
+                    cx={17}
+                    cy={-17}
+                    rx={5}
+                    ry={3}
+                    fill="none"
+                    stroke={edge}
+                    strokeWidth={0.9}
+                  />
+                  <path
+                    d="M12.5 -16 Q17 -9 21.5 -16"
+                    fill="#ffffff"
+                    fillOpacity={0.35}
+                    stroke={edge}
+                    strokeWidth={0.5}
+                  />
+                </g>
               }
-              transition={{ duration: CATCH_S, times: [0, 0.7, 0.85, 1], ease: 'easeOut' }}
-            >
-              <Helper
-                x={204}
-                y={FLOOR_Y - 20}
-                color={accent === 'mint' ? 'sunshine' : 'mint'}
-                hopping={!still && finished}
-              />
-            </motion.g>
+            />
           </motion.g>
 
           {finished ? (

@@ -27,6 +27,7 @@ export function Helper({
   hopping = false,
   delay = 0,
   throwing,
+  carrying = false,
 }: {
   x: number;
   y: number;
@@ -35,6 +36,8 @@ export function Helper({
   hopping?: boolean;
   delay?: number;
   throwing?: HelperThrow;
+  /** Holding something up over its head (see Shuttle). */
+  carrying?: boolean;
 }) {
   const ghost = useContext(HelperGhost);
   const anchor = useRef<SVGGElement>(null);
@@ -90,6 +93,7 @@ export function Helper({
           data-color={color}
           data-sitting={sitting}
           data-hopping={hopping}
+          data-carrying={carrying}
           data-throw-delay={throwing?.delay}
           data-throw-cycle={throwing?.cycle}
           data-throw-hold={throwing?.hold}

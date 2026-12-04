@@ -58,17 +58,19 @@ describe('BreadScene', () => {
     expect(pages[0]).toHaveAttribute('href', 'blob:page-1');
   });
 
-  it('lets the helper ride the loaf, hop off, then cheer at the finale', () => {
+  it('keeps the helper pushing the loaf, then cheering at the finale', () => {
     const { container, rerender } = render(<BreadScene progress={0} />);
     const scene = screen.getByTestId('bread-scene');
-    expect(scene).toHaveAttribute('data-helper', 'riding');
+    expect(scene).toHaveAttribute('data-helper', 'pushing');
+    expect(container.querySelector('[data-job="push"]')).toHaveAttribute('data-working', 'true');
     expect(scene).toHaveAttribute('data-act', 'action');
     expect(container.querySelector('[data-part="helper"]')).not.toBeNull();
     rerender(<BreadScene progress={0.9} />);
-    expect(scene).toHaveAttribute('data-helper', 'board');
+    expect(scene).toHaveAttribute('data-helper', 'pushing');
     expect(container.querySelector('[data-part="sparkle"]')).toBeNull();
     rerender(<BreadScene progress={1} />);
     expect(scene).toHaveAttribute('data-act', 'finale');
+    expect(scene).toHaveAttribute('data-helper', 'cheer');
     expect(container.querySelectorAll('[data-part="sparkle"]')).toHaveLength(3);
   });
 });

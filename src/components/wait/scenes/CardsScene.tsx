@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { Helper } from './Helper';
+import { Sheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -283,33 +283,27 @@ export function CardsScene({
             />
           )}
 
-          {/* The helper strolls to the pile, nods at every card, and squares it at the end. */}
+          {/* The helper carries stray cards over to the pile, then squares it and cheers. */}
           <motion.g
             initial={still ? false : { x: 60 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
-            <motion.g
-              key={finished ? 'square' : `nod-${landed}`}
-              data-part="helper-nod"
-              animate={
-                still
-                  ? undefined
-                  : finished
-                    ? { x: [0, -5, 0] }
-                    : landed > 0
-                      ? { y: [0, -6, 0] }
-                      : undefined
+            <Shuttle
+              job="carry"
+              from={236}
+              to={284}
+              rest={288}
+              y={TABLE_Y - 20}
+              cycle={2.2}
+              color={accent === 'mint' ? 'sunshine' : 'mint'}
+              working={!finished}
+              still={still}
+              hopping={!still && finished}
+              load={
+                <Sheet w={9} h={12} fill={`color-mix(in srgb, var(--${accent}) 22%, #fbf9ff)`} />
               }
-              transition={{ duration: 0.4, ease: 'easeOut' }}
-            >
-              <Helper
-                x={288}
-                y={TABLE_Y - 20}
-                color={accent === 'mint' ? 'sunshine' : 'mint'}
-                hopping={!still && finished}
-              />
-            </motion.g>
+            />
           </motion.g>
 
           {finished ? (

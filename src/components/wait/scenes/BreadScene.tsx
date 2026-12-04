@@ -87,16 +87,14 @@ function Slice({
   );
 }
 
-/** Where the helper hops down once the loaf is too short to ride. */
+/** Where the helper cheers once the loaf is all cut. */
 const HOP_OFF_X = 262;
-/** The helper never rides closer to the knife than this. */
-const RIDE_MIN_X = 236;
 
 /**
- * Split story in three acts. Intro: a paper helper rides the loaf in along
+ * Split story in three acts. Intro: a paper helper pushes the loaf in along
  * the board. Action: Pip saws slices made of the user's own pages and they tip
- * over into a neat row, one per stretch of real progress; the helper rides
- * the shrinking loaf and hops off when it gets short. Finale: the knife lifts,
+ * over into a neat row, one per stretch of real progress; the helper keeps
+ * shoving what is left of the loaf up to the knife. Finale: the knife lifts,
  * the helper cheers and the row of slices sparkles. With reduced motion
  * everything stands still.
  */
@@ -116,10 +114,10 @@ export function BreadScene({
   const pip = accent === 'coral' ? 'sunshine' : accent;
   const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 260, damping: 18 };
   const left = slices - cut;
-  const rideX = CUT_X + (left - 0.5) * SLICE.w;
-  const riding = left > 0 && rideX >= RIDE_MIN_X;
-  const helper = riding
-    ? { x: rideX, y: BOARD_Y - SLICE.h - 20 }
+  // The helper leans on the loaf's far end and keeps it pushed up to the knife.
+  const pushing = left > 0 && !finished;
+  const helper = pushing
+    ? { x: CUT_X + left * SLICE.w + 9, y: BOARD_Y - 20 }
     : { x: HOP_OFF_X, y: BOARD_Y - 20 };
   const rowLeft = REST_X - (cut - 1) * 6;
 
@@ -130,7 +128,7 @@ export function BreadScene({
       data-testid="bread-scene"
       data-cut={cut}
       data-act={finished ? 'finale' : 'action'}
-      data-helper={riding ? 'riding' : 'board'}
+      data-helper={pushing ? 'pushing' : 'cheer'}
     >
       <With3DHelpers width={W} height={H}>
         <Pip pose="hold" accent={pip} className="absolute top-0 left-0 h-full" />
@@ -178,19 +176,30 @@ export function BreadScene({
             );
           })}
 
-          {/* The helper rides in on the loaf, then hops down to watch. */}
+          {/* The helper pushes the loaf in and keeps it up to the knife, then cheers. */}
           <motion.g
             initial={still ? false : { x: helper.x + 120, y: helper.y }}
             animate={{ x: helper.x, y: helper.y }}
             transition={spring}
           >
-            <Helper
-              x={0}
-              y={0}
-              color={accent === 'mint' ? 'sky' : 'mint'}
-              sitting={riding && !finished}
-              hopping={!still && (finished || !riding)}
-            />
+            <motion.g
+              data-part="helper-job"
+              data-job="push"
+              data-working={pushing && sawing}
+              animate={pushing && sawing ? { x: [0, -2.5, 0] } : { x: 0 }}
+              transition={
+                pushing && sawing
+                  ? { duration: 0.55, repeat: Infinity, ease: 'easeInOut' }
+                  : undefined
+              }
+            >
+              <Helper
+                x={0}
+                y={0}
+                color={accent === 'mint' ? 'sky' : 'mint'}
+                hopping={!still && finished}
+              />
+            </motion.g>
           </motion.g>
 
           {/* Finale: the row of slices sparkles. */}
