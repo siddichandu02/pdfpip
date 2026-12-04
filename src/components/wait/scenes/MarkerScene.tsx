@@ -7,6 +7,9 @@ import { Broom, Sheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
+import { FLOOR_Y, FRAME_END, H, LINE, LINES, MARK_END, SHEET, W, markerState } from './markerPath';
 
 export interface MarkerSceneProps {
   /** Overall progress, 0 to 1. */
@@ -17,31 +20,11 @@ export interface MarkerSceneProps {
   className?: string;
 }
 
-/* Same coordinate space as Pip (left 160 of 300 units, full height). */
-const W = 300;
-const H = 180;
-const FLOOR_Y = 166;
-const SHEET = { x: 188, y: 22, w: 92, h: 118 };
-const LINE = { x: SHEET.x + 9, h: 12 };
-/** The lines to black out: how far down the sheet and how long. */
-const LINES = [
-  { y: SHEET.y + 20, w: 70 },
-  { y: SHEET.y + 46, w: 54 },
-  { y: SHEET.y + 72, w: 66 },
-  { y: SHEET.y + 96, w: 44 },
-];
 const PAW = { x: 141, y: 120 };
-const MARK_END = 0.78;
-const FRAME_END = 0.92;
-/** Part of a line's time spent marking; the rest carries the marker on. */
-const MARKING = 0.78;
 
 const edge = '#3b3358';
 const INK = '#0a0910';
 const LETTERS = ['a', 'R', 'e', '7', 'n', 'S', 'o', '4'];
-
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
  * Redact story in three acts, tied to real progress. Mark: Pip swipes a fat
@@ -60,31 +43,13 @@ export function MarkerScene({
 }: MarkerSceneProps) {
   const still = useStillMotion();
   const uid = useId().replace(/:/g, '');
-  const p = Number.isFinite(progress) ? clamp01(progress) : 0;
-  const act = p >= 1 ? 'finale' : p >= MARK_END ? 'frame' : 'mark';
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
+  const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
+  const { act, row, done, marked, tip, inking } = markerState(p);
   const framed = p >= MARK_END;
-  const at = clamp01(p / MARK_END) * LINES.length;
-  const row = Math.min(LINES.length - 1, Math.floor(at));
-  const done = (i: number) => clamp01((at - i) / MARKING);
-  const marked = LINES.filter((_, i) => done(i) >= 1).length;
-  const marking = !still && act === 'mark' && done(row) > 0 && done(row) < 1;
+  const marking = !still && inking;
   const pip = accent === 'violet' ? 'coral' : 'violet';
-
-  const tipAt = (i: number, t: number) => {
-    const line = LINES[i] ?? { y: 0, w: 0 };
-    return { x: LINE.x + line.w * t, y: line.y + LINE.h / 2 };
-  };
-  const share = at - row;
-  const move = clamp01((share - MARKING) / (1 - MARKING));
-  const here = tipAt(row, done(row));
-  const next = row < LINES.length - 1 ? tipAt(row + 1, 0) : here;
-  const tip =
-    act === 'mark'
-      ? {
-          x: mix(here.x, next.x, move),
-          y: mix(here.y, next.y, move) - Math.sin(move * Math.PI) * 8,
-        }
-      : { x: 174, y: 84 };
   const turn = (Math.atan2(PAW.y - tip.y, PAW.x - tip.x) * 180) / Math.PI;
   const bin = { x: SHEET.x + 34, y: FLOOR_Y };
 
@@ -96,12 +61,13 @@ export function MarkerScene({
       data-act={act}
       data-marked={marked}
       data-framed={framed}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <Pip
           pose={act === 'finale' ? 'celebrate' : 'hold'}
           accent={pip}
-          className="absolute top-0 left-0 h-full"
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         />
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -301,6 +267,7 @@ export function MarkerScene({
           <g
             data-part="marker"
             data-marking={marking}
+            opacity={ghost ? 0 : 1}
             transform={`translate(${tip.x.toFixed(2)} ${tip.y.toFixed(2)}) rotate(${turn.toFixed(2)})`}
           >
             <path d="M-2 -5 L9 -7 V7 L2 5 Z" fill={INK} />
@@ -330,7 +297,7 @@ export function MarkerScene({
             stroke={edge}
             strokeOpacity={0.4}
             strokeWidth={0.6}
-            opacity={act === 'finale' ? 0 : 1}
+            opacity={act === 'finale' || ghost ? 0 : 1}
           />
 
           {/* Two helpers: one sweeps the fallen letters into the bin, one brings the next page up. */}
@@ -397,6 +364,15 @@ export function MarkerScene({
             />
           ) : null}
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="redact"
+          width={W}
+          height={H}
+          progress={p}
+          pip={pip}
+          accent={accent}
+        />
       </With3DHelpers>
     </div>
   );

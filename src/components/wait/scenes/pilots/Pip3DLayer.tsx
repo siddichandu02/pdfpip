@@ -1,0 +1,88 @@
+import { useEffect, useRef } from 'react';
+import { cssColor, createSceneStage } from '../../../pip3d/sceneStage';
+import type { Accent } from '../../../ui/accent';
+import type { Pilot, PilotContext } from './pilot';
+import { mergePilot } from './merge3d';
+import { redactPilot } from './redact3d';
+
+export type PilotKind = 'redact' | 'merge';
+
+const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
+  redact: redactPilot,
+  merge: mergePilot,
+};
+
+const FALLBACK: Record<Accent, string> = {
+  coral: '#ff6b8b',
+  violet: '#7c5cff',
+  mint: '#3ddc97',
+  sunshine: '#ffc857',
+  sky: '#4cc9f0',
+};
+
+export interface Pip3DLayerProps {
+  kind: PilotKind;
+  /** The scene's viewBox size; the canvas maps 1:1 onto it. */
+  width: number;
+  height: number;
+  progress: number;
+  /** Pip's colour and the tool's accent. */
+  pip: Accent;
+  accent: Accent;
+  thumbs?: readonly string[];
+  onReady?: () => void;
+  onFail?: () => void;
+}
+
+/** The canvas reaches this far past each edge of the scene, so ears and hops near the edge are not cut off. */
+const PAD = 0.15;
+
+/**
+ * A 3D Pip acting out a wait scene, drawn over the flat scene on a
+ * transparent canvas. Lives in its own chunk with three.js and only loads
+ * when the scene starts. The scene's progress is read every frame, so the 3D
+ * moves stay in step with the real work.
+ */
+export default function Pip3DLayer(props: Pip3DLayerProps) {
+  const host = useRef<HTMLDivElement>(null);
+  const latest = useRef(props);
+  useEffect(() => {
+    latest.current = props;
+  });
+  const { kind, width, height, pip, accent } = props;
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    let stage: ReturnType<typeof createSceneStage>;
+    try {
+      stage = createSceneStage(el, width, height, PAD, () => latest.current.onFail?.());
+    } catch {
+      latest.current.onFail?.();
+      return;
+    }
+    const pilot = PILOTS[kind]({
+      scene: stage.scene,
+      track: stage.track,
+      pip: cssColor(pip, FALLBACK[pip]),
+      accent: cssColor(accent, FALLBACK[accent]),
+      thumbs: latest.current.thumbs ?? [],
+    });
+    stage.start(
+      (t, dt) => pilot.update(latest.current.progress, t, dt),
+      () => latest.current.onReady?.(),
+    );
+    return () => stage.dispose();
+  }, [kind, width, height, pip, accent]);
+
+  return (
+    <div
+      ref={host}
+      aria-hidden="true"
+      data-testid="pip-3d"
+      data-kind={kind}
+      className="pointer-events-none absolute"
+      style={{ inset: `-${PAD * 100}%` }}
+    />
+  );
+}

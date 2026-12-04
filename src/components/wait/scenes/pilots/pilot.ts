@@ -1,0 +1,41 @@
+import { Vector3, type Color, type Scene } from 'three';
+import type { Fox, Track } from '../../../pip3d/fox';
+
+/** What a pilot gets to build its 3D cast with. */
+export interface PilotContext {
+  scene: Scene;
+  track: Track;
+  /** Pip's own colour in this scene. */
+  pip: Color;
+  /** The tool's accent colour. */
+  accent: Color;
+  /** First-page pictures of the user's files, as image URLs. */
+  thumbs: readonly string[];
+}
+
+/** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */
+export interface Pilot {
+  update: (progress: number, t: number, dt: number) => void;
+}
+
+/** Scene point (y down) to world point (y up). */
+export const world = (x: number, y: number, z = 0, out = new Vector3()) => out.set(x, -y, z);
+
+/** Frames per second independent easing toward a target. */
+export const follow = (from: number, to: number, rate: number, dt: number) =>
+  from + (to - from) * (1 - Math.exp(-rate * dt));
+
+/**
+ * The little things that make Pip look alive whatever the scene: a blink every
+ * few seconds, a tail that sways, and feet that step when the body moves.
+ */
+export function aliveness(fox: Fox, t: number, walked: number, speed: number) {
+  const blink = t % 3.4 < 0.12 ? 0.15 : 1;
+  fox.eyes.scale.y = blink;
+  fox.tail.rotation.z = -1.0 + Math.sin(t * 2.1) * 0.12;
+  const k = Math.min(1, speed / 25);
+  const phase = walked * 0.16;
+  fox.legL.rotation.x = Math.sin(phase) * 0.55 * k;
+  fox.legR.rotation.x = -Math.sin(phase) * 0.55 * k;
+  fox.body.position.y = 9 + Math.abs(Math.sin(phase)) * 1.4 * k;
+}
