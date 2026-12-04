@@ -2,15 +2,7 @@ import { Color, Group, Mesh, Scene, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FOREARM, UPPER_ARM, type Track } from '../../../pip3d/fox';
 import { LINES, LINE, markerState, tipAt } from '../markerPath';
-import {
-  JAR_3D,
-  MOUTH_R,
-  PIVOT,
-  bowlAt,
-  finaleBeats,
-  mergePlan,
-  mouthCrossing,
-} from './mergePlan';
+import { JAR_3D, MOUTH_R, PIVOT, bowlAt, finaleBeats, mergePlan, mouthCrossing } from './mergePlan';
 import { mergePilot } from './merge3d';
 import { redactPilot } from './redact3d';
 import { HOME_X, REDACT_SCALE, redactPlan } from './redactPlan';

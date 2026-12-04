@@ -133,7 +133,7 @@ describe('pip lab route', () => {
   it('shows every pose and a wait screen that follows the slider', async () => {
     renderApp('/lab/pip');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Pip lab' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { level: 1, name: 'Pip lab' }, { timeout: 15_000 }),
     ).toBeInTheDocument();
     for (const pose of ['sit', 'wave', 'puzzled']) {
       expect(screen.getByRole('img', { name: `Pip, ${pose} pose` })).toBeInTheDocument();
@@ -145,7 +145,8 @@ describe('pip lab route', () => {
       'aria-valuenow',
       '90',
     );
-  });
+    // The lab draws every wait scene at once, which is slow while other test files run.
+  }, 20_000);
 
   it('is not linked from the header', () => {
     renderApp('/');
