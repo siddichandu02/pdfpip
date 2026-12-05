@@ -22,6 +22,7 @@ export type PipAccessory =
   | 'inked-roller'
   | 'pushpin'
   | 'picture-frame'
+  | 'paint-bucket'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -46,6 +47,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   'image-watermark': 'inked-roller',
   collage: 'pushpin',
   screenshot: 'picture-frame',
+  palette: 'paint-bucket',
   'image-to-text': 'reading-glass',
   'qr-code': 'block',
 };

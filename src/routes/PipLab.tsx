@@ -18,6 +18,7 @@ import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { BoardScene } from '../components/wait/scenes/BoardScene';
 import { FrameScene } from '../components/wait/scenes/FrameScene';
+import { PaintScene } from '../components/wait/scenes/PaintScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { PrintScene } from '../components/wait/scenes/PrintScene';
@@ -273,6 +274,15 @@ export default function PipLab() {
           progress={within}
           accent="violet"
           scene={<FrameScene progress={scrub} accent="violet" photo={photos[0]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Mixing the colours of sunset.jpg"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sunshine"
+          scene={<PaintScene progress={scrub} accent="sunshine" photo={photos[0]} />}
         />
       </OnScreen>
       <OnScreen className="mt-6">

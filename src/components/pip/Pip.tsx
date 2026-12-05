@@ -679,6 +679,21 @@ function Held({
         />
       </g>
     ),
+    'paint-bucket': (
+      <g transform="rotate(-6 140 104)">
+        <path d="M130 91 q10 -10 20 0" fill="none" stroke="#6c6590" strokeWidth={1.4} />
+        <path d="M129 93 h22 l-2.6 18 h-16.8 Z" fill="#c8c2e4" stroke={INK} strokeOpacity={0.3} />
+        <path d="M129.4 96 h21.2" stroke="var(--sunshine)" strokeWidth={3.4} />
+        <path
+          d="M131 93 q2 6 0 9 q-1.4 2 -2.8 0"
+          fill="var(--coral)"
+          stroke={INK}
+          strokeOpacity={0.25}
+          strokeWidth={0.6}
+        />
+        <path d="M133 102 v6" stroke={WHITE} strokeOpacity={0.5} strokeLinecap="round" />
+      </g>
+    ),
     pushpin: (
       <g transform="rotate(-18 140 104)">
         <path d="M140 108 V127" stroke="#8f88b3" strokeWidth={2.4} strokeLinecap="round" />

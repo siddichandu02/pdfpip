@@ -13,6 +13,7 @@ import { FrameScene } from './FrameScene';
 import { JarScene } from './JarScene';
 import { LensScene } from './LensScene';
 import { MarkerScene } from './MarkerScene';
+import { PaintScene } from './PaintScene';
 import { PencilScene } from './PencilScene';
 import { PizzaScene } from './PizzaScene';
 import { PrintScene } from './PrintScene';
@@ -38,6 +39,7 @@ const SCENES = {
   jar: (p) => <JarScene progress={p} />,
   lens: (p) => <LensScene progress={p} />,
   marker: (p) => <MarkerScene progress={p} />,
+  paint: (p) => <PaintScene progress={p} />,
   pencil: (p) => <PencilScene progress={p} />,
   pizza: (p) => <PizzaScene progress={p} />,
   print: (p) => <PrintScene progress={p} />,
