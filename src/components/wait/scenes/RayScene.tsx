@@ -24,11 +24,11 @@ const FLOOR_Y = 168;
 /** The tip of the ray gun in Pip's paw. */
 const MUZZLE = { x: 166, y: 92 };
 /** The picture on its stand, by its middle. */
-const PIC = { x: 226, y: 86 };
+const PIC = { x: 210, y: 86 };
 /** Side of the picture before the first zap. */
 const START = 62;
-/** The shelf where the helper lines up a copy of each size. */
-const SHELF = { x: 178, y: 152, gap: 4 };
+/** The rack of little shelves where the helper stacks a copy of each size, big at the top. */
+const SHELF = { x: 274, top: 46, gap: 7 };
 /** Where the last, tiniest icon lands in the finale: the browser tab. */
 const TAB = { x: 178, y: 10, w: 84, h: 16 };
 const FAV = { x: TAB.x + 10, y: TAB.y + TAB.h / 2 };
@@ -36,11 +36,11 @@ const FAV = { x: TAB.x + 10, y: TAB.y + TAB.h / 2 };
 const edge = '#3b3358';
 const SHELF_SCALE = 0.5;
 
-/** Left edge of each copy on the shelf. */
-const shelfX: number[] = [];
-RAY_SIZES.forEach((_, i) => {
-  const before = RAY_SIZES[i - 1];
-  shelfX.push(before ? (shelfX[i - 1] ?? 0) + before.side * SHELF_SCALE + SHELF.gap : SHELF.x);
+/** Bottom of each copy on the rack. */
+const shelfY: number[] = [];
+RAY_SIZES.forEach((size, i) => {
+  const above = shelfY[i - 1] ?? SHELF.top - SHELF.gap;
+  shelfY.push(above + SHELF.gap + size.side * SHELF_SCALE);
 });
 
 function Picture({ id, side, photo }: { id: string; side: number; photo?: string }) {
@@ -190,7 +190,18 @@ export function RayScene({ progress, accent = 'sky', photo, className = '' }: Ra
             strokeLinecap="round"
           />
           <rect x={PIC.x - 20} y={PIC.y + 30} width={40} height={4} rx={2} fill="#8a6a52" />
-          <rect x={SHELF.x - 4} y={SHELF.y} width={118} height={3} rx={1.5} fill="#b9834f" />
+          <g data-part="rack">
+            <rect
+              x={SHELF.x + 13}
+              y={SHELF.top - 6}
+              width={2}
+              height={FLOOR_Y - SHELF.top + 6}
+              fill="#8a6a52"
+            />
+            {shelfY.map((y) => (
+              <rect key={y} x={SHELF.x - 13} y={y} width={28} height={2} rx={1} fill="#b9834f" />
+            ))}
+          </g>
           <rect x={160} y={FLOOR_Y} width={136} height={3} rx={1.5} fill="#4b4466" />
 
           {/* A copy of every size so far, big to tiny. */}
@@ -210,13 +221,13 @@ export function RayScene({ progress, accent = 'sky', photo, className = '' }: Ra
                   }
                   style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
                 >
-                  <g transform={`translate(${(shelfX[i] ?? 0) + k / 2} ${SHELF.y - k / 2})`}>
+                  <g transform={`translate(${SHELF.x} ${(shelfY[i] ?? 0) - k / 2})`}>
                     <Picture id={id} side={k} photo={photo} />
                   </g>
                   <text
-                    x={(shelfX[i] ?? 0) + k / 2}
-                    y={SHELF.y + 9}
-                    textAnchor="middle"
+                    x={SHELF.x - 16}
+                    y={(shelfY[i] ?? 0) - 1}
+                    textAnchor="end"
                     fontSize={4.4}
                     fontWeight={700}
                     fill="currentColor"
@@ -330,9 +341,9 @@ export function RayScene({ progress, accent = 'sky', photo, className = '' }: Ra
           {/* The helper carries a copy of each size from the stand to the shelf. */}
           <Shuttle
             job="carry"
-            from={PIC.x + 22}
-            to={SHELF.x + 40}
-            rest={286}
+            from={PIC.x + 10}
+            to={SHELF.x - 12}
+            rest={PIC.x + 22}
             y={FLOOR_Y - 20}
             cycle={1.8}
             color={accent === 'coral' ? 'sunshine' : 'coral'}

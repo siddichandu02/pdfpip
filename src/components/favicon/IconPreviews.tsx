@@ -87,7 +87,7 @@ function HomeScreen({
         }}
       >
         <Blank className={`size-11 bg-white/35 ${shape}`} />
-        <span className="flex w-14 flex-col items-center gap-1">
+        <span className="flex w-[4.5rem] flex-col items-center gap-1">
           <IconCanvas
             pic={pic}
             look={look}
@@ -97,7 +97,7 @@ function HomeScreen({
             label={apple ? 'Your icon on an iPhone home screen' : 'Your icon on an Android phone'}
             className={`${shape} shadow-[0_3px_10px_rgb(0_0_0/0.25)]`}
           />
-          <span className="w-full truncate text-center text-[11px] font-semibold text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]">
+          <span className="w-full truncate text-center text-[10.5px] font-semibold text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]">
             {label}
           </span>
         </span>
@@ -114,10 +114,10 @@ function HomeScreen({
 }
 
 const LADDER = [
-  { size: 512, shown: 72, variant: 'plain', label: '512' },
-  { size: 192, shown: 56, variant: 'plain', label: '192' },
-  { size: 180, shown: 52, variant: 'apple', label: '180 Apple' },
-  { size: 512, shown: 56, variant: 'maskable', label: 'Maskable' },
+  { size: 512, shown: 60, variant: 'plain', label: '512' },
+  { size: 192, shown: 48, variant: 'plain', label: '192' },
+  { size: 180, shown: 44, variant: 'apple', label: 'Apple' },
+  { size: 512, shown: 48, variant: 'maskable', label: 'Maskable' },
   { size: 32, shown: 32, variant: 'plain', label: '32' },
   { size: 16, shown: 16, variant: 'plain', label: '16' },
 ] as const;
@@ -126,7 +126,7 @@ const LADDER = [
 function Ladder({ pic, look }: { pic: OpenedShot; look: IconLook }) {
   return (
     <figure className="min-w-0">
-      <ul className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-2xl border border-line bg-canvas/40 p-4">
+      <ul className="flex flex-wrap items-end gap-x-3 gap-y-3 rounded-2xl border border-line bg-canvas/40 p-4">
         {LADDER.map((r) => (
           <li key={r.label} className="flex flex-col items-center gap-1.5">
             <span className="shot-checker relative block rounded-md">
@@ -136,7 +136,7 @@ function Ladder({ pic, look }: { pic: OpenedShot; look: IconLook }) {
                 size={r.size}
                 variant={r.variant}
                 shown={r.shown}
-                label={`${r.label} pixel icon`}
+                label={`${r.size} pixel ${r.variant === 'apple' ? 'Apple ' : r.variant === 'maskable' ? 'maskable ' : ''}icon`}
               />
               {r.variant === 'maskable' ? (
                 <span
@@ -149,13 +149,13 @@ function Ladder({ pic, look }: { pic: OpenedShot; look: IconLook }) {
             <span className="text-xs font-semibold text-muted">{r.label}</span>
           </li>
         ))}
-        <li className="flex flex-col items-center gap-1.5 border-l border-line pl-4">
+        <li className="flex flex-col items-center gap-1.5">
           <span className="shot-checker block rounded-md">
             <IconCanvas
               pic={pic}
               look={look}
               size={16}
-              shown={64}
+              shown={48}
               label="The 16 pixel icon enlarged to show each pixel"
             />
           </span>
