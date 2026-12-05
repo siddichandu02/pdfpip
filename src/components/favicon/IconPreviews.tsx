@@ -33,7 +33,7 @@ function BrowserTabs({ pic, look, site }: { pic: OpenedShot; look: IconLook; sit
               label="Your icon in a browser tab, at real size"
             />
             <span className="truncate text-[13px] font-medium">{name}</span>
-            <span aria-hidden="true" className="ml-auto text-xs opacity-50">
+            <span aria-hidden="true" className="ml-auto text-xs opacity-70">
               ×
             </span>
           </div>
@@ -46,12 +46,12 @@ function BrowserTabs({ pic, look, site }: { pic: OpenedShot; look: IconLook; sit
           </div>
         </div>
         <div className="flex items-center gap-3 bg-white px-3 py-2">
-          <span aria-hidden="true" className="text-xs opacity-40">
+          <span aria-hidden="true" className="text-xs opacity-70">
             ‹ ›
           </span>
           <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-[#f1eff8] px-3 py-1.5 text-xs">
             <IconCanvas pic={pic} look={look} size={32} shown={14} />
-            <span className="truncate opacity-60">yoursite.com</span>
+            <span className="truncate opacity-75">yoursite.com</span>
           </div>
         </div>
       </div>

@@ -339,6 +339,42 @@ test.describe('colour palette', () => {
   });
 });
 
+test.describe('favicon maker', () => {
+  const save = async (page: Page) => {
+    await page.getByTestId('file-input').setInputFiles([
+      {
+        name: 'logo.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(makePng(64, 64, [76, 201, 240])),
+      },
+    ]);
+    await page.getByRole('button', { name: 'Save icons' }).click();
+  };
+
+  test('a failed run never sticks: try again works in the same session', async ({ page }) => {
+    await page.goto('./#/tools/favicon');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'icons');
+    await save(page);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload', async ({ page }) => {
+    await page.goto('./#/tools/favicon');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'icons');
+    await announceNewVersion(page);
+    await save(page);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+});
+
 test.describe('extract images', () => {
   const pngPdf = async () => {
     const { PDFDocument } = await import('pdf-lib');

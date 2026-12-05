@@ -17,6 +17,7 @@ const TOOLS = [
   'collage',
   'screenshot',
   'palette',
+  'favicon',
   'exif',
 ];
 const CANVAS_TOOLS = new Set([
@@ -27,6 +28,7 @@ const CANVAS_TOOLS = new Set([
   'collage',
   'screenshot',
   'palette',
+  'favicon',
 ]);
 const PDF_TOOLS = new Set(['merge', 'split', 'rotate', 'sign', 'compress-pdf']);
 
