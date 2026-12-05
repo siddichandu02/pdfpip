@@ -9,6 +9,7 @@ import { CameraScene } from './CameraScene';
 import { CardsScene } from './CardsScene';
 import { FishingScene } from './FishingScene';
 import { FolderScene } from './FolderScene';
+import { FrameScene } from './FrameScene';
 import { JarScene } from './JarScene';
 import { LensScene } from './LensScene';
 import { MarkerScene } from './MarkerScene';
@@ -33,6 +34,7 @@ const SCENES = {
   cards: (p) => <CardsScene progress={p} />,
   fishing: (p) => <FishingScene progress={p} />,
   folder: (p) => <FolderScene progress={p} />,
+  frame: (p) => <FrameScene progress={p} />,
   jar: (p) => <JarScene progress={p} />,
   lens: (p) => <LensScene progress={p} />,
   marker: (p) => <MarkerScene progress={p} />,
