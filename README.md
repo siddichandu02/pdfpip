@@ -40,7 +40,7 @@
 | **Watermark PDF**: words or a logo, any angle, centred or tiled     | **Watermark image**: your name or logo on a whole batch of photos             |
 | **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi | **Collage maker**: up to 12 photos on one page, with gaps you can drag        |
 | **Extract images**: the photos inside a PDF, as they were stored    | **Screenshot beautifier**: a browser or phone frame on a colourful background |
-| **Edit PDF metadata**: change the title and keywords, or wipe them  |                                                                               |
+| **Edit PDF metadata**: change the title and keywords, or wipe them  | **Colour palette**: the main colours of a photo, as hex, CSS or Tailwind      |
 | **Fill PDF form**: type on the page, tick boxes, flatten            |                                                                               |
 | **Redact PDF**: black boxes that delete what they cover             |                                                                               |
 
@@ -129,6 +129,11 @@ settings kept in your browser, with a button to forget them. There is also a
   or nothing at all. Set the padding, corners, shadow and picture shape (snug, square, 4:5 or 16:9); the
   preview is drawn by the same code that saves the file. Saves PNG or JPG at the screenshot's own size or
   double.
+- **Colour palette**: find the 3 to 12 main colours of up to eight photos, worked out in a colour space
+  that matches how eyes see, with a ring on the photo where each colour sits. Click a chip to copy its hex
+  code; see RGB, HSL and whether text on it passes WCAG contrast. Click the photo to pick any other colour
+  (or type a code), sort by amount, lightness or hue, leave out white and black, and copy the palette as
+  CSS variables, a Tailwind config, Sass or JSON. Saves a zip with a palette card PNG and all four files.
 - **Image to text**: read the words in photos and screenshots in English, Spanish, French, German,
   Italian, Portuguese, Dutch, Polish or Hindi, up to three at a time. Turn sideways photos first,
   then check the result next to the photo: click a word to find it in the text, and doubtful words

@@ -68,6 +68,12 @@ All notable changes to PDFPip are listed here. The format follows
   colours, a blur of the screenshot or a see-through background, with padding,
   corners, shadow and square, 4:5 or 16:9 shapes. Saves PNG or JPG at its own
   size or double. Pip builds a frame around the picture and hangs it on the wall.
+- **Colour palette**: the main colours of up to 8 photos (3 to 12 of them),
+  ordered by how much they are used, light to dark or as a rainbow, with a ring
+  on the photo showing where each one is. Click a chip to copy its hex, see RGB,
+  HSL and how readable text is on it, pick extra colours from the photo or by
+  code, and copy the palette as CSS, Tailwind, Sass or JSON. Saves a zip with a
+  palette card and all four files. Pip pours the colours into paint cans.
 
 ## [1.0.0] - 2026-11-29
 
