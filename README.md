@@ -39,7 +39,7 @@
 | **Add page numbers**: six spots, five styles, skip the cover        | **QR code maker**: links, text and Wi-Fi, with your colours and logo          |
 | **Watermark PDF**: words or a logo, any angle, centred or tiled     | **Watermark image**: your name or logo on a whole batch of photos             |
 | **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi | **Collage maker**: up to 12 photos on one page, with gaps you can drag        |
-| **Extract images**: the photos inside a PDF, as they were stored    |                                                                               |
+| **Extract images**: the photos inside a PDF, as they were stored    | **Screenshot beautifier**: a browser or phone frame on a colourful background |
 | **Edit PDF metadata**: change the title and keywords, or wipe them  |                                                                               |
 | **Fill PDF form**: type on the page, tick boxes, flatten            |                                                                               |
 | **Redact PDF**: black boxes that delete what they cover             |                                                                               |
@@ -124,6 +124,11 @@ settings kept in your browser, with a button to forget them. There is also a
   as little as it can; others are grids or one big photo. Drag a photo onto another to swap them, drag the
   gaps to resize, zoom in, pick spacing, corners, printed-photo borders and a background. Saves JPG or PNG
   up to 4800 pixels.
+- **Screenshot beautifier**: put a screenshot in a light or dark browser window (with your own address in
+  the bar) or a phone, on one of six soft colour blends, a plain colour, a blur of the screenshot itself
+  or nothing at all. Set the padding, corners, shadow and picture shape (snug, square, 4:5 or 16:9); the
+  preview is drawn by the same code that saves the file. Saves PNG or JPG at the screenshot's own size or
+  double.
 - **Image to text**: read the words in photos and screenshots in English, Spanish, French, German,
   Italian, Portuguese, Dutch, Polish or Hindi, up to three at a time. Turn sideways photos first,
   then check the result next to the photo: click a word to find it in the text, and doubtful words

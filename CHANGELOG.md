@@ -63,6 +63,11 @@ All notable changes to PDFPip are listed here. The format follows
   photos to swap or move them, drag the gaps to resize, plain or printed-photo
   style, blurred photo or colour background. Pip pins the photos to a cork board
   and the lights come on.
+- **Screenshot beautifier**: frame a screenshot in a light or dark browser window
+  or a phone (tall screenshots start in the phone), on six colour blends, plain
+  colours, a blur of the screenshot or a see-through background, with padding,
+  corners, shadow and square, 4:5 or 16:9 shapes. Saves PNG or JPG at its own
+  size or double. Pip builds a frame around the picture and hangs it on the wall.
 
 ## [1.0.0] - 2026-11-29
 
