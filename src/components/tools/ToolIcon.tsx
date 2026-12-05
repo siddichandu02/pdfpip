@@ -174,6 +174,17 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M6 9.5h12" {...s} />
     </>
   ),
+  palette: (
+    <>
+      <path
+        d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.8-1.6-.8-2.6c0-1 .8-1.9 2-1.9H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z"
+        {...s}
+      />
+      <circle cx="7.5" cy="11" r="1.3" {...s} />
+      <circle cx="10" cy="7" r="1.3" {...s} />
+      <circle cx="15" cy="7.5" r="1.3" {...s} />
+    </>
+  ),
   collage: (
     <>
       <rect x="3" y="3" width="10" height="12" rx="2" {...s} />
