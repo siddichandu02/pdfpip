@@ -30,6 +30,7 @@ const loaders: Record<string, () => Promise<Panel>> = {
   'image-watermark': () =>
     import('../components/image-mark/ImageMarkTool').then((m) => m.ImageMarkTool),
   collage: () => import('../components/collage/CollageTool').then((m) => m.CollageTool),
+  screenshot: () => import('../components/shot/ShotTool').then((m) => m.ShotTool),
   'image-to-text': () => import('../components/ocr/ImageTextTool').then((m) => m.ImageTextTool),
   'qr-code': () => import('../components/qr/QrTool').then((m) => m.QrTool),
   exif: () => import('../components/exif/ExifTool').then((m) => m.ExifTool),

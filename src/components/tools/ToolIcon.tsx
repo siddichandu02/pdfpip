@@ -167,6 +167,13 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="15.5" cy="8.5" r="1.4" {...s} />
     </>
   ),
+  screenshot: (
+    <>
+      <rect x="2.5" y="3" width="19" height="18" rx="3" {...s} />
+      <rect x="6" y="7" width="12" height="10" rx="1.5" {...s} />
+      <path d="M6 9.5h12" {...s} />
+    </>
+  ),
   collage: (
     <>
       <rect x="3" y="3" width="10" height="12" rx="2" {...s} />

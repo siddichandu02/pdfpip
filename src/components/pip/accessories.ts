@@ -21,6 +21,7 @@ export type PipAccessory =
   | 'block'
   | 'inked-roller'
   | 'pushpin'
+  | 'picture-frame'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -44,6 +45,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   redact: 'marker',
   'image-watermark': 'inked-roller',
   collage: 'pushpin',
+  screenshot: 'picture-frame',
   'image-to-text': 'reading-glass',
   'qr-code': 'block',
 };

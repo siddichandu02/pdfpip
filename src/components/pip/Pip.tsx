@@ -657,6 +657,28 @@ function Held({
         />
       </g>
     ),
+    'picture-frame': (
+      <g transform="rotate(-8 140 104)">
+        <rect
+          x={127}
+          y={91}
+          width={26}
+          height={20}
+          rx={1.5}
+          fill="#b9834f"
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <rect x={130.5} y={94.5} width={19} height={13} fill="var(--violet)" />
+        <rect x={134} y={97.5} width={12} height={7} rx={1} fill={WHITE} opacity={0.9} />
+        <path
+          d="M135.5 99.5 h6 M135.5 102 h4"
+          stroke="var(--violet)"
+          strokeWidth={0.9}
+          strokeLinecap="round"
+        />
+      </g>
+    ),
     pushpin: (
       <g transform="rotate(-18 140 104)">
         <path d="M140 108 V127" stroke="#8f88b3" strokeWidth={2.4} strokeLinecap="round" />
