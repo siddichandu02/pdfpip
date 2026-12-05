@@ -50,17 +50,19 @@ export function ColorDetail({
           {codes.map((c) => (
             <div key={c.label} className="flex items-center gap-3">
               <dt className="w-10 shrink-0 text-sm text-muted">{c.label}</dt>
-              <dd className="min-w-0 flex-1 truncate font-semibold tabular-nums select-all">
-                {c.value}
+              <dd className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="min-w-0 flex-1 truncate font-semibold tabular-nums select-all">
+                  {c.value}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void copier.copy(c.value, `code-${c.label}`)}
+                  aria-label={`Copy ${c.label} ${c.value}`}
+                  className="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-muted underline decoration-dotted underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
+                >
+                  {copier.copied === `code-${c.label}` ? 'Copied' : 'Copy'}
+                </button>
               </dd>
-              <button
-                type="button"
-                onClick={() => void copier.copy(c.value, `code-${c.label}`)}
-                aria-label={`Copy ${c.label} ${c.value}`}
-                className="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-muted underline decoration-dotted underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
-              >
-                {copier.copied === `code-${c.label}` ? 'Copied' : 'Copy'}
-              </button>
             </div>
           ))}
         </dl>
@@ -74,13 +76,25 @@ export function ColorDetail({
               className="overflow-hidden rounded-xl border border-line"
               data-testid={`contrast-${t.on}`}
             >
-              <p
+              {/* A sample drawn rather than written: it may be faint on purpose. */}
+              <svg
                 aria-hidden="true"
-                className="px-3 py-2 font-display text-xl leading-none font-bold"
-                style={{ background: t.bg, color: t.fg }}
+                viewBox="0 0 120 36"
+                className="block h-9 w-full"
+                preserveAspectRatio="xMinYMid meet"
+                style={{ background: t.bg }}
               >
-                Aa
-              </p>
+                <text
+                  x="12"
+                  y="26"
+                  fill={t.fg}
+                  className="font-display"
+                  fontSize="20"
+                  fontWeight="700"
+                >
+                  Aa
+                </text>
+              </svg>
               <div className="bg-canvas/60 px-3 py-2 text-xs">
                 <p className="font-semibold">
                   {t.on === 'white' ? 'As text on white' : 'Black text on it'}
