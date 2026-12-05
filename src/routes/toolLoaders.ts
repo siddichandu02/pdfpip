@@ -32,6 +32,7 @@ const loaders: Record<string, () => Promise<Panel>> = {
   collage: () => import('../components/collage/CollageTool').then((m) => m.CollageTool),
   screenshot: () => import('../components/shot/ShotTool').then((m) => m.ShotTool),
   palette: () => import('../components/colors/PaletteTool').then((m) => m.PaletteTool),
+  favicon: () => import('../components/favicon/FaviconTool').then((m) => m.FaviconTool),
   'image-to-text': () => import('../components/ocr/ImageTextTool').then((m) => m.ImageTextTool),
   'qr-code': () => import('../components/qr/QrTool').then((m) => m.QrTool),
   exif: () => import('../components/exif/ExifTool').then((m) => m.ExifTool),

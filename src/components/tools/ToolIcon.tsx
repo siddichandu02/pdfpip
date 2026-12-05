@@ -174,6 +174,14 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M6 9.5h12" {...s} />
     </>
   ),
+  favicon: (
+    <>
+      <rect x="3" y="3" width="11" height="11" rx="3" {...s} />
+      <rect x="16" y="9" width="5" height="5" rx="1.5" {...s} />
+      <rect x="16" y="16" width="3" height="3" rx="1" {...s} />
+      <path d="M6.5 9.5 8 7l1.5 2.5L12 11H5Z" {...s} />
+    </>
+  ),
   palette: (
     <>
       <path
