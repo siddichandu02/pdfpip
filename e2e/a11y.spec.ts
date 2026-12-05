@@ -16,6 +16,7 @@ const TOOLS = [
   'image-watermark',
   'collage',
   'screenshot',
+  'palette',
   'exif',
 ];
 const CANVAS_TOOLS = new Set([
@@ -25,6 +26,7 @@ const CANVAS_TOOLS = new Set([
   'image-watermark',
   'collage',
   'screenshot',
+  'palette',
 ]);
 const PDF_TOOLS = new Set(['merge', 'split', 'rotate', 'sign', 'compress-pdf']);
 

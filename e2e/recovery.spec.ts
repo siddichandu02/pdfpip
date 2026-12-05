@@ -141,7 +141,7 @@ const TOOLS: Tool[] = [
 
 const finished = (page: Page) =>
   page.getByRole('heading', {
-    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on|No words found|is framed/,
+    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on|No words found|is framed|palette is saved/,
   });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */
@@ -297,6 +297,42 @@ test.describe('screenshot', () => {
     await loseWorker(page, 'beautify');
     await announceNewVersion(page);
     await frame(page);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+});
+
+test.describe('colour palette', () => {
+  const save = async (page: Page) => {
+    await page.getByTestId('file-input').setInputFiles([
+      {
+        name: 'sunset.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(makePng(80, 50, [240, 120, 40])),
+      },
+    ]);
+    await page.getByRole('button', { name: 'Save palette' }).click();
+  };
+
+  test('a failed run never sticks: try again works in the same session', async ({ page }) => {
+    await page.goto('./#/tools/palette');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'palette');
+    await save(page);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload', async ({ page }) => {
+    await page.goto('./#/tools/palette');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'palette');
+    await announceNewVersion(page);
+    await save(page);
     await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
       timeout: 15_000,
     });
