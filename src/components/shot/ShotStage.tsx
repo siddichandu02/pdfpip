@@ -38,7 +38,7 @@ export function ShotStage({ shot, look }: { shot: OpenedShot; look: ShotLook }) 
 
   return (
     <div
-      className="shot-checker grid h-[var(--stage)] place-items-center overflow-hidden rounded-2xl border border-line p-3 sm:p-5"
+      className="shot-checker grid max-h-[var(--stage)] place-items-center overflow-hidden rounded-2xl border border-line p-3 sm:p-5"
       data-testid="shot-stage"
       data-frame={look.frame}
       data-ground={look.ground.kind}
