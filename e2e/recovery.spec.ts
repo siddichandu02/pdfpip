@@ -141,7 +141,7 @@ const TOOLS: Tool[] = [
 
 const finished = (page: Page) =>
   page.getByRole('heading', {
-    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on|No words found/,
+    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on|No words found|is framed/,
   });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */
@@ -261,6 +261,42 @@ test.describe('collage', () => {
     await loseWorker(page, 'collage');
     await announceNewVersion(page);
     await make(page);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+});
+
+test.describe('screenshot', () => {
+  const frame = async (page: Page) => {
+    await page.getByTestId('file-input').setInputFiles([
+      {
+        name: 'shot.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(makePng(80, 50, [40, 120, 200])),
+      },
+    ]);
+    await page.getByRole('button', { name: 'Save framed screenshot' }).click();
+  };
+
+  test('a failed run never sticks: try again works in the same session', async ({ page }) => {
+    await page.goto('./#/tools/screenshot');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'beautify');
+    await frame(page);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload', async ({ page }) => {
+    await page.goto('./#/tools/screenshot');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'beautify');
+    await announceNewVersion(page);
+    await frame(page);
     await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
       timeout: 15_000,
     });
