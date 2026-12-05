@@ -41,7 +41,7 @@
 | **PDF to images**: each page as a PNG or JPG, at 72, 150 or 300 dpi | **Collage maker**: up to 12 photos on one page, with gaps you can drag        |
 | **Extract images**: the photos inside a PDF, as they were stored    | **Screenshot beautifier**: a browser or phone frame on a colourful background |
 | **Edit PDF metadata**: change the title and keywords, or wipe them  | **Colour palette**: the main colours of a photo, as hex, CSS or Tailwind      |
-| **Fill PDF form**: type on the page, tick boxes, flatten            |                                                                               |
+| **Fill PDF form**: type on the page, tick boxes, flatten            | **Favicon maker**: favicon.ico, app icons and the manifest from one logo      |
 | **Redact PDF**: black boxes that delete what they cover             |                                                                               |
 
 Details for each tool are [further down](#tools).
@@ -134,6 +134,12 @@ settings kept in your browser, with a button to forget them. There is also a
   code; see RGB, HSL and whether text on it passes WCAG contrast. Click the photo to pick any other colour
   (or type a code), sort by amount, lightness or hue, leave out white and black, and copy the palette as
   CSS variables, a Tailwind config, Sass or JSON. Saves a zip with a palette card PNG and all four files.
+- **Favicon maker**: turn a logo into every icon a site needs: favicon.ico (16, 32 and 48 pixel pictures
+  inside), 16 and 32 pixel PNGs, the 180 pixel Apple touch icon, 192 and 512 pixel Android icons and a
+  maskable icon that keeps to Android's safe zone. Show the whole picture or fill the square, set padding,
+  round the corners into a circle and pick a background. The preview shows the icon in a browser tab, on
+  iPhone and Android home screens and at every size, with the 16 pixel one up close. The zip also has
+  site.webmanifest and the tags to paste into your page's head.
 - **Image to text**: read the words in photos and screenshots in English, Spanish, French, German,
   Italian, Portuguese, Dutch, Polish or Hindi, up to three at a time. Turn sideways photos first,
   then check the result next to the photo: click a word to find it in the text, and doubtful words

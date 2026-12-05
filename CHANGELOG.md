@@ -74,6 +74,13 @@ All notable changes to PDFPip are listed here. The format follows
   HSL and how readable text is on it, pick extra colours from the photo or by
   code, and copy the palette as CSS, Tailwind, Sass or JSON. Saves a zip with a
   palette card and all four files. Pip pours the colours into paint cans.
+- **Favicon maker**: one logo or picture becomes favicon.ico (16, 32 and 48
+  inside), 16 and 32 pixel PNGs, the 180 pixel Apple icon, 192 and 512 pixel
+  Android icons and a maskable one, plus site.webmanifest and the tags to paste
+  into a page. Fit the whole picture or fill the square, add padding, round the
+  corners up to a circle and pick a background. A live preview shows the icon in
+  a browser tab, on iPhone and Android home screens and at every size. Pip zaps
+  the picture smaller with a shrink ray until it fits in a browser tab.
 
 ## [1.0.0] - 2026-11-29
 
