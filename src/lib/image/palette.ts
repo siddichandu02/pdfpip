@@ -175,6 +175,8 @@ interface Bin {
   spot: Spot;
 }
 
+const middleness = (x: number, y: number) => (x - 0.5) ** 2 + (y - 0.5) ** 2;
+
 /** Group pixels by their top 5 bits per channel, keeping a sum and one place each is seen. */
 function binPixels(samples: readonly PaletteSample[], skipEdges: boolean) {
   const bins = new Map<number, Bin>();
@@ -191,14 +193,18 @@ function binPixels(samples: readonly PaletteSample[], skipEdges: boolean) {
       const edge = (lo > 236 && hi - lo < 14) || hi < 22;
       const into = skipEdges && edge ? edges : bins;
       const bin = into.get(key);
+      const x = ((px % width) + 0.5) / width;
+      const y = (Math.floor(px / width) + 0.5) / height;
       if (bin) {
         bin.count++;
         bin.r += r;
         bin.g += g;
         bin.b += b;
+        // Mark each colour where it is closest to the middle of the photo, not at its edge.
+        if (bin.spot.photo === photo && middleness(x, y) < middleness(bin.spot.x, bin.spot.y)) {
+          bin.spot = { photo, x, y };
+        }
       } else {
-        const x = ((px % width) + 0.5) / width;
-        const y = (Math.floor(px / width) + 0.5) / height;
         into.set(key, { count: 1, r, g, b, spot: { photo, x, y } });
       }
     }

@@ -104,7 +104,7 @@ export function PalettePanel({
         </p>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+      <div className="mt-8 grid gap-8">
         <ColorDetail swatches={swatches} index={selected} copier={copier} />
         <CodeBlock swatches={swatches} copier={copier} />
       </div>

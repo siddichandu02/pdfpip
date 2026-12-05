@@ -27,7 +27,9 @@ export function ChipStrip({
   return (
     <ul
       aria-label="Palette"
-      className="grid grid-cols-4 gap-1.5 sm:flex sm:gap-1"
+      className={`grid grid-cols-3 gap-1.5 min-[420px]:grid-cols-4 ${
+        swatches.length > 8 ? 'sm:grid-cols-6' : 'sm:flex sm:gap-1'
+      }`}
       data-testid="chip-strip"
       onPointerLeave={() => onActive(null)}
     >
@@ -40,8 +42,9 @@ export function ChipStrip({
           <motion.li
             key={`${s.hex}-${i}`}
             layout={!still}
-            className="relative min-w-0 sm:min-w-[3.25rem]"
-            style={{ flexGrow: s.picked ? 0.06 : Math.max(0.06, s.share), flexBasis: 0 }}
+            className="relative min-w-0 sm:min-w-[4.75rem]"
+            // Wider for more used colours, gently, so small ones still show their code.
+            style={{ flexGrow: s.picked ? 1 : 1 + s.share * 6, flexBasis: 0 }}
             initial={still ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{

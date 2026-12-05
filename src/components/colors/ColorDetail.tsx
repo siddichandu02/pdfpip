@@ -41,7 +41,7 @@ export function ColorDetail({
   return (
     <section aria-label={`${name}, up close`} className="flex flex-col gap-5 sm:flex-row">
       <div
-        className="h-20 w-full shrink-0 rounded-2xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] sm:h-auto sm:w-28"
+        className="h-16 w-full shrink-0 rounded-2xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] sm:h-auto sm:w-24"
         style={{ background: s.hex }}
       />
       <div className="min-w-0 flex-1">
@@ -71,18 +71,24 @@ export function ColorDetail({
           ].map((t) => (
             <div
               key={t.on}
-              className="rounded-xl border border-line p-2.5"
-              style={{ background: t.bg }}
+              className="overflow-hidden rounded-xl border border-line"
               data-testid={`contrast-${t.on}`}
             >
-              <p className="font-display text-lg leading-none font-bold" style={{ color: t.fg }}>
+              <p
+                aria-hidden="true"
+                className="px-3 py-2 font-display text-xl leading-none font-bold"
+                style={{ background: t.bg, color: t.fg }}
+              >
                 Aa
               </p>
-              <p className="mt-1.5 text-xs font-semibold text-[#0b0b1a]">
-                {t.on === 'white' ? 'As text on white' : 'Black text on it'}: {t.ratio.toFixed(1)}{' '}
-                to 1
-              </p>
-              <p className="text-xs text-[#4a4766]">{verdict(t.ratio)}</p>
+              <div className="bg-canvas/60 px-3 py-2 text-xs">
+                <p className="font-semibold">
+                  {t.on === 'white' ? 'As text on white' : 'Black text on it'}
+                </p>
+                <p className="text-muted">
+                  {t.ratio.toFixed(1)} to 1: {verdict(t.ratio)}
+                </p>
+              </div>
             </div>
           ))}
         </div>
