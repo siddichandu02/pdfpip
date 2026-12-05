@@ -23,6 +23,7 @@ export type PipAccessory =
   | 'pushpin'
   | 'picture-frame'
   | 'paint-bucket'
+  | 'shrink-ray'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -48,6 +49,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   collage: 'pushpin',
   screenshot: 'picture-frame',
   palette: 'paint-bucket',
+  favicon: 'shrink-ray',
   'image-to-text': 'reading-glass',
   'qr-code': 'block',
 };

@@ -18,6 +18,7 @@ import { PencilScene } from './PencilScene';
 import { PizzaScene } from './PizzaScene';
 import { PrintScene } from './PrintScene';
 import { QuillScene } from './QuillScene';
+import { RayScene } from './RayScene';
 import { RollerScene } from './RollerScene';
 import { ScrapbookScene } from './ScrapbookScene';
 import { ShredderScene } from './ShredderScene';
@@ -44,6 +45,7 @@ const SCENES = {
   pizza: (p) => <PizzaScene progress={p} />,
   print: (p) => <PrintScene progress={p} />,
   quill: (p) => <QuillScene progress={p} />,
+  ray: (p) => <RayScene progress={p} />,
   roller: (p) => <RollerScene progress={p} />,
   scrapbook: (p) => <ScrapbookScene progress={p} />,
   shredder: (p) => <ShredderScene progress={p} />,

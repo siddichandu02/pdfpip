@@ -18,6 +18,7 @@ import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { BoardScene } from '../components/wait/scenes/BoardScene';
 import { FrameScene } from '../components/wait/scenes/FrameScene';
+import { RayScene } from '../components/wait/scenes/RayScene';
 import { PaintScene } from '../components/wait/scenes/PaintScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
@@ -283,6 +284,15 @@ export default function PipLab() {
           progress={within}
           accent="sunshine"
           scene={<PaintScene progress={scrub} accent="sunshine" photo={photos[0]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Making icons from logo.png"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sky"
+          scene={<RayScene progress={scrub} accent="sky" photo={photos[0]} />}
         />
       </OnScreen>
       <OnScreen className="mt-6">

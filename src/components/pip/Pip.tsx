@@ -679,6 +679,19 @@ function Held({
         />
       </g>
     ),
+    'shrink-ray': (
+      <g transform="rotate(-10 140 104)">
+        <path d="M134 108 l4 -9 h6 l-3 9 Z" fill="var(--violet)" stroke={INK} strokeOpacity={0.3} />
+        <path
+          d="M136 92 h14 l6 1.5 v3 l-6 1.5 h-14 Z"
+          fill="#e9e5fb"
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <path d="M140 92.5 v5 M143 92.5 v5 M146 92.5 v5" stroke="var(--mint)" strokeWidth={1.3} />
+        <circle cx={157} cy={95} r={1.8} fill="var(--mint)" />
+      </g>
+    ),
     'paint-bucket': (
       <g transform="rotate(-6 140 104)">
         <path d="M130 91 q10 -10 20 0" fill="none" stroke="#6c6590" strokeWidth={1.4} />
