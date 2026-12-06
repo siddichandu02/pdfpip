@@ -39,6 +39,22 @@ describe('ToolCard', () => {
     expect(screen.getByText('PDF')).toBeInTheDocument();
   });
 
+  it('can wear a "New" sticker that screen readers hear as a description', () => {
+    render(
+      <MemoryRouter>
+        <ToolCard tool={merge} isNew heading="h4" />
+      </MemoryRouter>,
+    );
+    const link = screen.getByRole('link', { name: 'Merge PDF' });
+    expect(link).toHaveAccessibleDescription(/^New /);
+    expect(screen.getByRole('heading', { level: 4, name: 'Merge PDF' })).toBeInTheDocument();
+  });
+
+  it('has no sticker by default', () => {
+    renderCard();
+    expect(screen.queryByText('New')).not.toBeInTheDocument();
+  });
+
   it('uses the tool accent for its glow', () => {
     renderCard();
     expect(screen.getByRole('link').className).toContain('hover:shadow-glow-violet');
