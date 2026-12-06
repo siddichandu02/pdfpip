@@ -22,17 +22,20 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
-test('the lab plays both 3D pilots to the end', async ({ page, baseURL }) => {
+test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
   const bench = pilots(page);
   const marker = bench.getByTestId('marker-scene');
   const jar = bench.getByTestId('jar-scene');
+  const bread = bench.getByTestId('bread-scene');
 
-  // The 3D Pip takes over from the flat one in both scenes.
+  // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(bread).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(bread.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'split');
   await expect(marker.getByTestId('pip-3d').locator('canvas')).toBeAttached();
   await expect(jar.getByTestId('pip-3d').locator('canvas')).toBeAttached();
 
@@ -40,6 +43,10 @@ test('the lab plays both 3D pilots to the end', async ({ page, baseURL }) => {
   await expect(marker).toHaveAttribute('data-marked', /[1-4]/, { timeout: 8_000 });
   await expect(marker).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(jar).toHaveAttribute('data-act', 'finale');
+  await expect(bread).toHaveAttribute('data-act', 'finale');
+  await expect(bread).toHaveAttribute('data-cut', '6');
+  // The helper still pushed the loaf and cheers at the end, in 3D as in the flat scene.
+  await expect(bread).toHaveAttribute('data-helper', 'cheer');
   // With the 3D Pip stirring, three helpers toss pages instead of two.
   await expect(jar.locator('[data-job="toss"]')).toHaveCount(3);
 
@@ -77,6 +84,9 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(bench.getByTestId('pip-3d')).toHaveCount(0);
   await expect(bench.getByTestId('jar-scene')).toHaveAttribute('data-pip-3d', 'false');
   await expect(bench.getByTestId('jar-scene').locator('[data-job="toss"]')).toHaveCount(2);
+  await expect(bench.getByTestId('bread-scene')).toHaveAttribute('data-pip-3d', 'false');
+  // The flat loaf and knife are back.
+  await expect(bench.getByTestId('bread-scene').locator('[data-part="knife"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

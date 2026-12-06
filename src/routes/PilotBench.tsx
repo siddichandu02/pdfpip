@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_STEPS } from '../components/wait/progress';
+import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { MarkerScene } from '../components/wait/scenes/MarkerScene';
 import { WaitStage } from '../components/wait/WaitStage';
@@ -33,7 +34,7 @@ function usePlayback(run: number, paused: boolean) {
 }
 
 /**
- * The 3D pilot scenes (Redact and Merge) playing a whole story on their own,
+ * The 3D wait scenes (Redact, Merge, Split, ...) playing a whole story on their own,
  * so they can be watched without running a tool.
  */
 export function PilotBench({ pages }: { pages: readonly string[] }) {
@@ -56,7 +57,8 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
           <p className="mt-2 max-w-xl text-muted">
             Pip in real 3D, holding its tools. In Redact it draws each black bar with a marker, then
             caps it. In Merge it stirs a tall jar of liquid while the pages sink and dissolve, until
-            one document rises out.
+            one document rises out. In Split, wearing a chef's hat, it saws a loaf of pages into
+            slices.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -96,6 +98,13 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
           progress={within}
           accent="violet"
           scene={<JarScene progress={progress} accent="violet" thumbs={pages} />}
+        />
+        <WaitStage
+          title="Splitting report.pdf"
+          current={step}
+          progress={within}
+          accent="coral"
+          scene={<BreadScene progress={progress} accent="coral" thumb={pages[0]} />}
         />
       </div>
     </section>
