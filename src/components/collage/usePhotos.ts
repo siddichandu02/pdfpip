@@ -45,23 +45,23 @@ function averageColor(photo: HTMLCanvasElement): string {
 }
 
 /**
- * The photos a collage will use: the first twelve that open, as small copies.
- * `failed` names the ones that could not be opened, `waiting` how many more
- * were added than fit.
+ * The photos a collage will use: the first twelve (or `max`) that open, as
+ * small copies with `edge` pixels on the long side. `failed` names the ones
+ * that could not be opened, `waiting` how many more were added than fit.
  */
-export function usePhotos(items: readonly QueuedFile[]) {
+export function usePhotos(items: readonly QueuedFile[], max = MAX_PHOTOS, edge = EDGE) {
   const started = useRef(new WeakSet<File>());
   const [opened, setOpened] = useState<ReadonlyMap<File, Opened | null>>(() => new Map());
 
   const good = items.filter((i) => opened.get(i.file) !== null);
-  const used = good.slice(0, MAX_PHOTOS);
+  const used = good.slice(0, max);
 
   useEffect(() => {
     for (const { file } of used) {
       if (started.current.has(file)) continue;
       started.current.add(file);
       const done = (value: Opened | null) => setOpened((prev) => new Map(prev).set(file, value));
-      slot(() => drawPhoto(file, EDGE)).then(
+      slot(() => drawPhoto(file, edge)).then(
         (canvas) => done({ canvas, tone: averageColor(canvas) }),
         () => done(null),
       );
