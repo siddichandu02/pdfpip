@@ -10,28 +10,23 @@
  * The numbers live in breadPlan.ts.
  */
 import {
-  AdditiveBlending,
   BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
   CanvasTexture,
   Color,
   CylinderGeometry,
   Group,
-  IcosahedronGeometry,
   Mesh,
   MeshStandardMaterial,
-  Points,
-  PointsMaterial,
   Quaternion,
   SRGBColorSpace,
   Vector3,
   type Material,
 } from 'three';
-import { buildFox, type Fox, type Track } from '../../../pip3d/fox';
+import { buildFox, type Track } from '../../../pip3d/fox';
 import { mixPose, proud, snapshot, type ArmPose } from '../../../pip3d/moves';
 import { holdAt, reachWithTip } from '../../../pip3d/reach';
 import { buildTool } from '../../../pip3d/tools';
+import { buildChefHat, buildPoints, hash, pageTexture } from './props3d';
 import { aliveness, follow, world, type Pilot, type PilotContext } from './pilot';
 import {
   BOARD_Y,
@@ -58,38 +53,6 @@ const FREE_PAW = new Vector3(-9, 15, 12);
 /** The knife held up after the cut: handle in the paw, blade pointing up and out. */
 const UP_AIM = new Vector3(0.6, 1, 0.2);
 
-/** A canvas texture: plain paper with ruled lines, or the user's page on top of it. */
-function pageTexture(url: string | undefined, track: Track, tint: Color) {
-  const c = document.createElement('canvas');
-  c.width = 96;
-  c.height = 128;
-  const g = c.getContext('2d');
-  const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
-  if (!g) return tex;
-  const paper = `#${tint.clone().lerp(new Color('#fbf9ff'), 0.8).getHexString()}`;
-  g.fillStyle = paper;
-  g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = '#d6cfe8';
-  for (let l = 0; l < 6; l++) g.fillRect(12, 18 + l * 17, l === 5 ? 40 : 72, 6);
-  if (url) {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.max(
-        c.width / (img.naturalWidth || c.width),
-        c.height / (img.naturalHeight || c.height),
-      );
-      const w = (img.naturalWidth || c.width) * scale;
-      g.fillStyle = paper;
-      g.fillRect(0, 0, c.width, c.height);
-      g.drawImage(img, (c.width - w) / 2, 0, w, (img.naturalHeight || c.height) * scale);
-      tex.needsUpdate = true;
-    };
-    img.src = url;
-  }
-  return tex;
-}
-
 /** The side of a slice: page edges, like the side of a ream of paper. */
 function edgeTexture(track: Track, tint: Color) {
   const c = document.createElement('canvas');
@@ -105,22 +68,6 @@ function edgeTexture(track: Track, tint: Color) {
   const tex = track(new CanvasTexture(c));
   tex.colorSpace = SRGBColorSpace;
   return tex;
-}
-
-/** A soft round dot for glints and sparkles. */
-function dotTexture(track: Track) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const g = c.getContext('2d');
-  if (g) {
-    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grad.addColorStop(0, 'rgba(255,255,255,1)');
-    grad.addColorStop(0.4, 'rgba(255,255,255,0.5)');
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 32, 32);
-  }
-  return track(new CanvasTexture(c));
 }
 
 /**
@@ -172,68 +119,6 @@ function buildBoard(track: Track) {
   return board;
 }
 
-/** A paper chef's hat sitting between Pip's ears. */
-function buildHat(fox: Fox, track: Track) {
-  const paper = track(
-    new MeshStandardMaterial({ color: '#fbf9ff', roughness: 0.8, flatShading: true }),
-  );
-  const hat = new Group();
-  const band = new Mesh(track(new CylinderGeometry(6.2, 6.6, 5, 8)), paper);
-  band.position.y = 2.5;
-  hat.add(band);
-  [
-    [0, 8.5, 0, 6],
-    [-4, 7.5, 0, 4.4],
-    [4, 7.5, 0, 4.4],
-    [0, 7.5, 3.2, 4.2],
-  ].forEach(([x = 0, y = 0, z = 0, r = 1]) => {
-    const puff = new Mesh(track(new IcosahedronGeometry(r, 0)), paper);
-    puff.position.set(x, y, z);
-    hat.add(puff);
-  });
-  hat.position.set(0, 24.5, -0.5);
-  hat.rotation.z = -0.12;
-  hat.name = 'chef-hat';
-  fox.head.add(hat);
-  return hat;
-}
-
-/** Points that fly along a path each frame: crumbs, steam and sparkles all use this. */
-function buildPoints(count: number, size: number, color: Color, track: Track, glow: boolean) {
-  const positions = new Float32Array(count * 3);
-  const geo = track(new BufferGeometry());
-  geo.setAttribute('position', new BufferAttribute(positions, 3));
-  const mat = track(
-    new PointsMaterial({
-      size,
-      color,
-      transparent: true,
-      depthWrite: false,
-      ...(glow ? { blending: AdditiveBlending, map: dotTexture(track) } : {}),
-    }),
-  );
-  const points = new Points(geo, mat);
-  points.renderOrder = 4;
-  return {
-    points,
-    mat,
-    set(i: number, x: number, y: number, z: number) {
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
-    },
-    done() {
-      (geo.attributes.position as BufferAttribute).needsUpdate = true;
-    },
-  };
-}
-
-/** A repeatable random number in 0..1 from an index. */
-const hash = (i: number) => {
-  const s = Math.sin(i * 91.7 + 17.3) * 43758.5453;
-  return s - Math.floor(s);
-};
-
 /** Builds the split scene's 3D cast (ctx.slices slices, 6 by default) and returns its per-frame update. */
 export function breadPilot(ctx: PilotContext): Pilot {
   const { track } = ctx;
@@ -269,7 +154,7 @@ export function breadPilot(ctx: PilotContext): Pilot {
   fox.root.rotation.set(0.06, BREAD_TURN, 0);
   fox.body.rotation.x = 0.12;
   ctx.scene.add(fox.root);
-  buildHat(fox, track);
+  buildChefHat(fox, track);
 
   const knife = buildTool('knife', ctx.accent, track);
   knife.tip.name = 'knife-tip';
