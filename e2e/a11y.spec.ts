@@ -18,6 +18,7 @@ const TOOLS = [
   'screenshot',
   'palette',
   'favicon',
+  'images-to-gif',
   'exif',
 ];
 const CANVAS_TOOLS = new Set([
@@ -29,6 +30,7 @@ const CANVAS_TOOLS = new Set([
   'screenshot',
   'palette',
   'favicon',
+  'images-to-gif',
 ]);
 const PDF_TOOLS = new Set(['merge', 'split', 'rotate', 'sign', 'compress-pdf']);
 

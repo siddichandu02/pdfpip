@@ -22,7 +22,7 @@ export function Switch({
   const still = useStillMotion();
   const hintId = useId();
   return (
-    <div className={disabled ? 'opacity-50' : ''}>
+    <div>
       <button
         type="button"
         role="switch"
@@ -30,7 +30,7 @@ export function Switch({
         aria-describedby={hintId}
         disabled={disabled}
         onClick={() => onChange(!on)}
-        className="flex w-full items-center justify-between gap-4 rounded-xl text-left font-semibold disabled:cursor-not-allowed"
+        className="flex w-full items-center justify-between gap-4 rounded-xl text-left font-semibold disabled:cursor-not-allowed disabled:opacity-50"
       >
         {label}
         <span

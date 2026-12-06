@@ -141,7 +141,7 @@ const TOOLS: Tool[] = [
 
 const finished = (page: Page) =>
   page.getByRole('heading', {
-    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on|No words found|is framed|palette is saved/,
+    name: /is ready|are ready|is smaller|already lean|are numbered|watermark is on|are out|is out|are on|No words found|is framed|palette is saved|GIF is ready/,
   });
 
 /** Make the tool's worker file vanish, as it does when a deploy replaces the site. */
@@ -367,6 +367,42 @@ test.describe('favicon maker', () => {
     await page.goto('./#/tools/favicon');
     test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
     await loseWorker(page, 'icons');
+    await announceNewVersion(page);
+    await save(page);
+    await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+});
+
+test.describe('images to gif', () => {
+  const save = async (page: Page) => {
+    await page.getByTestId('file-input').setInputFiles(
+      ['a.png', 'b.png'].map((name, i) => ({
+        name,
+        mimeType: 'image/png',
+        buffer: Buffer.from(makePng(48, 48, [200 * i, 120, 60])),
+      })),
+    );
+    await page.getByRole('button', { name: 'Make the GIF' }).click();
+  };
+
+  test('a failed run never sticks: try again works in the same session', async ({ page }) => {
+    await page.goto('./#/tools/images-to-gif');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'gif');
+    await save(page);
+    await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
+
+    await page.unrouteAll();
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(finished(page)).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('after a deploy it asks for a reload', async ({ page }) => {
+    await page.goto('./#/tools/images-to-gif');
+    test.skip(!(await hasWorkerCanvas(page)), 'this test browser has no OffscreenCanvas');
+    await loseWorker(page, 'gif');
     await announceNewVersion(page);
     await save(page);
     await expect(page.getByRole('heading', { name: 'A newer version is ready' })).toBeVisible({
