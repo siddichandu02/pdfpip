@@ -102,6 +102,10 @@ All notable changes to PDFPip are listed here. The format follows
   and dissolve, the liquid changes colour as the work goes on, bubbles and warm
   specks rise, and the finished document rises up out of the jar. Without
   WebGL, or with reduced motion, the flat scene plays as before.
+- **Split wait scene in 3D**: Pip, in a paper chef's hat, saws a loaf made of your
+  pages on a wooden board. Each slice tips over into a row as the work goes on,
+  crumbs fly and a little steam rises off the loaf, then Pip twirls the knife and
+  strikes a proud pose.
 
 ## [1.0.0] - 2026-11-29
 
