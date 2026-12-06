@@ -55,7 +55,8 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
           </h2>
           <p className="mt-2 max-w-xl text-muted">
             Pip in real 3D, holding its tools. In Redact it draws each black bar with a marker, then
-            caps it. In Merge it stirs the pages in the jar until one document pops out.
+            caps it. In Merge it stirs a tall jar of liquid while the pages sink and dissolve, until
+            one document rises out.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>

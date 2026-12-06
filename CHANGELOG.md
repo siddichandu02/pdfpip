@@ -97,6 +97,11 @@ All notable changes to PDFPip are listed here. The format follows
   the other type has a match, one button takes you there. Tools added lately
   wear a small "New" sticker until you open them, and the tool count ticks up
   the first time the grid comes into view.
+- **Merge wait scene in 3D**: Pip now stands on a stool beside a tall glass jar
+  of coloured liquid and stirs it with a long spoon. Your pages splash in, sink
+  and dissolve, the liquid changes colour as the work goes on, bubbles and warm
+  specks rise, and the finished document rises up out of the jar. Without
+  WebGL, or with reduced motion, the flat scene plays as before.
 
 ## [1.0.0] - 2026-11-29
 
