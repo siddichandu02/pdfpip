@@ -71,12 +71,12 @@ export function GifPanel({
         {/* On phones the preview stays in view while the settings scroll under it. */}
         <div className="contents lg:block lg:min-w-0">
           <div className="contents lg:sticky lg:top-24 lg:block">
-            <div className="sticky top-16 z-10 -mx-5 -my-3 bg-canvas-raised px-5 py-3 [--stage:30svh] sm:-mx-7 sm:px-7 lg:static lg:m-0 lg:bg-transparent lg:p-0 lg:[--stage:26rem]">
+            <div className="sticky top-16 z-10 -mx-5 -my-3 bg-canvas-raised px-5 py-3 [--stage:22svh] sm:-mx-7 sm:px-7 lg:static lg:m-0 lg:bg-transparent lg:p-0 lg:[--stage:26rem]">
               <FlipPreview photos={photos} look={look} size={pixels} accent={accent} />
             </div>
           </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-6 max-lg:[&_:is(label,input,button)]:scroll-mt-[calc(30svh+12rem)] max-lg:[&_:is(label,input,button)]:scroll-mb-28">
+        <div className="flex min-w-0 flex-col gap-6 max-lg:[&_:is(label,input,button)]:scroll-mt-[calc(22svh+12rem)] max-lg:[&_:is(label,input,button)]:scroll-mb-28">
           <GifFields
             look={look}
             onChange={onLook}

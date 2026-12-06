@@ -24,7 +24,7 @@ const W = 300;
 const H = 180;
 const FLOOR_Y = 168;
 /** The flipbook, bound along its top edge by a paper spiral. */
-const BOOK = { x: 162, y: 60, w: 78, h: 56 };
+const BOOK = { x: 150, y: 60, w: 78, h: 56 };
 /** Pile of photos the helper brings over, one per page. */
 const PILE = { x: 278, y: FLOOR_Y - 6 };
 /** Frames a second while Pip flicks through the finished book. */
@@ -171,12 +171,12 @@ export function FlipbookScene({
         >
           {/* The easel and the floor. */}
           <path
-            d={`M${x + 12} ${y + h} L${x + 4} ${FLOOR_Y} M${x + w - 12} ${y + h} L${x + w - 4} ${FLOOR_Y} M${x + w / 2} ${y + h} V${FLOOR_Y - 4}`}
+            d={`M${x + 18} ${y + h} L${x + 14} ${FLOOR_Y} M${x + w - 12} ${y + h} L${x + w - 4} ${FLOOR_Y} M${x + w / 2} ${y + h} V${FLOOR_Y - 4}`}
             stroke="#8a6a52"
             strokeWidth={2.6}
             strokeLinecap="round"
           />
-          <rect x={x - 2} y={y + h + 2} width={w + 6} height={4} rx={2} fill="#b9834f" />
+          <rect x={x + 8} y={y + h + 2} width={w - 4} height={4} rx={2} fill="#b9834f" />
           <rect x={160} y={FLOOR_Y} width={136} height={3} rx={1.5} fill="#4b4466" />
 
           {/* Photos waiting on the floor; the pile shrinks as the helper takes them. */}

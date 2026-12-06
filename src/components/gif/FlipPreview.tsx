@@ -142,21 +142,19 @@ export function FlipPreview({
                 className="relative block cursor-pointer rounded-[5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)]"
               >
                 <motion.span
-                  className="block"
+                  className="relative block"
                   initial={false}
                   animate={{ y: on && !still ? -3 : 0, scale: on && !still ? 1.06 : 1 }}
                   transition={{ type: 'spring', stiffness: 520, damping: 30 }}
                 >
                   <Thumb photo={p} />
-                </motion.span>
-                {on ? (
-                  <motion.span
-                    layoutId={still ? undefined : 'gif-playhead'}
+                  <span
                     aria-hidden="true"
-                    className="absolute -inset-[3px] rounded-[7px] border-2 border-[var(--pick)]"
-                    transition={{ type: 'spring', stiffness: 600, damping: 38 }}
+                    className={`absolute -inset-[3px] rounded-[7px] border-2 border-[var(--pick)] ${
+                      on ? 'opacity-100' : 'opacity-0'
+                    }`}
                   />
-                ) : null}
+                </motion.span>
               </button>
             </li>
           );
