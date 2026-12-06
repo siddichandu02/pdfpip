@@ -54,7 +54,139 @@ GitHub Pages.
 
 A tool is usually four pieces: the work in `src/lib`, a worker that runs it off the main thread,
 a screen in `src/components/<tool>` and an entry in `src/tools.ts` and `src/routes/toolLoaders.ts`.
-Merge is the simplest one to read first.
+Merge is the simplest one to read first. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how
+those pieces talk to each other.
+
+## Add a new tool
+
+This walks through a small made-up tool, **Reverse PDF** (flip the page order), from start to
+finish. Copy the shape; Merge is the real tool it is modelled on.
+
+**1. The work, as a plain function** in `src/lib/pdf/reverse.ts`. No React, no worker, so it is
+easy to test. Report progress in named stages so the wait story can follow along.
+
+```ts
+import { PDFDocument } from 'pdf-lib';
+
+export type ReverseStage = 'reading' | 'working' | 'packing';
+
+/** Returns a copy of the PDF with its pages in reverse order. */
+export async function reversePdf(
+  bytes: ArrayBuffer,
+  onProgress: (p: { stage: ReverseStage; progress: number }) => void,
+) {
+  onProgress({ stage: 'reading', progress: 0 });
+  const src = await PDFDocument.load(bytes);
+  const out = await PDFDocument.create();
+  const order = src.getPageIndices().reverse();
+  onProgress({ stage: 'working', progress: 0.5 });
+  for (const page of await out.copyPages(src, order)) out.addPage(page);
+  onProgress({ stage: 'packing', progress: 0.9 });
+  return out.save();
+}
+```
+
+Add `reverse.test.ts` next to it: build a small PDF in the test, reverse it and check the order.
+
+**2. The worker and its messages.** `src/workers/reverse-protocol.ts` types what goes in and out:
+
+```ts
+import type { ReverseStage } from '../lib/pdf/reverse';
+
+export interface ReverseRequest {
+  file: File;
+}
+
+export type ReverseReply =
+  | { type: 'progress'; stage: ReverseStage; progress: number }
+  | { type: 'done'; bytes: Uint8Array }
+  | { type: 'error'; message: string };
+```
+
+`src/workers/reverse.worker.ts` runs the function and posts the replies. Transfer the result's
+buffer instead of copying it:
+
+```ts
+/// <reference lib="webworker" />
+import { reversePdf } from '../lib/pdf/reverse';
+import { unexpectedMessage } from './fail';
+import type { ReverseReply, ReverseRequest } from './reverse-protocol';
+
+const post = (msg: ReverseReply, transfer: Transferable[] = []) =>
+  (self as unknown as DedicatedWorkerGlobalScope).postMessage(msg, transfer);
+
+self.onmessage = async (event: MessageEvent<ReverseRequest>) => {
+  try {
+    const bytes = await reversePdf(await event.data.file.arrayBuffer(), (p) =>
+      post({ type: 'progress', ...p }),
+    );
+    post({ type: 'done', bytes }, [bytes.buffer]);
+  } catch (err) {
+    post({ type: 'error', message: unexpectedMessage(err, 'Something went wrong. Try again.') });
+  }
+};
+```
+
+**3. A job hook** in `src/workers/useReverseJob.ts`, on top of `useWorkerJob` (or
+`usePreparedJob` if the tool has settings). It owns the worker's life: one fresh worker per run,
+started early once files are added (`warm`), and the "a newer version is out" check.
+
+```ts
+import { useCallback } from 'react';
+import type { ReverseRequest } from './reverse-protocol';
+import { useWorkerJob, type WorkerFactory } from './useWorkerJob';
+
+const reverseWorker: WorkerFactory = () =>
+  new Worker(new URL('./reverse.worker.ts', import.meta.url), { type: 'module', name: 'reverse' });
+
+const finish = ({ bytes }: { bytes: Uint8Array }) => ({
+  blob: new Blob([bytes as BlobPart], { type: 'application/pdf' }),
+});
+
+/** Reverse a PDF's pages in a Web Worker. */
+export function useReverseJob(createWorker = reverseWorker, warm = false) {
+  const { job, clock, start, reset } = useWorkerJob<
+    ReverseRequest,
+    'reading' | 'working' | 'packing',
+    { bytes: Uint8Array },
+    { blob: Blob }
+  >({ createWorker, warm, firstStage: 'reading', finish, crashMessage: 'Something went wrong.' });
+  const run = useCallback((file: File) => start({ file }), [start]);
+  return { job, clock, start: run, reset };
+}
+```
+
+**4. The screen** in `src/components/reverse/ReverseTool.tsx`. Start from
+`merge/MergeTool.tsx`: `useFileQueue(tool.id)` for the files, `ToolWorkbench` for the drop area and
+file list, your job hook, `useStory` to stretch the run into the wait story, then `WaitStage`,
+`DoneCard` and `ErrorCard` for the three states.
+
+**5. Register it.** These are the only lists a tool has to join:
+
+| File                                | What to add                                                                                        |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `src/tools.ts`                      | An entry: id, name, category, shelf, `added` date, accent, blurb, `input`, keywords, `ready: true` |
+| `src/routes/toolLoaders.ts`         | `reverse: () => import('../components/reverse/ReverseTool').then((m) => m.ReverseTool)`            |
+| `src/components/tools/ToolIcon.tsx` | A 24 x 24 line icon under the tool's id (a plain page shows until then)                            |
+| `src/components/home/suggest.ts`    | The id in the lists for the file kinds it opens, so a home drop suggests it                        |
+| `src/components/pip/accessories.ts` | What Pip holds when the tool's card is hovered (optional)                                          |
+
+The tool page, its title, the home grid, search and the command palette all read `TOOLS`, so
+nothing else needs touching.
+
+**6. A wait scene.** Every tool gets its own Pip story in `src/components/wait/scenes/`, driven
+only by `progress` (0 to 1, where 1 plays the finale). Give every paper helper a job, add a
+`data-part="helper-job"` marker and list the scene in `helperJobs.test.tsx`, which checks none of
+them stand idle, and add
+the scene to the Pip lab (`src/routes/PipLab.tsx`). For a 3D version, add a `*Plan.ts` and a
+`*3d.ts` in `scenes/pilots/` and register it in `PILOTS` in `Pip3DLayer.tsx`; see
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#3d-scenes).
+
+**7. Tests.** A unit test for the screen (`ReverseTool.test.tsx`, with a fake worker), an e2e spec
+that runs a real file through the build (`e2e/reverse.spec.ts`, using `e2e/make-pdf.ts`), and
+bump the counts in `src/tools.test.ts` and `e2e/tool-grid.spec.ts`. Add the id to the lists in
+`e2e/a11y.spec.ts` (axe on the page with a file added) and `e2e/recovery.spec.ts` (the worker
+fails or the app was updated mid-run).
 
 ## What a change needs
 
