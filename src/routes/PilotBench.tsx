@@ -100,7 +100,7 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
           scene={<JarScene progress={progress} accent="violet" thumbs={pages} />}
         />
         <WaitStage
-          title="Splitting report.pdf"
+          title="Splitting cookbook.pdf"
           current={step}
           progress={within}
           accent="coral"

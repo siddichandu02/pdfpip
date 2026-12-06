@@ -44,7 +44,7 @@ test('lab page shows the wait screen progress', async ({ page }) => {
   await expect(split).toHaveAttribute('aria-valuenow', '100');
   const last = page
     .getByRole('region')
-    .filter({ has: page.getByRole('progressbar', { name: /Merging 3 PDFs|Splitting/ }) })
+    .filter({ has: page.getByRole('progressbar', { name: /Merging 3 PDFs|Splitting report/ }) })
     .getByRole('listitem')
     .filter({ hasText: 'Packing it up' });
   await expect(last).toHaveCount(2);
