@@ -69,15 +69,23 @@ function marker(accent: Color, track: Track): Tool {
   return { group, tip: point(group, -12.9) };
 }
 
-/** A big wooden spoon: long handle, flat oval bowl at the end. */
-function spoon(_accent: Color, track: Track): Tool {
+/** How far the spoon's handle pokes up out of the fist, in model units. */
+const SPOON_BUTT = 9;
+
+/**
+ * A big wooden spoon: long handle, flat oval bowl at the end. `handle` is the
+ * handle's whole length; the bowl always hangs just past its far end, so a
+ * longer spoon only moves the bowl (and the tip) further from the paw.
+ */
+function spoon(_accent: Color, track: Track, { handle = 34 }: ToolOptions = {}): Tool {
   const { mat, part, point } = kit(track);
   const group = new Group();
   const wood = mat('#c79a6b');
-  part(group, new CylinderGeometry(1, 1.3, 34, 5), wood, -8);
-  const bowl = part(group, new IcosahedronGeometry(4.2, 0), mat('#b4855a'), -27);
+  const end = SPOON_BUTT - handle;
+  part(group, new CylinderGeometry(1, 1.3, handle, 5), wood, (SPOON_BUTT + end) / 2);
+  const bowl = part(group, new IcosahedronGeometry(4.2, 0), mat('#b4855a'), end - 2);
   bowl.scale.set(1, 1.5, 0.45);
-  return { group, tip: point(group, -29) };
+  return { group, tip: point(group, end - 4) };
 }
 
 /** A quill: a feather in the accent tint on a thin shaft that ends in a nib. */
@@ -132,7 +140,13 @@ function scissors(accent: Color, track: Track): Tool {
   return { group, tip: point(group, -16) };
 }
 
-const MAKERS: Record<ToolKind, (accent: Color, track: Track) => Tool> = {
+/** Per-prop tweaks; props ignore what they have no use for. */
+export interface ToolOptions {
+  /** Handle length for long props (the spoon), in model units. */
+  handle?: number;
+}
+
+const MAKERS: Record<ToolKind, (accent: Color, track: Track, options?: ToolOptions) => Tool> = {
   marker,
   spoon,
   quill,
@@ -140,7 +154,15 @@ const MAKERS: Record<ToolKind, (accent: Color, track: Track) => Tool> = {
   scissors,
 };
 
-/** Builds a prop, ready to add to a paw's grip. */
-export function buildTool(kind: ToolKind, accent: Color, track: Track): Tool {
-  return MAKERS[kind](accent, track);
+/**
+ * Builds a prop, ready to add to a paw's grip.
+ * @example fox.gripR.add(buildTool('spoon', accent, track, { handle: 60 }).group)
+ */
+export function buildTool(
+  kind: ToolKind,
+  accent: Color,
+  track: Track,
+  options?: ToolOptions,
+): Tool {
+  return MAKERS[kind](accent, track, options);
 }
