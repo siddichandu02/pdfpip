@@ -182,6 +182,14 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M6.5 9.5 8 7l1.5 2.5L12 11H5Z" {...s} />
     </>
   ),
+  'images-to-gif': (
+    <>
+      <rect x="4" y="4" width="13" height="16" rx="2" {...s} />
+      <path d="M7 4V2.5M10.5 4V2.5M14 4V2.5" {...s} />
+      <circle cx="10.5" cy="11" r="2.5" {...s} />
+      <path d="M7 16.5h7M20 8v8" {...s} />
+    </>
+  ),
   palette: (
     <>
       <path

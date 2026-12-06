@@ -635,3 +635,21 @@ body {
     0 0,
     9px 9px;
 }
+
+/* A strip of film for the GIF frames: dark base with sprocket holes along both
+   edges that scroll with the frames. */
+.film-strip {
+  --hole: rgb(255 255 255 / 0.2);
+  background-color: #1d1a33;
+  background-image:
+    radial-gradient(circle at 7px 50%, var(--hole) 2.2px, transparent 2.6px),
+    radial-gradient(circle at 7px 50%, var(--hole) 2.2px, transparent 2.6px);
+  background-size: 14px 8px;
+  background-position:
+    0 2px,
+    0 calc(100% - 2px);
+  background-repeat: repeat-x;
+  background-attachment: local;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
