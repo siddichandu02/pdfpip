@@ -8,6 +8,8 @@ const merge: ToolInfo = {
   id: 'merge',
   name: 'Merge PDF',
   category: 'pdf',
+  shelf: 'pages',
+  added: '2026-11-16',
   accent: 'violet',
   blurb: 'Combine several PDFs into one file.',
   input: { kind: 'pdf', multiple: true, ordered: true },
