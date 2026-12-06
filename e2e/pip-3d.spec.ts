@@ -30,12 +30,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const marker = bench.getByTestId('marker-scene');
   const jar = bench.getByTestId('jar-scene');
   const bread = bench.getByTestId('bread-scene');
+  const pizza = bench.getByTestId('pizza-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(bread).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(bread.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'split');
+  await expect(pizza).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(pizza.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'rotate');
+  // The flat pages step aside for the 3D ones.
+  await expect(pizza.locator('[data-part="page-spinning"]')).toHaveCount(0);
   await expect(marker.getByTestId('pip-3d').locator('canvas')).toBeAttached();
   await expect(jar.getByTestId('pip-3d').locator('canvas')).toBeAttached();
 
@@ -45,6 +50,8 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await expect(jar).toHaveAttribute('data-act', 'finale');
   await expect(bread).toHaveAttribute('data-act', 'finale');
   await expect(bread).toHaveAttribute('data-cut', '6');
+  await expect(pizza).toHaveAttribute('data-act', 'finale');
+  await expect(pizza).toHaveAttribute('data-landed', '5');
   // The helper still pushed the loaf and cheers at the end, in 3D as in the flat scene.
   await expect(bread).toHaveAttribute('data-helper', 'cheer');
   // With the 3D Pip stirring, three helpers toss pages instead of two.
@@ -87,6 +94,10 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(bench.getByTestId('bread-scene')).toHaveAttribute('data-pip-3d', 'false');
   // The flat loaf and knife are back.
   await expect(bench.getByTestId('bread-scene').locator('[data-part="knife"]')).toHaveCount(1);
+  // The flat pages and counter are back in Rotate.
+  const pizza = bench.getByTestId('pizza-scene');
+  await expect(pizza).toHaveAttribute('data-pip-3d', 'false');
+  await expect(pizza.locator('[data-part="page-landed"]')).toHaveCount(5);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

@@ -3,6 +3,7 @@ import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { MarkerScene } from '../components/wait/scenes/MarkerScene';
+import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { WaitStage } from '../components/wait/WaitStage';
 import { useStillMotion } from '../useStillMotion';
 
@@ -58,7 +59,8 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
             Pip in real 3D, holding its tools. In Redact it draws each black bar with a marker, then
             caps it. In Merge it stirs a tall jar of liquid while the pages sink and dissolve, until
             one document rises out. In Split, wearing a chef's hat, it saws a loaf of pages into
-            slices.
+            slices. In Rotate it spins each page like pizza dough by its oven and slides it onto the
+            peel on its side.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -105,6 +107,13 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
           progress={within}
           accent="coral"
           scene={<BreadScene progress={progress} accent="coral" thumb={pages[0]} />}
+        />
+        <WaitStage
+          title="Rotating menu.pdf"
+          current={step}
+          progress={within}
+          accent="sunshine"
+          scene={<PizzaScene progress={progress} accent="sunshine" thumb={pages[1] ?? pages[0]} />}
         />
       </div>
     </section>
