@@ -42,7 +42,7 @@
 | **Extract images**: the photos inside a PDF, as they were stored    | **Screenshot beautifier**: a browser or phone frame on a colourful background |
 | **Edit PDF metadata**: change the title and keywords, or wipe them  | **Colour palette**: the main colours of a photo, as hex, CSS or Tailwind      |
 | **Fill PDF form**: type on the page, tick boxes, flatten            | **Favicon maker**: favicon.ico, app icons and the manifest from one logo      |
-| **Redact PDF**: black boxes that delete what they cover             |                                                                               |
+| **Redact PDF**: black boxes that delete what they cover             | **Images to GIF**: photos into an animated GIF, at the speed you pick         |
 
 Details for each tool are [further down](#tools).
 
@@ -140,6 +140,12 @@ settings kept in your browser, with a button to forget them. There is also a
   round the corners into a circle and pick a background. The preview shows the icon in a browser tab, on
   iPhone and Android home screens and at every size, with the 16 pixel one up close. The zip also has
   site.webmanifest and the tags to paste into your page's head.
+- **Images to GIF**: turn up to 60 photos into one animated GIF, in the order of the list. Set the speed
+  (0.05 to 2 seconds a frame), play forever, three times or once, bounce back to the start, and pause on
+  the last photo. Photos show whole on a background of your choice or fill the frame, at 320, 480 or 720
+  pixels on the long side. "Smooth colours" adds a fine grain so skies and skin do not band in the 256
+  colours a GIF frame holds. A live preview plays it exactly as it will be saved, with a film strip of
+  every frame.
 - **Image to text**: read the words in photos and screenshots in English, Spanish, French, German,
   Italian, Portuguese, Dutch, Polish or Hindi, up to three at a time. Turn sideways photos first,
   then check the result next to the photo: click a word to find it in the text, and doubtful words

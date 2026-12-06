@@ -81,6 +81,12 @@ All notable changes to PDFPip are listed here. The format follows
   corners up to a circle and pick a background. A live preview shows the icon in
   a browser tab, on iPhone and Android home screens and at every size. Pip zaps
   the picture smaller with a shrink ray until it fits in a browser tab.
+- **Images to GIF**: up to 60 photos become one animated GIF, in the order of
+  the list. Pick the speed, play forever, three times or once, bounce back to
+  the start and pause on the last photo. Photos show whole on a background or
+  fill the frame, at 320, 480 or 720 pixels; "Smooth colours" keeps skies from
+  banding. A live preview with a film strip plays it as it will be saved. Pip
+  flips through a flipbook of your photos.
 
 ## [1.0.0] - 2026-11-29
 
