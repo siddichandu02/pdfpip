@@ -2,7 +2,21 @@ import { Color, Group, Mesh, Scene, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FOREARM, UPPER_ARM, type Track } from '../../../pip3d/fox';
 import { LINES, LINE, markerState, tipAt } from '../markerPath';
-import { JAR_3D, MOUTH_R, PIVOT, bowlAt, finaleBeats, mergePlan, mouthCrossing } from './mergePlan';
+import {
+  BELLY_R,
+  JAR_3D,
+  MERGE_SCALE,
+  MOUTH_R,
+  PIVOT,
+  bowlAt,
+  finaleBeats,
+  mergePlan,
+  mouthCrossing,
+  pageTrip,
+  pawToss,
+  surfaceY,
+  waveAt,
+} from './mergePlan';
 import { mergePilot } from './merge3d';
 import { redactPilot } from './redact3d';
 import { HOME_X, REDACT_SCALE, redactPlan } from './redactPlan';
@@ -133,10 +147,60 @@ describe('merge pilot plan', () => {
     expect(finaleBeats(0.1).shake).not.toBe(0);
     expect(finaleBeats(0.35).lift).toBe(1);
     expect(finaleBeats(0.7).pop).toBeGreaterThan(0);
-    expect(finaleBeats(1.2).pop).toBe(1);
-    expect(finaleBeats(1.2).shake).toBe(0);
-    expect(finaleBeats(1.2).pagesLeft).toBe(0);
-    expect(finaleBeats(1.2).cheer).toBe(1);
+    expect(finaleBeats(1.4).pop).toBe(1);
+    expect(finaleBeats(1.4).shake).toBe(0);
+    expect(finaleBeats(1.4).pagesLeft).toBe(0);
+    expect(finaleBeats(1.4).cheer).toBe(1);
+  });
+
+  it('keeps the liquid between the floor and the neck, rising with progress', () => {
+    const low = surfaceY(mergePlan(0).level);
+    const high = surfaceY(mergePlan(0.99).level);
+    expect(high).toBeLessThan(low);
+    expect(low).toBeLessThan(JAR_3D.bottom);
+    expect(high).toBeGreaterThan(JAR_3D.mouth + 10);
+    // The spoon's bowl is under the surface from the very start.
+    for (let t = 0; t < 4; t += 0.1) expect(bowlAt(t).y).toBeGreaterThan(low + 4);
+  });
+
+  it('turns the liquid colour as pages dissolve', () => {
+    expect(mergePlan(0).blend).toBe(0);
+    expect(mergePlan(0.5).blend).toBeGreaterThan(mergePlan(0.2).blend);
+  });
+
+  it('makes small waves that swirl harder while stirring', () => {
+    const spoon = { x: 6, z: -4 };
+    let calm = 0;
+    let stirred = 0;
+    for (let x = -30; x <= 30; x += 6) {
+      for (let t = 0; t < 2; t += 0.25) {
+        calm = Math.max(calm, Math.abs(waveAt(x, 0, t, 0, spoon)));
+        stirred = Math.max(stirred, Math.abs(waveAt(x, 0, t, 1, spoon)));
+      }
+    }
+    expect(stirred).toBeGreaterThan(calm);
+    // Never so tall it would slop over the neck.
+    expect(stirred).toBeLessThan(8);
+    // The swirl pulls the middle down below the edge.
+    expect(waveAt(0, 0, 0, 1, spoon)).toBeLessThan(waveAt(BELLY_R - 3, 0, 0, 1, spoon));
+  });
+
+  it('flicks the held page in once a loop, then takes the next', () => {
+    expect(pawToss(0).holding).toBe(true);
+    expect(pawToss(0).flick).toBe(0);
+    expect(pawToss(2.05).flick).toBeGreaterThan(0.5);
+    expect(pawToss(2.2).holding).toBe(false);
+    expect(pawToss(2.7).holding).toBe(true);
+    expect(pawToss(2.7).count).toBe(1);
+  });
+
+  it('sends each page through drop, sink and dissolve, then round again', () => {
+    expect(pageTrip(0).stage).toBe('drop');
+    expect(pageTrip(1).stage).toBe('sink');
+    expect(pageTrip(3.4).stage).toBe('dissolve');
+    expect(pageTrip(3.9).trip).toBe(1);
+    expect(pageTrip(3.9).stage).toBe('drop');
+    expect(pageTrip(-2).trip).toBe(0);
   });
 });
 
@@ -156,7 +220,40 @@ describe('merge pilot in 3D', () => {
       worst = Math.max(worst, paw.distanceTo(tipOf(c.scene, 'pip-shoulder-R')));
     }
     // The arm never has to stretch past its length.
-    expect(worst).toBeLessThan((UPPER_ARM + FOREARM + 0.5) * 1.95 + 0.01);
+    expect(worst).toBeLessThan((UPPER_ARM + FOREARM + 0.5) * MERGE_SCALE + 0.01);
+  });
+
+  it('puts the bowl exactly where the stir wants it, the next page in the other paw', () => {
+    const c = ctx();
+    const pilot = mergePilot(c);
+    let t = 0;
+    for (let i = 0; i < 200; i++) {
+      pilot.update(0.5, (t += 1 / 60), 1 / 60);
+      const want = bowlAt(t);
+      const bowl = tipOf(c.scene, 'spoon-tip');
+      expect(bowl.distanceTo(new Vector3(want.x, -want.y, want.z))).toBeLessThan(1.5);
+    }
+    const held = c.scene.getObjectByName('held-page');
+    expect(held?.parent?.name).toBe('pip-grip-L');
+  });
+
+  it('keeps the swirling pages inside the glass', () => {
+    const c = ctx();
+    const pilot = mergePilot(c);
+    let t = 0;
+    for (let i = 0; i < 400; i++) {
+      pilot.update(0.95, (t += 1 / 60), 1 / 60);
+      // The jar is still dropping into place for the first half second.
+      if (t < 0.5) continue;
+      for (let s = 0; s < 6; s++) {
+        const page = c.scene.getObjectByName(`jar-page-${s}`);
+        if (!page?.visible) continue;
+        const at = tipOf(c.scene, `jar-page-${s}`);
+        expect(Math.hypot(at.x - JAR_3D.cx, at.z)).toBeLessThan(BELLY_R - 8);
+        expect(-at.y).toBeLessThan(JAR_3D.bottom - 4);
+        expect(-at.y).toBeGreaterThan(JAR_3D.mouth - 12);
+      }
+    }
   });
 
   it('pops one bound document out at the end', () => {
@@ -166,9 +263,12 @@ describe('merge pilot in 3D', () => {
     for (let i = 0; i < 30; i++) pilot.update(0.9, (t += 1 / 60), 1 / 60);
     const booklet = c.scene.getObjectByName('booklet') as Mesh;
     expect(booklet.visible).toBe(false);
-    for (let i = 0; i < 90; i++) pilot.update(1, (t += 1 / 60), 1 / 60);
+    for (let i = 0; i < 30; i++) pilot.update(1, (t += 1 / 60), 1 / 60);
+    // It starts down in the liquid...
     expect(booklet.visible).toBe(true);
-    c.scene.updateMatrixWorld(true);
+    expect(-booklet.position.y).toBeGreaterThan(JAR_3D.mouth + 20);
+    for (let i = 0; i < 60; i++) pilot.update(1, (t += 1 / 60), 1 / 60);
+    // ...and ends up above the mouth.
     expect(-booklet.position.y).toBeLessThan(JAR_3D.mouth - 30);
   });
 });
