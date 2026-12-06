@@ -1,0 +1,128 @@
+# How PDFPip is built
+
+PDFPip is a static site: React 18, TypeScript and Vite, served from GitHub Pages. There is no
+server code at all. Every file a visitor adds is read, changed and saved inside their own
+browser tab, so this document is mostly about how work moves around inside that tab.
+
+If you want to add a tool, read this first, then follow "Add a new tool" in
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Folder map
+
+| Where                                | What lives there                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `src/tools.ts`                       | The tool registry: id, name, accent colour, shelf, `input` (what files it takes)  |
+| `src/routes/`                        | Pages (home, tool page, privacy, FAQ, about, the Pip lab) and the tool loaders    |
+| `src/routes/toolLoaders.ts`          | One lazy `import()` per tool screen, so home never downloads every tool           |
+| `src/components/<tool>/`             | The screen for one tool, e.g. `merge/MergeTool.tsx`                               |
+| `src/components/drop/`               | Shared drop area, file list, undo and the action dock every tool uses             |
+| `src/components/result/`             | The done card (download, confetti) and the error card                             |
+| `src/components/wait/`               | The story that plays while a tool works: `WaitStage`, `useStory`, one scene each  |
+| `src/components/wait/scenes/`        | The flat (SVG + Framer Motion) scenes, the paper helpers and their 3D layer       |
+| `src/components/wait/scenes/pilots/` | 3D versions of the scenes: Pip holding and using its tools (three.js)             |
+| `src/components/pip/`                | Pip, the folded paper fox, as an SVG with poses and idle moves                    |
+| `src/components/pip3d/`              | Pip as a 3D model: the rig, its poses, arm reaching and the props it holds        |
+| `src/lib/pdf`, `src/lib/image`       | The real file work (pdf-lib, canvas, exifr ...). Plain functions, unit tested     |
+| `src/workers/`                       | One Web Worker per tool, a `*-protocol.ts` with its messages, and `use*Job` hooks |
+| `src/offline/`                       | The offline copy (service worker) and the install prompt                          |
+| `src/theme/`                         | Light and dark theme, saved per browser                                           |
+| `e2e/`                               | Playwright tests that push real files through the production build                |
+
+## From drop to download
+
+Merge is the simplest tool to follow; every other tool has the same shape.
+
+```
+ DropZone ──files──▶ useFileQueue ──▶ MergeTool ──start(files)──▶ useMergeJob
+                                          ▲                          │ postMessage
+                                          │                          ▼
+                     DoneCard ◀── useStory ◀── progress / done ── merge.worker.ts
+                     (download)   (6 s story,                       (lib/pdf/merge.ts)
+                                   WaitStage + JarScene)
+```
+
+1. **Drop.** `DropZone` checks each file against the tool's drop rules (extensions, size, how
+   many; `drop/validate.ts`, built from the tool's `input` in `tools.ts`) and adds it to
+   `useFileQueue`. Files can also arrive from the home page's
+   big drop area, which hands them over with `drop/handoff.ts`.
+2. **Start.** The tool screen calls its job hook, e.g. `useMergeJob`. That hook is a thin wrapper
+   round `workers/useWorkerJob.ts` (or `usePreparedJob.ts` for tools with settings). The worker
+   is started as soon as there are files (`warm`), so its code is already loaded when the button
+   is pressed, and the job still works with the connection off.
+3. **Work.** The worker (`workers/merge.worker.ts`) calls the plain functions in `src/lib` and
+   posts `progress` messages tagged with a stage (`reading`, `working`, `packing`). The messages
+   are typed in `merge-protocol.ts`.
+4. **Story.** `wait/useStory.ts` turns the real stages into the story's progress. The story runs
+   for at least six seconds (1.5 s with reduced motion) and keeps the last fifth for the finale,
+   so a fast job still plays out; it never runs ahead of the real work. A quiet Skip link shows
+   after two seconds.
+5. **Done.** The result is handed to `result/DoneCard.tsx` as a `Blob`, shown with a file name
+   from `lib/pdf/file-names.ts` and saved with an object URL. Nothing is sent anywhere.
+
+If a worker dies without a message, `useWorkerJob` tells two cases apart: the worker file is gone
+because a newer version was deployed (it offers a reload), or the browser killed it (usually
+memory). Each run gets a fresh worker that is closed afterwards.
+
+## Wait scenes
+
+Every tool has its own scene in `src/components/wait/scenes/`, e.g. `JarScene` for Merge and
+`BreadScene` for Split. A scene is a React component that takes `progress` (0 to 1, where 1 means
+"play the finale") plus the user's thumbnails, and draws the story with SVG and Framer Motion.
+Scenes are plain functions of progress: they never keep their own timer, which is what keeps the
+animation honest about how far the work really is.
+
+The small paper helpers are drawn flat (`Helper.tsx`) and given real 3D bodies by
+`With3DHelpers`: the flat helpers stay in the SVG as invisible markers, and a three.js layer
+draws a folded-paper helper at each marker's position every frame. So the choreography stays in
+SVG, and the 3D layer only follows it.
+
+### 3D scenes
+
+Some scenes also have a 3D cast (`scenes/pilots/`): Pip itself in 3D, holding and using its
+tool, and the scene's main props (the merge jar, the loaf and board). The pieces:
+
+- **`*Plan.ts`** (e.g. `mergePlan.ts`, `breadPlan.ts`): the story as plain numbers and pure
+  functions of progress and time. Shared by the flat scene, the 3D layer and the tests, so the
+  two drawings always agree on where things are.
+- **`*3d.ts`** (e.g. `merge3d.ts`, `bread3d.ts`): builds the three.js objects once and returns an
+  `update(progress, t, dt)` that moves them each frame.
+- **`Pip3DLayer.tsx`**: the registry of 3D scenes (`PILOTS`) and the transparent canvas laid
+  over the flat scene. It lives in its own lazy chunk with three.js.
+- **`usePip3D` + `Pip3DSlot`**: a scene asks `usePip3D()` whether to play in 3D, renders
+  `<Pip3DSlot kind="..." />` after its SVG, and hides its own flat Pip and props while
+  `pip3d.ghost` is true.
+
+The 3D rig is in `src/components/pip3d/`:
+
+- `fox.ts` builds Pip from a few hundred flat-shaded triangles, with joints for the head, ears,
+  arms (shoulder and elbow), legs and tail. Each paw has a `grip` group: a prop added there is
+  held in that paw.
+- `reach.ts` bends an arm so the paw (or a held tool's tip) lands on a point: `reach`,
+  `reachWithTip` and `holdAt`.
+- `moves.ts` has reusable poses (`cheer`, `proud`, `rest`) and `snapshot` / `mixPose` to blend
+  smoothly from one pose to another.
+- `tools.ts` builds the props: marker, spoon (with an optional longer handle), quill, knife and
+  scissors.
+- `sceneStage.ts` sets up the renderer, lights and camera so that one unit at z = 0 is one unit
+  of the scene's SVG viewBox (with y flipped). It caps the pixel ratio at 1.5, drops to about 24
+  frames a second on software rendering, and stops drawing when the scene is off screen or the
+  tab is hidden.
+
+3D only loads when a scene starts, and never without WebGL, with reduced motion, or after the
+chunk fails to load: in those cases the flat scene plays exactly as before. The Pip lab
+(`#/lab/pip`) plays every 3D scene on its own, without running a tool.
+
+## Testing
+
+- **Unit tests** (Vitest + Testing Library) sit next to the code as `*.test.ts(x)`. File work in
+  `src/lib` is tested with files made in the test. Scene plans are tested as plain functions, and
+  the 3D casts are tested by running `update` in jsdom and checking where named parts end up
+  (for example, that the spoon's bowl stays inside the jar and the arm never stretches past its
+  length).
+- **End-to-end tests** (Playwright, `e2e/`) build the site, serve it under `/pdfpip/` and run real
+  files through every tool on a desktop and a phone profile. They also check that no request
+  ever leaves the site, that each page passes axe, and that tools keep working offline.
+  `e2e/webgl.ts` can switch WebGL off to test the flat fallbacks.
+- CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build and e2e on every push
+  and pull request. The deploy workflow builds `main` and publishes it to GitHub Pages, keeping
+  the hashed files of recent builds so tabs opened before a deploy keep working.

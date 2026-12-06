@@ -18,6 +18,8 @@
   &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contributing</a>
   &nbsp;·&nbsp;
+  <a href="docs/ARCHITECTURE.md">How it's built</a>
+  &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -205,7 +207,9 @@ npm run media        # retake the README screenshots and GIF (after a build)
 ```
 
 Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how
-the project is laid out and what a change needs before it is merged.
+the project is laid out and what a change needs before it is merged, and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) walks through how a file goes from the drop area to
+a worker and back to a download, and how the wait scenes and the 3D Pip work.
 
 ## Stack
 
