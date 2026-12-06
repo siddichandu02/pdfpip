@@ -34,7 +34,7 @@ export const PAGE_3D = { w: 42, h: 54, tilt: 0.6 };
 export const SPIN_RATE = 1.4;
 
 /** The wooden pizza peel the turned pages land on: middle of the paddle, radius, lean back (radians). */
-export const PEEL = { x: 248, y: 132, z: 6, r: 24, lean: 0.38 };
+export const PEEL = { x: 240, y: 132, z: 6, r: 24, lean: 0.38 };
 
 /** Tosses: the first comes this long after a page is spun flat, then one every `every` seconds. */
 export const TOSS = { first: 1.5, every: 2.8, length: 0.9, height: 26 };

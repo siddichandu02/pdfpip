@@ -7,7 +7,7 @@
  * and catches it. Each time real progress turns a page, it flies onto the
  * wooden peel leaning on the oven, turned on its side. Flour puffs off the
  * paw and flies off the spinning edge, the oven glows and breathes embers.
- * Finale: Pip cheers with a hop, a flour poof bursts, the oven flares and the
+ * Finale: Pip waves its paw at the peel with a hop, a flour poof bursts, the oven flares and the
  * peel sparkles. The numbers live in pizzaPlan.ts.
  */
 import {
@@ -33,7 +33,7 @@ import {
   type BufferAttribute,
 } from 'three';
 import { buildFox, type Track } from '../../../pip3d/fox';
-import { cheer, mixPose, snapshot, type ArmPose } from '../../../pip3d/moves';
+import { mixPose, proud, snapshot, type ArmPose } from '../../../pip3d/moves';
 import { holdAt } from '../../../pip3d/reach';
 import { buildChefHat, buildPoints, hash, pageTexture } from './props3d';
 import { aliveness, follow, world, type Pilot, type PilotContext } from './pilot';
@@ -64,7 +64,9 @@ const POOF = 30;
 /** Grid of the page's dough-like surface. */
 const SEG = { x: 10, y: 12 };
 /** Oven: middle of its dome on the counter, and its radius. */
-const OVEN = { x: 272, z: -40, r: 32 };
+const OVEN = { x: 280, z: -40, r: 32 };
+/** Pages on the peel are drawn this much smaller than the spinning one. */
+const PEEL_PAGE = 0.72;
 /** The free paw's resting place, holding the next crumpled page in front of the tummy (body space). */
 const BALL_HOME = new Vector3(-7, 17, 9);
 /** Where both paws meet to hand the next page over (body space), and how far apart they stay. */
@@ -318,14 +320,6 @@ export function pizzaPilot(ctx: PilotContext): Pilot {
       aliveness(fox, t, 0, 0);
       fox.root.updateMatrixWorld(true);
 
-      // Where the spinning page is: on its cushion of air, bobbing, thrown up on a toss.
-      const bob = Math.sin(t * 5.2) * 1.6;
-      world(SPIN_3D.x, SPIN_3D.y + bob - toss.lift * TOSS.height, SPIN_3D.z, centre);
-      // While it is still being spread out, it rises from where the paws met.
-      tmp.copy(MEET);
-      fox.body.localToWorld(tmp);
-      centre.lerp(tmp, 1 - hand.form);
-
       if (!finale || beats.swap < 1) {
         // Raised paw: under the page, circling a little to keep it spinning;
         // it pushes up as a toss starts. To take the next page it comes down
@@ -344,12 +338,22 @@ export function pizzaPilot(ctx: PilotContext): Pilot {
         local.copy(BALL_HOME).lerp(tmp.set(MEET.x - MEET_GAP, MEET.y, MEET.z), hand.reach);
         holdAt(fox, 'L', local, OUT);
       }
+      // Where the spinning page is: on its cushion of air, bobbing, thrown up on a toss.
+      const bob = Math.sin(t * 5.2) * 1.6;
+      world(SPIN_3D.x, SPIN_3D.y + bob - toss.lift * TOSS.height, SPIN_3D.z, centre);
+      // While it is still being spread out it rides on the raised paw, a little
+      // in front of it, so it never passes through Pip's face on the way up.
+      fox.gripR.getWorldPosition(tmp);
+      tmp.y += 8;
+      tmp.z += 8;
+      centre.lerp(tmp, 1 - hand.form);
       ball.visible = !finale && (hand.ball || (s > HANDOFF.home && current < count - 1));
       ball.rotation.set(t * 0.7, t * 1.1, 0);
 
       if (finale) {
         if (!from) from = snapshot(fox);
-        cheer(fox, t);
+        proud(fox, 'R');
+        fox.elbowR.rotation.x += Math.sin(t * 10) * 0.3;
         mixPose(fox, from, snapshot(fox), beats.swap);
       }
 
@@ -396,7 +400,8 @@ export function pizzaPilot(ctx: PilotContext): Pilot {
         p.page.position.y += Math.sin(k * Math.PI) * 22;
         peel.getWorldQuaternion(peelQ).multiply(spinQ.setFromAxisAngle(OUT, slot.turn));
         p.page.quaternion.slerpQuaternions(p.fromQ, peelQ, e);
-        p.page.scale.setScalar(1);
+        // A little smaller on the peel, so the paddle's rim shows round the stack.
+        p.page.scale.setScalar(1 - e * (1 - PEEL_PAGE));
         if (!p.onPeel || k < 1) bendPage(p.pos, p.rest, 0, (1 - e) * 0.8, t, 0);
         p.onPeel = k >= 1;
       });

@@ -114,7 +114,7 @@ describe('rotate scene in 3D', () => {
     expect(c.scene.getObjectByName('dough-ball')?.visible).toBe(true);
   });
 
-  it('wears a chef hat, and cheers with every page on the peel at the end', () => {
+  it('wears a chef hat, and waves with every page on the peel at the end', () => {
     const c = ctx(3);
     const pilot = pizzaPilot(c);
     expect(c.scene.getObjectByName('chef-hat')).toBeTruthy();
@@ -127,7 +127,7 @@ describe('rotate scene in 3D', () => {
       expect(Math.abs(at(c.scene, `dough-page-${i}`).x - PEEL.x)).toBeLessThan(8);
     }
     expect(c.scene.getObjectByName('dough-ball')?.visible).toBe(false);
-    // Both paws up for the cheer, above the shoulders.
+    // The paw on the peel side waves up high, above the shoulder.
     expect(at(c.scene, 'pip-grip-R').y).toBeGreaterThan(at(c.scene, 'pip-shoulder-R').y);
   });
 
