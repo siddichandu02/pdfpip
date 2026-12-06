@@ -88,6 +88,16 @@ All notable changes to PDFPip are listed here. The format follows
   banding. A live preview with a film strip plays it as it will be saved. Pip
   flips through a flipbook of your photos.
 
+### Changed
+
+- **Home page**: the tools now sit on five shelves by what they are for
+  (arrange pages, edit and sign, convert, shrink, make something new), with a
+  row of shelf names to jump straight to one. Search looks through every tool,
+  best match first, and the PDF and Image buttons count the matches; when only
+  the other type has a match, one button takes you there. Tools added lately
+  wear a small "New" sticker until you open them, and the tool count ticks up
+  the first time the grid comes into view.
+
 ## [1.0.0] - 2026-11-29
 
 The first stable release. Ten PDF and image tools that run entirely in your
