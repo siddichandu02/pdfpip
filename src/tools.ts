@@ -529,6 +529,9 @@ export function newToolIds(tools: readonly ToolInfo[], today: Date): Set<string>
   return new Set(fresh.map((r) => r.tool.id));
 }
 
+/** Id of a shelf's heading on the home page. */
+export const shelfHeadingId = (id: ToolShelf) => `shelf-${id}`;
+
 /** Tools grouped by shelf, in shelf order; empty shelves are left out. */
 export function byShelf(tools: readonly ToolInfo[]): { shelf: ShelfInfo; tools: ToolInfo[] }[] {
   return SHELVES.map((shelf) => ({

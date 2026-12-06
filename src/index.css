@@ -284,6 +284,21 @@ body {
   }
 }
 
+/* "New" on a tool card: a small sticker stuck on slightly crooked that straightens when the card is picked up. */
+.new-sticker {
+  rotate: -4deg;
+  transition: rotate 300ms var(--ease-spring);
+}
+.group:hover .new-sticker,
+.group:focus-visible .new-sticker {
+  rotate: 0deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-sticker {
+    transition: none;
+  }
+}
+
 /*
  * Home page drag: cards that can open the dragged file get a halo that
  * breathes behind them and a bright arc that runs around the edge.

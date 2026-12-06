@@ -3,6 +3,7 @@ import { BrowserTooOld } from '../components/pages/BrowserTooOld';
 import { canRedrawPhotos } from '../lib/browserSupport';
 import { Link, useParams } from 'react-router-dom';
 import { rememberTool } from '../components/palette/recent';
+import { markOpened } from '../components/tools/opened';
 import { PrivacyPill } from '../components/privacy/PrivacyPill';
 import { Badge } from '../components/ui';
 import { accentText } from '../components/ui/accent';
@@ -24,7 +25,10 @@ function ToolView({ tool }: { tool: ToolInfo }) {
   const [openedAt] = useState(() => performance.now());
 
   useEffect(() => {
-    if (tool.ready) rememberTool(tool.id);
+    if (tool.ready) {
+      rememberTool(tool.id);
+      markOpened(tool.id);
+    }
   }, [tool]);
 
   return (

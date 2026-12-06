@@ -1,4 +1,5 @@
 import { RECENT_KEY } from '../components/palette/recent';
+import { OPENED_KEY } from '../components/tools/opened';
 import { INSTALL_LATER_KEY } from '../offline/install';
 import { STORAGE_KEY as THEME_KEY } from '../theme/theme';
 import { SOUND_KEY } from './sound';
@@ -8,6 +9,7 @@ export const SAVED_SETTINGS: readonly { key: string; label: string }[] = [
   { key: THEME_KEY, label: 'Light or dark theme' },
   { key: SOUND_KEY, label: 'Sound effects on' },
   { key: RECENT_KEY, label: 'Tools you opened lately' },
+  { key: OPENED_KEY, label: 'New tools you have already tried' },
   { key: INSTALL_LATER_KEY, label: 'When you said "not now" to installing' },
 ];
 

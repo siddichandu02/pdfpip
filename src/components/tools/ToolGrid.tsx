@@ -13,6 +13,12 @@ interface ToolGridProps {
    * columns into full rows: the first only, both ends, or none.
    */
   featureEnds?: boolean;
+  /** Ids of tools to badge as new. */
+  fresh?: ReadonlySet<string>;
+  /** Heading level of the card titles: h4 when the grid sits under a shelf heading. */
+  cardHeading?: 'h3' | 'h4';
+  /** Accessible name for the list, when there is no heading right above it. */
+  label?: string;
 }
 
 const spring = { type: 'spring', stiffness: 380, damping: 32 } as const;
@@ -21,7 +27,14 @@ const spring = { type: 'spring', stiffness: 380, damping: 32 } as const;
  * Responsive grid of tool cards: one column on phones, up to three on desktop.
  * Cards shuffle into place when the list is filtered.
  */
-export function ToolGrid({ tools, className = '', featureEnds = false }: ToolGridProps) {
+export function ToolGrid({
+  tools,
+  className = '',
+  featureEnds = false,
+  fresh,
+  cardHeading = 'h3',
+  label,
+}: ToolGridProps) {
   const reduced = useReducedMotion();
   const list = useRef<HTMLUListElement>(null);
   const frame = useRef(0);
@@ -64,6 +77,7 @@ export function ToolGrid({ tools, className = '', featureEnds = false }: ToolGri
     <ul
       ref={list}
       data-spotlight="off"
+      aria-label={label}
       onPointerMove={follow}
       onPointerLeave={rest}
       className={`grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 ${className}`}
@@ -81,7 +95,12 @@ export function ToolGrid({ tools, className = '', featureEnds = false }: ToolGri
               transition={reduced ? { duration: 0.15 } : spring}
               className={featured ? 'lg:col-span-2' : undefined}
             >
-              <ToolCard tool={tool} featured={featured} />
+              <ToolCard
+                tool={tool}
+                featured={featured}
+                isNew={fresh?.has(tool.id) ?? false}
+                heading={cardHeading}
+              />
             </motion.li>
           );
         })}

@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { TOOLS } from '../../tools';
+import { SHELVES, TOOLS } from '../../tools';
 import { ToolBrowser } from './ToolBrowser';
 
 function renderBrowser() {
@@ -14,8 +14,9 @@ function renderBrowser() {
 }
 
 const cardNames = () =>
-  within(screen.getByRole('list'))
-    .queryAllByRole('link')
+  screen
+    .queryAllByRole('list')
+    .flatMap((list) => within(list).queryAllByRole('link'))
     .map((l) => l.getAttribute('href'));
 
 describe('ToolBrowser', () => {
@@ -52,6 +53,48 @@ describe('ToolBrowser', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(screen.getByRole('radio', { name: /all/i })).toBeChecked();
     await waitFor(() => expect(cardNames()).toHaveLength(TOOLS.length));
+  });
+
+  it('puts the tools on shelves until you search', async () => {
+    const user = renderBrowser();
+    const shelves = screen.getAllByRole('heading', { level: 3 }).map((h) => h.id);
+    expect(shelves).toEqual(SHELVES.map((s) => `shelf-${s.id}`));
+    expect(screen.getByRole('heading', { level: 4, name: 'Merge PDF' })).toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox'), 'pdf');
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: /arrange pages/i })).not.toBeInTheDocument(),
+    );
+    // With the shelf headings gone the card names step up to h3.
+    expect(screen.getByRole('heading', { level: 3, name: 'Merge PDF' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: /tools matching pdf/i })).toBeInTheDocument();
+  });
+
+  it('jumps to a shelf and focuses its heading', async () => {
+    const user = renderBrowser();
+    const nav = screen.getByRole('navigation', { name: /jump to a shelf/i });
+    await user.click(within(nav).getByRole('button', { name: /make something new/i }));
+    expect(screen.getByRole('heading', { level: 3, name: /make something new/i })).toHaveFocus();
+  });
+
+  it('searches every tool, best match first, whatever the type filter', async () => {
+    const user = renderBrowser();
+    await user.type(screen.getByRole('searchbox'), 'water');
+    await waitFor(() =>
+      expect(cardNames()).toEqual(['/tools/watermark', '/tools/image-watermark']),
+    );
+    // The type chips count the matches.
+    expect(screen.getByRole('radio', { name: /pdf/i })).toHaveTextContent('1');
+    expect(screen.getByRole('radio', { name: /image/i })).toHaveTextContent('1');
+  });
+
+  it('points to the other type when only it has matches', async () => {
+    const user = renderBrowser();
+    await user.click(screen.getByRole('radio', { name: /pdf/i }));
+    await user.type(screen.getByRole('searchbox'), 'favicon');
+    expect(screen.getByRole('heading', { name: /no pdf tool called “favicon”/i })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /show image tools/i }));
+    expect(screen.getByRole('radio', { name: /image/i })).toBeChecked();
+    await waitFor(() => expect(cardNames()).toEqual(['/tools/favicon']));
   });
 
   it('clears the search with Escape or the clear button', async () => {

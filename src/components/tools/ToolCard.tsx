@@ -37,9 +37,14 @@ interface ToolCardProps {
   tool: ToolInfo;
   /** Wide layout with a bigger icon, used for the first card on large screens. */
   featured?: boolean;
+  /** Shows a small "New" sticker beside the name. */
+  isNew?: boolean;
+  /** Heading level of the name: h4 when the card sits under a shelf heading. */
+  heading?: 'h3' | 'h4';
 }
 
-export function ToolCard({ tool, featured = false }: ToolCardProps) {
+export function ToolCard({ tool, featured = false, isNew = false, heading = 'h3' }: ToolCardProps) {
+  const Heading = heading;
   const reduced = useReducedMotion();
   // Pointer position over the card, -0.5 to 0.5 on each axis.
   const px = useMotionValue(0);
@@ -127,7 +132,9 @@ export function ToolCard({ tool, featured = false }: ToolCardProps) {
         data-card
         style={{ '--card-accent': `var(--${tool.accent})` } as CSSProperties}
         aria-labelledby={`tool-${tool.id}-name`}
-        aria-describedby={`tool-${tool.id}-blurb`}
+        aria-describedby={
+          isNew ? `tool-${tool.id}-new tool-${tool.id}-blurb` : `tool-${tool.id}-blurb`
+        }
         onPointerMove={track}
         onPointerEnter={hoverOn}
         onPointerLeave={() => {
@@ -154,12 +161,24 @@ export function ToolCard({ tool, featured = false }: ToolCardProps) {
           <ToolIcon id={tool.id} className={`size-6 ${featured ? 'lg:size-10' : ''}`} />
         </span>
         <div className={featured ? 'lg:max-w-md' : undefined}>
-          <h3
-            id={`tool-${tool.id}-name`}
-            className={`pr-6 font-display text-lg font-bold tracking-tight sm:mt-5 sm:pr-0 sm:text-xl ${featured ? 'lg:mt-0 lg:text-3xl' : ''}`}
+          <div
+            className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 pr-6 sm:mt-5 sm:pr-0 ${featured ? 'lg:mt-0' : ''}`}
           >
-            {tool.name}
-          </h3>
+            <Heading
+              id={`tool-${tool.id}-name`}
+              className={`font-display text-lg font-bold tracking-tight sm:text-xl ${featured ? 'lg:text-3xl' : ''}`}
+            >
+              {tool.name}
+            </Heading>
+            {isNew ? (
+              <span
+                id={`tool-${tool.id}-new`}
+                className={`new-sticker inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold shadow-soft ${accentFill[tool.accent]}`}
+              >
+                New
+              </span>
+            ) : null}
+          </div>
           <p
             id={`tool-${tool.id}-blurb`}
             className={`mt-1 text-[0.95rem] leading-relaxed text-muted sm:mt-1.5 ${featured ? 'lg:text-lg' : ''}`}
