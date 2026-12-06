@@ -2,14 +2,16 @@ import { useEffect, useRef } from 'react';
 import { cssColor, createSceneStage } from '../../../pip3d/sceneStage';
 import type { Accent } from '../../../ui/accent';
 import type { Pilot, PilotContext } from './pilot';
+import { breadPilot } from './bread3d';
 import { mergePilot } from './merge3d';
 import { redactPilot } from './redact3d';
 
-export type PilotKind = 'redact' | 'merge';
+export type PilotKind = 'redact' | 'merge' | 'split';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
   merge: mergePilot,
+  split: breadPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -30,6 +32,8 @@ export interface Pip3DLayerProps {
   pip: Accent;
   accent: Accent;
   thumbs?: readonly string[];
+  /** Piece count for scenes that have one (Split's slices). */
+  slices?: number;
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -49,7 +53,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
   useEffect(() => {
     latest.current = props;
   });
-  const { kind, width, height, pip, accent } = props;
+  const { kind, width, height, pip, accent, slices } = props;
 
   useEffect(() => {
     const el = host.current;
@@ -67,13 +71,14 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
       pip: cssColor(pip, FALLBACK[pip]),
       accent: cssColor(accent, FALLBACK[accent]),
       thumbs: latest.current.thumbs ?? [],
+      slices,
     });
     stage.start(
       (t, dt) => pilot.update(latest.current.progress, t, dt),
       () => latest.current.onReady?.(),
     );
     return () => stage.dispose();
-  }, [kind, width, height, pip, accent]);
+  }, [kind, width, height, pip, accent, slices]);
 
   return (
     <div

@@ -11,6 +11,8 @@ export interface PilotContext {
   accent: Color;
   /** First-page pictures of the user's files, as image URLs. */
   thumbs: readonly string[];
+  /** How many pieces the scene shows, where it has a count (Split's slices). */
+  slices?: number;
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */
