@@ -6,6 +6,7 @@ import { InstallSlip } from '../components/home/InstallSlip';
 import { PageDrop } from '../components/home/PageDrop';
 import { PrivacyProof } from '../components/privacy/PrivacyProof';
 import { PromiseStrip } from '../components/PromiseStrip';
+import { CountUp } from '../components/tools/CountUp';
 import { ToolBrowser } from '../components/tools/ToolBrowser';
 import { TOOLS } from '../tools';
 import { useDocumentTitle } from '../useDocumentTitle';
@@ -121,7 +122,7 @@ export default function Home() {
                 data-testid="tools-count"
                 className="inline-grid h-7 min-w-7 place-items-center rounded-full bg-violet/15 px-2 font-sans text-sm font-bold text-violet-ink tabular-nums ring-1 ring-violet/30"
               >
-                {TOOLS.length}
+                <CountUp value={TOOLS.length} />
               </span>
             </h2>
             <p className="text-sm text-muted">
