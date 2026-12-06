@@ -7,6 +7,7 @@ import type { Accent } from '../components/ui';
 import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { CameraScene } from '../components/wait/scenes/CameraScene';
+import { FlipbookScene } from '../components/wait/scenes/FlipbookScene';
 import { FishingScene } from '../components/wait/scenes/FishingScene';
 import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
@@ -293,6 +294,15 @@ export default function PipLab() {
           progress={within}
           accent="sky"
           scene={<RayScene progress={scrub} accent="sky" photo={photos[0]} />}
+        />
+      </OnScreen>
+      <OnScreen className="mt-6">
+        <WaitStage
+          title="Making a GIF of 4 photos"
+          current={DEFAULT_STEPS[slice]?.id ?? 'reading'}
+          progress={within}
+          accent="sunshine"
+          scene={<FlipbookScene progress={scrub} accent="sunshine" photos={photos} pages={4} />}
         />
       </OnScreen>
       <OnScreen className="mt-6">

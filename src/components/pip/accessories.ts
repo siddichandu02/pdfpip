@@ -24,6 +24,7 @@ export type PipAccessory =
   | 'picture-frame'
   | 'paint-bucket'
   | 'shrink-ray'
+  | 'flipbook'
   | 'sunglasses';
 
 const ACCESSORIES: Record<string, PipAccessory> = {
@@ -50,6 +51,7 @@ const ACCESSORIES: Record<string, PipAccessory> = {
   screenshot: 'picture-frame',
   palette: 'paint-bucket',
   favicon: 'shrink-ray',
+  'images-to-gif': 'flipbook',
   'image-to-text': 'reading-glass',
   'qr-code': 'block',
 };

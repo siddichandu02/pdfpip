@@ -692,6 +692,35 @@ function Held({
         <circle cx={157} cy={95} r={1.8} fill="var(--mint)" />
       </g>
     ),
+    flipbook: (
+      <g transform="rotate(-8 140 104)">
+        <rect x={128} y={92} width={26} height={19} rx={1.5} fill="#e8e2d4" />
+        <rect
+          x={127}
+          y={90.5}
+          width={26}
+          height={19}
+          rx={1.5}
+          fill="#fffdf7"
+          stroke={INK}
+          strokeOpacity={0.3}
+        />
+        <circle cx={137} cy={101} r={3.4} fill="var(--coral)" />
+        <path d="M131 106 h18" stroke={INK} strokeOpacity={0.3} strokeWidth={0.8} />
+        <path
+          d="M130 90.5 v-1.6 M134 90.5 v-1.6 M138 90.5 v-1.6 M142 90.5 v-1.6 M146 90.5 v-1.6 M150 90.5 v-1.6"
+          stroke="var(--violet)"
+          strokeWidth={1.3}
+          strokeLinecap="round"
+        />
+        <path
+          d="M155 95 h4 M155.5 99 h3"
+          stroke="var(--sunshine)"
+          strokeWidth={1.2}
+          strokeLinecap="round"
+        />
+      </g>
+    ),
     'paint-bucket': (
       <g transform="rotate(-6 140 104)">
         <path d="M130 91 q10 -10 20 0" fill="none" stroke="#6c6590" strokeWidth={1.4} />
