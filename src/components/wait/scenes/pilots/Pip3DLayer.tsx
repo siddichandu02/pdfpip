@@ -4,14 +4,16 @@ import type { Accent } from '../../../ui/accent';
 import type { Pilot, PilotContext } from './pilot';
 import { breadPilot } from './bread3d';
 import { mergePilot } from './merge3d';
+import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
 
-export type PilotKind = 'redact' | 'merge' | 'split';
+export type PilotKind = 'redact' | 'merge' | 'split' | 'rotate';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
   merge: mergePilot,
   split: breadPilot,
+  rotate: pizzaPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -32,7 +34,7 @@ export interface Pip3DLayerProps {
   pip: Accent;
   accent: Accent;
   thumbs?: readonly string[];
-  /** Piece count for scenes that have one (Split's slices). */
+  /** Piece count for scenes that have one (Split's slices, Rotate's pages). */
   slices?: number;
   onReady?: () => void;
   onFail?: () => void;

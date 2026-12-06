@@ -7,6 +7,19 @@ import { Broom, Shuttle } from './Shuttle';
 import { With3DHelpers } from './With3DHelpers';
 import { Sparkles } from './Sparkles';
 import { PageFace } from './PageFace';
+import {
+  COUNTER_Y,
+  HELPER_X,
+  PAGE,
+  PAW,
+  PIZZA_H,
+  PIZZA_W,
+  SPIN,
+  STACK_X,
+  pizzaPlan,
+} from './pilots/pizzaPlan';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 
 export interface PizzaSceneProps {
   /** Overall progress, 0 to 1. A turned page lands on the counter as each share passes. */
@@ -21,16 +34,11 @@ export interface PizzaSceneProps {
 
 /*
  * Same coordinate space as Pip (left 160 of 300 units, full height). Pip's
- * `hold` paw is at (142, 117); the page spins on a cushion of air above it.
+ * `hold` paw is at PAW; the page spins on a cushion of air above it. The
+ * numbers are shared with the 3D layer in pilots/pizzaPlan.ts.
  */
-const W = 300;
-const H = 180;
-const PAW = { x: 142, y: 117 };
-const SPIN = { x: 150, y: 66 };
-const PAGE = { w: 34, h: 44 };
-const COUNTER_Y = 156;
-/** Middle of the stack of finished pages on the counter. */
-const STACK_X = 246;
+const W = PIZZA_W;
+const H = PIZZA_H;
 
 const paper = (accent: Accent, i: number) =>
   `color-mix(in srgb, var(--${accent}) ${[14, 26, 20][i % 3]}%, #fbf9ff)`;
@@ -103,9 +111,6 @@ const SPARKLES: readonly (readonly [number, number])[] = [
   [2, -26],
 ];
 
-/** Where the paper helper waits on the counter, next to the stack. */
-const HELPER_X = 214;
-
 /**
  * Rotate story in three acts. Intro: a paper helper strolls onto the counter
  * and Pip flips the first of the user's pages up off one paw. Action: Pip
@@ -124,8 +129,10 @@ export function PizzaScene({
   const still = useStillMotion();
   const clip = `pizza-${useId().replace(/:/g, '')}`;
   const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
-  const landed = Math.min(pages, Math.floor(p * pages + 1e-9));
+  const { landed } = pizzaPlan(p, pages);
   const finished = landed >= pages;
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
   const spinning = !still && !finished;
   const pip = accent === 'coral' ? 'violet' : 'coral';
   const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 180, damping: 17 };
@@ -137,12 +144,13 @@ export function PizzaScene({
       data-testid="pizza-scene"
       data-landed={landed}
       data-act={finished ? 'finale' : 'action'}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <Pip
           pose={finished ? 'celebrate' : 'hold'}
           accent={pip}
-          className="absolute top-0 left-0 h-full"
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         />
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -150,12 +158,16 @@ export function PizzaScene({
           aria-hidden="true"
           overflow="visible"
         >
-          {/* Counter */}
-          <rect x={198} y={COUNTER_Y} width={94} height={8} rx={3} fill="#4b4466" />
-          <rect x={198} y={COUNTER_Y} width={94} height={2.5} rx={1.2} fill="#6c6590" />
+          {/* Counter (the 3D layer draws its own, with an oven). */}
+          {ghost ? null : (
+            <>
+              <rect x={198} y={COUNTER_Y} width={94} height={8} rx={3} fill="#4b4466" />
+              <rect x={198} y={COUNTER_Y} width={94} height={2.5} rx={1.2} fill="#6c6590" />
+            </>
+          )}
 
           {/* Pages already turned, stacked on their sides. */}
-          {Array.from({ length: landed }, (_, i) => (
+          {Array.from({ length: ghost ? 0 : landed }, (_, i) => (
             <motion.g
               key={i}
               data-part="page-landed"
@@ -208,7 +220,7 @@ export function PizzaScene({
               ))
             : null}
 
-          {finished ? (
+          {finished && !ghost ? (
             <Sparkles
               still={still}
               points={SPARKLES.map(([dx, dy]) => ({
@@ -219,7 +231,7 @@ export function PizzaScene({
           ) : null}
 
           {/* The paw points up; flour puffs off it while the page spins. */}
-          {finished ? null : (
+          {finished || ghost ? null : (
             <path
               d={`M${PAW.x - 2} ${PAW.y - 3} Q${PAW.x + 2} ${PAW.y - 16} ${PAW.x + 6} ${PAW.y - 22}`}
               fill="none"
@@ -228,7 +240,7 @@ export function PizzaScene({
               strokeLinecap="round"
             />
           )}
-          {spinning
+          {spinning && !ghost
             ? [-6, 0, 7].map((dx, i) => (
                 <motion.circle
                   key={dx}
@@ -244,7 +256,7 @@ export function PizzaScene({
             : null}
 
           {/* Swirl lines that show the spin. */}
-          {spinning ? (
+          {spinning && !ghost ? (
             <motion.g
               data-part="swirl"
               style={{ originX: `${SPIN.x}px`, originY: `${SPIN.y}px`, transformBox: 'view-box' }}
@@ -267,7 +279,7 @@ export function PizzaScene({
           ) : null}
 
           {/* The page on the go. It bobs up and down and spins around. */}
-          {!finished ? (
+          {!finished && !ghost ? (
             <motion.g
               key={`spin-${landed}`}
               data-part="page-spinning"
@@ -293,6 +305,17 @@ export function PizzaScene({
             </motion.g>
           ) : null}
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="rotate"
+          width={W}
+          height={H}
+          progress={progress}
+          pip={pip}
+          accent={accent}
+          thumbs={thumb ? [thumb] : []}
+          slices={pages}
+        />
       </With3DHelpers>
     </div>
   );
