@@ -141,6 +141,14 @@ All notable changes to PDFPip are listed here. The format follows
   drains, Pip pulls the door open, suds spill out and the photo flies onto
   the washing line dripping, with a tag naming its new format. Pip throws a
   peg to clip the other corner and cheers.
+- **Resize wait scene in 3D**: your photo is pinned to a green cutting mat
+  on a board leaning against a tailor's table, with the new size chalked on
+  as a dashed pattern. Pip, in round spectacles with a tape measure round
+  its neck, stands on a low step and cuts round the pattern with giant
+  shears. The blades snip, the cut follows the real progress, paper snippets
+  flutter down and each finished side curls off the mat. At the end the
+  offcuts drop away, the cut piece floats off the board with a size tag on a
+  string, and Pip snips the air and cheers.
 
 ### Fixed
 
