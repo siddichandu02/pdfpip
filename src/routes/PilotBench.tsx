@@ -7,6 +7,7 @@ import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
+import { WashScene } from '../components/wait/scenes/WashScene';
 import { WaitStage } from '../components/wait/WaitStage';
 import { useStillMotion } from '../useStillMotion';
 
@@ -76,7 +77,8 @@ export function PilotBench({
             presses a wax seal. In Compress it sits on an overstuffed suitcase, bouncing the lid
             down while it tugs the zip along by its strap. In Images to PDF it pins each photo into
             a scrapbook with a pin from the cushion on its wrist, then claps the book shut and ties
-            a bow.
+            a bow. In Convert it tosses a photo into a washing machine, holds the door shut while it
+            tumbles into new colours, then pegs it on the line.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -168,6 +170,22 @@ export function PilotBench({
             progress={within}
             accent="mint"
             scene={<ScrapbookScene progress={progress} accent="mint" photos={photos} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Converting garden.png to WEBP"
+            current={step}
+            progress={within}
+            accent="sky"
+            scene={
+              <WashScene
+                progress={progress}
+                accent="sky"
+                thumb={photos[1] ?? photos[0]}
+                label="WEBP"
+              />
+            }
           />
         </OnScreen>
       </div>

@@ -39,14 +39,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const quill = bench.getByTestId('quill-scene');
   const suitcase = bench.getByTestId('suitcase-scene');
   const scrapbook = bench.getByTestId('scrapbook-scene');
+  const wash = bench.getByTestId('wash-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
-  await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(marker.getByTestId('pip-3d').locator('canvas')).toBeAttached();
-  await expect(jar.getByTestId('pip-3d').locator('canvas')).toBeAttached();
   // The flat ink still follows the story under the 3D marker.
   await expect(marker).toHaveAttribute('data-marked', /[1-4]/, { timeout: 8_000 });
+  // On phones the stages stack, so the jar is a scroll away.
+  await show(1);
+  await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(jar.getByTestId('pip-3d').locator('canvas')).toBeAttached();
   await show(2);
   await expect(bread).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(bread.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'split');
@@ -73,8 +76,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat book steps aside for the 3D one; the helper keeps gluing.
   await expect(scrapbook.locator('[data-part="book-flat"]')).toBeHidden();
   await expect(scrapbook.locator('[data-job="glue"]')).toHaveCount(1);
+  await show(7);
+  await expect(wash).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(wash.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'convert');
+  // The flat machine steps aside for the 3D one; the helper keeps shaking soap in.
+  await expect(wash.locator('[data-part="washer-flat"]')).toBeHidden();
+  await expect(wash.locator('[data-job="soap"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(wash).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(wash).toHaveAttribute('data-lit', '12');
+  await show(6);
   await expect(scrapbook).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(scrapbook).toHaveAttribute('data-pinned', '4');
   await show(5);
@@ -90,12 +102,13 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await expect(bread).toHaveAttribute('data-cut', '6');
   // The helper still pushed the loaf and cheers at the end, in 3D as in the flat scene.
   await expect(bread).toHaveAttribute('data-helper', 'cheer');
-  await show(0);
-  await expect(marker).toHaveAttribute('data-act', 'finale');
+  await show(1);
   await expect(jar).toHaveAttribute('data-act', 'finale');
   // With the 3D Pip stirring, three helpers toss pages instead of two.
   await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(jar.locator('[data-job="toss"]')).toHaveCount(3);
+  await show(0);
+  await expect(marker).toHaveAttribute('data-act', 'finale');
 
   // Play again starts the story over.
   await bench.getByRole('button', { name: 'Play again' }).click();
@@ -129,9 +142,10 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(marker).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(marker).toHaveAttribute('data-pip-3d', 'false');
   await expect(bench.getByTestId('pip-3d')).toHaveCount(0);
+  const stages = bench.locator('.grid > div');
+  await stages.nth(1).scrollIntoViewIfNeeded();
   await expect(bench.getByTestId('jar-scene')).toHaveAttribute('data-pip-3d', 'false');
   await expect(bench.getByTestId('jar-scene').locator('[data-job="toss"]')).toHaveCount(2);
-  const stages = bench.locator('.grid > div');
   await stages.nth(2).scrollIntoViewIfNeeded();
   await expect(bench.getByTestId('bread-scene')).toHaveAttribute('data-pip-3d', 'false');
   // The flat loaf and knife are back.
@@ -159,6 +173,12 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(scrapbook).toHaveAttribute('data-pip-3d', 'false');
   await expect(scrapbook.locator('[data-part="book-flat"]')).toBeVisible();
   await expect(scrapbook.locator('[data-part="bow"]')).toHaveCount(1);
+  // And the flat washing machine, with the photo on the line, in Convert.
+  await stages.nth(7).scrollIntoViewIfNeeded();
+  const wash = bench.getByTestId('wash-scene');
+  await expect(wash).toHaveAttribute('data-pip-3d', 'false');
+  await expect(wash.locator('[data-part="washer-flat"]')).toBeVisible();
+  await expect(wash.locator('[data-part="hung"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
