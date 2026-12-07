@@ -117,6 +117,18 @@ All notable changes to PDFPip are listed here. The format follows
   goes back for a second dip halfway, and the fresh ink shines wet before it
   dries. A candle flickers on the desk. After a flourish underneath, the quill
   goes back in the well and Pip presses a wax seal next to the name.
+- **Compress wait scene in 3D** (PDF and image): Pip sits on an overstuffed
+  suitcase with its legs over the edge, bouncing the lid down while it tugs
+  the zip along by its leather strap. The zip teeth close behind the pull,
+  the clothes bulging out of the gap get pushed back in, air puffs out on
+  every bounce and the luggage tag with your first page swings. At the end
+  the lid slaps shut, the case settles a little smaller, a "smaller" sticker
+  lands on the front and Pip stands up on the lid to cheer.
+
+### Fixed
+
+- The Pip lab no longer jumps to the bottom of the page on phones when it
+  opens.
 
 ## [1.0.0] - 2026-11-29
 
