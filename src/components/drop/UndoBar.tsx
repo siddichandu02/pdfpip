@@ -1,3 +1,7 @@
+/*
+ * The undo slip shown after files are removed. The queue keeps what was
+ * taken out (useFileQueue's RemovedFiles) until the fuse runs out.
+ */
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { playSound } from '../../lib/sound';

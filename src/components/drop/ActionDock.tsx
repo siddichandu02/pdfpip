@@ -1,3 +1,7 @@
+/*
+ * A copy of the tool's main button pinned to the bottom of the screen on
+ * phones, shown only while the real button is scrolled out of sight.
+ */
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { PHONE_QUERY, useMedia } from '../../useMedia';

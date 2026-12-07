@@ -1,3 +1,8 @@
+/*
+ * Small previews for picked files: the first page of a PDF drawn with pdf.js
+ * (loaded on first use, a few at a time, cached per width) or a picture
+ * scaled down, plus page counts. Used by the file list and the wait scenes.
+ */
 import { isHeic } from '../../lib/image/convert-names';
 import { decodeHeicOnce } from '../../lib/image/heic';
 import type { PageText } from '../../lib/pdf/redact-find';
@@ -13,6 +18,7 @@ export interface FilePreview {
 /** Images the browser can draw without help (HEIC is opened on the device first). */
 const DRAWABLE = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
 
+/** True for PDFs, by type or, when the browser gives none, by extension. */
 export function isPdf(file: File): boolean {
   return file.type === 'application/pdf' || extensionOf(file.name) === '.pdf';
 }

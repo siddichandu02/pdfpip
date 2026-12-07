@@ -1,3 +1,8 @@
+/*
+ * The drop sheet every file tool starts with: drag and drop, click or
+ * keyboard to pick, paste, file checks with a plain message for anything
+ * turned away, and the little paper stack that reacts to it all.
+ */
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   useEffect,
@@ -45,6 +50,7 @@ const fold: Record<Accent, string> = {
 };
 
 export interface DropZoneProps {
+  /** Which files the tool takes (types, how many, size); see validate.ts. */
   rules: DropRules;
   accent: Accent;
   /** Called with the files that passed validation (never empty). */

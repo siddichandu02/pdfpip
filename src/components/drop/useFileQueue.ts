@@ -1,6 +1,11 @@
+/*
+ * The ordered list of files a tool works on, with add, move, remove and undo.
+ * Files dropped on the home page are handed over through handoff.ts.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { clearHandoff, peekHandoff } from './handoff';
 
+/** A picked file and a stable id for React keys, reordering and undo. */
 export interface QueuedFile {
   id: string;
   file: File;

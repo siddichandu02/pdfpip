@@ -1,3 +1,4 @@
+/* Turns a picked file into something an <img> can show, opening HEIC photos on the device. */
 import { useEffect, useState } from 'react';
 import { isHeic } from '../../lib/image/convert-names';
 import { decodeHeicOnce } from '../../lib/image/heic';

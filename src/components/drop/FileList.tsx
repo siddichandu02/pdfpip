@@ -1,3 +1,8 @@
+/*
+ * The files a tool will work on, drawn as paper slips with a first-page
+ * preview, size and page count. Slips can be reordered by drag or keyboard,
+ * removed (with undo), and long lists fold into a stack.
+ */
 import {
   animate,
   AnimatePresence,
@@ -31,7 +36,9 @@ import { swipeRemoves, SWIPE_ARM } from './swipe';
 export interface FileListProps {
   items: readonly QueuedFile[];
   accent: Accent;
+  /** The whole list in its new order, after a drag. */
   onReorder: (items: QueuedFile[]) => void;
+  /** One file moved up (by < 0) or down by `by` places, from the keyboard or buttons. */
   onMove: (id: string, by: number) => void;
   onRemove: (id: string) => void;
   /** Show order numbers and reorder controls (off for tools where order does not matter). */
