@@ -31,6 +31,7 @@ import {
   Object3D,
   OctahedronGeometry,
   PlaneGeometry,
+  Quaternion,
   RepeatWrapping,
   SphereGeometry,
   SRGBColorSpace,
@@ -203,12 +204,12 @@ function buildShears(accent: Color, track: Track) {
     new MeshStandardMaterial({
       color: '#dcd8ea',
       roughness: 0.25,
-      metalness: 0.75,
+      metalness: 0.25,
       flatShading: true,
     }),
   );
   const edge = track(
-    new MeshStandardMaterial({ color: '#ffffff', roughness: 0.15, metalness: 0.9 }),
+    new MeshStandardMaterial({ color: '#ffffff', roughness: 0.2, metalness: 0.1 }),
   );
   const handle = track(
     new MeshStandardMaterial({
@@ -224,7 +225,7 @@ function buildShears(accent: Color, track: Track) {
     half.position.set(0, -PIVOT, 0);
     group.add(half);
     // The blade, tapering to its tip, with a bright bevel along the cutting edge.
-    const bladeGeo = track(new CylinderGeometry(0.25, 1.15, SHEARS - PIVOT, 4, 1));
+    const bladeGeo = track(new CylinderGeometry(0.3, 1.7, SHEARS - PIVOT, 4, 1));
     bladeGeo.translate(0, -(SHEARS - PIVOT) / 2, 0);
     bladeGeo.scale(1, 1, 0.45);
     const blade = new Mesh(bladeGeo, steel);
@@ -673,6 +674,8 @@ export function tailorPilot(ctx: PilotContext): Pilot {
   const shoulder = new Vector3();
   const tmp = new Vector3();
   const tipW = new Vector3();
+  const facing = new Vector3();
+  const turn = new Quaternion();
   let x = TAILOR_HOME;
   let walked = 0;
   let finaleFor = -1;
@@ -718,7 +721,12 @@ export function tailorPilot(ctx: PilotContext): Pilot {
         shears.open(beats.close < 1 ? (1 - beats.close) * 0.4 : snip);
       }
       const grip = shearsGrip(shoulder, target);
+      shears.tool.group.rotation.y = 0;
       reachWithTip(fox, 'R', shears.tool, target, grip.aim);
+      // Twist the shears about their length so the blades open toward the viewer, not edge-on.
+      fox.gripR.getWorldQuaternion(turn).invert();
+      facing.set(0, 0, 1).applyQuaternion(turn);
+      shears.tool.group.rotation.y = Math.atan2(facing.x, facing.z);
       // Left paw: the chalk held by the chest.
       holdAt(fox, 'L', CHALK_HOME, tmp.set(0.2, -1, 0.4));
 

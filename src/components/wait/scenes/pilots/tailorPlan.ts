@@ -25,21 +25,23 @@ export const BOARD_3D = { x: 186, w: 110, bottom: 148, h: 92, z: 4, lean: 0.25 }
 export const PHOTO_3D: Box = { x: 196, y: 62, w: 90, h: 72 };
 
 /** Pip in 3D: drawn this many times its model size, on a low step in front of the table. */
-export const TAILOR_SCALE = 2;
-export const STEP_3D = { x: 150, w: 142, top: 166, z: 24, d: 16 };
-export const TAILOR_Z = 24;
+export const TAILOR_SCALE = 1.5;
+export const STEP_3D = { x: 150, w: 142, top: 160, z: 21, d: 14 };
+export const TAILOR_Z = 20;
 /** How far Pip turns toward the board (side-on, so it hides less of the photo). */
-export const TAILOR_TURN = 0.8;
+export const TAILOR_TURN = 0.55;
 /** Pip's feet stay this far left of the cut, so the arm and shears reach it. */
-export const CUT_GAP = 22;
+export const CUT_GAP = 34;
 /** Where Pip stands before the cut and in the finale. */
-export const TAILOR_HOME = 178;
-const MIN_X = 172;
-const MAX_X = 262;
+export const TAILOR_HOME = 166;
+const MIN_X = 160;
+const MAX_X = 250;
+/** How far Pip's paw reaches from the shoulder at this size (upper arm and forearm). */
+export const ARM_REACH = 13.5 * TAILOR_SCALE;
 /** Snips a second while cutting. */
 export const SNIP_HZ = 2.2;
 /** The shears from the finger rings' middle (held in the paw) to the blade tips, in world units. */
-export const SHEARS_LONG = 36;
+export const SHEARS_LONG = 42;
 
 /** Finale beats, seconds after the cut closes. */
 export const TAILOR_FINALE = { close: 0.2, drop: 0.8, lift: 0.85, tag: 1.1, cheer: 1.25 };
@@ -98,20 +100,21 @@ export function onBoard(x: number, y: number, off = 0, out = new Vector3()) {
 /**
  * Where the paw holding the shears goes so their tips land on `target`
  * (world space), and which way they point. Long shears and a short arm: the
- * paw sits about `armReach` from the shoulder, raised toward `hint`, and the
+ * paw sits most of the way out to `arm` from the shoulder, raised toward `hint`, and the
  * blades run from it down to the cut, like a tailor's wrist over the cloth.
  */
 export function shearsGrip(
   shoulder: Vector3,
   target: Vector3,
   long = SHEARS_LONG,
+  arm = ARM_REACH,
   hint = new Vector3(0, 1, 0.5),
 ) {
   const d = target.clone().sub(shoulder);
   const dist = Math.max(1e-3, d.length());
   const dir = d.divideScalar(dist);
   // Far enough out that the blades still reach the cut, never past the arm's length.
-  const r = Math.min(26, Math.max(20, long - dist + 6));
+  const r = Math.min(arm * 0.95, Math.max(arm * 0.72, long - dist + 6));
   const along = Math.min(r, (dist * dist + r * r - long * long) / (2 * dist));
   const lift = Math.sqrt(Math.max(0, r * r - along * along));
   const up = hint.clone().addScaledVector(dir, -hint.dot(dir)).normalize();

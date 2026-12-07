@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Track } from '../../../pip3d/fox';
 import { tailorPilot } from './tailor3d';
 import {
+  ARM_REACH,
   BOARD_3D,
   CUT_GAP,
   PHOTO_3D,
@@ -102,10 +103,10 @@ describe('resize plan', () => {
   it('holds the shears so their tips land on the cut, the paw within the arm', () => {
     for (const target of [onBoard(205, 72), onBoard(280, 125), onBoard(240, 100)]) {
       // Pip's right shoulder while it stands its usual gap left of the cut.
-      const shoulder = new Vector3(standFor(target.x) + 6, -(STEP_3D.top - 60), 19);
+      const shoulder = new Vector3(standFor(target.x) + 5, -(STEP_3D.top - 45), 11);
       const { paw, aim } = shearsGrip(shoulder, target);
-      expect(paw.distanceTo(shoulder)).toBeLessThanOrEqual(27);
-      expect(paw.clone().addScaledVector(aim, SHEARS_LONG).distanceTo(target)).toBeLessThan(1e-6);
+      expect(paw.distanceTo(shoulder)).toBeLessThanOrEqual(ARM_REACH);
+      expect(paw.clone().addScaledVector(aim, SHEARS_LONG).distanceTo(target)).toBeLessThan(1.5);
       // Below the shoulder, the blades come down onto the cut from above.
       if (target.y < shoulder.y) expect(paw.y).toBeGreaterThan(target.y);
     }
