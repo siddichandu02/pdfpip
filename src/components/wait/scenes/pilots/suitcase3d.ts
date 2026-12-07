@@ -74,8 +74,8 @@ const STICKER = { x: MID_X, y: CASE.seam + 19, r: 10 };
 const SETTLED = 0.96;
 /** Pip's legs folded forward over the lid's edge while sitting (radians). */
 const SIT_LEGS = -1.45;
-/** How long the strap is, from the pull to Pip's paw, roughly. */
-const STRAP_MAX = 34;
+/** The longest the strap can stretch, from the pull to where it is let go. */
+const STRAP_MAX = 60;
 
 /** Clothes colours: shirt, sock, scarf and a spare, each with a stripe. */
 const FABRICS = [
@@ -474,6 +474,8 @@ export function suitcasePilot(ctx: PilotContext): Pilot {
       fox.legR.rotation.x = SIT_LEGS * (1 - stand) - Math.sin(t * 7) * 0.12 * (1 - stand);
       fox.body.position.y = 9;
       fox.body.rotation.x = finale ? 0.2 * (1 - stand) : 0.22 + bounce.squash * 0.08;
+      // Leaning toward the pull while tugging, upright once standing.
+      fox.body.rotation.z = (finale ? 1 - stand : 1) * (0.2 + bounce.squash * 0.06);
       fox.shadow.visible = stand > 0.5;
       fox.root.updateMatrixWorld(true);
 
@@ -486,7 +488,7 @@ export function suitcasePilot(ctx: PilotContext): Pilot {
       const len = toPull.length();
       const arm = 13 * S;
       const tug = Math.sin(t * Math.PI * 2 * 1.6) * 0.08;
-      target.copy(shoulder).addScaledVector(toPull.normalize(), Math.min(len, arm) * (0.85 - tug));
+      target.copy(shoulder).addScaledVector(toPull.normalize(), Math.min(len, arm) * (0.95 - tug));
       fox.body.worldToLocal(target);
       reach(fox, 'L', target);
       // Right paw: pressed down on the lid beside Pip, bracing the squash.

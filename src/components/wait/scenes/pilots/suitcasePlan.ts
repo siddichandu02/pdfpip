@@ -28,7 +28,7 @@ export const CASE_SCALE = 1.35;
 /** Pip sits this far in from the lid's front edge, so its legs dangle over it. */
 export const SIT_IN = 6;
 /** Pip sits this far right of the zip pull, so it tugs the strap toward itself. */
-export const SIT_LEAD = 26;
+export const SIT_LEAD = 20;
 export const SIT_MIN = CASE.x + 30;
 export const SIT_MAX = CASE.x + CASE.w - 22;
 /** How long the gap takes to open up again ahead of the pull, like a real zip. */
