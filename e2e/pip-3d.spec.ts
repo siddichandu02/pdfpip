@@ -40,6 +40,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const suitcase = bench.getByTestId('suitcase-scene');
   const scrapbook = bench.getByTestId('scrapbook-scene');
   const wash = bench.getByTestId('wash-scene');
+  const tailor = bench.getByTestId('tailor-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -82,8 +83,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat machine steps aside for the 3D one; the helper keeps shaking soap in.
   await expect(wash.locator('[data-part="washer-flat"]')).toBeHidden();
   await expect(wash.locator('[data-job="soap"]')).toHaveCount(1);
+  await show(8);
+  await expect(tailor).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(tailor.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'resize');
+  // The flat table steps aside for the 3D one; the helper keeps the tape measure taut.
+  await expect(tailor.locator('[data-part="tailor-flat"]')).toBeHidden();
+  await expect(tailor.locator('[data-job="measure"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(tailor).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(tailor).toHaveAttribute('data-cut', '100');
+  await show(7);
   await expect(wash).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(wash).toHaveAttribute('data-lit', '12');
   await show(6);
@@ -179,6 +189,12 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(wash).toHaveAttribute('data-pip-3d', 'false');
   await expect(wash.locator('[data-part="washer-flat"]')).toBeVisible();
   await expect(wash.locator('[data-part="hung"]')).toHaveCount(1);
+  // And the flat tailor's table, with the cut piece and its size tag, in Resize.
+  await stages.nth(8).scrollIntoViewIfNeeded();
+  const tailor = bench.getByTestId('tailor-scene');
+  await expect(tailor).toHaveAttribute('data-pip-3d', 'false');
+  await expect(tailor.locator('[data-part="tailor-flat"]')).toBeVisible();
+  await expect(tailor.locator('[data-part="size-tag"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

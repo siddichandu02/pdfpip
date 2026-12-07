@@ -5,6 +5,7 @@ import { JarScene } from '../components/wait/scenes/JarScene';
 import { MarkerScene } from '../components/wait/scenes/MarkerScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
+import { TailorScene } from '../components/wait/scenes/TailorScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -78,7 +79,8 @@ export function PilotBench({
             down while it tugs the zip along by its strap. In Images to PDF it pins each photo into
             a scrapbook with a pin from the cushion on its wrist, then claps the book shut and ties
             a bow. In Convert it tosses a photo into a washing machine, holds the door shut while it
-            tumbles into new colours, then pegs it on the line.
+            tumbles into new colours, then pegs it on the line. In Resize, in spectacles with a tape
+            measure round its neck, it cuts your photo to size with giant shears.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -184,6 +186,23 @@ export function PilotBench({
                 accent="sky"
                 thumb={photos[1] ?? photos[0]}
                 label="WEBP"
+              />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Trimming holiday.jpg to 1920 × 1080"
+            current={step}
+            progress={within}
+            accent="sunshine"
+            scene={
+              <TailorScene
+                progress={progress}
+                accent="sunshine"
+                thumb={photos[2] ?? photos[0]}
+                aspect={16 / 9}
+                label="1920 × 1080"
               />
             }
           />
