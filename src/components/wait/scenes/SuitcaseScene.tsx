@@ -6,6 +6,17 @@ import type { Accent } from '../../ui/accent';
 import { Helper } from './Helper';
 import { With3DHelpers } from './With3DHelpers';
 import { Sparkles } from './Sparkles';
+import {
+  CASE,
+  ZIP,
+  CASE_H,
+  CASE_W,
+  FLOOR_Y,
+  LID_H,
+  gapeAt,
+  pullAt,
+  safe,
+} from './pilots/suitcasePlan';
 
 export interface SuitcaseSceneProps {
   /** Overall progress, 0 to 1. The zip pull travels along the seam with it. */
@@ -16,16 +27,10 @@ export interface SuitcaseSceneProps {
   className?: string;
 }
 
-const W = 300;
-const H = 180;
+const W = CASE_W;
+const H = CASE_H;
 const INK = '#1b1633';
-const DESK_Y = 162;
-/** Front face of the case. The seam is where the lid meets the body. */
-const CASE = { x: 92, w: 130, seam: 122, bottom: 158 };
-const LID_H = 16;
-/** How far the overstuffed lid gapes open before anything is zipped. */
-const GAPE = 14;
-const ZIP = { from: CASE.x + 8, to: CASE.x + CASE.w - 8 };
+const DESK_Y = FLOOR_Y;
 
 /** Pip is drawn 160 x 180; here it is shrunk to sit on the lid. */
 const PIP_H = 0.55 * H;
@@ -63,11 +68,11 @@ export function SuitcaseScene({
   const still = useStillMotion();
   const clip = useId().replace(/:/g, '');
   const tag = { x: CASE.x + CASE.w - 2, y: CASE.seam + 13 };
-  const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
+  const p = safe(progress);
   const zipped = p >= 1;
-  const gap = GAPE * (1 - p);
+  const gap = gapeAt(p);
   const lidTop = CASE.seam - LID_H - gap;
-  const pull = ZIP.from + (ZIP.to - ZIP.from) * p;
+  const pull = pullAt(p);
   const pip = accent === 'violet' ? 'coral' : 'violet';
   const shell = `color-mix(in srgb, var(--${accent}) 82%, #1b1033)`;
   const shellLight = `color-mix(in srgb, var(--${accent}) 72%, white)`;
