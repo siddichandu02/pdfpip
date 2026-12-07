@@ -14,7 +14,15 @@ import { prefetchHelpers3D } from '../wait/scenes/three';
  * Tools whose wait story has the 3D Pip; its chunk is fetched as soon as files
  * are added. Add a tool here when its scene gets a 3D version (see Pip3DLayer).
  */
-const PIP_3D = new Set(['merge', 'redact', 'split', 'rotate', 'sign']);
+const PIP_3D = new Set([
+  'merge',
+  'redact',
+  'split',
+  'rotate',
+  'sign',
+  'compress-pdf',
+  'compress-image',
+]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
 import { FileList } from './FileList';
