@@ -15,6 +15,8 @@ export interface PilotContext {
   slices?: number;
   /** A short label the scene shows, where it has one (Convert's new format, "JPG"). */
   label?: string;
+  /** The output's shape, width / height, where the scene shows it (Resize's pattern). */
+  aspect?: number;
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */

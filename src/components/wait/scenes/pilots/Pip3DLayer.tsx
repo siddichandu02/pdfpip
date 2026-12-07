@@ -9,10 +9,11 @@ import { redactPilot } from './redact3d';
 import { scrapbookPilot } from './scrapbook3d';
 import { signPilot } from './sign3d';
 import { suitcasePilot } from './suitcase3d';
+import { tailorPilot } from './tailor3d';
 import { washPilot } from './wash3d';
 
 export type PilotKind =
-  'redact' | 'merge' | 'split' | 'rotate' | 'sign' | 'compress' | 'images' | 'convert';
+  'redact' | 'merge' | 'split' | 'rotate' | 'sign' | 'compress' | 'images' | 'convert' | 'resize';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -23,6 +24,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   compress: suitcasePilot,
   images: scrapbookPilot,
   convert: washPilot,
+  resize: tailorPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -47,6 +49,8 @@ export interface Pip3DLayerProps {
   slices?: number;
   /** A short label for scenes that show one (Convert's new format). */
   label?: string;
+  /** The output's shape, width / height, for scenes that show it (Resize's pattern). */
+  aspect?: number;
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -66,7 +70,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
   useEffect(() => {
     latest.current = props;
   });
-  const { kind, width, height, pip, accent, slices, label } = props;
+  const { kind, width, height, pip, accent, slices, label, aspect } = props;
 
   useEffect(() => {
     const el = host.current;
@@ -86,13 +90,14 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
       thumbs: latest.current.thumbs ?? [],
       slices,
       label,
+      aspect,
     });
     stage.start(
       (t, dt) => pilot.update(latest.current.progress, t, dt),
       () => latest.current.onReady?.(),
     );
     return () => stage.dispose();
-  }, [kind, width, height, pip, accent, slices, label]);
+  }, [kind, width, height, pip, accent, slices, label, aspect]);
 
   return (
     <div
