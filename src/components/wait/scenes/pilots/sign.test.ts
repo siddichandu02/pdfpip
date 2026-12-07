@@ -116,12 +116,15 @@ describe('sign scene in 3D', () => {
     // Settle into writing, then write slowly and check every frame.
     let t = run(pilot, 0, 0.2, 60);
     let worst = 0;
-    for (let i = 0; i < 120; i++) {
-      const p = 0.2 + (0.25 * i) / 120;
+    // The whole name and flourish, slowly; the trips to the well are skipped.
+    for (let i = 0; i < 480; i++) {
+      const p = 0.2 + (0.79 * i) / 480;
       pilot.update(p, (t += 1 / 60), 1 / 60);
       const plan = signPlan(p);
+      if (plan.lift > 0 || plan.act === 'redip') continue;
       const ink = onPage(plan.nib.x, plan.nib.y, 0.5);
-      worst = Math.max(worst, at(c.scene, 'quill-nib').distanceTo(ink));
+      const d = at(c.scene, 'quill-nib').distanceTo(ink);
+      worst = Math.max(worst, d);
     }
     expect(worst).toBeLessThan(1.5);
   });

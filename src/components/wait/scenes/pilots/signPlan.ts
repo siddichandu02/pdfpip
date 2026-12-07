@@ -16,17 +16,17 @@ export const SIGN_SCALE = 2;
 export const SIGN_FLOOR = 178;
 export const SIGN_Z = 22;
 /** How far Pip turns toward the desk. */
-export const SIGN_TURN = 0.4;
+export const SIGN_TURN = 0.8;
 /**
  * Pip's feet stay this far left of the nib, so the arm and quill reach: less
  * at the well, where the quill points straight down into the ink.
  */
-export const NIB_GAP = 54;
+export const NIB_GAP = 30;
 export const WELL_GAP = 30;
 /** Where Pip stands before writing and in the finale. */
 export const SIGN_HOME = 108;
 const MIN_X = 96;
-const MAX_X = 176;
+const MAX_X = 220;
 
 /** The desk top, and the sheet on its writing slope (bottom edge, size, lean back in radians). */
 export const DESK_TOP = 160;
@@ -35,7 +35,7 @@ export const SHEET_3D = { x: 168, w: 94, bottom: 156, h: 60, z: 4, lean: 0.3 };
 export const WELL_3D = { x: 152, z: 8, r: 6.5, h: 13 };
 export const WELL_MOUTH_Y = DESK_TOP - WELL_3D.h;
 /** The candle at the back of the desk. */
-export const CANDLE = { x: 280, z: -22, h: 26, r: 4.5 };
+export const CANDLE = { x: 280, z: -22, h: 34, r: 5 };
 /** Where the wax seal is pressed, left of the signature. */
 export const SEAL_SPOT = { x: 176, y: 146, r: 6 };
 

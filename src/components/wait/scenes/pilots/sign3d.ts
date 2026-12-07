@@ -99,9 +99,15 @@ function buildDesk(track: Track) {
   const front = new Mesh(track(new BoxGeometry(166, 30, 54)), dark);
   front.position.set(142 + 83, -(DESK_TOP + 20), -16);
   desk.add(front);
-  // A drawer pull, so the front reads as a desk.
+  // A drawer panel with a lighter frame and a pull, so the front reads as a desk.
+  const panel = new Mesh(track(new BoxGeometry(70, 16, 1.2)), wood);
+  panel.position.set(196, -(DESK_TOP + 15), 11);
+  desk.add(panel);
+  const trim = new Mesh(track(new BoxGeometry(170, 1.6, 2)), dark);
+  trim.position.set(140 + 85, -(DESK_TOP + 5.6), 15.5);
+  desk.add(trim);
   const pull = new Mesh(track(new SphereGeometry(1.6, 6, 4)), wood);
-  pull.position.set(196, -(DESK_TOP + 14), 11.5);
+  pull.position.set(196, -(DESK_TOP + 15), 12.4);
   desk.add(pull);
   return desk;
 }
@@ -563,7 +569,8 @@ export function signPilot(ctx: PilotContext): Pilot {
       const goal = finale ? (beats.proud > 0 ? SIGN_HOME : PRESS_X) : plan.standX;
       const before = x;
       x = follow(x, goal, finale ? 5 : 10, dt);
-      if (!finale) x = Math.min(goal + 8, Math.max(goal - 8, x));
+      // Never so far behind that the nib is out of reach.
+      if (!finale) x = Math.min(goal + 3, Math.max(goal - 3, x));
       walked += Math.abs(x - before);
       const speed = dt > 0 ? Math.abs(x - before) / dt : 0;
       fox.root.position.copy(world(x, SIGN_FLOOR - beats.hop * 6, SIGN_Z));
@@ -584,9 +591,10 @@ export function signPilot(ctx: PilotContext): Pilot {
         }
         const writing = plan.act === 'write' || plan.act === 'flourish';
         const k = Math.min(1, Math.max(0, (plan.nib.x - WELL_3D.x) / 30));
-        aim.set(0.5 * k + 0.12, -0.85, -0.3 * k);
+        // Nib into the paper, feather tipped toward the viewer, so it never crosses Pip's face.
+        aim.set(0.1 + 0.18 * k, -0.75 + 0.15 * k, -0.45 - 0.3 * k);
         if (writing) aim.x += Math.sin(t * 9) * 0.05;
-        if (finale) aim.set(0.12, -1, 0);
+        if (finale) aim.set(0.1, -0.85, -0.4);
         reachWithTip(fox, 'R', quill, target, aim);
         if (finale && beats.park >= 1 - 1e-6) park();
       } else {
