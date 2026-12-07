@@ -1,3 +1,10 @@
+/*
+ * Messages between the Split PDF tool and its worker (split.worker.ts). The
+ * page sends the PDF plus the planned files (which pages go in each) and the
+ * ZIP's name; the worker answers with progress through the real stages and
+ * then one PDF or a ZIP, or a plain error. Types only, so the page and the
+ * worker agree on the shape without importing each other's code.
+ */
 import type { SplitRequest, SplitResult, SplitStage } from '../lib/pdf/split';
 import type { WorkerReply } from './useWorkerJob';
 

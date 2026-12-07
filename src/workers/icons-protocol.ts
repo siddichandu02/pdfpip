@@ -1,3 +1,11 @@
+/*
+ * Messages between the Favicon maker tool and its worker (icons.worker.ts).
+ * The page sends the decoded logo plus the icon look and the site's name and
+ * theme colour; the worker answers with progress through the real stages and
+ * then a ZIP of icons and the manifest, with the 512 pixel icon for the done
+ * card, or a plain error. Types only, so the page and the worker agree on
+ * the shape without importing each other's code.
+ */
 import type { IconLook, SiteInfo } from '../lib/image/favicon';
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';

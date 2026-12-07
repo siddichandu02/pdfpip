@@ -1,3 +1,11 @@
+/*
+ * Messages between the Screenshot beautifier tool and its worker
+ * (beautify.worker.ts). The page sends the decoded screenshot plus the look
+ * (background, frame, padding), the pixel scale and the output type; the
+ * worker answers with progress through the real stages and then the finished
+ * picture's bytes, or a plain error. Types only, so the page and the worker
+ * agree on the shape without importing each other's code.
+ */
 import type { ShotLook } from '../lib/image/beautify';
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';

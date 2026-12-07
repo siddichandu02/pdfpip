@@ -1,3 +1,11 @@
+/*
+ * Messages between the Compress image tool and its worker (image-
+ * compress.worker.ts). The page sends either the decoded photos to compress
+ * or a single photo to re-save as a preview; the worker answers with
+ * progress through the real stages and then the smaller photo or ZIP, or the
+ * preview, or a plain error. Types only, so the page and the worker agree on
+ * the shape without importing each other's code.
+ */
 import type {
   Encoded,
   ImageCompressResult,

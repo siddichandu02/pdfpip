@@ -1,3 +1,11 @@
+/*
+ * Messages between the Colour palette tool and its worker
+ * (palette.worker.ts). The page sends the first photo plus the palette as
+ * picked on the page; the worker answers with progress through the real
+ * stages and then a ZIP with the palette card and the colour files, or a
+ * plain error. Types only, so the page and the worker agree on the shape
+ * without importing each other's code.
+ */
 import type { Swatch } from '../lib/image/palette';
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';
