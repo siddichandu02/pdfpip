@@ -3,7 +3,8 @@
  * shared by the flat scrapbook, the 3D layer and the tests: where the open
  * book lies, where each photo gets pinned, how the book leans back on its
  * stand, what Pip is doing with the current photo at a given progress
- * (fetching a pin and a print, carrying it over, pressing the pin in), and
+ * (plucking a pin from the cushion on its wrist and taking a print off its
+ * fan, walking it over, pressing the pin in), and
  * the finale's beats (book claps shut, ribbon, bow, cheer).
  */
 
@@ -40,17 +41,17 @@ export const BOOK_FLOOR = 178;
 export const BOOK_Z = 22;
 /** How far Pip turns toward the book. */
 export const BOOK_TURN = 0.8;
-/** The desk top, and the crate on its left end with the pin cushion on top. */
+/** The desk top. */
 export const DESK_TOP = 160;
-export const CRATE = { x: 152, w: 22, top: 140, z: 8 };
-export const CUSHION = { x: CRATE.x + 2, y: CRATE.top - 4, z: CRATE.z };
-/** Pip stands this far left of the pin it is pressing (and of the cushion when fetching). */
+/** Pip stands this far left of the pin it is pressing. */
 export const PIN_GAP = 18;
-export const HOME_X = CUSHION.x - 24;
+/** Where Pip stands before the first photo, and where it steps back to for the finale. */
+export const HOME_X = 150;
+export const FINALE_X = SPINE - 36;
 /** How far the pin's point sinks into the page, and how long it is, point to head. */
 export const PIN_LEN = 5;
 
-/** Each photo's share of the progress: fetch a pin and a print, carry it over, press it in. */
+/** Each photo's share of the progress: take a pin and a print, walk it over, press it in. */
 export const TRIP = { fetch: 0.3, carry: 0.6 };
 
 /** Finale beats, seconds after the last pin goes in. */
@@ -94,14 +95,17 @@ export interface BookTrip {
 export function bookTrip(p: number): BookTrip {
   const k = safe(p);
   const n = SLOTS.length;
-  if (k >= 1) return { act: 'finale', i: n - 1, k: 1, standX: HOME_X + 8 };
+  // Finale: a few steps back to the left, so the whole shut book shows.
+  if (k >= 1) return { act: 'finale', i: n - 1, k: 1, standX: FINALE_X };
   const i = pinnedAt(k);
   const w = k * n - i;
   const at = pinSpot(i).x - PIN_GAP;
-  if (w < TRIP.fetch) return { act: 'fetch', i, k: w / TRIP.fetch, standX: HOME_X };
+  // Pip picks up the next photo wherever it pinned the last one, then walks over.
+  const was = i > 0 ? pinSpot(i - 1).x - PIN_GAP : HOME_X;
+  if (w < TRIP.fetch) return { act: 'fetch', i, k: w / TRIP.fetch, standX: was };
   if (w < TRIP.carry) {
     const c = (w - TRIP.fetch) / (TRIP.carry - TRIP.fetch);
-    return { act: 'carry', i, k: c, standX: HOME_X + (at - HOME_X) * smooth(c) };
+    return { act: 'carry', i, k: c, standX: was + (at - was) * smooth(c) };
   }
   return { act: 'press', i, k: (w - TRIP.carry) / (1 - TRIP.carry), standX: at };
 }
