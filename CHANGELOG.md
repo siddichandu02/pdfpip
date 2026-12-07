@@ -124,6 +124,13 @@ All notable changes to PDFPip are listed here. The format follows
   every bounce and the luggage tag with your first page swings. At the end
   the lid slaps shut, the case settles a little smaller, a "smaller" sticker
   lands on the front and Pip stands up on the lid to cheer.
+- **Images to PDF wait scene in 3D**: an open scrapbook leans on a stand on
+  a craft desk. Pip holds your photos as a little fan, with a tomato pin
+  cushion strapped to its wrist like a tailor's. For each photo it plucks a
+  pin, slides the next print onto it, walks it over and pushes the pin into
+  its spot on the page, with a pinch of glitter; the fan gets thinner as the
+  book fills. At the end the book claps shut in a puff of paper dust, a
+  ribbon runs down the cover, a bow pops on and Pip turns round to cheer.
 
 ### Fixed
 
