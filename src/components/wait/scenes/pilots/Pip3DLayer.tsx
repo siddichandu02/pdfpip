@@ -9,8 +9,10 @@ import { redactPilot } from './redact3d';
 import { scrapbookPilot } from './scrapbook3d';
 import { signPilot } from './sign3d';
 import { suitcasePilot } from './suitcase3d';
+import { washPilot } from './wash3d';
 
-export type PilotKind = 'redact' | 'merge' | 'split' | 'rotate' | 'sign' | 'compress' | 'images';
+export type PilotKind =
+  'redact' | 'merge' | 'split' | 'rotate' | 'sign' | 'compress' | 'images' | 'convert';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -20,6 +22,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   sign: signPilot,
   compress: suitcasePilot,
   images: scrapbookPilot,
+  convert: washPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -42,6 +45,8 @@ export interface Pip3DLayerProps {
   thumbs?: readonly string[];
   /** Piece count for scenes that have one (Split's slices, Rotate's pages). */
   slices?: number;
+  /** A short label for scenes that show one (Convert's new format). */
+  label?: string;
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -61,7 +66,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
   useEffect(() => {
     latest.current = props;
   });
-  const { kind, width, height, pip, accent, slices } = props;
+  const { kind, width, height, pip, accent, slices, label } = props;
 
   useEffect(() => {
     const el = host.current;
@@ -80,13 +85,14 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
       accent: cssColor(accent, FALLBACK[accent]),
       thumbs: latest.current.thumbs ?? [],
       slices,
+      label,
     });
     stage.start(
       (t, dt) => pilot.update(latest.current.progress, t, dt),
       () => latest.current.onReady?.(),
     );
     return () => stage.dispose();
-  }, [kind, width, height, pip, accent, slices]);
+  }, [kind, width, height, pip, accent, slices, label]);
 
   return (
     <div

@@ -13,6 +13,8 @@ export interface PilotContext {
   thumbs: readonly string[];
   /** How many pieces the scene shows, where it has a count (Split's slices, Rotate's pages). */
   slices?: number;
+  /** A short label the scene shows, where it has one (Convert's new format, "JPG"). */
+  label?: string;
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */
