@@ -6,6 +6,23 @@ import type { Accent } from '../../ui/accent';
 import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
+import {
+  BOX,
+  DOOR,
+  FLOOR_Y,
+  HANG,
+  HELPER,
+  HINGE_X,
+  LIGHTS,
+  LINE,
+  PANEL_H,
+  PEG_X,
+  PHOTO,
+  WASH_H as H,
+  WASH_W as W,
+} from './pilots/washPlan';
 
 export interface WashSceneProps {
   /** Overall progress, 0 to 1. The lights round the door fill with it. */
@@ -18,32 +35,13 @@ export interface WashSceneProps {
   className?: string;
 }
 
-const W = 300;
-const H = 180;
 const INK = '#1b1633';
-const FLOOR_Y = 162;
-/** Front-loading machine. */
-const BOX = { x: 112, y: 70, w: 86, h: 90 };
-const PANEL_H = 17;
-const DOOR = { cx: BOX.x + BOX.w / 2, cy: 124, r: 27, glass: 20 };
-/** The door swings open on a hinge on the right; the handle is on the left. */
-const HINGE_X = DOOR.cx + DOOR.r + 2;
-const LIGHTS = 12;
-/** Washing line on two posts, right of the machine. */
-const LINE = { x1: 214, x2: 288, y: 52, sag: 7 };
-const PEG_X = (LINE.x1 + LINE.x2) / 2;
-/** Where the clean photo hangs, relative to the door's centre. */
-const HANG = { dx: PEG_X - DOOR.cx, dy: LINE.y + LINE.sag - 2 - DOOR.cy };
-const PHOTO = { w: 24, h: 18 };
 
 /** Pip is drawn 160 x 180; its holding paw reaches (142, 117) in that drawing. */
 const PIP_H = 0.62 * H;
 const PIP_W = (PIP_H * 160) / 180;
 const PIP_LEFT = DOOR.cx - DOOR.r - 1 - (142 / 160) * PIP_W;
 const PIP_TOP = FLOOR_Y - PIP_H;
-
-/** Helper sitting on the lid, riding the spin. */
-const HELPER = { x: BOX.x + BOX.w - 18, y: BOX.y - 19 };
 
 /**
  * Convert story in three acts. Intro: the photo is tossed through the open
@@ -52,7 +50,8 @@ const HELPER = { x: BOX.x + BOX.w - 18, y: BOX.y - 19 };
  * and the ring of lights round the door fills with real progress. Finale:
  * the door swings open, the photo sails out onto the washing line in a fresh
  * frame with a tag naming its new format, sparkles pop and Pip cheers. With
- * reduced motion nothing spins or shakes.
+ * reduced motion nothing spins or shakes. Where WebGL is on, a 3D Pip,
+ * machine, line and photo take over (wash3d.ts) and only the helper stays flat.
  */
 export function WashScene({
   progress,
@@ -62,6 +61,9 @@ export function WashScene({
   className = '',
 }: WashSceneProps) {
   const still = useStillMotion();
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
+  const hide = ghost ? { display: 'none' } : undefined;
   const id = useId().replace(/:/g, '');
   const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const done = p >= 1;
@@ -81,6 +83,7 @@ export function WashScene({
       data-testid="wash-scene"
       data-lit={lit}
       data-act={done ? 'finale' : 'washing'}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <svg
@@ -109,7 +112,7 @@ export function WashScene({
           <rect x={BOX.x - 70} y={FLOOR_Y} width={250} height={2.4} rx={1.2} fill="#6c6590" />
 
           {/* Washing line: two posts and a sagging cord. */}
-          <g data-part="line">
+          <g data-part="line" style={hide}>
             <rect
               x={LINE.x1 - 2}
               y={LINE.y - 4}
@@ -149,7 +152,15 @@ export function WashScene({
             </g>
           </g>
 
-          <ellipse cx={DOOR.cx} cy={FLOOR_Y} rx={50} ry={3} fill={INK} opacity={0.25} />
+          <ellipse
+            cx={DOOR.cx}
+            cy={FLOOR_Y}
+            rx={50}
+            ry={3}
+            fill={INK}
+            opacity={0.25}
+            style={hide}
+          />
 
           {/* The machine shimmies while it spins. */}
           <motion.g
@@ -158,219 +169,230 @@ export function WashScene({
             animate={spinning ? { x: [0, -0.9, 0.9, -0.5, 0] } : { x: 0 }}
             transition={spinning ? { duration: 0.32, repeat: Infinity } : { duration: 0.2 }}
           >
-            {/* Feet */}
-            <rect x={BOX.x + 6} y={BOX.y + BOX.h - 1} width={9} height={3} rx={1} fill={INK} />
-            <rect
-              x={BOX.x + BOX.w - 15}
-              y={BOX.y + BOX.h - 1}
-              width={9}
-              height={3}
-              rx={1}
-              fill={INK}
-            />
-            {/* Cabinet with a shaded right side, folded-paper style. */}
-            <rect x={BOX.x} y={BOX.y} width={BOX.w} height={BOX.h} rx={7} fill={body} />
-            <path
-              d={`M${BOX.x + BOX.w - 12} ${BOX.y} h5 q7 0 7 7 v${BOX.h - 14} q0 7 -7 7 h-5 z`}
-              fill={bodyShade}
-            />
-            <line
-              x1={BOX.x + 4}
-              x2={BOX.x + BOX.w - 4}
-              y1={BOX.y + PANEL_H}
-              y2={BOX.y + PANEL_H}
-              stroke={bodyShade}
-              strokeWidth={1.2}
-            />
-
-            {/* Control panel: a little screen with the new format, two lights and a dial. */}
-            <rect x={BOX.x + 8} y={BOX.y + 4} width={30} height={10} rx={2} fill={INK} />
-            <text
-              data-part="screen"
-              x={BOX.x + 23}
-              y={BOX.y + 11.6}
-              textAnchor="middle"
-              fontSize={7}
-              fontWeight={700}
-              fill={tone}
-              fontFamily="inherit"
-            >
-              {label}
-            </text>
-            <circle
-              cx={BOX.x + 46}
-              cy={BOX.y + 9}
-              r={1.8}
-              fill={done ? 'var(--mint)' : '#b3acd0'}
-            />
-            <circle
-              cx={BOX.x + 52}
-              cy={BOX.y + 9}
-              r={1.8}
-              fill={done ? '#b3acd0' : 'var(--coral)'}
-            />
-            <motion.g
-              style={{
-                originX: `${BOX.x + 68}px`,
-                originY: `${BOX.y + 9}px`,
-                transformBox: 'view-box',
-              }}
-              initial={false}
-              animate={{ rotate: p * 270 - 135 }}
-              transition={still ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 16 }}
-            >
-              <circle cx={BOX.x + 68} cy={BOX.y + 9} r={5.5} fill="#fbf9ff" stroke={bodyShade} />
+            {/* The machine itself; the 3D layer draws its own while it plays. */}
+            <g data-part="washer-flat" style={hide}>
+              {/* Feet */}
+              <rect x={BOX.x + 6} y={BOX.y + BOX.h - 1} width={9} height={3} rx={1} fill={INK} />
+              <rect
+                x={BOX.x + BOX.w - 15}
+                y={BOX.y + BOX.h - 1}
+                width={9}
+                height={3}
+                rx={1}
+                fill={INK}
+              />
+              {/* Cabinet with a shaded right side, folded-paper style. */}
+              <rect x={BOX.x} y={BOX.y} width={BOX.w} height={BOX.h} rx={7} fill={body} />
+              <path
+                d={`M${BOX.x + BOX.w - 12} ${BOX.y} h5 q7 0 7 7 v${BOX.h - 14} q0 7 -7 7 h-5 z`}
+                fill={bodyShade}
+              />
               <line
-                x1={BOX.x + 68}
-                y1={BOX.y + 9}
-                x2={BOX.x + 68}
-                y2={BOX.y + 5}
-                stroke={INK}
-                strokeWidth={1.4}
-                strokeLinecap="round"
+                x1={BOX.x + 4}
+                x2={BOX.x + BOX.w - 4}
+                y1={BOX.y + PANEL_H}
+                y2={BOX.y + PANEL_H}
+                stroke={bodyShade}
+                strokeWidth={1.2}
               />
-            </motion.g>
 
-            {/* Progress lights round the door, filling clockwise from the top. */}
-            <g data-part="lights">
-              {Array.from({ length: LIGHTS }, (_, i) => {
-                const a = (i / LIGHTS) * Math.PI * 2 - Math.PI / 2;
-                const r = DOOR.r + 4.5;
-                return (
-                  <circle
-                    key={i}
-                    data-on={i < lit}
-                    cx={DOOR.cx + Math.cos(a) * r}
-                    cy={DOOR.cy + Math.sin(a) * r}
-                    r={1.3}
-                    fill={i < lit ? tone : bodyShade}
-                  />
-                );
-              })}
-            </g>
-
-            {/* Drum behind the glass: suds, bubbles and the tumbling photo. */}
-            <circle cx={DOOR.cx} cy={DOOR.cy} r={DOOR.glass + 1} fill="#2a2347" />
-            <g clipPath={`url(#${id}-glass)`}>
-              <motion.rect
-                data-part="water"
-                x={DOOR.cx - DOOR.glass}
-                width={DOOR.glass * 2}
-                height={DOOR.glass * 2}
+              {/* Control panel: a little screen with the new format, two lights and a dial. */}
+              <rect x={BOX.x + 8} y={BOX.y + 4} width={30} height={10} rx={2} fill={INK} />
+              <text
+                data-part="screen"
+                x={BOX.x + 23}
+                y={BOX.y + 11.6}
+                textAnchor="middle"
+                fontSize={7}
+                fontWeight={700}
+                fill={tone}
+                fontFamily="inherit"
+              >
+                {label}
+              </text>
+              <circle
+                cx={BOX.x + 46}
+                cy={BOX.y + 9}
+                r={1.8}
+                fill={done ? 'var(--mint)' : '#b3acd0'}
+              />
+              <circle
+                cx={BOX.x + 52}
+                cy={BOX.y + 9}
+                r={1.8}
+                fill={done ? '#b3acd0' : 'var(--coral)'}
+              />
+              <motion.g
+                style={{
+                  originX: `${BOX.x + 68}px`,
+                  originY: `${BOX.y + 9}px`,
+                  transformBox: 'view-box',
+                }}
                 initial={false}
-                animate={{ y: done ? DOOR.cy + DOOR.glass : DOOR.cy - 4 }}
-                transition={still ? { duration: 0 } : { duration: 0.6 }}
-                style={{ fill: water }}
-                opacity={0.85}
-              />
-              {!done ? (
-                // The drum turns with an SVG animation: a CSS transform here would
-                // lift the photo out of the round glass clip in Chrome.
-                <g
-                  data-part="drum"
-                  transform={spinning ? undefined : `rotate(20 ${DOOR.cx} ${DOOR.cy})`}
-                >
-                  {spinning ? (
-                    <animateTransform
-                      attributeName="transform"
-                      type="rotate"
-                      from={`0 ${DOOR.cx} ${DOOR.cy}`}
-                      to={`360 ${DOOR.cx} ${DOOR.cy}`}
-                      dur="1.6s"
-                      repeatCount="indefinite"
-                    />
-                  ) : null}
-                  <motion.g
-                    data-part="tumbling"
-                    initial={still ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={still ? { duration: 0 } : { duration: 0.25, delay: 0.5 }}
-                  >
-                    <g transform={`translate(${DOOR.cx - 4} ${DOOR.cy + 6}) rotate(-18)`}>
-                      <Snapshot thumb={thumb} clip={`${id}-photo`} frame="#fbf9ff" />
-                    </g>
-                  </motion.g>
-                  {[
-                    [8, -9, 2.4],
-                    [-11, 3, 1.8],
-                    [3, 12, 2],
-                    [-6, -13, 1.4],
-                  ].map(([dx, dy, r], i) => (
+                animate={{ rotate: p * 270 - 135 }}
+                transition={
+                  still ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 16 }
+                }
+              >
+                <circle cx={BOX.x + 68} cy={BOX.y + 9} r={5.5} fill="#fbf9ff" stroke={bodyShade} />
+                <line
+                  x1={BOX.x + 68}
+                  y1={BOX.y + 9}
+                  x2={BOX.x + 68}
+                  y2={BOX.y + 5}
+                  stroke={INK}
+                  strokeWidth={1.4}
+                  strokeLinecap="round"
+                />
+              </motion.g>
+
+              {/* Progress lights round the door, filling clockwise from the top. */}
+              <g data-part="lights">
+                {Array.from({ length: LIGHTS }, (_, i) => {
+                  const a = (i / LIGHTS) * Math.PI * 2 - Math.PI / 2;
+                  const r = DOOR.r + 4.5;
+                  return (
                     <circle
                       key={i}
-                      cx={DOOR.cx + (dx as number)}
-                      cy={DOOR.cy + (dy as number)}
-                      r={r}
-                      fill="#fbf9ff"
-                      opacity={0.55}
+                      data-on={i < lit}
+                      cx={DOOR.cx + Math.cos(a) * r}
+                      cy={DOOR.cy + Math.sin(a) * r}
+                      r={1.3}
+                      fill={i < lit ? tone : bodyShade}
                     />
-                  ))}
+                  );
+                })}
+              </g>
+
+              {/* Drum behind the glass: suds, bubbles and the tumbling photo. */}
+              <circle cx={DOOR.cx} cy={DOOR.cy} r={DOOR.glass + 1} fill="#2a2347" />
+              <g clipPath={`url(#${id}-glass)`}>
+                <motion.rect
+                  data-part="water"
+                  x={DOOR.cx - DOOR.glass}
+                  width={DOOR.glass * 2}
+                  height={DOOR.glass * 2}
+                  initial={false}
+                  animate={{ y: done ? DOOR.cy + DOOR.glass : DOOR.cy - 4 }}
+                  transition={still ? { duration: 0 } : { duration: 0.6 }}
+                  style={{ fill: water }}
+                  opacity={0.85}
+                />
+                {!done ? (
+                  // The drum turns with an SVG animation: a CSS transform here would
+                  // lift the photo out of the round glass clip in Chrome.
+                  <g
+                    data-part="drum"
+                    transform={spinning ? undefined : `rotate(20 ${DOOR.cx} ${DOOR.cy})`}
+                  >
+                    {spinning ? (
+                      <animateTransform
+                        attributeName="transform"
+                        type="rotate"
+                        from={`0 ${DOOR.cx} ${DOOR.cy}`}
+                        to={`360 ${DOOR.cx} ${DOOR.cy}`}
+                        dur="1.6s"
+                        repeatCount="indefinite"
+                      />
+                    ) : null}
+                    <motion.g
+                      data-part="tumbling"
+                      initial={still ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={still ? { duration: 0 } : { duration: 0.25, delay: 0.5 }}
+                    >
+                      <g transform={`translate(${DOOR.cx - 4} ${DOOR.cy + 6}) rotate(-18)`}>
+                        <Snapshot thumb={thumb} clip={`${id}-photo`} frame="#fbf9ff" />
+                      </g>
+                    </motion.g>
+                    {[
+                      [8, -9, 2.4],
+                      [-11, 3, 1.8],
+                      [3, 12, 2],
+                      [-6, -13, 1.4],
+                    ].map(([dx, dy, r], i) => (
+                      <circle
+                        key={i}
+                        cx={DOOR.cx + (dx as number)}
+                        cy={DOOR.cy + (dy as number)}
+                        r={r}
+                        fill="#fbf9ff"
+                        opacity={0.55}
+                      />
+                    ))}
+                  </g>
+                ) : null}
+              </g>
+
+              {/* Intro: the photo is tossed in through the door. */}
+              {!still && !done ? (
+                <g transform={`translate(${DOOR.cx} ${DOOR.cy})`}>
+                  <motion.g
+                    data-part="toss"
+                    initial={{ x: -78, y: -30, rotate: -40, scale: 1.4, opacity: 1 }}
+                    animate={{ x: 0, y: 4, rotate: 160, scale: 0.6, opacity: 0 }}
+                    transition={{
+                      duration: 0.7,
+                      ease: 'easeIn',
+                      opacity: { delay: 0.5, duration: 0.2 },
+                    }}
+                  >
+                    <Snapshot thumb={thumb} clip={`${id}-photo`} frame="#fbf9ff" />
+                  </motion.g>
                 </g>
               ) : null}
+
+              {/* The door: a chrome ring and glass, swinging open on its right hinge. */}
+              <motion.g
+                data-part="door"
+                data-open={done}
+                style={{
+                  originX: `${HINGE_X}px`,
+                  originY: `${DOOR.cy}px`,
+                  transformBox: 'view-box',
+                }}
+                initial={false}
+                animate={{ scaleX: done ? -0.35 : 1 }}
+                transition={
+                  still ? { duration: 0 } : { type: 'spring', stiffness: 110, damping: 14 }
+                }
+              >
+                <circle
+                  cx={DOOR.cx}
+                  cy={DOOR.cy}
+                  r={DOOR.glass + 3.5}
+                  fill="none"
+                  stroke="#a39cc2"
+                  strokeWidth={5}
+                />
+                <circle
+                  cx={DOOR.cx}
+                  cy={DOOR.cy}
+                  r={DOOR.glass + 3.5}
+                  fill="none"
+                  stroke="#fbf9ff"
+                  strokeWidth={1.2}
+                  opacity={0.7}
+                />
+                <path
+                  d={`M${DOOR.cx - 12} ${DOOR.cy - 10} a16 16 0 0 1 10 -6`}
+                  stroke="#fbf9ff"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  fill="none"
+                  opacity={0.6}
+                />
+                {/* Handle, where Pip holds the door shut. */}
+                <rect
+                  x={DOOR.cx - DOOR.glass - 7}
+                  y={DOOR.cy - 6}
+                  width={4}
+                  height={12}
+                  rx={2}
+                  fill="#8d86ad"
+                />
+              </motion.g>
             </g>
-
-            {/* Intro: the photo is tossed in through the door. */}
-            {!still && !done ? (
-              <g transform={`translate(${DOOR.cx} ${DOOR.cy})`}>
-                <motion.g
-                  data-part="toss"
-                  initial={{ x: -78, y: -30, rotate: -40, scale: 1.4, opacity: 1 }}
-                  animate={{ x: 0, y: 4, rotate: 160, scale: 0.6, opacity: 0 }}
-                  transition={{
-                    duration: 0.7,
-                    ease: 'easeIn',
-                    opacity: { delay: 0.5, duration: 0.2 },
-                  }}
-                >
-                  <Snapshot thumb={thumb} clip={`${id}-photo`} frame="#fbf9ff" />
-                </motion.g>
-              </g>
-            ) : null}
-
-            {/* The door: a chrome ring and glass, swinging open on its right hinge. */}
-            <motion.g
-              data-part="door"
-              data-open={done}
-              style={{ originX: `${HINGE_X}px`, originY: `${DOOR.cy}px`, transformBox: 'view-box' }}
-              initial={false}
-              animate={{ scaleX: done ? -0.35 : 1 }}
-              transition={still ? { duration: 0 } : { type: 'spring', stiffness: 110, damping: 14 }}
-            >
-              <circle
-                cx={DOOR.cx}
-                cy={DOOR.cy}
-                r={DOOR.glass + 3.5}
-                fill="none"
-                stroke="#a39cc2"
-                strokeWidth={5}
-              />
-              <circle
-                cx={DOOR.cx}
-                cy={DOOR.cy}
-                r={DOOR.glass + 3.5}
-                fill="none"
-                stroke="#fbf9ff"
-                strokeWidth={1.2}
-                opacity={0.7}
-              />
-              <path
-                d={`M${DOOR.cx - 12} ${DOOR.cy - 10} a16 16 0 0 1 10 -6`}
-                stroke="#fbf9ff"
-                strokeWidth={2}
-                strokeLinecap="round"
-                fill="none"
-                opacity={0.6}
-              />
-              {/* Handle, where Pip holds the door shut. */}
-              <rect
-                x={DOOR.cx - DOOR.glass - 7}
-                y={DOOR.cy - 6}
-                width={4}
-                height={12}
-                rx={2}
-                fill="#8d86ad"
-              />
-            </motion.g>
 
             {/* The helper walks the lid with the soap box, shaking flakes in, then cheers. */}
             <Shuttle
@@ -405,7 +427,7 @@ export function WashScene({
 
           {/* Finale: the clean photo sails out and lands on the washing line. */}
           {done ? (
-            <g transform={`translate(${DOOR.cx} ${DOOR.cy})`}>
+            <g transform={`translate(${DOOR.cx} ${DOOR.cy})`} style={hide}>
               <motion.g
                 data-part="hung"
                 initial={still ? false : { x: 0, y: 0, rotate: -30, scale: 0.6, opacity: 0.4 }}
@@ -479,7 +501,7 @@ export function WashScene({
             </g>
           ) : null}
 
-          {done ? (
+          {done && !ghost ? (
             <Sparkles
               still={still}
               delay={1}
@@ -494,7 +516,7 @@ export function WashScene({
 
         {/* Pip holds the door shut through the wash, then cheers. */}
         <motion.div
-          className="absolute"
+          className={`absolute transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
           style={{
             left: `${(PIP_LEFT / W) * 100}%`,
             top: `${(PIP_TOP / H) * 100}%`,
@@ -511,6 +533,17 @@ export function WashScene({
         >
           <Pip pose={done ? 'celebrate' : 'hold'} accent={pip} className="h-full w-full" />
         </motion.div>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="convert"
+          width={W}
+          height={H}
+          progress={progress}
+          pip={pip}
+          accent={accent}
+          thumbs={thumb ? [thumb] : []}
+          label={label}
+        />
       </With3DHelpers>
     </div>
   );
