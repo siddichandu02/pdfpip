@@ -4,6 +4,7 @@ import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { MarkerScene } from '../components/wait/scenes/MarkerScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
+import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { WaitStage } from '../components/wait/WaitStage';
 import { useStillMotion } from '../useStillMotion';
@@ -37,7 +38,9 @@ function usePlayback(run: number, paused: boolean) {
 
 /**
  * The 3D wait scenes (Redact, Merge, Split, ...) playing a whole story on their own,
- * so they can be watched without running a tool.
+ * so they can be watched without running a tool. Each stage only mounts near
+ * the screen: every 3D scene holds two WebGL contexts (Pip and the helpers)
+ * and browsers drop the oldest past about sixteen.
  */
 export function PilotBench({ pages }: { pages: readonly string[] }) {
   const [run, setRun] = useState(0);
@@ -62,7 +65,8 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
             one document rises out. In Split, wearing a chef's hat, it saws a loaf of pages into
             slices. In Rotate it spins each page like pizza dough by its oven and slides it onto the
             peel on its side. In Sign it dips a quill at its writing desk, signs with a flourish and
-            presses a wax seal.
+            presses a wax seal. In Compress it sits on an overstuffed suitcase, bouncing the lid
+            down while it tugs the zip along by its strap.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -89,41 +93,64 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
         </div>
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <WaitStage
-          title="Redacting contract.pdf"
-          current={step}
-          progress={within}
-          accent="violet"
-          scene={<MarkerScene progress={progress} accent="violet" thumb={pages[0]} />}
-        />
-        <WaitStage
-          title="Merging 4 PDFs"
-          current={step}
-          progress={within}
-          accent="violet"
-          scene={<JarScene progress={progress} accent="violet" thumbs={pages} />}
-        />
-        <WaitStage
-          title="Splitting cookbook.pdf"
-          current={step}
-          progress={within}
-          accent="coral"
-          scene={<BreadScene progress={progress} accent="coral" thumb={pages[0]} />}
-        />
-        <WaitStage
-          title="Rotating menu.pdf"
-          current={step}
-          progress={within}
-          accent="sunshine"
-          scene={<PizzaScene progress={progress} accent="sunshine" thumb={pages[1] ?? pages[0]} />}
-        />
-        <WaitStage
-          title="Signing offer.pdf"
-          current={step}
-          progress={within}
-          accent="sky"
-          scene={<QuillScene progress={progress} accent="sky" thumb={pages[2] ?? pages[0]} />}
-        />
+        <OnScreen>
+          <WaitStage
+            title="Redacting contract.pdf"
+            current={step}
+            progress={within}
+            accent="violet"
+            scene={<MarkerScene progress={progress} accent="violet" thumb={pages[0]} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Merging 4 PDFs"
+            current={step}
+            progress={within}
+            accent="violet"
+            scene={<JarScene progress={progress} accent="violet" thumbs={pages} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Splitting cookbook.pdf"
+            current={step}
+            progress={within}
+            accent="coral"
+            scene={<BreadScene progress={progress} accent="coral" thumb={pages[0]} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Rotating menu.pdf"
+            current={step}
+            progress={within}
+            accent="sunshine"
+            scene={
+              <PizzaScene progress={progress} accent="sunshine" thumb={pages[1] ?? pages[0]} />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Signing offer.pdf"
+            current={step}
+            progress={within}
+            accent="sky"
+            scene={<QuillScene progress={progress} accent="sky" thumb={pages[2] ?? pages[0]} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Packing holiday.pdf"
+            current={step}
+            progress={within}
+            accent="coral"
+            scene={
+              <SuitcaseScene progress={progress} accent="coral" thumb={pages[3] ?? pages[0]} />
+            }
+          />
+        </OnScreen>
       </div>
     </section>
   );

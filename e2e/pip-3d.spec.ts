@@ -27,41 +27,64 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
   const bench = pilots(page);
+  // Stages only mount near the screen (each 3D scene needs WebGL contexts), so scroll to each.
+  const stages = bench.locator('.grid > div');
+  const show = async (i: number) => {
+    await stages.nth(i).scrollIntoViewIfNeeded();
+  };
   const marker = bench.getByTestId('marker-scene');
   const jar = bench.getByTestId('jar-scene');
   const bread = bench.getByTestId('bread-scene');
   const pizza = bench.getByTestId('pizza-scene');
   const quill = bench.getByTestId('quill-scene');
+  const suitcase = bench.getByTestId('suitcase-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(marker.getByTestId('pip-3d').locator('canvas')).toBeAttached();
+  await expect(jar.getByTestId('pip-3d').locator('canvas')).toBeAttached();
+  // The flat ink still follows the story under the 3D marker.
+  await expect(marker).toHaveAttribute('data-marked', /[1-4]/, { timeout: 8_000 });
+  await show(2);
   await expect(bread).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(bread.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'split');
+  await show(3);
   await expect(pizza).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(pizza.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'rotate');
+  // The flat pages step aside for the 3D ones.
+  await expect(pizza.locator('[data-part="page-spinning"]')).toHaveCount(0);
+  await show(4);
   await expect(quill).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(quill.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'sign');
   // The flat desk steps aside for the 3D one; the helper keeps fanning.
   await expect(quill.locator('[data-part="desk-flat"]')).toBeHidden();
   await expect(quill.locator('[data-job="fan"]')).toHaveCount(1);
-  // The flat pages step aside for the 3D ones.
-  await expect(pizza.locator('[data-part="page-spinning"]')).toHaveCount(0);
-  await expect(marker.getByTestId('pip-3d').locator('canvas')).toBeAttached();
-  await expect(jar.getByTestId('pip-3d').locator('canvas')).toBeAttached();
+  await show(5);
+  await expect(suitcase).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(suitcase.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'compress');
+  // The flat case steps aside for the 3D one; the helper keeps shoving.
+  await expect(suitcase.locator('[data-part="case-flat"]')).toBeHidden();
+  await expect(suitcase.locator('[data-job="shove"]')).toHaveCount(1);
 
-  // The flat ink still follows the story under the 3D marker, and both reach their finales.
-  await expect(marker).toHaveAttribute('data-marked', /[1-4]/, { timeout: 8_000 });
-  await expect(marker).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
-  await expect(jar).toHaveAttribute('data-act', 'finale');
-  await expect(bread).toHaveAttribute('data-act', 'finale');
-  await expect(bread).toHaveAttribute('data-cut', '6');
+  // Every scene reaches its finale.
+  await expect(suitcase).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(suitcase).toHaveAttribute('data-zipped', 'true');
+  await show(4);
+  await expect(quill).toHaveAttribute('data-phase', 'done');
+  await show(3);
   await expect(pizza).toHaveAttribute('data-act', 'finale');
   await expect(pizza).toHaveAttribute('data-landed', '5');
-  await expect(quill).toHaveAttribute('data-phase', 'done');
+  await show(2);
+  await expect(bread).toHaveAttribute('data-act', 'finale');
+  await expect(bread).toHaveAttribute('data-cut', '6');
   // The helper still pushed the loaf and cheers at the end, in 3D as in the flat scene.
   await expect(bread).toHaveAttribute('data-helper', 'cheer');
+  await show(0);
+  await expect(marker).toHaveAttribute('data-act', 'finale');
+  await expect(jar).toHaveAttribute('data-act', 'finale');
   // With the 3D Pip stirring, three helpers toss pages instead of two.
+  await expect(jar).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(jar.locator('[data-job="toss"]')).toHaveCount(3);
 
   // Play again starts the story over.
@@ -98,18 +121,28 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(bench.getByTestId('pip-3d')).toHaveCount(0);
   await expect(bench.getByTestId('jar-scene')).toHaveAttribute('data-pip-3d', 'false');
   await expect(bench.getByTestId('jar-scene').locator('[data-job="toss"]')).toHaveCount(2);
+  const stages = bench.locator('.grid > div');
+  await stages.nth(2).scrollIntoViewIfNeeded();
   await expect(bench.getByTestId('bread-scene')).toHaveAttribute('data-pip-3d', 'false');
   // The flat loaf and knife are back.
   await expect(bench.getByTestId('bread-scene').locator('[data-part="knife"]')).toHaveCount(1);
   // The flat pages and counter are back in Rotate.
+  await stages.nth(3).scrollIntoViewIfNeeded();
   const pizza = bench.getByTestId('pizza-scene');
   await expect(pizza).toHaveAttribute('data-pip-3d', 'false');
   await expect(pizza.locator('[data-part="page-landed"]')).toHaveCount(5);
   // And the flat desk, quill and seal in Sign.
+  await stages.nth(4).scrollIntoViewIfNeeded();
   const quill = bench.getByTestId('quill-scene');
   await expect(quill).toHaveAttribute('data-pip-3d', 'false');
   await expect(quill.locator('[data-part="desk-flat"]')).toBeVisible();
   await expect(quill.locator('[data-part="seal"]')).toHaveCount(1);
+  // And the flat suitcase, zipped, with its sticker in Compress.
+  await stages.nth(5).scrollIntoViewIfNeeded();
+  const suitcase = bench.getByTestId('suitcase-scene');
+  await expect(suitcase).toHaveAttribute('data-pip-3d', 'false');
+  await expect(suitcase.locator('[data-part="case-flat"]')).toBeVisible();
+  await expect(suitcase.locator('[data-part="sticker"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
