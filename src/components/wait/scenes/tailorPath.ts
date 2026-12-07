@@ -15,14 +15,17 @@ export interface Box {
   h: number;
 }
 
-/** The pattern: the biggest box of `aspect` that fits FILL of the photo, centred. */
-export function patternBox(aspect: number): Box {
+/**
+ * The pattern: the biggest box of `aspect` that fits FILL of the photo,
+ * centred. `photo` defaults to the flat scene's; the 3D scene passes its own.
+ */
+export function patternBox(aspect: number, photo: Box = PHOTO): Box {
   const a = Number.isFinite(aspect) && aspect > 0 ? Math.min(6, Math.max(1 / 6, aspect)) : 1;
-  const maxW = PHOTO.w * FILL;
-  const maxH = PHOTO.h * FILL;
+  const maxW = photo.w * FILL;
+  const maxH = photo.h * FILL;
   const w = Math.min(maxW, maxH * a);
   const h = w / a;
-  return { x: PHOTO.x + (PHOTO.w - w) / 2, y: PHOTO.y + (PHOTO.h - h) / 2, w, h };
+  return { x: photo.x + (photo.w - w) / 2, y: photo.y + (photo.h - h) / 2, w, h };
 }
 
 /** Where the scissors are after cutting `share` of the way round, and which way they face. */
