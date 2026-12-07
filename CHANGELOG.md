@@ -131,6 +131,16 @@ All notable changes to PDFPip are listed here. The format follows
   its spot on the page, with a pinch of glitter; the fan gets thinner as the
   book fills. At the end the book claps shut in a puff of paper dust, a
   ribbon runs down the cover, a bow pops on and Pip turns round to cheer.
+- **Convert wait scene in 3D**: Pip tosses your photo through the open door
+  of a washing machine, catches the handle as the door swings back and
+  pushes it shut, then holds it shut while the machine shimmies. Behind the
+  domed glass the drum turns, your photo tumbles in sloshing water that
+  shifts from soapy blue to the tool colour, foam rides the surface, bubbles
+  rise and the photo slowly takes on its new colours, while the ring of
+  lights round the door fills with the real progress. At the end the water
+  drains, Pip pulls the door open, suds spill out and the photo flies onto
+  the washing line dripping, with a tag naming its new format. Pip throws a
+  peg to clip the other corner and cheers.
 
 ### Fixed
 
