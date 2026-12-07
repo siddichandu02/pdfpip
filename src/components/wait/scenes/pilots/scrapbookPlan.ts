@@ -36,15 +36,15 @@ export const RIBBON_X = SPINE + BOOK.page - 14;
 /** The book in 3D: it leans back this far (radians) on its stand, from its bottom edge at this depth. */
 export const BOOK_3D = { z: 6, lean: 0.3 };
 /** Pip in 3D: drawn this many times its model size, on the floor in front of the desk. */
-export const BOOK_SCALE = 2;
+export const BOOK_SCALE = 1.7;
 export const BOOK_FLOOR = 178;
-export const BOOK_Z = 22;
+export const BOOK_Z = 18;
 /** How far Pip turns toward the book. */
-export const BOOK_TURN = 0.8;
+export const BOOK_TURN = 0.95;
 /** The desk top. */
 export const DESK_TOP = 160;
 /** Pip stands this far left of the pin it is pressing. */
-export const PIN_GAP = 18;
+export const PIN_GAP = 15;
 /** Where Pip stands before the first photo, and where it steps back to for the finale. */
 export const HOME_X = 150;
 export const FINALE_X = SPINE - 36;

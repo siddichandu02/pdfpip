@@ -542,6 +542,8 @@ export function scrapbookPilot(ctx: PilotContext): Pilot {
       walked += Math.abs(x - before);
       const speed = dt > 0 ? Math.abs(x - before) / dt : 0;
       fox.root.position.copy(world(x, BOOK_FLOOR - (finale ? beats.hop * 6 : 0), BOOK_Z));
+      // Once the book is shut, Pip turns round to the viewer to cheer.
+      fox.root.rotation.y = BOOK_TURN - (BOOK_TURN - 0.15) * (finale ? beats.ribbon : 0);
       aliveness(fox, t, walked, speed);
       fox.root.updateMatrixWorld(true);
       if (finale && !from) from = snapshot(fox);
