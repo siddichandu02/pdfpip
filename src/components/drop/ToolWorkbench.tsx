@@ -1,3 +1,8 @@
+/*
+ * The left half of every file tool: the drop sheet, then the file list with
+ * an "add more" strip and the undo slip. It also warms up the tool's worker
+ * and the wait scene's 3D chunks once files arrive, so a run works offline.
+ */
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ToolInfo } from '../../tools';
@@ -5,8 +10,11 @@ import { useStillMotion } from '../../useStillMotion';
 import { prefetchPip3D } from '../wait/scenes/pilots/usePip3D';
 import { prefetchHelpers3D } from '../wait/scenes/three';
 
-/** Tools whose wait story has the 3D Pip. */
-const PIP_3D = new Set(['merge', 'redact']);
+/**
+ * Tools whose wait story has the 3D Pip; its chunk is fetched as soon as files
+ * are added. Add a tool here when its scene gets a 3D version (see Pip3DLayer).
+ */
+const PIP_3D = new Set(['merge', 'redact', 'split', 'rotate', 'sign']);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
 import { FileList } from './FileList';
