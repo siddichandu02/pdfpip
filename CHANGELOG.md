@@ -111,6 +111,12 @@ All notable changes to PDFPip are listed here. The format follows
   crumpled ball, spreads out flat as it spins, gets tossed for a somersault now
   and then, and lands on a wooden peel turned on its side. Flour flies off the
   edges and the oven glows and breathes embers.
+- **Sign wait scene in 3D**: Pip stands at a little writing desk with a quill
+  and dips it in a glass ink well (the ink ripples and a drop falls back off
+  the nib). It writes a looped signature across your page as the work goes on,
+  goes back for a second dip halfway, and the fresh ink shines wet before it
+  dries. A candle flickers on the desk. After a flourish underneath, the quill
+  goes back in the well and Pip presses a wax seal next to the name.
 
 ## [1.0.0] - 2026-11-29
 
