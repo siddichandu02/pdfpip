@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Images to GIF tool: scales each frame, picks a shared
+ * colour palette and encodes the animation with gifenc. It runs off the main
+ * thread so the page stays smooth on big files, and nothing it reads ever
+ * leaves the device. The messages it takes and sends back (progress through
+ * the real stages, the result, or an error) are typed in gif-protocol.ts.
+ */
 import { applyPalette, GIFEncoder, quantize, type Palette } from 'gifenc';
 import {
   ditherToPalette,

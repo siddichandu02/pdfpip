@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Resize image tool: scales and crops each photo with
+ * lib/image/resize, zipping them when there are several. It runs off the
+ * main thread so the page stays smooth on big files, and nothing it reads
+ * ever leaves the device. The messages it takes and sends back (progress
+ * through the real stages, the result, or an error) are typed in
+ * resize-protocol.ts.
+ */
 import { resizeImages, ResizeError, type ResizeSource } from '../lib/image/resize';
 import { canvasEncode } from './canvas-encode';
 import { unexpectedMessage } from './fail';

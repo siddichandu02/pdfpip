@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Fill PDF forms tool: finds the PDF's form fields, or writes
+ * the answers in and optionally flattens them, with lib/pdf/fill-form. It
+ * runs off the main thread so the page stays smooth on big files, and
+ * nothing it reads ever leaves the device. The messages it takes and sends
+ * back (progress through the real stages, the result, or an error) are typed
+ * in forms-protocol.ts.
+ */
 import { FormError, fillForm, scanForm } from '../lib/pdf/fill-form';
 import { unexpectedMessage } from './fail';
 import type { FillFormReply, FormsWorkerRequest, ScanFormReply } from './forms-protocol';

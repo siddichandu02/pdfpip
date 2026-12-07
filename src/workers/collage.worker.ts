@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Collage tool: paints the background and each photo into its
+ * frame on an OffscreenCanvas (lib/image/collage), within the browser's
+ * canvas size limit, and encodes the result. It runs off the main thread so
+ * the page stays smooth on big files, and nothing it reads ever leaves the
+ * device. The messages it takes and sends back (progress through the real
+ * stages, the result, or an error) are typed in collage-protocol.ts.
+ */
 import { canvasAreaFor, fitCanvas } from '../lib/image/canvas-limit';
 import { COLLAGE_QUALITY, paintFrame, paintGround } from '../lib/image/collage';
 import { CENTERED } from '../lib/image/resize-names';

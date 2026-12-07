@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Images to PDF tool: decodes each photo (within the canvas
+ * size limit) and lays them out as PDF pages with lib/pdf/images. It runs
+ * off the main thread so the page stays smooth on big files, and nothing it
+ * reads ever leaves the device. The messages it takes and sends back
+ * (progress through the real stages, the result, or an error) are typed in
+ * images-protocol.ts.
+ */
 import { ImagesError, imagesToPdf, type ImageDecoder, type ImageSource } from '../lib/pdf/images';
 import type { ImagesReply, ImagesWorkerRequest } from './images-protocol';
 import { unexpectedMessage } from './fail';

@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Favicon maker tool: draws every icon size from the logo,
+ * writes the web manifest and zips it all with JSZip. It runs off the main
+ * thread so the page stays smooth on big files, and nothing it reads ever
+ * leaves the device. The messages it takes and sends back (progress through
+ * the real stages, the result, or an error) are typed in icons-protocol.ts.
+ */
 import JSZip from 'jszip';
 import {
   buildIco,

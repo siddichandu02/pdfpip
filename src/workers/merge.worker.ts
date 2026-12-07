@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Merge PDF tool: joins the PDFs in order with lib/pdf/merge.
+ * It runs off the main thread so the page stays smooth on big files, and
+ * nothing it reads ever leaves the device. The messages it takes and sends
+ * back (progress through the real stages, the result, or an error) are typed
+ * in merge-protocol.ts.
+ */
 import { MergeError, mergePdfs, type MergeSource } from '../lib/pdf/merge';
 import type { MergeReply, MergeRequest } from './merge-protocol';
 import { unexpectedMessage } from './fail';

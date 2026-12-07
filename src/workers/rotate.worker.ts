@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Rotate PDF tool: turns (or drops) pages with
+ * lib/pdf/rotate. It runs off the main thread so the page stays smooth on
+ * big files, and nothing it reads ever leaves the device. The messages it
+ * takes and sends back (progress through the real stages, the result, or an
+ * error) are typed in rotate-protocol.ts.
+ */
 import { RotateError, rotatePdf } from '../lib/pdf/rotate';
 import type { RotateReply, RotateWorkerRequest } from './rotate-protocol';
 import { unexpectedMessage } from './fail';

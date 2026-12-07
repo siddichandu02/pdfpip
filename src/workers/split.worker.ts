@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Split PDF tool: makes each planned file from its pages with
+ * lib/pdf/split, zipping them when there are several. It runs off the main
+ * thread so the page stays smooth on big files, and nothing it reads ever
+ * leaves the device. The messages it takes and sends back (progress through
+ * the real stages, the result, or an error) are typed in split-protocol.ts.
+ */
 import { SplitError, splitPdf } from '../lib/pdf/split';
 import type { SplitReply, SplitWorkerRequest } from './split-protocol';
 import { unexpectedMessage } from './fail';

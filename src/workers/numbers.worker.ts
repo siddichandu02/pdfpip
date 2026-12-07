@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Page numbers tool: writes the numbers onto each page with
+ * lib/pdf/page-numbers. It runs off the main thread so the page stays smooth
+ * on big files, and nothing it reads ever leaves the device. The messages it
+ * takes and sends back (progress through the real stages, the result, or an
+ * error) are typed in numbers-protocol.ts.
+ */
 import { NumberError, numberPdf } from '../lib/pdf/page-numbers';
 import type { NumbersReply, NumbersWorkerRequest } from './numbers-protocol';
 import { unexpectedMessage } from './fail';

@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the PDF details tool: reads or rewrites the PDF's own details
+ * (title, author, dates) with lib/pdf/metadata. It runs off the main thread
+ * so the page stays smooth on big files, and nothing it reads ever leaves
+ * the device. The messages it takes and sends back (progress through the
+ * real stages, the result, or an error) are typed in details-protocol.ts.
+ */
 import { DetailsError, readDetails, writeDetails } from '../lib/pdf/metadata';
 import type { DetailsWorkerRequest, ReadDetailsReply, WriteDetailsReply } from './details-protocol';
 import { unexpectedMessage } from './fail';

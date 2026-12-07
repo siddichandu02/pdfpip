@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Sign PDF tool: stamps the signature onto the chosen pages
+ * with lib/pdf/sign. It runs off the main thread so the page stays smooth on
+ * big files, and nothing it reads ever leaves the device. The messages it
+ * takes and sends back (progress through the real stages, the result, or an
+ * error) are typed in sign-protocol.ts.
+ */
 import { SignError, signPdf } from '../lib/pdf/sign';
 import type { SignReply, SignWorkerRequest } from './sign-protocol';
 import { unexpectedMessage } from './fail';

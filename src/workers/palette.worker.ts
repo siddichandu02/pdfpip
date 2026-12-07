@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Colour palette tool: paints the palette card and writes the
+ * colour files (CSS, Tailwind, Sass and JSON), zipped with JSZip. It runs
+ * off the main thread so the page stays smooth on big files, and nothing it
+ * reads ever leaves the device. The messages it takes and sends back
+ * (progress through the real stages, the result, or an error) are typed in
+ * palette-protocol.ts.
+ */
 import JSZip from 'jszip';
 import { EXPORT_FILES, exportPalette, type ExportFormat } from '../lib/image/palette';
 import { cardLayout, paintCard } from '../lib/image/palette-card';

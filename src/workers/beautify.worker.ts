@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Screenshot beautifier tool: lays out and paints the framed
+ * screenshot on an OffscreenCanvas (lib/image/beautify) and encodes it in
+ * the chosen type. It runs off the main thread so the page stays smooth on
+ * big files, and nothing it reads ever leaves the device. The messages it
+ * takes and sends back (progress through the real stages, the result, or an
+ * error) are typed in beautify-protocol.ts.
+ */
 import { layoutShot, paintShot, shotPixels } from '../lib/image/beautify';
 import { canvasAreaFor, fitCanvas } from '../lib/image/canvas-limit';
 import type { BeautifyReply, BeautifyRequest } from './beautify-protocol';

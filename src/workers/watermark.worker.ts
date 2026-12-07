@@ -1,4 +1,11 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Watermark PDF tool: draws the text or picture mark onto
+ * every page with lib/pdf/watermark. It runs off the main thread so the page
+ * stays smooth on big files, and nothing it reads ever leaves the device.
+ * The messages it takes and sends back (progress through the real stages,
+ * the result, or an error) are typed in watermark-protocol.ts.
+ */
 import { MarkError, watermarkPdf } from '../lib/pdf/watermark';
 import type { WatermarkReply, WatermarkWorkerRequest } from './watermark-protocol';
 import { unexpectedMessage } from './fail';

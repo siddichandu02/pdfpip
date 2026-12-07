@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Watermark image tool: stamps the page-drawn mark onto every
+ * photo with lib/image/mark-photos, zipping them when there are several. It
+ * runs off the main thread so the page stays smooth on big files, and
+ * nothing it reads ever leaves the device. The messages it takes and sends
+ * back (progress through the real stages, the result, or an error) are typed
+ * in mark-photos-protocol.ts.
+ */
 import { markPhotos, MarkPhotosError, type MarkSource } from '../lib/image/mark-photos';
 import { paintMark, SAMPLE } from '../lib/image/photo-mark';
 import { canvasEncode } from './canvas-encode';

@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Compress image tool: re-saves photos smaller at the chosen
+ * quality, or makes a single preview for the before and after slider. It
+ * runs off the main thread so the page stays smooth on big files, and
+ * nothing it reads ever leaves the device. The messages it takes and sends
+ * back (progress through the real stages, the result, or an error) are typed
+ * in image-compress-protocol.ts.
+ */
 import {
   compressImages,
   ImageCompressError,

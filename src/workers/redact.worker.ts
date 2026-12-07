@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Redact PDF tool: rebuilds each page from its blacked-out
+ * picture with lib/pdf/redact, so the hidden text is really gone. It runs
+ * off the main thread so the page stays smooth on big files, and nothing it
+ * reads ever leaves the device. The messages it takes and sends back
+ * (progress through the real stages, the result, or an error) are typed in
+ * redact-protocol.ts.
+ */
 import { RedactError, redactPdf } from '../lib/pdf/redact';
 import { unexpectedMessage } from './fail';
 import type { RedactReply, RedactWorkerRequest } from './redact-protocol';

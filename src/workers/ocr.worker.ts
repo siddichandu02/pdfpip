@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Image to text tool: starts the OCR engine (bundled with the
+ * site), loads the language packs the page sends and reads the text in each
+ * picture with lib/ocr/engine. It runs off the main thread so the page stays
+ * smooth on big files, and nothing it reads ever leaves the device. The
+ * messages it takes and sends back (progress through the real stages, the
+ * result, or an error) are typed in ocr-protocol.ts.
+ */
 import loadCore from 'tesseract.js-core/tesseract-core-simd-lstm.js';
 import wasmUrl from 'tesseract.js-core/tesseract-core-simd-lstm.wasm?url';
 import { OcrError, readPictures } from '../lib/ocr/engine';

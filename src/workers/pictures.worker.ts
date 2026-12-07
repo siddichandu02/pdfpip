@@ -1,4 +1,12 @@
 /// <reference lib="webworker" />
+/*
+ * Worker for the Extract images tool: lists the pictures inside a PDF with
+ * small previews, or pulls the chosen ones out, with lib/pdf/extract-images.
+ * It runs off the main thread so the page stays smooth on big files, and
+ * nothing it reads ever leaves the device. The messages it takes and sends
+ * back (progress through the real stages, the result, or an error) are typed
+ * in pictures-protocol.ts.
+ */
 import { ExtractError, extractImages, scanImages } from '../lib/pdf/extract-images';
 import { packShots } from '../lib/pdf/pack-images';
 import { picturesZipName } from '../lib/pdf/picture-names';
