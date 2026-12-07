@@ -6,10 +6,11 @@ import { breadPilot } from './bread3d';
 import { mergePilot } from './merge3d';
 import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
+import { scrapbookPilot } from './scrapbook3d';
 import { signPilot } from './sign3d';
 import { suitcasePilot } from './suitcase3d';
 
-export type PilotKind = 'redact' | 'merge' | 'split' | 'rotate' | 'sign' | 'compress';
+export type PilotKind = 'redact' | 'merge' | 'split' | 'rotate' | 'sign' | 'compress' | 'images';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -18,6 +19,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   rotate: pizzaPilot,
   sign: signPilot,
   compress: suitcasePilot,
+  images: scrapbookPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {

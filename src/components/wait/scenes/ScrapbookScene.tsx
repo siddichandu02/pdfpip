@@ -6,6 +6,8 @@ import type { Accent } from '../../ui/accent';
 import { Shuttle } from './Shuttle';
 import { With3DHelpers } from './With3DHelpers';
 import { Sparkles } from './Sparkles';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 import {
   BOOK,
   BOOK_H,
@@ -101,7 +103,8 @@ function Photo({ i, pinned, href }: { i: number; pinned: boolean; href?: string 
  * photos in one by one as real progress moves, and the helper hops each time
  * one lands. Finale: the book claps shut, a ribbon ties it up with a bow,
  * sparkles pop and Pip cheers. Only the waiting photo's bob loops. With
- * reduced motion everything stands still.
+ * reduced motion everything stands still. Where WebGL is on, a 3D Pip, book
+ * and photos take over (scrapbook3d.ts) and only the helper stays flat.
  */
 export function ScrapbookScene({
   progress,
@@ -110,6 +113,9 @@ export function ScrapbookScene({
   className = '',
 }: ScrapbookSceneProps) {
   const still = useStillMotion();
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
+  const hide = ghost ? { display: 'none' } : undefined;
   const photo = (i: number) => (photos.length ? photos[i % photos.length] : undefined);
   const total = SLOTS.length;
   const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
@@ -130,12 +136,13 @@ export function ScrapbookScene({
       data-pinned={pinned}
       data-closed={closed}
       data-act={closed ? 'finale' : 'pinning'}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <Pip
           pose={closed ? 'celebrate' : 'hold'}
           accent={pip}
-          className="absolute top-0 left-0 h-full"
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         />
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -143,79 +150,32 @@ export function ScrapbookScene({
           aria-hidden="true"
           overflow="visible"
         >
-          {/* Desk */}
-          <rect x={168} y={DESK_Y} width={128} height={7} rx={3} fill="#4b4466" />
-          <rect x={168} y={DESK_Y} width={128} height={2.4} rx={1.2} fill="#6c6590" />
+          {/* The book, photos, ribbon and sparkles; the 3D layer draws its own while it plays. */}
+          <g data-part="book-flat" style={hide}>
+            {/* Desk */}
+            <rect x={168} y={DESK_Y} width={128} height={7} rx={3} fill="#4b4466" />
+            <rect x={168} y={DESK_Y} width={128} height={2.4} rx={1.2} fill="#6c6590" />
 
-          {/* Back cover peeking out under the right page. */}
-          <rect
-            x={SPINE}
-            y={BOOK.top - 2}
-            width={BOOK.page + 3}
-            height={BOOK.h + 5}
-            rx={3}
-            fill={cover}
-          />
-
-          {/* Left page, with its half of the cover, folds over onto the right when done. */}
-          <motion.g
-            data-part="left-page"
-            style={fold}
-            initial={false}
-            animate={{ scaleX: closed ? 0 : 1 }}
-            transition={still ? { duration: 0 } : { duration: 0.32, ease: 'easeIn' }}
-          >
+            {/* Back cover peeking out under the right page. */}
             <rect
-              x={SPINE - BOOK.page - 3}
+              x={SPINE}
               y={BOOK.top - 2}
               width={BOOK.page + 3}
               height={BOOK.h + 5}
               rx={3}
               fill={cover}
             />
-            <rect
-              x={SPINE - BOOK.page}
-              y={BOOK.top}
-              width={BOOK.page}
-              height={BOOK.h}
-              rx={2}
-              fill={leaf}
-            />
-            <rect x={SPINE - 5} y={BOOK.top} width={5} height={BOOK.h} fill={INK} opacity={0.08} />
-          </motion.g>
-          <rect x={SPINE} y={BOOK.top} width={BOOK.page} height={BOOK.h} rx={2} fill={leaf} />
-          <rect x={SPINE} y={BOOK.top} width={5} height={BOOK.h} fill={INK} opacity={0.08} />
 
-          {/* Photos already pinned. They fly from Pip's paw to their slot. */}
-          {SLOTS.slice(0, pinned).map((slot, i) => (
+            {/* Left page, with its half of the cover, folds over onto the right when done. */}
             <motion.g
-              key={i}
-              data-part="photo-pinned"
-              initial={still ? false : { x: HELD.x, y: HELD.y, rotate: -14, scale: 1.1 }}
-              animate={{ x: slot.x, y: slot.y, rotate: slot.r, scale: 1, opacity: closed ? 0 : 1 }}
-              transition={
-                closed && !still ? { opacity: { duration: 0.15 }, default: spring } : spring
-              }
-            >
-              <Photo i={i} pinned href={photo(i)} />
-            </motion.g>
-          ))}
-
-          {/* Front cover swings over from the spine and shuts the book. */}
-          {closed ? (
-            <motion.g
-              data-part="cover"
+              data-part="left-page"
               style={fold}
-              initial={still ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={
-                still
-                  ? { duration: 0 }
-                  : { delay: 0.3, type: 'spring', stiffness: 260, damping: 18 }
-              }
+              initial={false}
+              animate={{ scaleX: closed ? 0 : 1 }}
+              transition={still ? { duration: 0 } : { duration: 0.32, ease: 'easeIn' }}
             >
               <rect
-                x={SPINE}
+                x={SPINE - BOOK.page - 3}
                 y={BOOK.top - 2}
                 width={BOOK.page + 3}
                 height={BOOK.h + 5}
@@ -223,61 +183,124 @@ export function ScrapbookScene({
                 fill={cover}
               />
               <rect
-                x={SPINE}
-                y={BOOK.top - 2}
-                width={4}
-                height={BOOK.h + 5}
-                fill={INK}
-                opacity={0.25}
+                x={SPINE - BOOK.page}
+                y={BOOK.top}
+                width={BOOK.page}
+                height={BOOK.h}
+                rx={2}
+                fill={leaf}
               />
               <rect
-                x={SPINE + 14}
-                y={BOOK.top + 12}
-                width={32}
-                height={22}
-                rx={2}
-                fill={coverLight}
-              />
-              <path
-                d={`M${SPINE + 30} ${BOOK.top + 28} c-6 -4 -7 -9 -3 -10 c2 -0.6 3 1 3 2 c0 -1 1 -2.6 3 -2 c4 1 3 6 -3 10z`}
-                fill="var(--coral)"
+                x={SPINE - 5}
+                y={BOOK.top}
+                width={5}
+                height={BOOK.h}
+                fill={INK}
+                opacity={0.08}
               />
             </motion.g>
-          ) : null}
+            <rect x={SPINE} y={BOOK.top} width={BOOK.page} height={BOOK.h} rx={2} fill={leaf} />
+            <rect x={SPINE} y={BOOK.top} width={5} height={BOOK.h} fill={INK} opacity={0.08} />
 
-          {/* Finale: a ribbon ties the shut book and a bow pops on. */}
-          {closed ? (
-            <g data-part="ribbon">
-              <motion.rect
-                x={RIBBON_X - 2}
-                y={BOOK.top - 2}
-                width={4}
-                height={BOOK.h + 5}
-                fill="var(--coral)"
-                style={{ originY: '0px' }}
-                initial={still ? false : { scaleY: 0 }}
-                animate={{ scaleY: 1 }}
-                transition={still ? { duration: 0 } : { delay: 0.55, duration: 0.25 }}
-              />
-              <g transform={`translate(${RIBBON_X} ${BOOK.top + 9})`}>
-                <motion.g
-                  data-part="bow"
-                  initial={still ? false : { scale: 0, rotate: -30 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={
-                    still
-                      ? { duration: 0 }
-                      : { delay: 0.8, type: 'spring', stiffness: 360, damping: 12 }
-                  }
-                >
-                  <path d="M0 0 C-4 -6 -10 -4 -8 0 C-10 4 -4 6 0 0Z" fill="var(--coral)" />
-                  <path d="M0 0 C4 -6 10 -4 8 0 C10 4 4 6 0 0Z" fill="var(--coral)" />
-                  <path d="M0 0 L-4 8 M0 0 L4 8" stroke="var(--coral)" strokeWidth={2} />
-                  <circle r={2} fill={`color-mix(in srgb, var(--coral) 70%, ${INK})`} />
-                </motion.g>
+            {/* Photos already pinned. They fly from Pip's paw to their slot. */}
+            {SLOTS.slice(0, pinned).map((slot, i) => (
+              <motion.g
+                key={i}
+                data-part="photo-pinned"
+                initial={still ? false : { x: HELD.x, y: HELD.y, rotate: -14, scale: 1.1 }}
+                animate={{
+                  x: slot.x,
+                  y: slot.y,
+                  rotate: slot.r,
+                  scale: 1,
+                  opacity: closed ? 0 : 1,
+                }}
+                transition={
+                  closed && !still ? { opacity: { duration: 0.15 }, default: spring } : spring
+                }
+              >
+                <Photo i={i} pinned href={photo(i)} />
+              </motion.g>
+            ))}
+
+            {/* Front cover swings over from the spine and shuts the book. */}
+            {closed ? (
+              <motion.g
+                data-part="cover"
+                style={fold}
+                initial={still ? false : { scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={
+                  still
+                    ? { duration: 0 }
+                    : { delay: 0.3, type: 'spring', stiffness: 260, damping: 18 }
+                }
+              >
+                <rect
+                  x={SPINE}
+                  y={BOOK.top - 2}
+                  width={BOOK.page + 3}
+                  height={BOOK.h + 5}
+                  rx={3}
+                  fill={cover}
+                />
+                <rect
+                  x={SPINE}
+                  y={BOOK.top - 2}
+                  width={4}
+                  height={BOOK.h + 5}
+                  fill={INK}
+                  opacity={0.25}
+                />
+                <rect
+                  x={SPINE + 14}
+                  y={BOOK.top + 12}
+                  width={32}
+                  height={22}
+                  rx={2}
+                  fill={coverLight}
+                />
+                <path
+                  d={`M${SPINE + 30} ${BOOK.top + 28} c-6 -4 -7 -9 -3 -10 c2 -0.6 3 1 3 2 c0 -1 1 -2.6 3 -2 c4 1 3 6 -3 10z`}
+                  fill="var(--coral)"
+                />
+              </motion.g>
+            ) : null}
+
+            {/* Finale: a ribbon ties the shut book and a bow pops on. */}
+            {closed ? (
+              <g data-part="ribbon">
+                <motion.rect
+                  x={RIBBON_X - 2}
+                  y={BOOK.top - 2}
+                  width={4}
+                  height={BOOK.h + 5}
+                  fill="var(--coral)"
+                  style={{ originY: '0px' }}
+                  initial={still ? false : { scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={still ? { duration: 0 } : { delay: 0.55, duration: 0.25 }}
+                />
+                <g transform={`translate(${RIBBON_X} ${BOOK.top + 9})`}>
+                  <motion.g
+                    data-part="bow"
+                    initial={still ? false : { scale: 0, rotate: -30 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={
+                      still
+                        ? { duration: 0 }
+                        : { delay: 0.8, type: 'spring', stiffness: 360, damping: 12 }
+                    }
+                  >
+                    <path d="M0 0 C-4 -6 -10 -4 -8 0 C-10 4 -4 6 0 0Z" fill="var(--coral)" />
+                    <path d="M0 0 C4 -6 10 -4 8 0 C10 4 4 6 0 0Z" fill="var(--coral)" />
+                    <path d="M0 0 L-4 8 M0 0 L4 8" stroke="var(--coral)" strokeWidth={2} />
+                    <circle r={2} fill={`color-mix(in srgb, var(--coral) 70%, ${INK})`} />
+                  </motion.g>
+                </g>
               </g>
-            </g>
-          ) : null}
+            ) : null}
+          </g>
 
           {/* The helper scoots in and walks the page's top edge with the glue pot, then hops. */}
           <motion.g
@@ -315,45 +338,62 @@ export function ScrapbookScene({
             />
           </motion.g>
 
-          {closed ? (
-            <Sparkles
-              still={still}
-              delay={0.9}
-              points={[
-                { x: SPINE - 8, y: BOOK.top + 6 },
-                { x: SPINE + BOOK.page - 6, y: BOOK.top - 12, s: 0.8 },
-                { x: SPINE + 8, y: BOOK.top + BOOK.h - 6, s: 0.6 },
-              ]}
-            />
-          ) : null}
+          <g style={hide}>
+            {closed ? (
+              <Sparkles
+                still={still}
+                delay={0.9}
+                points={[
+                  { x: SPINE - 8, y: BOOK.top + 6 },
+                  { x: SPINE + BOOK.page - 6, y: BOOK.top - 12, s: 0.8 },
+                  { x: SPINE + 8, y: BOOK.top + BOOK.h - 6, s: 0.6 },
+                ]}
+              />
+            ) : null}
 
-          {/* The next photo, held up and bobbing until it is its turn. */}
-          {!closed ? (
-            <motion.g
-              key={`held-${pinned}`}
-              data-part="photo-held"
-              data-bobbing={!still}
-              initial={still ? false : { x: PAW.x, y: PAW.y, scale: 0.3, rotate: 0 }}
-              animate={
-                still
-                  ? { x: HELD.x, y: HELD.y, scale: 1, rotate: -14 }
-                  : { x: HELD.x, y: [HELD.y, HELD.y - 4, HELD.y], scale: 1, rotate: [-14, -8, -14] }
-              }
-              transition={
-                still
-                  ? { duration: 0 }
-                  : {
-                      x: spring,
-                      scale: spring,
-                      y: { duration: 1.2, ease: 'easeInOut', repeat: Infinity },
-                      rotate: { duration: 1.2, ease: 'easeInOut', repeat: Infinity },
-                    }
-              }
-            >
-              <Photo i={pinned} pinned={false} href={photo(pinned)} />
-            </motion.g>
-          ) : null}
+            {/* The next photo, held up and bobbing until it is its turn. */}
+            {!closed ? (
+              <motion.g
+                key={`held-${pinned}`}
+                data-part="photo-held"
+                data-bobbing={!still}
+                initial={still ? false : { x: PAW.x, y: PAW.y, scale: 0.3, rotate: 0 }}
+                animate={
+                  still
+                    ? { x: HELD.x, y: HELD.y, scale: 1, rotate: -14 }
+                    : {
+                        x: HELD.x,
+                        y: [HELD.y, HELD.y - 4, HELD.y],
+                        scale: 1,
+                        rotate: [-14, -8, -14],
+                      }
+                }
+                transition={
+                  still
+                    ? { duration: 0 }
+                    : {
+                        x: spring,
+                        scale: spring,
+                        y: { duration: 1.2, ease: 'easeInOut', repeat: Infinity },
+                        rotate: { duration: 1.2, ease: 'easeInOut', repeat: Infinity },
+                      }
+                }
+              >
+                <Photo i={pinned} pinned={false} href={photo(pinned)} />
+              </motion.g>
+            ) : null}
+          </g>
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="images"
+          width={W}
+          height={H}
+          progress={progress}
+          pip={pip}
+          accent={accent}
+          thumbs={photos}
+        />
       </With3DHelpers>
     </div>
   );

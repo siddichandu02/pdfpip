@@ -38,6 +38,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const pizza = bench.getByTestId('pizza-scene');
   const quill = bench.getByTestId('quill-scene');
   const suitcase = bench.getByTestId('suitcase-scene');
+  const scrapbook = bench.getByTestId('scrapbook-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -66,8 +67,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat case steps aside for the 3D one; the helper keeps shoving.
   await expect(suitcase.locator('[data-part="case-flat"]')).toBeHidden();
   await expect(suitcase.locator('[data-job="shove"]')).toHaveCount(1);
+  await show(6);
+  await expect(scrapbook).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(scrapbook.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'images');
+  // The flat book steps aside for the 3D one; the helper keeps gluing.
+  await expect(scrapbook.locator('[data-part="book-flat"]')).toBeHidden();
+  await expect(scrapbook.locator('[data-job="glue"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(scrapbook).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(scrapbook).toHaveAttribute('data-pinned', '4');
+  await show(5);
   await expect(suitcase).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(suitcase).toHaveAttribute('data-zipped', 'true');
   await show(4);
@@ -143,6 +153,12 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(suitcase).toHaveAttribute('data-pip-3d', 'false');
   await expect(suitcase.locator('[data-part="case-flat"]')).toBeVisible();
   await expect(suitcase.locator('[data-part="sticker"]')).toHaveCount(1);
+  // And the flat scrapbook, shut and tied with its bow, in Images to PDF.
+  await stages.nth(6).scrollIntoViewIfNeeded();
+  const scrapbook = bench.getByTestId('scrapbook-scene');
+  await expect(scrapbook).toHaveAttribute('data-pip-3d', 'false');
+  await expect(scrapbook.locator('[data-part="book-flat"]')).toBeVisible();
+  await expect(scrapbook.locator('[data-part="bow"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

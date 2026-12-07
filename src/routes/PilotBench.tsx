@@ -6,6 +6,7 @@ import { MarkerScene } from '../components/wait/scenes/MarkerScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
+import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WaitStage } from '../components/wait/WaitStage';
 import { useStillMotion } from '../useStillMotion';
 
@@ -42,7 +43,14 @@ function usePlayback(run: number, paused: boolean) {
  * the screen: every 3D scene holds two WebGL contexts (Pip and the helpers)
  * and browsers drop the oldest past about sixteen.
  */
-export function PilotBench({ pages }: { pages: readonly string[] }) {
+export function PilotBench({
+  pages,
+  photos = [],
+}: {
+  pages: readonly string[];
+  /** Sample photos for the photo scenes (Images to PDF); drawn pictures stand in when empty. */
+  photos?: readonly string[];
+}) {
   const [run, setRun] = useState(0);
   const [paused, setPaused] = useState(false);
   const still = useStillMotion();
@@ -66,7 +74,9 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
             slices. In Rotate it spins each page like pizza dough by its oven and slides it onto the
             peel on its side. In Sign it dips a quill at its writing desk, signs with a flourish and
             presses a wax seal. In Compress it sits on an overstuffed suitcase, bouncing the lid
-            down while it tugs the zip along by its strap.
+            down while it tugs the zip along by its strap. In Images to PDF it pins each photo into
+            a scrapbook with a pin from the cushion on its wrist, then claps the book shut and ties
+            a bow.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -149,6 +159,15 @@ export function PilotBench({ pages }: { pages: readonly string[] }) {
             scene={
               <SuitcaseScene progress={progress} accent="coral" thumb={pages[3] ?? pages[0]} />
             }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Making a scrapbook of 5 photos"
+            current={step}
+            progress={within}
+            accent="mint"
+            scene={<ScrapbookScene progress={progress} accent="mint" photos={photos} />}
           />
         </OnScreen>
       </div>

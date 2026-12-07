@@ -22,6 +22,7 @@ const PIP_3D = new Set([
   'sign',
   'compress-pdf',
   'compress-image',
+  'images-to-pdf',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
