@@ -387,28 +387,32 @@ export default function PipLab() {
           Replay the flip
         </button>
       </div>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-        <DoneCard
-          key={replay}
-          accent="violet"
-          title="Your PDF is ready"
-          fileName="Quarterly-report-merged.pdf"
-          blob={LAB_BLOB}
-          details="3 files joined, 24 pages, 1.2 MB."
-          downloadLabel="Download PDF"
-          actions={[
-            { label: 'Merge other PDFs', onClick: () => {} },
-            { label: 'Change the order', onClick: () => {} },
-          ]}
-        />
-        <ErrorCard
-          title="The merge did not finish"
-          message="scan-02.pdf could not be read. It may be damaged or password protected."
-          fileName="scan-02.pdf"
-          onRetry={() => {}}
-          onBack={() => {}}
-        />
-      </div>
+      {/* Both cards move focus to their heading when they appear, so they only
+          mount near the screen; otherwise the page would jump down here on load. */}
+      <OnScreen className="mt-6">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <DoneCard
+            key={replay}
+            accent="violet"
+            title="Your PDF is ready"
+            fileName="Quarterly-report-merged.pdf"
+            blob={LAB_BLOB}
+            details="3 files joined, 24 pages, 1.2 MB."
+            downloadLabel="Download PDF"
+            actions={[
+              { label: 'Merge other PDFs', onClick: () => {} },
+              { label: 'Change the order', onClick: () => {} },
+            ]}
+          />
+          <ErrorCard
+            title="The merge did not finish"
+            message="scan-02.pdf could not be read. It may be damaged or password protected."
+            fileName="scan-02.pdf"
+            onRetry={() => {}}
+            onBack={() => {}}
+          />
+        </div>
+      </OnScreen>
     </div>
   );
 }
