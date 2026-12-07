@@ -106,6 +106,11 @@ All notable changes to PDFPip are listed here. The format follows
   pages on a wooden board. Each slice tips over into a row as the work goes on,
   crumbs fly and a little steam rises off the loaf, then Pip twirls the knife and
   strikes a proud pose.
+- **Rotate wait scene in 3D**: Pip, in a chef's hat, stands by a little pizza
+  oven and spins your pages like pizza dough. Each page is handed up as a
+  crumpled ball, spreads out flat as it spins, gets tossed for a somersault now
+  and then, and lands on a wooden peel turned on its side. Flour flies off the
+  edges and the oven glows and breathes embers.
 
 ## [1.0.0] - 2026-11-29
 
