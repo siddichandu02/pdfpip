@@ -1,3 +1,10 @@
+/*
+ * Redact PDF: covered pages are turned into pictures with the black boxes
+ * painted in, so the words under them are really gone, and everything that could
+ * still repeat them (hidden copies, notes, scripts, unused fonts and images,
+ * form fields under a box) is dropped from the file. Pages without boxes stay as
+ * they are.
+ */
 import {
   PDFArray,
   PDFDict,

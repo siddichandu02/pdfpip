@@ -1,3 +1,8 @@
+/*
+ * Extract images: finds every picture drawn on a PDF's pages (forms included),
+ * makes small previews for the picker, then saves the chosen ones at full size.
+ * JPEGs come out byte for byte; other images are decoded and saved as PNG.
+ */
 import {
   PDFArray,
   PDFDict,

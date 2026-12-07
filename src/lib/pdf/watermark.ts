@@ -1,3 +1,7 @@
+/*
+ * Watermark PDF: lays words or a picture over every page, once in the middle or
+ * tiled, at any angle and strength, placed on the page as the reader sees it.
+ */
 import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFImage } from 'pdf-lib';
 import { toPageSpace } from './number-format';
 import {

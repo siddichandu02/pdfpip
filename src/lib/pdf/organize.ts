@@ -1,3 +1,7 @@
+/*
+ * Organize PDF: builds a new PDF from a board of pages taken from one or more
+ * files, in any order, with copies, turns, removed pages and blank pages.
+ */
 import { PDFDocument, degrees, type PDFPage } from 'pdf-lib';
 import { organizeName } from './file-names';
 import { toDegrees } from './page-edits';

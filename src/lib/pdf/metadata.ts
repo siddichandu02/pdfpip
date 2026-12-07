@@ -1,3 +1,7 @@
+/*
+ * Edit PDF details: reads a PDF's title, author, subject, keywords and dates for
+ * the details form, and writes the person's edits back (or clears them all).
+ */
 import {
   PDFDict,
   PDFDocument,

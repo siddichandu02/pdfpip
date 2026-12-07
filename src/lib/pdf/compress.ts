@@ -1,3 +1,9 @@
+/*
+ * Compress PDF, the work behind the Compress PDF tool (runs in a worker). Strips
+ * hidden extras and unused objects, packs the rest into object streams and, on the
+ * stronger levels, re-saves big photos as smaller JPEGs. PNG-style image data is
+ * unpacked here (unpredictPng, toRgba) so photos can be redrawn on a canvas.
+ */
 import { isMissingCanvas } from '../browserSupport';
 import {
   PDFArray,

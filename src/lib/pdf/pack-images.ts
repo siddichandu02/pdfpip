@@ -1,3 +1,6 @@
+/*
+ * Packs finished pictures for download: one picture as it is, several in a ZIP.
+ */
 import JSZip from 'jszip';
 
 export type ShotStage = 'reading' | 'working' | 'packing';

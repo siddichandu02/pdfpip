@@ -1,3 +1,8 @@
+/*
+ * Sign PDF: stamps a drawn, typed or uploaded signature onto pages. The person
+ * places it on the page as they see it; toPdfSpace maps that onto the page as
+ * stored, so pages saved sideways come out right.
+ */
 import { PDFDocument, degrees } from 'pdf-lib';
 import { clampPlacement, type Placement } from './signature-place';
 import { signName } from './file-names';

@@ -1,3 +1,8 @@
+/*
+ * Plans for Split PDF, kept free of pdf-lib so the page picker can use them:
+ * turns ranges, every-N and equal-parts choices into the list of files to make,
+ * and the click and shift-click rules for picking pages on the board.
+ */
 import { formatPages, pagesIn, type PageRange } from './ranges';
 
 /**

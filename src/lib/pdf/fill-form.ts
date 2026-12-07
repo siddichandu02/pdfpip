@@ -1,3 +1,8 @@
+/*
+ * Fill PDF forms: reads a PDF's form fields (text, checkboxes, radio groups,
+ * lists) for the form editor, then writes the person's answers back, with an
+ * option to flatten the form so the answers can no longer be changed.
+ */
 import {
   PDFArray,
   PDFCheckBox,

@@ -1,3 +1,8 @@
+/*
+ * Add page numbers: writes a label (1, Page 1, 1 of 9, roman numbers...) in one
+ * of six spots on every page, level with the page as the reader sees it. The
+ * label text and placement maths live in number-format.ts.
+ */
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import {
   FONT_SIZES,

@@ -1,20 +1,28 @@
+/*
+ * Merge PDFs: copies every page of each file, in the order given, into one new
+ * document. Damaged or locked files stop the merge with a message naming the file.
+ */
 import { PDFDocument } from 'pdf-lib';
 
 export { mergedName } from './file-names';
 
+/** The real stages a merge goes through, as the wait story shows them. */
 export type MergeStage = 'reading' | 'working' | 'packing';
 
+/** One progress report from mergePdfs. */
 export interface MergeProgress {
   stage: MergeStage;
   /** How far through this stage, 0 to 1. */
   progress: number;
 }
 
+/** A file to merge: its name (for messages) and its bytes. */
 export interface MergeSource {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
 }
 
+/** A merge that could not finish, with a message to show the person. */
 export class MergeError extends Error {
   constructor(
     message: string,
@@ -26,16 +34,17 @@ export class MergeError extends Error {
   }
 }
 
-/**
- * Join PDFs in the given order into one document. Reports real progress:
- * once per file read, once per file copied, then while saving.
- */
+/** The merged file and how many pages it has. */
 export interface MergeResult {
   bytes: Uint8Array;
   /** Pages in the merged file. */
   pages: number;
 }
 
+/**
+ * Join PDFs in the given order into one document. Reports real progress:
+ * once per file read, once per file copied, then while saving.
+ */
 export async function mergePdfs(
   sources: readonly MergeSource[],
   onProgress: (p: MergeProgress) => void = () => {},

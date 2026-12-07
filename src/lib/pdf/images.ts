@@ -1,3 +1,8 @@
+/*
+ * Images to PDF: one page per photo, laid out by page-layout.ts (page size,
+ * orientation, margins). JPEGs keep their bytes, turned the right way using their
+ * EXIF orientation; other images are drawn to a canvas first.
+ */
 import { PDFDocument, type PDFImage } from 'pdf-lib';
 import { isMissingCanvas } from '../browserSupport';
 import { placeImage, type ImagesOptions } from './page-layout';

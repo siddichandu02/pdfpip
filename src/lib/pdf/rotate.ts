@@ -1,3 +1,7 @@
+/*
+ * Rotate PDF: turns pages by quarter turns and can remove pages, without
+ * redrawing them (it only changes each page's /Rotate).
+ */
 import { PDFDocument, degrees } from 'pdf-lib';
 import { rotateName } from './file-names';
 import { toDegrees, type PageEdit } from './page-edits';

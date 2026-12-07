@@ -1,3 +1,7 @@
+/*
+ * Split PDF: writes each planned file (see split-plan.ts) as its own PDF, then
+ * hands back one PDF or a ZIP of them.
+ */
 import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import type { PlannedFile } from './split-plan';
