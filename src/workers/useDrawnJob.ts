@@ -1,3 +1,9 @@
+/*
+ * A worker job with a drawing step first, for tools that need pdf.js or a
+ * canvas on the page (PDF to images, text recognition and the like): the
+ * page draws what it needs, reporting progress as "reading", then hands the
+ * pictures to the worker for the rest. Built on useWorkerJob.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LockedPdfError, type DrawProgress } from '../components/pdf-images/drawPages';
 import { LangPackError } from '../lib/ocr/langData';

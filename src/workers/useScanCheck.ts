@@ -1,3 +1,8 @@
+/*
+ * Test scans the QR code while it is being designed: after typing pauses,
+ * the code is drawn and read back in the QR worker, so the page can say
+ * whether a phone camera will be able to read it.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { shootQr, type QrDesign } from '../components/qr/drawQr';
 import type { QrChecked, QrCheckRequest } from './qr-protocol';

@@ -1,4 +1,10 @@
 /// <reference lib="webworker" />
+/*
+ * The photo encoder the image workers share: decodes a photo into a bitmap,
+ * turns it upright, crops and resizes it within the browser's canvas limits,
+ * and saves it as JPEG, PNG or WebP on an OffscreenCanvas. Lives in workers
+ * only; the page never draws full-size photos itself.
+ */
 import type { ImageEncoder } from '../lib/image/compress';
 import { fitEdge } from '../lib/image/compress-names';
 import { canvasAreaFor, fitCanvas } from '../lib/image/canvas-limit';

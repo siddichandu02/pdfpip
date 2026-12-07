@@ -1,3 +1,10 @@
+/*
+ * The hook every tool runs its worker through. It starts a fresh worker per
+ * run, turns the worker's progress messages into the wait screen's stages,
+ * collects the finished result and handles the ways a worker can fail
+ * (an error message, a crash, a file that never loaded). The useXJob hooks
+ * next to it are thin wrappers that fill in one tool's request and result.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasNewerVersion } from './appVersion';
 import { MEMORY_MESSAGE } from './fail';

@@ -1,3 +1,8 @@
+/*
+ * The live preview for Compress image: re-saves the chosen photo with the
+ * current settings in the compress worker (debounced while sliders move), so
+ * the before/after slider shows the real result and its real size.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { sourceType, type ImageCompressSettings } from '../lib/image/compress-names';
 import { decodeHeicOnce } from '../lib/image/heic';

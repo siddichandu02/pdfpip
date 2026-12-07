@@ -1,3 +1,9 @@
+/*
+ * Tells whether a newer version of the site has been deployed since this tab
+ * opened. Every deploy renames the hashed files, so a worker file that fails
+ * to load usually means the tab is out of date; the job hooks use this to
+ * offer a reload instead of a retry that would fail the same way.
+ */
 const ENTRY = /assets\/index-[\w-]+\.js/;
 
 /** The hashed entry script named in a page, e.g. "assets/index-abc123.js". */

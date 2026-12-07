@@ -1,3 +1,9 @@
+/*
+ * Turning errors from a job into messages people can act on: out of memory,
+ * a picked file that can no longer be read, a browser too old to redraw
+ * photos, or the tool's own plain fallback. Used by the workers and by the
+ * job hooks that run them.
+ */
 import { isMissingCanvas } from '../lib/browserSupport';
 
 /** Shown when the browser runs out of room for a job. */
