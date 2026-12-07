@@ -6,6 +6,17 @@ import type { Accent } from '../../ui/accent';
 import { Shuttle } from './Shuttle';
 import { With3DHelpers } from './With3DHelpers';
 import { Sparkles } from './Sparkles';
+import {
+  BOOK,
+  BOOK_H,
+  BOOK_W,
+  DESK_Y,
+  PERCH,
+  PHOTO,
+  RIBBON_X,
+  SLOTS,
+  SPINE,
+} from './pilots/scrapbookPlan';
 
 export interface ScrapbookSceneProps {
   /** Overall progress, 0 to 1. A photo gets pinned in as each share passes. */
@@ -19,23 +30,12 @@ export interface ScrapbookSceneProps {
 /*
  * Same coordinate space as Pip (left 160 of 300 units, full height). Pip's
  * `hold` paw is at (142, 117); the photo waiting to go in sits just above it.
+ * The book's numbers live in scrapbookPlan.ts, shared with the 3D layer.
  */
-const W = 300;
-const H = 180;
+const W = BOOK_W;
+const H = BOOK_H;
 const PAW = { x: 142, y: 117 };
 const HELD = { x: 146, y: 96 };
-const SPINE = 234;
-const BOOK = { top: 104, h: 52, page: 56 };
-const DESK_Y = BOOK.top + BOOK.h + 4;
-const PHOTO = { w: 22, h: 25 };
-
-/** Where each photo lands: two per page, a little crooked like real scrapbooks. */
-const SLOTS = [
-  { x: 192, y: 122, r: -7 },
-  { x: 214, y: 140, r: 5 },
-  { x: 254, y: 121, r: 6 },
-  { x: 276, y: 139, r: -4 },
-] as const;
 
 /** Little sky, hill and sun scenes so each print looks like a different photo. */
 const SHOTS = [
@@ -46,11 +46,6 @@ const SHOTS = [
 ] as const;
 
 const INK = '#1b1633';
-
-/** The paper helper perches on the top corner of the right page. */
-const PERCH = { x: SPINE + BOOK.page - 9, y: BOOK.top - 2 - 15.6 };
-/** The ribbon runs down the closed cover, with a bow near the top. */
-const RIBBON_X = SPINE + BOOK.page - 14;
 
 /** A white-bordered print drawn around its own centre, with a pin on top. */
 function Photo({ i, pinned, href }: { i: number; pinned: boolean; href?: string }) {
