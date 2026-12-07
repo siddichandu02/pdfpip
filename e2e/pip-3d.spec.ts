@@ -31,6 +31,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const jar = bench.getByTestId('jar-scene');
   const bread = bench.getByTestId('bread-scene');
   const pizza = bench.getByTestId('pizza-scene');
+  const quill = bench.getByTestId('quill-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -39,6 +40,11 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await expect(bread.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'split');
   await expect(pizza).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
   await expect(pizza.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'rotate');
+  await expect(quill).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(quill.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'sign');
+  // The flat desk steps aside for the 3D one; the helper keeps fanning.
+  await expect(quill.locator('[data-part="desk-flat"]')).toBeHidden();
+  await expect(quill.locator('[data-job="fan"]')).toHaveCount(1);
   // The flat pages step aside for the 3D ones.
   await expect(pizza.locator('[data-part="page-spinning"]')).toHaveCount(0);
   await expect(marker.getByTestId('pip-3d').locator('canvas')).toBeAttached();
@@ -52,6 +58,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await expect(bread).toHaveAttribute('data-cut', '6');
   await expect(pizza).toHaveAttribute('data-act', 'finale');
   await expect(pizza).toHaveAttribute('data-landed', '5');
+  await expect(quill).toHaveAttribute('data-phase', 'done');
   // The helper still pushed the loaf and cheers at the end, in 3D as in the flat scene.
   await expect(bread).toHaveAttribute('data-helper', 'cheer');
   // With the 3D Pip stirring, three helpers toss pages instead of two.
@@ -98,6 +105,11 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   const pizza = bench.getByTestId('pizza-scene');
   await expect(pizza).toHaveAttribute('data-pip-3d', 'false');
   await expect(pizza.locator('[data-part="page-landed"]')).toHaveCount(5);
+  // And the flat desk, quill and seal in Sign.
+  const quill = bench.getByTestId('quill-scene');
+  await expect(quill).toHaveAttribute('data-pip-3d', 'false');
+  await expect(quill.locator('[data-part="desk-flat"]')).toBeVisible();
+  await expect(quill.locator('[data-part="seal"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
