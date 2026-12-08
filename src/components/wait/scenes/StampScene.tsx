@@ -6,6 +6,8 @@ import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
 import { Sheet as BlankSheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
@@ -33,6 +35,12 @@ const PAD = { x: 182, y: TABLE_Y - 3 };
 const SPOT_X = 218;
 const PILE_X = 270;
 const MAX_PAGES = 8;
+/**
+ * With the 3D desk the finished pages go to a tray on the right, where the
+ * flat helper's path would hide them, so it fetches fresh sheets along the
+ * desk's front edge instead.
+ */
+const HELPER_3D = { from: 298, to: 284, rest: 298, y: 128 };
 
 const edge = '#3b3358';
 
@@ -153,6 +161,8 @@ export function StampScene({
   const pip = accent === 'coral' ? 'violet' : 'coral';
   const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 180, damping: 19 };
   const pageY = (i: number) => TABLE_Y - PAGE.h / 2 + 14 - i * 1.6;
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
 
   return (
     <div
@@ -161,12 +171,13 @@ export function StampScene({
       data-testid="stamp-scene"
       data-stamped={done}
       data-act={finished ? 'finale' : 'action'}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <Pip
           pose={finished ? 'celebrate' : 'hold'}
           accent={pip}
-          className="absolute top-0 left-0 h-full"
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         />
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -174,138 +185,143 @@ export function StampScene({
           aria-hidden="true"
           overflow="visible"
         >
-          {/* Desk */}
-          <rect x={166} y={TABLE_Y} width={130} height={8} rx={3} fill="#4b4466" />
-          <rect x={166} y={TABLE_Y} width={130} height={2.5} rx={1.2} fill="#6c6590" />
+          {/* The 3D layer draws its own desk, pad, pages, tray and stamp. */}
+          <g data-part="stamp-flat" style={ghost ? { display: 'none' } : undefined}>
+            {/* Desk */}
+            <rect x={166} y={TABLE_Y} width={130} height={8} rx={3} fill="#4b4466" />
+            <rect x={166} y={TABLE_Y} width={130} height={2.5} rx={1.2} fill="#6c6590" />
 
-          {/* Ink pad */}
-          <rect x={PAD.x - 12} y={PAD.y - 4} width={24} height={7} rx={2} fill="#2a2440" />
-          <rect
-            x={PAD.x - 10}
-            y={PAD.y - 3}
-            width={20}
-            height={3.5}
-            rx={1.2}
-            fill={`var(--${accent})`}
-            opacity={0.8}
-          />
+            {/* Ink pad */}
+            <rect x={PAD.x - 12} y={PAD.y - 4} width={24} height={7} rx={2} fill="#2a2440" />
+            <rect
+              x={PAD.x - 10}
+              y={PAD.y - 3}
+              width={20}
+              height={3.5}
+              rx={1.2}
+              fill={`var(--${accent})`}
+              opacity={0.8}
+            />
 
-          {/* Blank pages waiting, lying back on the desk; the top one is next. */}
-          {Array.from({ length: total }, (_, i) => i)
-            .filter((i) => i >= done)
-            .reverse()
-            .map((i) => (
+            {/* Blank pages waiting, lying back on the desk; the top one is next. */}
+            {Array.from({ length: total }, (_, i) => i)
+              .filter((i) => i >= done)
+              .reverse()
+              .map((i) => (
+                <motion.g
+                  key={`wait-${i}`}
+                  data-part="page-waiting"
+                  initial={false}
+                  animate={{ x: SPOT_X + (i % 2 ? 0.8 : -0.8), y: pageY(total - 1 - i) }}
+                  transition={spring}
+                >
+                  <g transform="scale(1 0.55)">
+                    <Sheet
+                      thumb={thumb}
+                      accent={accent}
+                      clip={`${clip}-w${i}`}
+                      position={position}
+                      pop={false}
+                    />
+                  </g>
+                </motion.g>
+              ))}
+
+            {/* Finished pile: each page carries its number. */}
+            {Array.from({ length: done }, (_, i) => (
               <motion.g
-                key={`wait-${i}`}
-                data-part="page-waiting"
-                initial={false}
-                animate={{ x: SPOT_X + (i % 2 ? 0.8 : -0.8), y: pageY(total - 1 - i) }}
+                key={`done-${i}`}
+                data-part="page-done"
+                initial={still ? false : { x: SPOT_X, y: pageY(0) - 8, rotate: -8 }}
+                animate={{
+                  x: PILE_X + (finished ? 0 : i % 2 ? 1.2 : -1.2),
+                  y: TABLE_Y - PAGE.h / 2 - 1 - i * 2.2,
+                  rotate: finished ? 0 : i % 2 ? 2 : -2,
+                }}
                 transition={spring}
               >
-                <g transform="scale(1 0.55)">
-                  <Sheet
-                    thumb={thumb}
-                    accent={accent}
-                    clip={`${clip}-w${i}`}
-                    position={position}
-                    pop={false}
-                  />
-                </g>
+                <Sheet
+                  thumb={thumb}
+                  accent={accent}
+                  clip={`${clip}-d${i}`}
+                  label={label(i)}
+                  position={position}
+                  pop={!still && i === done - 1}
+                />
               </motion.g>
             ))}
 
-          {/* Finished pile: each page carries its number. */}
-          {Array.from({ length: done }, (_, i) => (
-            <motion.g
-              key={`done-${i}`}
-              data-part="page-done"
-              initial={still ? false : { x: SPOT_X, y: pageY(0) - 8, rotate: -8 }}
-              animate={{
-                x: PILE_X + (finished ? 0 : i % 2 ? 1.2 : -1.2),
-                y: TABLE_Y - PAGE.h / 2 - 1 - i * 2.2,
-                rotate: finished ? 0 : i % 2 ? 2 : -2,
-              }}
-              transition={spring}
-            >
-              <Sheet
-                thumb={thumb}
-                accent={accent}
-                clip={`${clip}-d${i}`}
-                label={label(i)}
-                position={position}
-                pop={!still && i === done - 1}
-              />
-            </motion.g>
-          ))}
-
-          {/* The stamp: ink, lift, thump on the top page, lift, and again. */}
-          <g data-part="stamper" data-stamping={stamping}>
-            <motion.g
-              initial={false}
-              animate={
-                stamping
-                  ? {
-                      x: [PAD.x, PAD.x, SPOT_X, SPOT_X, SPOT_X, PAD.x],
-                      y: [
-                        PAD.y - 4,
-                        PAD.y - 22,
-                        pageY(0) - 34,
-                        pageY(0) - 8,
-                        pageY(0) - 26,
-                        PAD.y - 22,
-                      ],
-                      rotate: [0, -6, 4, 0, 0, -6],
-                    }
-                  : finished
-                    ? { x: PAD.x, y: PAD.y - 4, rotate: 0 }
-                    : { x: SPOT_X, y: pageY(0) - 26, rotate: 0 }
-              }
-              transition={
-                stamping
-                  ? {
-                      duration: 1.4,
-                      times: [0, 0.18, 0.5, 0.62, 0.78, 1],
-                      ease: ['easeOut', 'easeInOut', 'easeIn', 'easeOut', 'easeInOut'],
-                      repeat: Infinity,
-                    }
-                  : spring
-              }
-            >
-              <Stamp accent={accent} />
-            </motion.g>
-            {stamping ? (
+            {/* The stamp: ink, lift, thump on the top page, lift, and again. */}
+            <g data-part="stamper" data-stamping={stamping}>
               <motion.g
-                data-part="thump"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: [0, 0, 1, 0], scale: [0.6, 0.6, 1.2, 1.4] }}
-                transition={{ duration: 1.4, times: [0, 0.6, 0.64, 0.78], repeat: Infinity }}
-                style={{ originX: `${SPOT_X}px`, originY: `${pageY(0) - 4}px` }}
+                initial={false}
+                animate={
+                  stamping
+                    ? {
+                        x: [PAD.x, PAD.x, SPOT_X, SPOT_X, SPOT_X, PAD.x],
+                        y: [
+                          PAD.y - 4,
+                          PAD.y - 22,
+                          pageY(0) - 34,
+                          pageY(0) - 8,
+                          pageY(0) - 26,
+                          PAD.y - 22,
+                        ],
+                        rotate: [0, -6, 4, 0, 0, -6],
+                      }
+                    : finished
+                      ? { x: PAD.x, y: PAD.y - 4, rotate: 0 }
+                      : { x: SPOT_X, y: pageY(0) - 26, rotate: 0 }
+                }
+                transition={
+                  stamping
+                    ? {
+                        duration: 1.4,
+                        times: [0, 0.18, 0.5, 0.62, 0.78, 1],
+                        ease: ['easeOut', 'easeInOut', 'easeIn', 'easeOut', 'easeInOut'],
+                        repeat: Infinity,
+                      }
+                    : spring
+                }
               >
-                {[-1, 1].map((s) => (
-                  <path
-                    key={s}
-                    d={`M${SPOT_X + s * 18} ${pageY(0) - 10} l${s * 6} -4 M${SPOT_X + s * 19} ${pageY(0) - 4} l${s * 7} 0`}
-                    stroke={`var(--${accent})`}
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                  />
-                ))}
+                <Stamp accent={accent} />
               </motion.g>
-            ) : null}
+              {stamping ? (
+                <motion.g
+                  data-part="thump"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0, 0, 1, 0], scale: [0.6, 0.6, 1.2, 1.4] }}
+                  transition={{ duration: 1.4, times: [0, 0.6, 0.64, 0.78], repeat: Infinity }}
+                  style={{ originX: `${SPOT_X}px`, originY: `${pageY(0) - 4}px` }}
+                >
+                  {[-1, 1].map((s) => (
+                    <path
+                      key={s}
+                      d={`M${SPOT_X + s * 18} ${pageY(0) - 10} l${s * 6} -4 M${SPOT_X + s * 19} ${pageY(0) - 4} l${s * 7} 0`}
+                      stroke={`var(--${accent})`}
+                      strokeWidth={1.6}
+                      strokeLinecap="round"
+                    />
+                  ))}
+                </motion.g>
+              ) : null}
+            </g>
           </g>
 
           {/* The helper brings the next page over to the stamping spot, then cheers. */}
+          {/* Keyed on the 3D layer, so its looping walk restarts on the new path. */}
           <motion.g
+            key={ghost ? 'helper-3d' : 'helper-flat'}
             initial={still ? false : { x: 50 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
           >
             <Shuttle
               job="feed"
-              from={294}
-              to={SPOT_X + 26}
-              rest={294}
-              y={TABLE_Y - 20}
+              from={ghost ? HELPER_3D.from : 294}
+              to={ghost ? HELPER_3D.to : SPOT_X + 26}
+              rest={ghost ? HELPER_3D.rest : 294}
+              y={ghost ? HELPER_3D.y : TABLE_Y - 20}
               cycle={2.6}
               color={accent === 'mint' ? 'sunshine' : 'mint'}
               working={!finished}
@@ -315,7 +331,7 @@ export function StampScene({
             />
           </motion.g>
 
-          {finished ? (
+          {finished && !ghost ? (
             <Sparkles
               still={still}
               points={[
@@ -326,6 +342,19 @@ export function StampScene({
             />
           ) : null}
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="numbers"
+          width={W}
+          height={H}
+          progress={progress}
+          pip={pip}
+          accent={accent}
+          thumbs={thumb ? [thumb] : []}
+          slices={total}
+          labels={labels}
+          position={position}
+        />
       </With3DHelpers>
     </div>
   );
