@@ -7,13 +7,23 @@ import { mergePilot } from './merge3d';
 import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
 import { scrapbookPilot } from './scrapbook3d';
+import { shredderPilot } from './shredder3d';
 import { signPilot } from './sign3d';
 import { suitcasePilot } from './suitcase3d';
 import { tailorPilot } from './tailor3d';
 import { washPilot } from './wash3d';
 
 export type PilotKind =
-  'redact' | 'merge' | 'split' | 'rotate' | 'sign' | 'compress' | 'images' | 'convert' | 'resize';
+  | 'redact'
+  | 'merge'
+  | 'split'
+  | 'rotate'
+  | 'sign'
+  | 'compress'
+  | 'images'
+  | 'convert'
+  | 'resize'
+  | 'exif';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -25,6 +35,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   images: scrapbookPilot,
   convert: washPilot,
   resize: tailorPilot,
+  exif: shredderPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {

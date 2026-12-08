@@ -25,6 +25,7 @@ const PIP_3D = new Set([
   'images-to-pdf',
   'convert',
   'resize',
+  'exif',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';

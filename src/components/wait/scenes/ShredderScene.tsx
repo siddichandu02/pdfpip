@@ -3,6 +3,18 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import {
+  BIN,
+  FLOOR_Y,
+  HEAD,
+  SHRED_H,
+  SHRED_W,
+  SLOT,
+  TAGS as TRIPS,
+  type TagKind,
+} from './pilots/shredderPlan';
+import { usePip3D } from './pilots/usePip3D';
 import { Broom, Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -16,14 +28,9 @@ export interface ShredderSceneProps {
   className?: string;
 }
 
-const W = 300;
-const H = 180;
+const W = SHRED_W;
+const H = SHRED_H;
 const INK = '#1b1633';
-const FLOOR_Y = 162;
-/** Paper shredder: a head with the slot on top, a see-through bin below. */
-const HEAD = { x: 150, y: 100, w: 70, h: 18 };
-const SLOT = { x: HEAD.x + 10, w: HEAD.w - 20, cx: HEAD.x + HEAD.w / 2 };
-const BIN = { x: HEAD.x + 4, y: HEAD.y + HEAD.h, w: HEAD.w - 8, h: FLOOR_Y - HEAD.y - HEAD.h };
 /** The photo on a little easel, right of the shredder. */
 const PHOTO = { x: 238, y: 86, w: 46, h: 34 };
 
@@ -37,13 +44,13 @@ const PIP_TOP = PAW.y - (117 / 180) * PIP_H;
 /** Pip stands on a crate to reach the slot. */
 const CRATE = { x: PIP_LEFT + PIP_W * 0.18, y: PIP_TOP + PIP_H - 3, w: PIP_W * 0.6 };
 
-/** The tags, in the order they are shredded; Pip holds the location tag till last. */
-type TagKind = 'date' | 'camera' | 'location';
-const TAGS: readonly { kind: TagKind; color: string; mark: number }[] = [
-  { kind: 'date', color: 'var(--sunshine)', mark: 0.3 },
-  { kind: 'camera', color: 'var(--sky)', mark: 0.58 },
-  { kind: 'location', color: 'var(--coral)', mark: 0.86 },
-];
+/** The tags, in the order they are shredded (shared with the 3D scene); Pip holds the location tag till last. */
+const COLOR: Record<TagKind, string> = {
+  date: 'var(--sunshine)',
+  camera: 'var(--sky)',
+  location: 'var(--coral)',
+};
+const TAGS = TRIPS.map((t) => ({ ...t, color: COLOR[t.kind] }));
 /** Where each photo tag hangs from, on the photo's lower edge. */
 const HANG: Record<'date' | 'camera', { x: number; y: number }> = {
   date: { x: PHOTO.x + 10, y: PHOTO.y + PHOTO.h },
@@ -79,6 +86,8 @@ export function ShredderScene({
   const buzzing = !still && !done && shredded > 0;
   const body = '#eeeaf8';
   const shade = '#cdc6e4';
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
 
   return (
     <div
@@ -87,6 +96,7 @@ export function ShredderScene({
       data-testid="shredder-scene"
       data-shredded={shredded}
       data-act={done ? 'finale' : shredded ? 'shredding' : 'intro'}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <svg
@@ -110,227 +120,237 @@ export function ShredderScene({
             </clipPath>
           </defs>
 
-          {/* Floor */}
-          <rect x={20} y={FLOOR_Y} width={270} height={7} rx={3} fill="#4b4466" />
-          <rect x={20} y={FLOOR_Y} width={270} height={2.4} rx={1.2} fill="#6c6590" />
-          <ellipse cx={HEAD.x + HEAD.w / 2} cy={FLOOR_Y} rx={42} ry={3} fill={INK} opacity={0.25} />
+          {/* The 3D layer draws its own floor, crate, easel, tags and shredder. */}
+          <g data-part="shredder-flat" style={ghost ? { display: 'none' } : undefined}>
+            {/* Floor */}
+            <rect x={20} y={FLOOR_Y} width={270} height={7} rx={3} fill="#4b4466" />
+            <rect x={20} y={FLOOR_Y} width={270} height={2.4} rx={1.2} fill="#6c6590" />
+            <ellipse
+              cx={HEAD.x + HEAD.w / 2}
+              cy={FLOOR_Y}
+              rx={42}
+              ry={3}
+              fill={INK}
+              opacity={0.25}
+            />
 
-          {/* The crate Pip stands on. */}
-          <g data-part="crate">
-            <rect
-              x={CRATE.x}
-              y={CRATE.y}
-              width={CRATE.w}
-              height={FLOOR_Y - CRATE.y}
-              rx={2}
-              fill="#c9a26b"
-            />
-            <path
-              d={`M${CRATE.x} ${CRATE.y} L${CRATE.x + CRATE.w} ${FLOOR_Y} M${CRATE.x + CRATE.w} ${CRATE.y} L${CRATE.x} ${FLOOR_Y}`}
-              stroke="#a07c49"
-              strokeWidth={2}
-            />
-            <rect
-              x={CRATE.x}
-              y={CRATE.y}
-              width={CRATE.w}
-              height={FLOOR_Y - CRATE.y}
-              rx={2}
-              fill="none"
-              stroke="#a07c49"
-              strokeWidth={2}
-            />
-          </g>
-
-          {/* Easel and the photo. */}
-          <g data-part="easel">
-            <path
-              d={`M${PHOTO.x + 8} ${FLOOR_Y} L${PHOTO.x + PHOTO.w / 2} ${PHOTO.y - 6} L${PHOTO.x + PHOTO.w - 8} ${FLOOR_Y}`}
-              stroke="#8d86ad"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              fill="none"
-            />
-            <rect
-              x={PHOTO.x - 3}
-              y={PHOTO.y + PHOTO.h - 1}
-              width={PHOTO.w + 6}
-              height={3}
-              rx={1.5}
-              fill="#8d86ad"
-            />
-            <motion.rect
-              data-part="photo-frame"
-              x={PHOTO.x}
-              y={PHOTO.y}
-              width={PHOTO.w}
-              height={PHOTO.h}
-              rx={2}
-              stroke={INK}
-              strokeWidth={0.5}
-              initial={false}
-              animate={{ fill: done ? tone : '#fbf9ff' }}
-              transition={still ? { duration: 0 } : { duration: 0.5, delay: 0.3 }}
-            />
-            {thumb ? (
-              <image
-                data-part="photo"
-                href={thumb}
-                x={PHOTO.x + 2.5}
-                y={PHOTO.y + 2.5}
-                width={PHOTO.w - 5}
-                height={PHOTO.h - 5}
-                preserveAspectRatio="xMidYMid slice"
-                clipPath={`url(#${id}-photo)`}
-              />
-            ) : (
-              <g clipPath={`url(#${id}-photo)`}>
-                <rect x={PHOTO.x} y={PHOTO.y} width={PHOTO.w} height={PHOTO.h} fill="#9ad8f0" />
-                <circle cx={PHOTO.x + 34} cy={PHOTO.y + 10} r={5} fill="var(--sunshine)" />
-                <path
-                  d={`M${PHOTO.x} ${PHOTO.y + PHOTO.h} l14 -14 l9 8 l10 -12 l13 18 z`}
-                  fill="var(--mint)"
-                />
-              </g>
-            )}
-          </g>
-
-          {/* Shredded strips pile up in the bin, in the colours of the tags. */}
-          <rect
-            x={BIN.x}
-            y={BIN.y}
-            width={BIN.w}
-            height={BIN.h}
-            rx={5}
-            fill="#2a2347"
-            opacity={0.85}
-          />
-          <g data-part="strips" clipPath={`url(#${id}-bin)`}>
-            {TAGS.slice(0, shredded).flatMap((t, ti) =>
-              Array.from({ length: STRIPS }, (_, i) => {
-                const x = BIN.x + 6 + ((i * 7 + ti * 3) % (BIN.w - 12));
-                const restY = FLOOR_Y - 8 - ti * 7 - (i % 3) * 2;
-                return (
-                  <motion.rect
-                    key={`${t.kind}-${i}`}
-                    width={1.8}
-                    height={9}
-                    rx={0.6}
-                    x={x}
-                    style={{ fill: t.color }}
-                    initial={still ? false : { y: BIN.y - 6, rotate: 0 }}
-                    animate={{ y: restY, rotate: ((i * 37) % 60) - 30 }}
-                    transition={
-                      still
-                        ? { duration: 0 }
-                        : { duration: 0.7, delay: 0.45 + i * 0.05, ease: 'easeIn' }
-                    }
-                  />
-                );
-              }),
-            )}
-          </g>
-          {/* Glass shine on the bin. */}
-          <rect
-            x={BIN.x}
-            y={BIN.y}
-            width={BIN.w}
-            height={BIN.h}
-            rx={5}
-            fill="none"
-            stroke={shade}
-            strokeWidth={1.5}
-          />
-          <path
-            d={`M${BIN.x + 7} ${BIN.y + 8} v${BIN.h - 20}`}
-            stroke="#fbf9ff"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-            opacity={0.35}
-          />
-
-          {/* Photo tags: unhook and sail into the slot as their mark passes. */}
-          {TAGS.filter((t) => t.kind !== 'location').map((t) => {
-            const hang = HANG[t.kind as 'date' | 'camera'];
-            const gone = p >= t.mark || done;
-            return (
-              <g key={t.kind} transform={`translate(${hang.x} ${hang.y})`}>
-                <motion.g
-                  data-part={`tag-${t.kind}`}
-                  data-gone={gone}
-                  initial={false}
-                  animate={
-                    gone
-                      ? still
-                        ? { opacity: 0 }
-                        : {
-                            x: [0, (SLOT.cx - hang.x) * 0.5, SLOT.cx - hang.x, SLOT.cx - hang.x],
-                            y: [0, -46, HEAD.y - 22 - hang.y, HEAD.y + 4 - hang.y],
-                            rotate: [0, -120, -180, -180],
-                            opacity: [1, 1, 1, 0],
-                          }
-                      : { x: 0, y: 0, rotate: still ? 0 : [-6, 6, -6], opacity: 1 }
-                  }
-                  transition={
-                    gone
-                      ? still
-                        ? { duration: 0.2 }
-                        : { duration: 0.9, times: [0, 0.45, 0.8, 1], ease: 'easeInOut' }
-                      : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
-                  }
-                >
-                  <Tag kind={t.kind} color={t.color} />
-                </motion.g>
-              </g>
-            );
-          })}
-
-          {/* Shredder head, drawn over the tags so they vanish into the slot. */}
-          <motion.g
-            data-part="shredder"
-            data-buzzing={buzzing}
-            animate={buzzing ? { x: [0, -0.6, 0.6, 0] } : { x: 0 }}
-            transition={buzzing ? { duration: 0.16, repeat: Infinity } : { duration: 0.2 }}
-          >
-            <rect x={HEAD.x} y={HEAD.y} width={HEAD.w} height={HEAD.h} rx={4} fill={body} />
-            <path
-              d={`M${HEAD.x + HEAD.w - 10} ${HEAD.y} h6 q4 0 4 4 v${HEAD.h - 8} q0 4 -4 4 h-6 z`}
-              fill={shade}
-            />
-            {/* The slot, with its row of teeth. */}
-            <rect x={SLOT.x} y={HEAD.y - 1.5} width={SLOT.w} height={4} rx={2} fill={INK} />
-            {Array.from({ length: 9 }, (_, i) => (
+            {/* The crate Pip stands on. */}
+            <g data-part="crate">
               <rect
-                key={i}
-                x={SLOT.x + 3 + i * ((SLOT.w - 6) / 9)}
-                y={HEAD.y + 0.4}
-                width={2}
-                height={1.4}
+                x={CRATE.x}
+                y={CRATE.y}
+                width={CRATE.w}
+                height={FLOOR_Y - CRATE.y}
+                rx={2}
+                fill="#c9a26b"
+              />
+              <path
+                d={`M${CRATE.x} ${CRATE.y} L${CRATE.x + CRATE.w} ${FLOOR_Y} M${CRATE.x + CRATE.w} ${CRATE.y} L${CRATE.x} ${FLOOR_Y}`}
+                stroke="#a07c49"
+                strokeWidth={2}
+              />
+              <rect
+                x={CRATE.x}
+                y={CRATE.y}
+                width={CRATE.w}
+                height={FLOOR_Y - CRATE.y}
+                rx={2}
+                fill="none"
+                stroke="#a07c49"
+                strokeWidth={2}
+              />
+            </g>
+
+            {/* Easel and the photo. */}
+            <g data-part="easel">
+              <path
+                d={`M${PHOTO.x + 8} ${FLOOR_Y} L${PHOTO.x + PHOTO.w / 2} ${PHOTO.y - 6} L${PHOTO.x + PHOTO.w - 8} ${FLOOR_Y}`}
+                stroke="#8d86ad"
+                strokeWidth={2.4}
+                strokeLinecap="round"
+                fill="none"
+              />
+              <rect
+                x={PHOTO.x - 3}
+                y={PHOTO.y + PHOTO.h - 1}
+                width={PHOTO.w + 6}
+                height={3}
+                rx={1.5}
                 fill="#8d86ad"
               />
-            ))}
-            {/* Screen: details left, then a tick. */}
-            <rect x={HEAD.x + 36} y={HEAD.y + 6} width={16} height={9} rx={2} fill={INK} />
-            <text
-              data-part="screen"
-              data-left={left}
-              x={HEAD.x + 44}
-              y={HEAD.y + 13}
-              textAnchor="middle"
-              fontSize={7}
-              fontWeight={800}
-              fill={done ? 'var(--mint)' : 'var(--coral)'}
-              fontFamily="inherit"
-            >
-              {done ? '✓' : left}
-            </text>
-            <circle
-              cx={HEAD.x + 28}
-              cy={HEAD.y + 10.5}
-              r={2}
-              fill={done ? 'var(--mint)' : buzzing ? 'var(--coral)' : '#b3acd0'}
+              <motion.rect
+                data-part="photo-frame"
+                x={PHOTO.x}
+                y={PHOTO.y}
+                width={PHOTO.w}
+                height={PHOTO.h}
+                rx={2}
+                stroke={INK}
+                strokeWidth={0.5}
+                initial={false}
+                animate={{ fill: done ? tone : '#fbf9ff' }}
+                transition={still ? { duration: 0 } : { duration: 0.5, delay: 0.3 }}
+              />
+              {thumb ? (
+                <image
+                  data-part="photo"
+                  href={thumb}
+                  x={PHOTO.x + 2.5}
+                  y={PHOTO.y + 2.5}
+                  width={PHOTO.w - 5}
+                  height={PHOTO.h - 5}
+                  preserveAspectRatio="xMidYMid slice"
+                  clipPath={`url(#${id}-photo)`}
+                />
+              ) : (
+                <g clipPath={`url(#${id}-photo)`}>
+                  <rect x={PHOTO.x} y={PHOTO.y} width={PHOTO.w} height={PHOTO.h} fill="#9ad8f0" />
+                  <circle cx={PHOTO.x + 34} cy={PHOTO.y + 10} r={5} fill="var(--sunshine)" />
+                  <path
+                    d={`M${PHOTO.x} ${PHOTO.y + PHOTO.h} l14 -14 l9 8 l10 -12 l13 18 z`}
+                    fill="var(--mint)"
+                  />
+                </g>
+              )}
+            </g>
+
+            {/* Shredded strips pile up in the bin, in the colours of the tags. */}
+            <rect
+              x={BIN.x}
+              y={BIN.y}
+              width={BIN.w}
+              height={BIN.h}
+              rx={5}
+              fill="#2a2347"
+              opacity={0.85}
             />
-          </motion.g>
+            <g data-part="strips" clipPath={`url(#${id}-bin)`}>
+              {TAGS.slice(0, shredded).flatMap((t, ti) =>
+                Array.from({ length: STRIPS }, (_, i) => {
+                  const x = BIN.x + 6 + ((i * 7 + ti * 3) % (BIN.w - 12));
+                  const restY = FLOOR_Y - 8 - ti * 7 - (i % 3) * 2;
+                  return (
+                    <motion.rect
+                      key={`${t.kind}-${i}`}
+                      width={1.8}
+                      height={9}
+                      rx={0.6}
+                      x={x}
+                      style={{ fill: t.color }}
+                      initial={still ? false : { y: BIN.y - 6, rotate: 0 }}
+                      animate={{ y: restY, rotate: ((i * 37) % 60) - 30 }}
+                      transition={
+                        still
+                          ? { duration: 0 }
+                          : { duration: 0.7, delay: 0.45 + i * 0.05, ease: 'easeIn' }
+                      }
+                    />
+                  );
+                }),
+              )}
+            </g>
+            {/* Glass shine on the bin. */}
+            <rect
+              x={BIN.x}
+              y={BIN.y}
+              width={BIN.w}
+              height={BIN.h}
+              rx={5}
+              fill="none"
+              stroke={shade}
+              strokeWidth={1.5}
+            />
+            <path
+              d={`M${BIN.x + 7} ${BIN.y + 8} v${BIN.h - 20}`}
+              stroke="#fbf9ff"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              opacity={0.35}
+            />
+
+            {/* Photo tags: unhook and sail into the slot as their mark passes. */}
+            {TAGS.filter((t) => t.kind !== 'location').map((t) => {
+              const hang = HANG[t.kind as 'date' | 'camera'];
+              const gone = p >= t.mark || done;
+              return (
+                <g key={t.kind} transform={`translate(${hang.x} ${hang.y})`}>
+                  <motion.g
+                    data-part={`tag-${t.kind}`}
+                    data-gone={gone}
+                    initial={false}
+                    animate={
+                      gone
+                        ? still
+                          ? { opacity: 0 }
+                          : {
+                              x: [0, (SLOT.cx - hang.x) * 0.5, SLOT.cx - hang.x, SLOT.cx - hang.x],
+                              y: [0, -46, HEAD.y - 22 - hang.y, HEAD.y + 4 - hang.y],
+                              rotate: [0, -120, -180, -180],
+                              opacity: [1, 1, 1, 0],
+                            }
+                        : { x: 0, y: 0, rotate: still ? 0 : [-6, 6, -6], opacity: 1 }
+                    }
+                    transition={
+                      gone
+                        ? still
+                          ? { duration: 0.2 }
+                          : { duration: 0.9, times: [0, 0.45, 0.8, 1], ease: 'easeInOut' }
+                        : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                  >
+                    <Tag kind={t.kind} color={t.color} />
+                  </motion.g>
+                </g>
+              );
+            })}
+
+            {/* Shredder head, drawn over the tags so they vanish into the slot. */}
+            <motion.g
+              data-part="shredder"
+              data-buzzing={buzzing}
+              animate={buzzing ? { x: [0, -0.6, 0.6, 0] } : { x: 0 }}
+              transition={buzzing ? { duration: 0.16, repeat: Infinity } : { duration: 0.2 }}
+            >
+              <rect x={HEAD.x} y={HEAD.y} width={HEAD.w} height={HEAD.h} rx={4} fill={body} />
+              <path
+                d={`M${HEAD.x + HEAD.w - 10} ${HEAD.y} h6 q4 0 4 4 v${HEAD.h - 8} q0 4 -4 4 h-6 z`}
+                fill={shade}
+              />
+              {/* The slot, with its row of teeth. */}
+              <rect x={SLOT.x} y={HEAD.y - 1.5} width={SLOT.w} height={4} rx={2} fill={INK} />
+              {Array.from({ length: 9 }, (_, i) => (
+                <rect
+                  key={i}
+                  x={SLOT.x + 3 + i * ((SLOT.w - 6) / 9)}
+                  y={HEAD.y + 0.4}
+                  width={2}
+                  height={1.4}
+                  fill="#8d86ad"
+                />
+              ))}
+              {/* Screen: details left, then a tick. */}
+              <rect x={HEAD.x + 36} y={HEAD.y + 6} width={16} height={9} rx={2} fill={INK} />
+              <text
+                data-part="screen"
+                data-left={left}
+                x={HEAD.x + 44}
+                y={HEAD.y + 13}
+                textAnchor="middle"
+                fontSize={7}
+                fontWeight={800}
+                fill={done ? 'var(--mint)' : 'var(--coral)'}
+                fontFamily="inherit"
+              >
+                {done ? '✓' : left}
+              </text>
+              <circle
+                cx={HEAD.x + 28}
+                cy={HEAD.y + 10.5}
+                r={2}
+                fill={done ? 'var(--mint)' : buzzing ? 'var(--coral)' : '#b3acd0'}
+              />
+            </motion.g>
+          </g>
 
           {/* A paper helper sweeps stray strips back under the shredder, then cheers. */}
           <Shuttle
@@ -363,7 +383,7 @@ export function ShredderScene({
               ))
             : null}
 
-          {done ? (
+          {done && !ghost ? (
             <Sparkles
               still={still}
               delay={0.5}
@@ -378,7 +398,6 @@ export function ShredderScene({
 
         {/* Pip dangles the location tag, then puts on sunglasses and cheers. */}
         <motion.div
-          className="absolute"
           style={{
             left: `${(PIP_LEFT / W) * 100}%`,
             top: `${(PIP_TOP / H) * 100}%`,
@@ -386,6 +405,7 @@ export function ShredderScene({
             height: `${(PIP_H / H) * 100}%`,
           }}
           data-part="pip"
+          className={`absolute transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         >
           <Pip
             pose={done ? 'celebrate' : 'hold'}
@@ -401,6 +421,7 @@ export function ShredderScene({
           className="pointer-events-none absolute inset-0 h-full w-full"
           aria-hidden="true"
           overflow="visible"
+          style={ghost ? { display: 'none' } : undefined}
         >
           <defs>
             <clipPath id={`${id}-above`}>
@@ -432,6 +453,16 @@ export function ShredderScene({
             </g>
           </g>
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="exif"
+          width={W}
+          height={H}
+          progress={progress}
+          pip={pip}
+          accent={accent}
+          thumbs={thumb ? [thumb] : []}
+        />
       </With3DHelpers>
     </div>
   );
