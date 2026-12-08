@@ -19,7 +19,6 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   CatmullRomCurve3,
   Color,
   CylinderGeometry,
@@ -34,7 +33,6 @@ import {
   Quaternion,
   RepeatWrapping,
   SphereGeometry,
-  SRGBColorSpace,
   TorusGeometry,
   TubeGeometry,
   Vector3,
@@ -45,7 +43,7 @@ import { cheer, mixPose, snapshot, type ArmPose } from '../../../pip3d/moves';
 import { holdAt, reachWithTip } from '../../../pip3d/reach';
 import type { Tool } from '../../../pip3d/tools';
 import type { Box } from '../tailorPath';
-import { buildPoints, hash } from './props3d';
+import { buildPoints, canvasTexture, hash, photoTexture } from './props3d';
 import { aliveness, follow, world, type Pilot, type PilotContext } from './pilot';
 import {
   BOARD_3D,
@@ -84,23 +82,6 @@ const CHALK_HOME = new Vector3(-7, 17, 9);
 /** Where the shears come away to once the cut closes, relative to its end (scene units). */
 const AWAY = { dx: -6, dy: -16, off: 20 };
 
-/** A canvas texture of the given size, drawn by `draw`. */
-function canvasTexture(
-  track: Track,
-  w: number,
-  h: number,
-  draw: (g: CanvasRenderingContext2D) => void,
-) {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d');
-  if (g) draw(g);
-  const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
-  return { tex, canvas: c, g };
-}
-
 /** The green cutting mat: a fine grid, a brighter one every five squares, ruler ticks and an angle line. */
 function matTexture(track: Track) {
   const w = BOARD_3D.w * 2;
@@ -124,47 +105,6 @@ function matTexture(track: Track) {
     g.lineTo(w, h - 70);
     g.stroke();
   }).tex;
-}
-
-/** The user's photo, or a drawn landscape like the flat scene's when there is none. */
-function photoTexture(track: Track, url: string | undefined, accent: Color) {
-  const w = PHOTO_3D.w * PX;
-  const h = PHOTO_3D.h * PX;
-  const { tex, g } = canvasTexture(track, w, h, (ctx) => {
-    ctx.fillStyle = `#${new Color('#4cc9f0').lerp(new Color('#f4f1ff'), 0.55).getHexString()}`;
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = `#${accent.clone().lerp(PAPER, 0.15).getHexString()}`;
-    ctx.beginPath();
-    ctx.arc(w * 0.72, h * 0.3, h * 0.12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#2f8f6a';
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.78);
-    ctx.quadraticCurveTo(w * 0.28, h * 0.42, w * 0.55, h * 0.72);
-    ctx.quadraticCurveTo(w * 0.8, h * 0.95, w, h * 0.6);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
-    ctx.fill();
-    ctx.fillStyle = '#3ddc97';
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.9);
-    ctx.quadraticCurveTo(w * 0.4, h * 0.66, w, h * 0.86);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
-    ctx.fill();
-  });
-  if (url && g) {
-    const img = new Image();
-    img.onload = () => {
-      const iw = img.naturalWidth || w;
-      const ih = img.naturalHeight || h;
-      const scale = Math.max(w / iw, h / ih);
-      g.drawImage(img, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale);
-      tex.needsUpdate = true;
-    };
-    img.src = url;
-  }
-  return tex;
 }
 
 /** The tape measure's yellow band with black ticks, repeating along its length. */
@@ -433,7 +373,7 @@ export function tailorPilot(ctx: PilotContext): Pilot {
   // The photo, cut up front: the piece inside the pattern and the four offcuts round it.
   const photoMat = track(
     new MeshStandardMaterial({
-      map: photoTexture(track, ctx.thumbs[0], ctx.accent),
+      map: photoTexture(track, ctx.thumbs[0], ctx.accent, PHOTO_3D.w * PX, PHOTO_3D.h * PX),
       roughness: 0.6,
       side: DoubleSide,
     }),

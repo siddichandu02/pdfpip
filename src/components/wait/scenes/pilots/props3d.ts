@@ -2,8 +2,9 @@
  * Small 3D pieces shared by the wait scenes: page textures (the user's page
  * or ruled paper), a soft glow dot, particle clouds that the scene moves by
  * hand each frame (crumbs, flour, steam, sparkles), a repeatable random
- * number and Pip's paper chef's hat. Everything goes through `track`, so the
- * stage frees it when the scene ends.
+ * number, Pip's paper chef's hat, canvas textures and a photo texture (the
+ * user's picture or a drawn landscape). Everything goes through `track`, so
+ * the stage frees it when the scene ends.
  */
 import {
   AdditiveBlending,
@@ -137,3 +138,68 @@ export const hash = (i: number) => {
   const s = Math.sin(i * 91.7 + 17.3) * 43758.5453;
   return s - Math.floor(s);
 };
+
+/** A canvas texture of the given size, drawn by `draw`. */
+export function canvasTexture(
+  track: Track,
+  w: number,
+  h: number,
+  draw: (g: CanvasRenderingContext2D) => void,
+) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  if (g) draw(g);
+  const tex = track(new CanvasTexture(c));
+  tex.colorSpace = SRGBColorSpace;
+  return { tex, canvas: c, g };
+}
+
+/**
+ * The user's photo, cropped to fill a w x h pixel canvas, or a drawn
+ * landscape (sky, sun in the accent, green hills) when there is none.
+ */
+export function photoTexture(
+  track: Track,
+  url: string | undefined,
+  accent: Color,
+  w: number,
+  h: number,
+) {
+  const { tex, g } = canvasTexture(track, w, h, (ctx) => {
+    ctx.fillStyle = `#${new Color('#4cc9f0').lerp(new Color('#f4f1ff'), 0.55).getHexString()}`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = `#${accent.clone().lerp(new Color('#fbf9ff'), 0.15).getHexString()}`;
+    ctx.beginPath();
+    ctx.arc(w * 0.72, h * 0.3, h * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2f8f6a';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.78);
+    ctx.quadraticCurveTo(w * 0.28, h * 0.42, w * 0.55, h * 0.72);
+    ctx.quadraticCurveTo(w * 0.8, h * 0.95, w, h * 0.6);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.fill();
+    ctx.fillStyle = '#3ddc97';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.9);
+    ctx.quadraticCurveTo(w * 0.4, h * 0.66, w, h * 0.86);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.fill();
+  });
+  if (url && g) {
+    const img = new Image();
+    img.onload = () => {
+      const iw = img.naturalWidth || w;
+      const ih = img.naturalHeight || h;
+      const scale = Math.max(w / iw, h / ih);
+      g.drawImage(img, (w - iw * scale) / 2, (h - ih * scale) / 2, iw * scale, ih * scale);
+      tex.needsUpdate = true;
+    };
+    img.src = url;
+  }
+  return tex;
+}
