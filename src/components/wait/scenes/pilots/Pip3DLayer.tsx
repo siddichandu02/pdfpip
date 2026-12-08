@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react';
 import { cssColor, createSceneStage } from '../../../pip3d/sceneStage';
 import type { NumberPosition } from '../../../../lib/pdf/number-format';
 import type { Accent } from '../../../ui/accent';
-import type { Pilot, PilotContext } from './pilot';
+import type { PaintMark, Pilot, PilotContext } from './pilot';
 import { breadPilot } from './bread3d';
 import { cardsPilot } from './cards3d';
 import { mergePilot } from './merge3d';
 import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
+import { rollerPilot } from './roller3d';
 import { scrapbookPilot } from './scrapbook3d';
 import { shredderPilot } from './shredder3d';
 import { signPilot } from './sign3d';
@@ -28,7 +29,8 @@ export type PilotKind =
   | 'resize'
   | 'exif'
   | 'organize'
-  | 'numbers';
+  | 'numbers'
+  | 'watermark';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -43,6 +45,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   exif: shredderPilot,
   organize: cardsPilot,
   numbers: stampPilot,
+  watermark: rollerPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -73,6 +76,8 @@ export interface Pip3DLayerProps {
   labels?: readonly (string | null)[];
   /** Where the number goes on the page (Page numbers). */
   position?: NumberPosition;
+  /** The watermark the roller paints on (Watermark). */
+  mark?: PaintMark;
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -95,6 +100,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
   const { kind, width, height, pip, accent, slices, label, aspect, position } = props;
   // Labels arrive as a fresh array on every render; rebuild only when the text changes.
   const labelKey = props.labels ? JSON.stringify(props.labels) : '';
+  const markKey = props.mark ? JSON.stringify(props.mark) : '';
 
   useEffect(() => {
     const el = host.current;
@@ -117,13 +123,14 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
       aspect,
       labels: labelKey ? (JSON.parse(labelKey) as (string | null)[]) : undefined,
       position,
+      mark: markKey ? (JSON.parse(markKey) as PaintMark) : undefined,
     });
     stage.start(
       (t, dt) => pilot.update(latest.current.progress, t, dt),
       () => latest.current.onReady?.(),
     );
     return () => stage.dispose();
-  }, [kind, width, height, pip, accent, slices, label, aspect, labelKey, position]);
+  }, [kind, width, height, pip, accent, slices, label, aspect, labelKey, position, markKey]);
 
   return (
     <div
