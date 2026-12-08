@@ -6,6 +6,7 @@ import { MarkerScene } from '../components/wait/scenes/MarkerScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
 import { TailorScene } from '../components/wait/scenes/TailorScene';
+import { ShredderScene } from '../components/wait/scenes/ShredderScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -204,6 +205,17 @@ export function PilotBench({
                 aspect={16 / 9}
                 label="1920 × 1080"
               />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Cleaning the location out of picnic.jpg"
+            current={step}
+            progress={within}
+            accent="mint"
+            scene={
+              <ShredderScene progress={progress} accent="mint" thumb={photos[1] ?? photos[0]} />
             }
           />
         </OnScreen>

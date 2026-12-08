@@ -41,6 +41,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const scrapbook = bench.getByTestId('scrapbook-scene');
   const wash = bench.getByTestId('wash-scene');
   const tailor = bench.getByTestId('tailor-scene');
+  const shredder = bench.getByTestId('shredder-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -89,8 +90,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat table steps aside for the 3D one; the helper keeps the tape measure taut.
   await expect(tailor.locator('[data-part="tailor-flat"]')).toBeHidden();
   await expect(tailor.locator('[data-job="measure"]')).toHaveCount(1);
+  await show(9);
+  await expect(shredder).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(shredder.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'exif');
+  // The flat shredder steps aside for the 3D one; the helper keeps sweeping.
+  await expect(shredder.locator('[data-part="shredder-flat"]')).toBeHidden();
+  await expect(shredder.locator('[data-job="sweep"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(shredder).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(shredder).toHaveAttribute('data-shredded', '3');
+  await show(8);
   await expect(tailor).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(tailor).toHaveAttribute('data-cut', '100');
   await show(7);
@@ -195,6 +205,12 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(tailor).toHaveAttribute('data-pip-3d', 'false');
   await expect(tailor.locator('[data-part="tailor-flat"]')).toBeVisible();
   await expect(tailor.locator('[data-part="size-tag"]')).toHaveCount(1);
+  // And the flat shredder, with Pip in its sunglasses, in Remove EXIF.
+  await stages.nth(9).scrollIntoViewIfNeeded();
+  const shredder = bench.getByTestId('shredder-scene');
+  await expect(shredder).toHaveAttribute('data-pip-3d', 'false');
+  await expect(shredder.locator('[data-part="shredder-flat"]')).toBeVisible();
+  await expect(shredder.locator('[data-accessory="sunglasses"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
