@@ -11,7 +11,7 @@ export interface PilotContext {
   accent: Color;
   /** First-page pictures of the user's files, as image URLs. */
   thumbs: readonly string[];
-  /** How many pieces the scene shows, where it has a count (Split's slices, Rotate's pages). */
+  /** How many pieces the scene shows, where it has a count (Split's slices, Rotate's pages, Organize's cards). */
   slices?: number;
   /** A short label the scene shows, where it has one (Convert's new format, "JPG"). */
   label?: string;

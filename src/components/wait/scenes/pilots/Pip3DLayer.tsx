@@ -3,6 +3,7 @@ import { cssColor, createSceneStage } from '../../../pip3d/sceneStage';
 import type { Accent } from '../../../ui/accent';
 import type { Pilot, PilotContext } from './pilot';
 import { breadPilot } from './bread3d';
+import { cardsPilot } from './cards3d';
 import { mergePilot } from './merge3d';
 import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
@@ -23,7 +24,8 @@ export type PilotKind =
   | 'images'
   | 'convert'
   | 'resize'
-  | 'exif';
+  | 'exif'
+  | 'organize';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -36,6 +38,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   convert: washPilot,
   resize: tailorPilot,
   exif: shredderPilot,
+  organize: cardsPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -56,7 +59,7 @@ export interface Pip3DLayerProps {
   pip: Accent;
   accent: Accent;
   thumbs?: readonly string[];
-  /** Piece count for scenes that have one (Split's slices, Rotate's pages). */
+  /** Piece count for scenes that have one (Split's slices, Rotate's pages, Organize's cards). */
   slices?: number;
   /** A short label for scenes that show one (Convert's new format). */
   label?: string;
