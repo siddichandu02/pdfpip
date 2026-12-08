@@ -23,6 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
+  // Twelve stages, each scrolled to and played to its finale.
+  test.setTimeout(120_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -43,6 +45,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const tailor = bench.getByTestId('tailor-scene');
   const shredder = bench.getByTestId('shredder-scene');
   const cards = bench.getByTestId('cards-scene');
+  const stamp = bench.getByTestId('stamp-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -103,8 +106,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat table steps aside for the 3D one; the helper keeps carrying strays.
   await expect(cards.locator('[data-part="cards-flat"]')).toBeHidden();
   await expect(cards.locator('[data-job="carry"]')).toHaveCount(1);
+  await show(11);
+  await expect(stamp).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(stamp.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'numbers');
+  // The flat desk steps aside for the 3D one; the helper keeps fetching sheets.
+  await expect(stamp.locator('[data-part="stamp-flat"]')).toBeHidden();
+  await expect(stamp.locator('[data-job="feed"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(stamp).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(stamp).toHaveAttribute('data-stamped', '5');
+  await show(10);
   await expect(cards).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(cards).toHaveAttribute('data-landed', '6');
   await show(9);
@@ -227,6 +239,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(cards).toHaveAttribute('data-pip-3d', 'false');
   await expect(cards.locator('[data-part="cards-flat"]')).toBeVisible();
   await expect(cards.locator('[data-part="card-pile"]')).toHaveCount(6);
+  // And the flat stamping desk, every page numbered, in Page numbers.
+  await stages.nth(11).scrollIntoViewIfNeeded();
+  const stamp = bench.getByTestId('stamp-scene');
+  await expect(stamp).toHaveAttribute('data-pip-3d', 'false');
+  await expect(stamp.locator('[data-part="stamp-flat"]')).toBeVisible();
+  await expect(stamp.locator('[data-part="page-done"]')).toHaveCount(5);
+  await expect(stamp.locator('[data-part="stamp-mark"]')).toHaveCount(5);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
