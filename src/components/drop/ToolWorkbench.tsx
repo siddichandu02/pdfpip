@@ -28,6 +28,7 @@ const PIP_3D = new Set([
   'exif',
   'organize',
   'page-numbers',
+  'watermark',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
