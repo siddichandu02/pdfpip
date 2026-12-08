@@ -158,6 +158,14 @@ All notable changes to PDFPip are listed here. The format follows
   down. The location tag goes last, taken straight from Pip's own paw. At
   the end Pip puts on a pair of sunglasses, a glint runs across the lenses,
   the photo's frame lights up and Pip cheers.
+- **Organize wait scene in 3D**: Pip deals at a little card table under a
+  hanging lamp, in a dealer's visor and striped arm garters. Your pages lie
+  face down in a messy spread; Pip rakes each one in with a telescopic
+  croupier's rake, picks it up, turns it over to show the page and flicks it
+  spinning across the felt onto the neat pile, where it lands with a puff.
+  A flip placard and a stack of chips count the pile as it grows. At the
+  end the pile squares itself, a paper band wraps round it, the mark under
+  it lights up and Pip cheers with the rake held high.
 
 ### Fixed
 
