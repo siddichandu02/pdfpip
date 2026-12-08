@@ -166,6 +166,17 @@ All notable changes to PDFPip are listed here. The format follows
   A flip placard and a stack of chips count the pile as it grows. At the
   end the pile squares itself, a paper band wraps round it, the mark under
   it lights up and Pip cheers with the rake held high.
+- **Page numbers wait scene in 3D**: Pip stands at a stamping desk with a big
+  numbering stamp, a tally counter in its other paw. Your pages wait in a
+  stack on a board that leans back under a desk lamp. For each page Pip dabs
+  the stamp on the ink pad (the felt gives and the rubber comes up shiny),
+  swings it over, lines up the corner you picked and thumps it down: the
+  number appears wet where it hit, a ring of ink and a few specks fly out,
+  the stamps on the rack behind rattle and the counter clicks up. The page
+  then flies over to a wire tray. The little plate on the stamp flips to
+  show the number coming next, and a page you left without a number just
+  gets a hover and a shake of the head. At the end the stamp goes back to
+  stand on its pad, the pile squares up and sparkles and Pip cheers.
 
 ### Fixed
 
