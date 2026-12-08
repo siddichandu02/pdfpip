@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
+import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
 import { MarkerScene } from '../components/wait/scenes/MarkerScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
@@ -217,6 +218,15 @@ export function PilotBench({
             scene={
               <ShredderScene progress={progress} accent="mint" thumb={photos[1] ?? photos[0]} />
             }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Putting the pages of notes.pdf in order"
+            current={step}
+            progress={within}
+            accent="sky"
+            scene={<CardsScene progress={progress} accent="sky" thumbs={pages} />}
           />
         </OnScreen>
       </div>

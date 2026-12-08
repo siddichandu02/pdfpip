@@ -5,6 +5,8 @@ import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
 import { Sheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
@@ -41,6 +43,12 @@ const MESS: readonly (readonly [number, number])[] = [
   [212, -24],
   [220, 3],
 ];
+/**
+ * With the 3D table the pile is on the left and the spread on the right, so
+ * the helper ferries strays along the front of the felt between the pile and
+ * Pip's pick spot instead.
+ */
+const HELPER_3D = { from: 104, to: 142, rest: 146, y: 122 };
 const SPINES: readonly Accent[] = ['sky', 'coral', 'mint', 'sunshine', 'violet'];
 
 const edge = '#3b3358';
@@ -118,6 +126,8 @@ export function CardsScene({
   const pip = accent === 'coral' ? 'violet' : 'coral';
   const thumb = (i: number) => (thumbs.length ? thumbs[i % thumbs.length] : undefined);
   const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 170, damping: 18 };
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
 
   return (
     <div
@@ -126,12 +136,13 @@ export function CardsScene({
       data-testid="cards-scene"
       data-landed={landed}
       data-act={finished ? 'finale' : 'action'}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <Pip
           pose={finished ? 'celebrate' : 'hold'}
           accent={pip}
-          className="absolute top-0 left-0 h-full"
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         />
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -139,149 +150,157 @@ export function CardsScene({
           aria-hidden="true"
           overflow="visible"
         >
-          {/* Table */}
-          <rect x={184} y={TABLE_Y} width={110} height={8} rx={3} fill="#4b4466" />
-          <rect x={184} y={TABLE_Y} width={110} height={2.5} rx={1.2} fill="#6c6590" />
+          {/* The 3D layer draws its own table, cards, pile, rake and Pip's paws. */}
+          <g data-part="cards-flat" style={ghost ? { display: 'none' } : undefined}>
+            {/* Table */}
+            <rect x={184} y={TABLE_Y} width={110} height={8} rx={3} fill="#4b4466" />
+            <rect x={184} y={TABLE_Y} width={110} height={2.5} rx={1.2} fill="#6c6590" />
 
-          {/* The messy spread: cards not dealt yet, lying flat-ish at odd angles. */}
-          {Array.from({ length: total }, (_, i) => i)
-            .filter((i) => i >= landed)
-            .map((i) => {
-              const [x, tilt] = MESS[i] ?? [210, 0];
-              const next = i === landed && riffling;
-              return (
-                <motion.g
-                  key={`mess-${i}`}
-                  data-part="card-mess"
-                  initial={false}
-                  animate={{
-                    x,
-                    y: TABLE_Y - CARD.h / 2 + 6 - (total - i) * 0.6,
-                    rotate: next ? [tilt, tilt + 6, tilt] : tilt,
-                  }}
-                  transition={
-                    next ? { rotate: { duration: 0.6, repeat: Infinity }, default: spring } : spring
-                  }
-                >
-                  <g transform="scale(1 0.55)">
-                    <Card i={i} accent={accent} thumb={thumb(i)} clip={clip} />
-                  </g>
-                </motion.g>
-              );
-            })}
-
-          {/* The neat pile, in the new order. */}
-          {Array.from({ length: landed }, (_, i) => (
-            <motion.g
-              key={`pile-${i}`}
-              data-part="card-pile"
-              initial={still ? false : { x: RIFFLE.x, y: RIFFLE.y - 24, rotate: -20, scale: 1.1 }}
-              animate={{
-                x: STACK_X + (finished ? 0 : i % 2 ? 1 : -1),
-                y: TABLE_Y - CARD.h / 2 - 1 - i * 2.5,
-                rotate: finished ? 0 : i % 2 ? 2 : -2,
-                scale: 1,
-              }}
-              transition={spring}
-            >
-              <Card i={i} accent={accent} thumb={thumb(i)} clip={clip} />
-            </motion.g>
-          ))}
-
-          {/* A tag on the pile that counts the cards in order. */}
-          {landed > 0 ? (
-            <motion.g
-              key={`tag-${landed}`}
-              data-part="pile-count"
-              initial={still ? false : { scale: 0.4, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-              style={{ originX: `${STACK_X + 14}px`, originY: `${TABLE_Y - 40 - landed * 2.5}px` }}
-            >
-              <circle
-                cx={STACK_X + 14}
-                cy={TABLE_Y - 40 - landed * 2.5}
-                r={6.5}
-                fill={`var(--${accent})`}
-              />
-              <text
-                x={STACK_X + 14}
-                y={TABLE_Y - 40 - landed * 2.5 + 2.6}
-                textAnchor="middle"
-                fontSize={7.5}
-                fontWeight={800}
-                fill="#14102a"
-              >
-                {landed}
-              </text>
-            </motion.g>
-          ) : null}
-
-          {/* The riffle: two half decks bend toward each other and cards cascade between them. */}
-          {finished ? null : (
-            <g data-part="riffle" data-riffling={riffling}>
-              {[-1, 1].map((side) => (
-                <motion.g
-                  key={side}
-                  initial={false}
-                  animate={
-                    riffling
-                      ? {
-                          x: [RIFFLE.x + side * 17, RIFFLE.x + side * 12, RIFFLE.x + side * 17],
-                          rotate: [side * 16, side * 26, side * 16],
-                        }
-                      : { x: RIFFLE.x + side * 17, rotate: side * 16 }
-                  }
-                  transition={
-                    riffling ? { duration: 0.9, repeat: Infinity, ease: 'easeInOut' } : spring
-                  }
-                  style={{ y: RIFFLE.y }}
-                >
-                  {[2, 1, 0].map((k) => (
-                    <g key={k} transform={`translate(${side * k * 1.2} ${-k * 1.6})`}>
-                      <Card i={k + (side > 0 ? 3 : 0)} accent={accent} clip={clip} />
+            {/* The messy spread: cards not dealt yet, lying flat-ish at odd angles. */}
+            {Array.from({ length: total }, (_, i) => i)
+              .filter((i) => i >= landed)
+              .map((i) => {
+                const [x, tilt] = MESS[i] ?? [210, 0];
+                const next = i === landed && riffling;
+                return (
+                  <motion.g
+                    key={`mess-${i}`}
+                    data-part="card-mess"
+                    initial={false}
+                    animate={{
+                      x,
+                      y: TABLE_Y - CARD.h / 2 + 6 - (total - i) * 0.6,
+                      rotate: next ? [tilt, tilt + 6, tilt] : tilt,
+                    }}
+                    transition={
+                      next
+                        ? { rotate: { duration: 0.6, repeat: Infinity }, default: spring }
+                        : spring
+                    }
+                  >
+                    <g transform="scale(1 0.55)">
+                      <Card i={i} accent={accent} thumb={thumb(i)} clip={clip} />
                     </g>
-                  ))}
-                </motion.g>
-              ))}
-              {riffling
-                ? [0, 1, 2, 3].map((k) => (
-                    <motion.g
-                      key={k}
-                      data-part="riffle-card"
-                      initial={{ opacity: 0 }}
-                      animate={{
-                        x: [RIFFLE.x + (k % 2 ? 14 : -14), RIFFLE.x, RIFFLE.x],
-                        y: [RIFFLE.y - 6, RIFFLE.y + 10, RIFFLE.y + 14],
-                        rotate: [k % 2 ? 22 : -22, 0, 0],
-                        opacity: [0, 1, 0],
-                      }}
-                      transition={{
-                        duration: 0.9,
-                        delay: k * 0.22,
-                        repeat: Infinity,
-                        ease: 'easeIn',
-                      }}
-                    >
-                      <g transform="scale(0.85)">
-                        <Card i={k + 1} accent={accent} thumb={thumb(k)} clip={clip} />
-                      </g>
-                    </motion.g>
-                  ))
-                : null}
-            </g>
-          )}
+                  </motion.g>
+                );
+              })}
 
-          {/* Paws under the deck, so the riffle sits in Pip's grip. */}
-          {finished ? null : (
-            <path
-              d={`M${PAW.x - 2} ${PAW.y - 3} Q${PAW.x + 3} ${PAW.y - 20} ${PAW.x + 8} ${RIFFLE.y + 22}`}
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth={4.5}
-              strokeLinecap="round"
-            />
-          )}
+            {/* The neat pile, in the new order. */}
+            {Array.from({ length: landed }, (_, i) => (
+              <motion.g
+                key={`pile-${i}`}
+                data-part="card-pile"
+                initial={still ? false : { x: RIFFLE.x, y: RIFFLE.y - 24, rotate: -20, scale: 1.1 }}
+                animate={{
+                  x: STACK_X + (finished ? 0 : i % 2 ? 1 : -1),
+                  y: TABLE_Y - CARD.h / 2 - 1 - i * 2.5,
+                  rotate: finished ? 0 : i % 2 ? 2 : -2,
+                  scale: 1,
+                }}
+                transition={spring}
+              >
+                <Card i={i} accent={accent} thumb={thumb(i)} clip={clip} />
+              </motion.g>
+            ))}
+
+            {/* A tag on the pile that counts the cards in order. */}
+            {landed > 0 ? (
+              <motion.g
+                key={`tag-${landed}`}
+                data-part="pile-count"
+                initial={still ? false : { scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                style={{
+                  originX: `${STACK_X + 14}px`,
+                  originY: `${TABLE_Y - 40 - landed * 2.5}px`,
+                }}
+              >
+                <circle
+                  cx={STACK_X + 14}
+                  cy={TABLE_Y - 40 - landed * 2.5}
+                  r={6.5}
+                  fill={`var(--${accent})`}
+                />
+                <text
+                  x={STACK_X + 14}
+                  y={TABLE_Y - 40 - landed * 2.5 + 2.6}
+                  textAnchor="middle"
+                  fontSize={7.5}
+                  fontWeight={800}
+                  fill="#14102a"
+                >
+                  {landed}
+                </text>
+              </motion.g>
+            ) : null}
+
+            {/* The riffle: two half decks bend toward each other and cards cascade between them. */}
+            {finished ? null : (
+              <g data-part="riffle" data-riffling={riffling}>
+                {[-1, 1].map((side) => (
+                  <motion.g
+                    key={side}
+                    initial={false}
+                    animate={
+                      riffling
+                        ? {
+                            x: [RIFFLE.x + side * 17, RIFFLE.x + side * 12, RIFFLE.x + side * 17],
+                            rotate: [side * 16, side * 26, side * 16],
+                          }
+                        : { x: RIFFLE.x + side * 17, rotate: side * 16 }
+                    }
+                    transition={
+                      riffling ? { duration: 0.9, repeat: Infinity, ease: 'easeInOut' } : spring
+                    }
+                    style={{ y: RIFFLE.y }}
+                  >
+                    {[2, 1, 0].map((k) => (
+                      <g key={k} transform={`translate(${side * k * 1.2} ${-k * 1.6})`}>
+                        <Card i={k + (side > 0 ? 3 : 0)} accent={accent} clip={clip} />
+                      </g>
+                    ))}
+                  </motion.g>
+                ))}
+                {riffling
+                  ? [0, 1, 2, 3].map((k) => (
+                      <motion.g
+                        key={k}
+                        data-part="riffle-card"
+                        initial={{ opacity: 0 }}
+                        animate={{
+                          x: [RIFFLE.x + (k % 2 ? 14 : -14), RIFFLE.x, RIFFLE.x],
+                          y: [RIFFLE.y - 6, RIFFLE.y + 10, RIFFLE.y + 14],
+                          rotate: [k % 2 ? 22 : -22, 0, 0],
+                          opacity: [0, 1, 0],
+                        }}
+                        transition={{
+                          duration: 0.9,
+                          delay: k * 0.22,
+                          repeat: Infinity,
+                          ease: 'easeIn',
+                        }}
+                      >
+                        <g transform="scale(0.85)">
+                          <Card i={k + 1} accent={accent} thumb={thumb(k)} clip={clip} />
+                        </g>
+                      </motion.g>
+                    ))
+                  : null}
+              </g>
+            )}
+
+            {/* Paws under the deck, so the riffle sits in Pip's grip. */}
+            {finished ? null : (
+              <path
+                d={`M${PAW.x - 2} ${PAW.y - 3} Q${PAW.x + 3} ${PAW.y - 20} ${PAW.x + 8} ${RIFFLE.y + 22}`}
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth={4.5}
+                strokeLinecap="round"
+              />
+            )}
+          </g>
 
           {/* The helper carries stray cards over to the pile, then squares it and cheers. */}
           <motion.g
@@ -291,10 +310,10 @@ export function CardsScene({
           >
             <Shuttle
               job="carry"
-              from={236}
-              to={284}
-              rest={288}
-              y={TABLE_Y - 20}
+              from={ghost ? HELPER_3D.from : 236}
+              to={ghost ? HELPER_3D.to : 284}
+              rest={ghost ? HELPER_3D.rest : 288}
+              y={ghost ? HELPER_3D.y : TABLE_Y - 20}
               cycle={2.2}
               color={accent === 'mint' ? 'sunshine' : 'mint'}
               working={!finished}
@@ -306,7 +325,7 @@ export function CardsScene({
             />
           </motion.g>
 
-          {finished ? (
+          {finished && !ghost ? (
             <Sparkles
               still={still}
               points={[
@@ -317,6 +336,17 @@ export function CardsScene({
             />
           ) : null}
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="organize"
+          width={W}
+          height={H}
+          progress={progress}
+          pip={pip}
+          accent={accent}
+          thumbs={thumbs}
+          slices={total}
+        />
       </With3DHelpers>
     </div>
   );

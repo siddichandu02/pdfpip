@@ -26,6 +26,7 @@ const PIP_3D = new Set([
   'convert',
   'resize',
   'exif',
+  'organize',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
