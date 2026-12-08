@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { cssColor, createSceneStage } from '../../../pip3d/sceneStage';
+import type { NumberPosition } from '../../../../lib/pdf/number-format';
 import type { Accent } from '../../../ui/accent';
 import type { Pilot, PilotContext } from './pilot';
 import { breadPilot } from './bread3d';
@@ -10,6 +11,7 @@ import { redactPilot } from './redact3d';
 import { scrapbookPilot } from './scrapbook3d';
 import { shredderPilot } from './shredder3d';
 import { signPilot } from './sign3d';
+import { stampPilot } from './stamp3d';
 import { suitcasePilot } from './suitcase3d';
 import { tailorPilot } from './tailor3d';
 import { washPilot } from './wash3d';
@@ -25,7 +27,8 @@ export type PilotKind =
   | 'convert'
   | 'resize'
   | 'exif'
-  | 'organize';
+  | 'organize'
+  | 'numbers';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -39,6 +42,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   resize: tailorPilot,
   exif: shredderPilot,
   organize: cardsPilot,
+  numbers: stampPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -65,6 +69,10 @@ export interface Pip3DLayerProps {
   label?: string;
   /** The output's shape, width / height, for scenes that show it (Resize's pattern). */
   aspect?: number;
+  /** What each page's stamp says (Page numbers); null leaves a page bare. */
+  labels?: readonly (string | null)[];
+  /** Where the number goes on the page (Page numbers). */
+  position?: NumberPosition;
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -84,7 +92,9 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
   useEffect(() => {
     latest.current = props;
   });
-  const { kind, width, height, pip, accent, slices, label, aspect } = props;
+  const { kind, width, height, pip, accent, slices, label, aspect, position } = props;
+  // Labels arrive as a fresh array on every render; rebuild only when the text changes.
+  const labelKey = props.labels ? JSON.stringify(props.labels) : '';
 
   useEffect(() => {
     const el = host.current;
@@ -105,13 +115,15 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
       slices,
       label,
       aspect,
+      labels: labelKey ? (JSON.parse(labelKey) as (string | null)[]) : undefined,
+      position,
     });
     stage.start(
       (t, dt) => pilot.update(latest.current.progress, t, dt),
       () => latest.current.onReady?.(),
     );
     return () => stage.dispose();
-  }, [kind, width, height, pip, accent, slices, label, aspect]);
+  }, [kind, width, height, pip, accent, slices, label, aspect, labelKey, position]);
 
   return (
     <div

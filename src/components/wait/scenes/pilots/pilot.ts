@@ -1,4 +1,5 @@
 import { Vector3, type Color, type Scene } from 'three';
+import type { NumberPosition } from '../../../../lib/pdf/number-format';
 import type { Fox, Track } from '../../../pip3d/fox';
 
 /** What a pilot gets to build its 3D cast with. */
@@ -17,6 +18,10 @@ export interface PilotContext {
   label?: string;
   /** The output's shape, width / height, where the scene shows it (Resize's pattern). */
   aspect?: number;
+  /** What each page's stamp says, where the scene stamps pages (Page numbers); null leaves a page bare. */
+  labels?: readonly (string | null)[];
+  /** Where on the page the number goes (Page numbers). */
+  position?: NumberPosition;
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */
