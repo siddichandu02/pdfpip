@@ -263,8 +263,8 @@ function dressDealer(fox: Fox, accent: Color, track: Track) {
     new MeshStandardMaterial({
       color: accent.clone().lerp(new Color('#3ddc97'), 0.5),
       transparent: true,
-      opacity: 0.6,
-      roughness: 0.2,
+      opacity: 0.82,
+      roughness: 0.3,
       side: DoubleSide,
       depthWrite: false,
     }),
@@ -272,17 +272,17 @@ function dressDealer(fox: Fox, accent: Color, track: Track) {
   const trim = track(new MeshStandardMaterial({ color: INK, roughness: 0.5 }));
   const visor = new Group();
   visor.name = 'visor';
-  const ring = new Mesh(track(new TorusGeometry(10.6, 0.7, 4, 18)), trim);
+  const ring = new Mesh(track(new TorusGeometry(9.4, 0.7, 4, 18)), trim);
   ring.rotation.x = Math.PI / 2;
   ring.scale.set(1, 0.85, 1);
-  const brimGeo = track(new CylinderGeometry(11, 11, 0.4, 18, 1, false, -Math.PI / 2, Math.PI));
+  const brimGeo = track(new CylinderGeometry(11.5, 11.5, 0.5, 18, 1, false, -Math.PI / 2, Math.PI));
   const brim = new Mesh(brimGeo, shade);
   brim.scale.set(1, 1, 0.95);
-  brim.position.set(0, -0.5, 1.5);
-  brim.rotation.x = 0.32;
+  brim.position.set(0, -0.6, 1.6);
+  brim.rotation.x = 0.22;
   brim.renderOrder = 3;
   visor.add(ring, brim);
-  visor.position.set(0, 23.5, 0.5);
+  visor.position.set(0, 27.2, 0.2);
   fox.head.add(visor);
   const garter = track(
     new MeshStandardMaterial({ color: '#ff6b8b', roughness: 0.5, flatShading: true }),

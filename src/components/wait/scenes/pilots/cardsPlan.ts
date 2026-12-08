@@ -26,17 +26,17 @@ export const PINCH = CARD_3D.h / 2 - 2;
 
 /** Pip in 3D: this many times its model size, standing behind the table. */
 export const DEAL_SCALE = 1.6;
-export const DEAL_PIP = { x: 176, y: 176, z: -27 };
+export const DEAL_PIP = { x: 176, y: 168, z: -27 };
 /** Shoulder to paw at this size (model arm 13.5 units). */
 export const ARM_REACH = 13.5 * DEAL_SCALE;
 
 /** Where the rake drops each card for the left paw to pick up (felt coordinates). */
 export const PICK = { x: -7, z: -4 };
 /** Where the neat pile sits, and how much each card raises it. */
-export const PILE = { x: -80, z: 0, step: 0.5 };
+export const PILE = { x: -72, z: 0, step: 0.5 };
 /** The placard that shows how many are on the pile, and the chip stack that counts with it. */
-export const PLACARD = { x: -54, z: 9 };
-export const CHIPS = { x: -102, z: 5, h: 1.3 };
+export const PLACARD = { x: -47, z: 9 };
+export const CHIPS = { x: -95, z: 5, h: 1.3 };
 /** Where the rake head waits between cards, and where it is laid down in the finale. */
 export const RAKE_REST = { x: 14, z: -9, lift: 5 };
 export const RAKE_PARK = { x: 40, z: -6, lift: 0.6 };

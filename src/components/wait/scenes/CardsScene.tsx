@@ -44,11 +44,10 @@ const MESS: readonly (readonly [number, number])[] = [
   [220, 3],
 ];
 /**
- * With the 3D table the pile is on the left and the spread on the right, so
- * the helper ferries strays along the front of the felt between the pile and
- * Pip's pick spot instead.
+ * With the 3D table the pile is on the left, where a helper would hide it,
+ * so the helper tidies strays along the far end of the spread instead.
  */
-const HELPER_3D = { from: 104, to: 142, rest: 146, y: 122 };
+const HELPER_3D = { from: 236, to: 268, rest: 272, y: 124 };
 const SPINES: readonly Accent[] = ['sky', 'coral', 'mint', 'sunshine', 'violet'];
 
 const edge = '#3b3358';
@@ -303,7 +302,9 @@ export function CardsScene({
           </g>
 
           {/* The helper carries stray cards over to the pile, then squares it and cheers. */}
+          {/* Keyed on the 3D layer, so its looping walk restarts on the new path. */}
           <motion.g
+            key={ghost ? 'helper-3d' : 'helper-flat'}
             initial={still ? false : { x: 60 }}
             animate={{ x: 0 }}
             transition={still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 16 }}
