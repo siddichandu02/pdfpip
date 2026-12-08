@@ -8,6 +8,7 @@ import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
 import { TailorScene } from '../components/wait/scenes/TailorScene';
 import { ShredderScene } from '../components/wait/scenes/ShredderScene';
+import { StampScene } from '../components/wait/scenes/StampScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -227,6 +228,24 @@ export function PilotBench({
             progress={within}
             accent="sky"
             scene={<CardsScene progress={progress} accent="sky" thumbs={pages} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Stamping numbers onto thesis.pdf"
+            current={step}
+            progress={within}
+            accent="coral"
+            scene={
+              <StampScene
+                progress={progress}
+                accent="coral"
+                thumb={pages[2] ?? pages[0]}
+                pages={5}
+                labels={['1 of 5', '2 of 5', '3 of 5', '4 of 5', '5 of 5']}
+                position="bottom-right"
+              />
+            }
           />
         </OnScreen>
       </div>
