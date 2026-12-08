@@ -177,6 +177,17 @@ All notable changes to PDFPip are listed here. The format follows
   show the number coming next, and a page you left without a number just
   gets a hover and a shake of the head. At the end the stamp goes back to
   stand on its pad, the pile squares up and sparkles and Pip cheers.
+- **Watermark wait scene in 3D**: Pip, in a folded paper painter's hat,
+  works at an easel with a paint roller on a telescopic pole and a little
+  paint can swinging from its other paw. For each page it dips the roller in
+  a tray on a crate (the paint ripples and the roller soaks up the colour),
+  carries it up to the top of the page and rolls down in overlapping
+  strokes. Your own watermark (your words, colour, angle and layout, or your
+  picture) appears above the roller with a wet shine along the fresh edge,
+  drips run ahead of it and specks flick off the drum. Finished pages fly
+  over to a drying stand. A clip lamp lights the easel with dust drifting in
+  its glow. At the end the roller goes down to lean on the crate, the stand
+  sparkles and Pip cheers.
 
 ### Fixed
 
