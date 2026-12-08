@@ -2,6 +2,19 @@ import { Vector3, type Color, type Scene } from 'three';
 import type { NumberPosition } from '../../../../lib/pdf/number-format';
 import type { Fox, Track } from '../../../pip3d/fox';
 
+/** A watermark as the Watermark scene paints it: the user's words or picture, colour, angle and layout. */
+export interface PaintMark {
+  /** The words, or nothing for a picture mark. */
+  text?: string;
+  /** Picture to paint instead of words. */
+  picture?: string;
+  /** CSS colour of the words. */
+  color?: string;
+  /** Degrees counter-clockwise. */
+  angle?: number;
+  tiled?: boolean;
+}
+
 /** What a pilot gets to build its 3D cast with. */
 export interface PilotContext {
   scene: Scene;
@@ -22,6 +35,8 @@ export interface PilotContext {
   labels?: readonly (string | null)[];
   /** Where on the page the number goes (Page numbers). */
   position?: NumberPosition;
+  /** The watermark the roller paints on (Watermark). */
+  mark?: PaintMark;
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */
