@@ -71,7 +71,7 @@ export const MOUTH = { x: SLOT.cx - 4, y: HEAD.y - TAG.h + TAG.hole - 1 };
 export const REST = { x: SLOT.cx - 2, y: MOUTH.y - 10 };
 
 /** How high and how far toward the viewer the jaws swing on their way between the tags and the slot. */
-const ARC = { up: 30, out: 22 };
+const ARC = { up: 26, out: 40 };
 
 /** Each tag's trip takes this share of the progress, ending as it is shredded at its mark. */
 export const TRIP = 0.2;
@@ -196,7 +196,7 @@ export function grabberGrip(
   target: Vector3,
   long = grabberLength(shoulder.distanceTo(target)),
   arm = ARM_REACH,
-  hint = new Vector3(0, 1, 0.6),
+  hint = new Vector3(0.2, 0.35, 1),
 ) {
   const d = target.clone().sub(shoulder);
   const dist = Math.max(1e-3, d.length());

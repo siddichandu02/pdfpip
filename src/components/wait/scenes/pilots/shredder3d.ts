@@ -249,27 +249,27 @@ function buildGrabber(accent: Color, track: Track) {
   trigger.rotation.x = 0.3;
   // The outer tube is fixed; the thinner inner one slides out of it.
   const outerLong = GRABBER_MIN / S - 6;
-  const outer = new Mesh(track(new CylinderGeometry(0.5, 0.5, outerLong, 6)), steel);
+  const outer = new Mesh(track(new CylinderGeometry(0.8, 0.8, outerLong, 6)), steel);
   outer.position.y = -2 - outerLong / 2;
-  const lock = new Mesh(track(new CylinderGeometry(0.8, 0.8, 1, 6)), grip);
+  const lock = new Mesh(track(new CylinderGeometry(1.15, 1.15, 1.2, 6)), grip);
   lock.position.y = -2 - outerLong;
-  const innerGeo = track(new CylinderGeometry(0.34, 0.34, 1, 6));
+  const innerGeo = track(new CylinderGeometry(0.55, 0.55, 1, 6));
   innerGeo.translate(0, -0.5, 0);
   const inner = new Mesh(innerGeo, steel);
   inner.position.y = -2 - outerLong + 1;
   const head = new Group();
-  const collar = new Mesh(track(new CylinderGeometry(0.9, 0.7, 1.6, 6)), grip);
+  const collar = new Mesh(track(new CylinderGeometry(1.3, 1, 2, 6)), grip);
   collar.position.y = 0.2;
   head.add(collar);
   group.add(handle, trigger, outer, lock, inner, head);
   const halves = [-1, 1].map((side) => {
     const half = new Group();
-    const finger = new Mesh(track(new BoxGeometry(0.5, 3.2, 1.4)), steel);
-    finger.position.set(side * 0.9, -1.4, 0);
-    finger.rotation.z = side * 0.25;
-    const rubber = new Mesh(track(new SphereGeometry(0.85, 8, 6)), pad);
-    rubber.position.set(side * 0.55, -2.9, 0);
-    rubber.scale.set(0.7, 1, 1);
+    const finger = new Mesh(track(new BoxGeometry(0.8, 3.4, 2)), steel);
+    finger.position.set(side * 1.1, -1.5, 0);
+    finger.rotation.z = side * 0.28;
+    const rubber = new Mesh(track(new SphereGeometry(1.25, 8, 6)), pad);
+    rubber.position.set(side * 0.75, -2.9, 0);
+    rubber.scale.set(0.65, 1, 1.1);
     half.add(finger, rubber);
     head.add(half);
     return { half, side };
@@ -484,11 +484,12 @@ export function shredderPilot(ctx: PilotContext): Pilot {
   ctx.scene.add(easel);
   const legMat = flat('#8d86ad');
   const P = PHOTO_3D;
-  const topOf = world(P.x + P.w / 2, P.y - 8, P.z - 1.5);
+  // Legs behind the photo: two splayed ones and a prop leg further back.
+  const topOf = world(P.x + P.w / 2, P.y - 8, P.z - 3);
   easel.add(
-    rod(track, topOf, world(P.x + 3, FLOOR_Y, P.z + 5), 1, legMat),
-    rod(track, topOf, world(P.x + P.w - 3, FLOOR_Y, P.z + 5), 1, legMat),
-    rod(track, topOf, world(P.x + P.w / 2, FLOOR_Y, P.z - 18), 1, legMat),
+    rod(track, topOf, world(P.x + 2, FLOOR_Y, P.z - 1.5), 1, legMat),
+    rod(track, topOf, world(P.x + P.w - 2, FLOOR_Y, P.z - 1.5), 1, legMat),
+    rod(track, topOf, world(P.x + P.w / 2, FLOOR_Y, P.z - 22), 1, legMat),
   );
   const ledge = new Mesh(track(new BoxGeometry(P.w + 8, 2.4, 4)), legMat);
   ledge.position.copy(world(P.x + P.w / 2, P.y + P.h + 1.2, P.z));
@@ -524,16 +525,16 @@ export function shredderPilot(ctx: PilotContext): Pilot {
   const loc = tags[2];
   const ringMat = track(
     new MeshBasicMaterial({
-      color: TAG_COLOUR.location,
+      color: '#ffd2dc',
       transparent: true,
       depthWrite: false,
       side: DoubleSide,
     }),
   );
-  const ringGeo = track(new TorusGeometry(3, 0.28, 4, 20));
+  const ringGeo = track(new TorusGeometry(3, 0.35, 4, 24));
   const pings = new Group();
   pings.name = 'location-pings';
-  pings.position.set(0, -15, 0.4);
+  pings.position.set(0, -14.8, 1);
   const rings = Array.from({ length: RINGS }, () => {
     const ring = new Mesh(ringGeo, ringMat.clone());
     track(ring.material);
@@ -768,7 +769,7 @@ export function shredderPilot(ctx: PilotContext): Pilot {
       pings.visible = locTrip.step !== 'feed' && locTrip.step !== 'gone' && !finale;
       rings.forEach((ring, i) => {
         const k = (t * 0.7 + i / RINGS) % 1;
-        ring.scale.setScalar(0.4 + k * 1.8);
+        ring.scale.setScalar(0.5 + k * 3);
         (ring.material as MeshBasicMaterial).opacity = 0.75 * (1 - k);
       });
 
