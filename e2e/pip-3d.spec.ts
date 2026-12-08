@@ -23,8 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Twelve stages, each scrolled to and played to its finale.
-  test.setTimeout(120_000);
+  // Thirteen stages, each scrolled to and played to its finale.
+  test.setTimeout(150_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -46,6 +46,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const shredder = bench.getByTestId('shredder-scene');
   const cards = bench.getByTestId('cards-scene');
   const stamp = bench.getByTestId('stamp-scene');
+  const roller = bench.getByTestId('roller-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -112,8 +113,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat desk steps aside for the 3D one; the helper keeps fetching sheets.
   await expect(stamp.locator('[data-part="stamp-flat"]')).toBeHidden();
   await expect(stamp.locator('[data-job="feed"]')).toHaveCount(1);
+  await show(12);
+  await expect(roller).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(roller.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'watermark');
+  // The flat easel steps aside for the 3D one; the helper keeps topping up the paint.
+  await expect(roller.locator('[data-part="roller-flat"]')).toBeHidden();
+  await expect(roller.locator('[data-job="refill"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(roller).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(roller).toHaveAttribute('data-painted', '4');
+  await show(11);
   await expect(stamp).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(stamp).toHaveAttribute('data-stamped', '5');
   await show(10);
@@ -246,6 +256,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(stamp.locator('[data-part="stamp-flat"]')).toBeVisible();
   await expect(stamp.locator('[data-part="page-done"]')).toHaveCount(5);
   await expect(stamp.locator('[data-part="stamp-mark"]')).toHaveCount(5);
+  // And the flat easel, every page painted, in Watermark.
+  await stages.nth(12).scrollIntoViewIfNeeded();
+  const roller = bench.getByTestId('roller-scene');
+  await expect(roller).toHaveAttribute('data-pip-3d', 'false');
+  await expect(roller.locator('[data-part="roller-flat"]')).toBeVisible();
+  await expect(roller.locator('[data-part="page-done"]')).toHaveCount(3);
+  await expect(roller.locator('[data-part="roller-mark"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
