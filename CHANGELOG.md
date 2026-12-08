@@ -149,6 +149,15 @@ All notable changes to PDFPip are listed here. The format follows
   flutter down and each finished side curls off the mat. At the end the
   offcuts drop away, the cut piece floats off the board with a size tag on a
   string, and Pip snips the air and cheers.
+- **Remove EXIF wait scene in 3D**: your photo stands on an easel with the
+  date and camera tags hanging off it, and Pip, up on a crate, holds the
+  location tag that pings like a map pin. With a telescopic litter grabber
+  Pip unhooks each tag in turn, swings it over the shredder and lowers it
+  into the slot; the rollers spin, paper dust puffs out and strips in the
+  tag's colour pile up in the see-through bin while the little screen counts
+  down. The location tag goes last, taken straight from Pip's own paw. At
+  the end Pip puts on a pair of sunglasses, a glint runs across the lenses,
+  the photo's frame lights up and Pip cheers.
 
 ### Fixed
 
