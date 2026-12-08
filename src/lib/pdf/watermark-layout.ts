@@ -1,15 +1,21 @@
 // Watermark options and placement maths. No pdf-lib here so the page UI can
 // share it for the live preview without loading the PDF library.
 
+/** What the watermark is: words typed by the user, or a picture they picked. */
 export type MarkKind = 'text' | 'image';
 
+/** One mark in the middle of each page, or a grid of smaller ones over the whole page. */
 export type MarkLayout = 'center' | 'tiled';
 
+/** The colours a text mark can be; `markCss` and MARK_COLORS turn them into real colours. */
 export type MarkColor = 'ink' | 'red' | 'blue' | 'green' | 'grey';
 
+/** Everything the user sets for a watermark, shared by the live preview and the worker. */
 export interface MarkOptions {
   kind: MarkKind;
+  /** The words for a text mark; ignored for a picture. */
   text: string;
+  /** Colour of a text mark. */
   color: MarkColor;
   /** 0.05 (barely there) to 1 (solid). */
   opacity: number;
@@ -17,6 +23,7 @@ export interface MarkOptions {
   angle: number;
   /** Width of one mark as a share of the page width, 0.1 to 1. */
   scale: number;
+  /** Centred or tiled; see MarkLayout. */
   layout: MarkLayout;
 }
 
@@ -83,6 +90,7 @@ export function markReady(o: MarkOptions, hasImage: boolean): boolean {
   return o.text.trim().length > 0 && unsupportedChars(o.text).length === 0;
 }
 
+/** The size of one mark before it is turned. */
 export interface MarkBox {
   /** Size of one mark before it is turned, in points. */
   width: number;
@@ -110,6 +118,7 @@ export function markSize(
   return { width, height: width / aspect, fontSize: 0 };
 }
 
+/** Where one mark goes on a page, as both its drawing origin and its middle. */
 export interface Placement {
   /** Bottom-left corner of the mark (its origin before turning), shown-page coords. */
   x: number;

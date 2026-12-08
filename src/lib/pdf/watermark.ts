@@ -16,30 +16,40 @@ import {
 
 export { watermarkedName } from './watermark-layout';
 
+/** The stages a watermark job reports, in order, for the wait screen. */
 export type MarkStage = 'reading' | 'working' | 'packing';
 
+/** One progress report from a watermark job. */
 export interface MarkProgress {
   stage: MarkStage;
   /** How far through this stage, 0 to 1. */
   progress: number;
 }
 
+/** The picture for an image watermark, as the file's own bytes. */
 export interface MarkImage {
   bytes: ArrayBuffer | Uint8Array;
+  /** Which embed call pdf-lib needs; other formats are turned into PNG first. */
   type: 'png' | 'jpg';
 }
 
+/** What the worker gets: the PDF, its file name and the user's watermark settings. */
 export interface MarkRequest {
+  /** The original file name, used to name the result. */
   name: string;
+  /** The PDF's bytes. */
   bytes: ArrayBuffer | Uint8Array;
   options: MarkOptions;
   /** The picture for an image watermark (PNG or JPEG). */
   image?: MarkImage;
 }
 
+/** The watermarked PDF and what the done card says about it. */
 export interface MarkResult {
   bytes: Uint8Array;
+  /** The new file name, e.g. "report-watermarked.pdf". */
   name: string;
+  /** How many pages got a mark. */
   pages: number;
   /** Marks drawn on each page (1 in the middle, more when tiled). */
   perPage: number;
