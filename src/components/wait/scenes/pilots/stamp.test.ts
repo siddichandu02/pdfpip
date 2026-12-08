@@ -127,7 +127,8 @@ describe('page numbers plan', () => {
 });
 
 describe('page numbers in 3D', () => {
-  it('keeps the rubber face on its target every frame', () => {
+  // Four corners of 600 frames each: slow when the whole suite runs at once.
+  it('keeps the rubber face on its target every frame', { timeout: 20_000 }, () => {
     for (const pos of ['bottom-center', 'top-right', 'bottom-left', 'top-left'] as const) {
       const c = { ...ctx(5), position: pos };
       const pilot = stampPilot(c);
