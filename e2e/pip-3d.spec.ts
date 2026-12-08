@@ -42,6 +42,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const wash = bench.getByTestId('wash-scene');
   const tailor = bench.getByTestId('tailor-scene');
   const shredder = bench.getByTestId('shredder-scene');
+  const cards = bench.getByTestId('cards-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -96,8 +97,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat shredder steps aside for the 3D one; the helper keeps sweeping.
   await expect(shredder.locator('[data-part="shredder-flat"]')).toBeHidden();
   await expect(shredder.locator('[data-job="sweep"]')).toHaveCount(1);
+  await show(10);
+  await expect(cards).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(cards.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'organize');
+  // The flat table steps aside for the 3D one; the helper keeps carrying strays.
+  await expect(cards.locator('[data-part="cards-flat"]')).toBeHidden();
+  await expect(cards.locator('[data-job="carry"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(cards).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(cards).toHaveAttribute('data-landed', '6');
+  await show(9);
   await expect(shredder).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(shredder).toHaveAttribute('data-shredded', '3');
   await show(8);
@@ -211,6 +221,12 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(shredder).toHaveAttribute('data-pip-3d', 'false');
   await expect(shredder.locator('[data-part="shredder-flat"]')).toBeVisible();
   await expect(shredder.locator('[data-accessory="sunglasses"]')).toHaveCount(1);
+  // And the flat card table, with every page on the pile, in Organize.
+  await stages.nth(10).scrollIntoViewIfNeeded();
+  const cards = bench.getByTestId('cards-scene');
+  await expect(cards).toHaveAttribute('data-pip-3d', 'false');
+  await expect(cards.locator('[data-part="cards-flat"]')).toBeVisible();
+  await expect(cards.locator('[data-part="card-pile"]')).toHaveCount(6);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
