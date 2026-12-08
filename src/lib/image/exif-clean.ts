@@ -1,3 +1,10 @@
+/*
+ * The Remove EXIF tool's job, run in its worker: takes the photos the page
+ * read, strips each one (losslessly through exif-strip.ts where the format
+ * allows, otherwise by redrawing it through the page's encoder), keeps their
+ * names unique, reports progress in the usual reading / working / packing
+ * stages and zips the results when there is more than one.
+ */
 import { isMissingCanvas } from '../browserSupport';
 import JSZip from 'jszip';
 import type { ImageEncoder, SkippedImage } from './compress';

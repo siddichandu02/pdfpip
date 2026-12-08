@@ -1,3 +1,9 @@
+/*
+ * Reads what a photo gives away (place, time, camera, owner) with exifr,
+ * which is loaded from this site the first time it is needed, and turns it
+ * into plain groups through exif-details.ts. Used by the Remove EXIF page to
+ * show each photo's details before they are removed.
+ */
 import { NO_DETAILS, summarizeDetails, type PhotoDetails } from './exif-details';
 
 type Parse = (input: ArrayBuffer | Uint8Array, options: object) => Promise<Record<string, unknown>>;
