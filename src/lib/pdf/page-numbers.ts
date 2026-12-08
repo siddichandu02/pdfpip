@@ -15,20 +15,24 @@ import {
 
 export { numberedName } from './number-format';
 
+/** The steps of a numbering run, in order; the wait screen shows one at a time. */
 export type NumberStage = 'reading' | 'working' | 'packing';
 
+/** A progress report sent while pages are being numbered. */
 export interface NumberProgress {
   stage: NumberStage;
   /** How far through this stage, 0 to 1. */
   progress: number;
 }
 
+/** One file to number: its name, its bytes and the options picked on the page. */
 export interface NumberRequest {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
   options: NumberOptions;
 }
 
+/** The numbered file plus what the done card says about it. */
 export interface NumberResult {
   bytes: Uint8Array;
   name: string;

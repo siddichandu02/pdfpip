@@ -1,13 +1,17 @@
 // Page number labels and placement maths. No pdf-lib here so the page UI can
 // share it for the live preview without loading the PDF library.
 
+/** Which of the six spots on a page the number goes in. */
 export type NumberPosition =
   'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
+/** How a label reads: "3", "Page 3", "3 of 9", "Page 3 of 9" or "iii". */
 export type NumberStyle = 'plain' | 'page' | 'of' | 'page-of' | 'roman';
 
+/** Text size; FONT_SIZES has the points for each. */
 export type NumberSize = 'small' | 'medium' | 'large';
 
+/** Everything the user picks for page numbers. */
 export interface NumberOptions {
   position: NumberPosition;
   style: NumberStyle;
@@ -108,6 +112,7 @@ export function edgeGap(width: number, height: number): number {
   return Math.max(10, Math.min(36, Math.min(width, height) * 0.06));
 }
 
+/** A label's place on the page, as returned by placeLabel. */
 export interface Placed {
   /** Where the text starts on its baseline, from the shown page's bottom left. */
   x: number;

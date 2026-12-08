@@ -21,14 +21,21 @@ import { compressName } from './file-names';
 
 export { compressName, savedPercent } from './file-names';
 
+/** The steps of a compress run, in order; the wait screen shows one at a time. */
 export type CompressStage = 'reading' | 'working' | 'packing';
 
+/** A progress report sent while a file is being compressed. */
 export interface CompressProgress {
   stage: CompressStage;
   /** How far through this stage, 0 to 1. */
   progress: number;
 }
 
+/**
+ * How hard to squeeze. Light only tidies the file's structure and never
+ * touches photos; balanced and strong also re-save big photos as smaller
+ * JPEGs (see LEVELS for the sizes and quality).
+ */
 export type CompressLevel = 'light' | 'balanced' | 'strong';
 
 /** How hard each level squeezes photos. Light leaves them alone. */
@@ -44,6 +51,7 @@ export type SourceImage =
   /** Plain pixels, four bytes (RGBA) per pixel. */
   | { kind: 'pixels'; rgba: Uint8ClampedArray; width: number; height: number };
 
+/** A photo after it has been re-saved by an ImageRecoder. */
 export interface RecodedImage {
   /** A baseline RGB JPEG. */
   bytes: Uint8Array;
@@ -61,12 +69,14 @@ export type ImageRecoder = (
   options: { maxEdge: number; quality: number },
 ) => Promise<RecodedImage | null>;
 
+/** One file to compress: its name, its bytes and the level picked. */
 export interface CompressRequest {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
   level: CompressLevel;
 }
 
+/** The compressed file plus the numbers the done card shows. */
 export interface CompressResult {
   bytes: Uint8Array;
   name: string;
