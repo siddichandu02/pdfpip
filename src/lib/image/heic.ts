@@ -1,3 +1,8 @@
+// HEIC support. Browsers cannot draw HEIC photos, so the image tools turn
+// them into PNG on the page before the worker sees them. The decoder
+// (heic2any) is big, so it loads from this site only when a HEIC photo is
+// added, and each file is decoded once per session.
+
 import { isHeic } from './convert-names';
 
 /** heic2any's call shape; it is loaded only when a HEIC photo shows up. */

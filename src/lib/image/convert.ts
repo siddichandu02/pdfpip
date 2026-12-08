@@ -1,3 +1,8 @@
+// Convert image batch: saves each photo in the new format (HEIC photos are
+// decoded first on the page, see heic.ts) inside the Convert worker, skips
+// any that cannot be opened and zips several results. Encoding is passed in,
+// so tests can run it without a canvas.
+
 import JSZip from 'jszip';
 import type { Encoded, ImageEncoder, SkippedImage, SourceImage } from './compress';
 import { uniqueNames } from './compress-names';

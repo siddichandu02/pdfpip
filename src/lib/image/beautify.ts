@@ -1,3 +1,8 @@
+// Screenshot beautifier maths and drawing: the gradient grounds, the frames
+// (browser window, dark browser, phone), where the shot sits on the board and
+// how it is painted. Shared by the live preview and the saved picture, so
+// both always match. Grounds reuse the collage painter.
+
 import { paintGround, type MakeCtx, type Picture } from './collage';
 
 export type FrameKind = 'none' | 'browser' | 'browser-dark' | 'phone';

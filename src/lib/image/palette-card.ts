@@ -1,3 +1,7 @@
+// The saved palette card: the photo on top and one paint chip per colour
+// below it, with the hex code under each. Layout is plain numbers so it can
+// be tested; painting runs in the Colour palette worker.
+
 import { inkOn, uniqueNames, type Swatch } from './palette';
 
 /** Width of the saved palette card, in pixels. */

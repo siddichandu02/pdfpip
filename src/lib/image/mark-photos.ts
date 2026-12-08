@@ -1,3 +1,8 @@
+// Photo watermark batch: draws the mark (text or logo, placed by
+// photo-mark.ts) on every photo at full size in the Watermark image worker,
+// skips any that cannot be opened and zips several results. Painting and
+// encoding are passed in, so tests can run it without a canvas.
+
 import JSZip from 'jszip';
 import type { Encoded, ImageEncoder, PhotoPainter, SkippedImage, SourceImage } from './compress';
 import { uniqueNames } from './compress-names';

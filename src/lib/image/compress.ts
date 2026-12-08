@@ -1,3 +1,8 @@
+// Compress image batch: re-saves each photo at the chosen quality and size
+// in the Compress image worker, keeps the original when that would come out
+// smaller, and zips several results. Encoding is passed in, so tests can run
+// it without a canvas. Settings and names live in compress-names.ts.
+
 import JSZip from 'jszip';
 import {
   compressedImageName,

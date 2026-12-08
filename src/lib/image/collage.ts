@@ -1,3 +1,8 @@
+// Collage drawing: board size and file name, where each photo sits in its
+// frame (flat, or as tilted prints with a white border), and painting the
+// ground and frames. The layout itself comes from collage-layout.ts; this
+// file only draws, so the preview and the saved board share it.
+
 import type { Frame } from './collage-layout';
 import { cropBox, type CropView } from './resize-names';
 

@@ -1,3 +1,7 @@
+// Resize and crop batch: cuts each photo to the chosen box or fits it inside
+// the new size, in the Resize worker, skips any that cannot be opened and
+// zips several results. Sizes, crop maths and names live in resize-names.ts.
+
 import JSZip from 'jszip';
 import type { Encoded, ImageEncoder, SkippedImage, SourceImage } from './compress';
 import { uniqueNames } from './compress-names';
