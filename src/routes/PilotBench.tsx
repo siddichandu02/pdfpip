@@ -9,6 +9,7 @@ import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
 import { TailorScene } from '../components/wait/scenes/TailorScene';
 import { ShredderScene } from '../components/wait/scenes/ShredderScene';
 import { StampScene } from '../components/wait/scenes/StampScene';
+import { RollerScene } from '../components/wait/scenes/RollerScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -244,6 +245,23 @@ export function PilotBench({
                 pages={5}
                 labels={['1 of 5', '2 of 5', '3 of 5', '4 of 5', '5 of 5']}
                 position="bottom-right"
+              />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Rolling a watermark onto contract.pdf"
+            current={step}
+            progress={within}
+            accent="violet"
+            scene={
+              <RollerScene
+                progress={progress}
+                accent="violet"
+                thumb={pages[1] ?? pages[0]}
+                pages={4}
+                mark={{ text: 'CONFIDENTIAL', color: 'rgb(214 41 56)', angle: 35 }}
               />
             }
           />
