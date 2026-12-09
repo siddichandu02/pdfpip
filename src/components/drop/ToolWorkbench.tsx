@@ -32,6 +32,7 @@ const PIP_3D = new Set([
   'pdf-to-images',
   'extract-images',
   'edit-metadata',
+  'fill-form',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
