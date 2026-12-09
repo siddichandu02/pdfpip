@@ -188,6 +188,15 @@ All notable changes to PDFPip are listed here. The format follows
   over to a drying stand. A clip lamp lights the easel with dust drifting in
   its glow. At the end the roller goes down to lean on the crate, the stand
   sparkles and Pip cheers.
+- **PDF to images wait scene in 3D**: Pip, in a little newsboy cap, stands
+  behind an instant camera on a tripod with a cable release bulb in its paw.
+  Your page stands on a copy stand across the floor. For each page the focus
+  ring turns, Pip squeezes the bulb, the camera kicks back and the flash
+  lights up the page, and the ready light goes red while it recharges. The
+  print slides up out of the slot on top; Pip takes it, winds back and flicks
+  it up onto the clothesline, where a coloured peg catches it and it swings
+  while it develops from dark to your page. At the end the prints hang
+  straight, the line sparkles and Pip cheers.
 
 ### Fixed
 
