@@ -29,6 +29,7 @@ const PIP_3D = new Set([
   'organize',
   'page-numbers',
   'watermark',
+  'pdf-to-images',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';

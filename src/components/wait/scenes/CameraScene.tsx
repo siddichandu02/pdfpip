@@ -7,6 +7,8 @@ import { Sheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 import {
   CAMERA_H as H,
   CAMERA_W as W,
@@ -35,6 +37,8 @@ const PRINT = { w: 11, h: 14 };
 const SHOT_S = 1.3;
 
 const edge = '#3b3358';
+/** The helper's walk when the 3D layer is on: it keeps clear of the 3D camera. */
+const HELPER_3D = { from: 292, to: 274, rest: 286, y: 150 };
 
 /** An instant camera on a tripod, lens facing right, drawn around (0, 0). */
 function Camera({ accent, flashing }: { accent: Accent; flashing: boolean }) {
@@ -183,6 +187,8 @@ export function CameraScene({
   const onStand = numbers[Math.min(done, total - 1)] ?? 1;
   const pip = accent === 'coral' ? 'violet' : 'coral';
   const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 120, damping: 15 };
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
 
   return (
     <div
@@ -191,12 +197,13 @@ export function CameraScene({
       data-testid="camera-scene"
       data-shots={done}
       data-act={finished ? 'finale' : 'action'}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <Pip
           pose={finished ? 'celebrate' : 'hold'}
           accent={pip}
-          className="absolute top-0 left-0 h-full"
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         />
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -204,140 +211,150 @@ export function CameraScene({
           aria-hidden="true"
           overflow="visible"
         >
-          {/* Floor */}
-          <rect x={164} y={FLOOR_Y} width={134} height={6} rx={3} fill="#4b4466" />
+          {/* The 3D layer draws its own camera, stand, line and prints. */}
+          <g data-part="camera-flat" style={ghost ? { display: 'none' } : undefined}>
+            {/* Floor */}
+            <rect x={164} y={FLOOR_Y} width={134} height={6} rx={3} fill="#4b4466" />
 
-          {/* Clothesline between two posts */}
-          <path
-            d={`M${LINE.x1} ${LINE.y1 - 4} V${FLOOR_Y} M${LINE.x2} ${LINE.y2 - 4} V${FLOOR_Y}`}
-            stroke="#6c6590"
-            strokeWidth={1.6}
-          />
-          <path
-            d={`M${LINE.x1} ${LINE.y1} Q${(LINE.x1 + LINE.x2) / 2} ${(LINE.y1 + LINE.y2) / 2 + 14} ${LINE.x2} ${LINE.y2}`}
-            stroke={edge}
-            strokeWidth={0.7}
-            fill="none"
-          />
-
-          {/* Copy stand with the page being photographed */}
-          <path
-            d={`M${STAND.x - 10} ${FLOOR_Y} L${STAND.x} ${STAND_Y + STAND.h} L${STAND.x + 10} ${FLOOR_Y}`}
-            stroke="#b0774c"
-            strokeWidth={2}
-            fill="none"
-            strokeLinecap="round"
-          />
-          <rect
-            x={STAND.x - STAND.w / 2 - 3}
-            y={STAND_Y + STAND.h - 1}
-            width={STAND.w + 6}
-            height={3}
-            rx={1.2}
-            fill="#c98a5b"
-          />
-          <motion.g
-            key={`stand-${onStand}`}
-            data-part="stand-page"
-            data-page={onStand}
-            initial={still ? false : { y: -8, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={spring}
-          >
-            <rect
-              x={STAND.x - STAND.w / 2}
-              y={STAND_Y}
-              width={STAND.w}
-              height={STAND.h}
-              rx={2}
-              fill="#fbf9ff"
+            {/* Clothesline between two posts */}
+            <path
+              d={`M${LINE.x1} ${LINE.y1 - 4} V${FLOOR_Y} M${LINE.x2} ${LINE.y2 - 4} V${FLOOR_Y}`}
+              stroke="#6c6590"
+              strokeWidth={1.6}
+            />
+            <path
+              d={`M${LINE.x1} ${LINE.y1} Q${(LINE.x1 + LINE.x2) / 2} ${(LINE.y1 + LINE.y2) / 2 + 14} ${LINE.x2} ${LINE.y2}`}
               stroke={edge}
-              strokeWidth={0.8}
+              strokeWidth={0.7}
+              fill="none"
             />
-            <PageFace
-              x={STAND.x - STAND.w / 2 + 3}
-              y={STAND_Y + 4}
-              w={STAND.w - 6}
-              h={STAND.h - 10}
-              href={thumb}
-              accent={accent}
-              clip={`${clip}-stand`}
-            />
-            <text
-              x={STAND.x}
-              y={STAND_Y + STAND.h - 1.6}
-              textAnchor="middle"
-              fontSize={3.4}
-              fontWeight={800}
-              fill={`var(--${accent})`}
-            >
-              p. {onStand}
-            </text>
-          </motion.g>
 
-          {/* Flash lighting up the page */}
-          {shooting ? (
+            {/* Copy stand with the page being photographed */}
+            <path
+              d={`M${STAND.x - 10} ${FLOOR_Y} L${STAND.x} ${STAND_Y + STAND.h} L${STAND.x + 10} ${FLOOR_Y}`}
+              stroke="#b0774c"
+              strokeWidth={2}
+              fill="none"
+              strokeLinecap="round"
+            />
+            <rect
+              x={STAND.x - STAND.w / 2 - 3}
+              y={STAND_Y + STAND.h - 1}
+              width={STAND.w + 6}
+              height={3}
+              rx={1.2}
+              fill="#c98a5b"
+            />
             <motion.g
-              data-part="flash"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 0, 0.85, 0] }}
-              transition={{ duration: SHOT_S, times: [0, 0.48, 0.52, 0.75], repeat: Infinity }}
+              key={`stand-${onStand}`}
+              data-part="stand-page"
+              data-page={onStand}
+              initial={still ? false : { y: -8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={spring}
             >
-              <path
-                d={`M${CAM.x + 19} ${CAM.y - 3} L${STAND.x - STAND.w / 2} ${STAND_Y} L${STAND.x - STAND.w / 2} ${STAND_Y + STAND.h} Z`}
-                fill="#fff6d6"
-                opacity={0.55}
-              />
               <rect
-                x={STAND.x - STAND.w / 2 - 2}
-                y={STAND_Y - 2}
-                width={STAND.w + 4}
-                height={STAND.h + 4}
-                rx={3}
-                fill="#ffffff"
-                opacity={0.5}
+                x={STAND.x - STAND.w / 2}
+                y={STAND_Y}
+                width={STAND.w}
+                height={STAND.h}
+                rx={2}
+                fill="#fbf9ff"
+                stroke={edge}
+                strokeWidth={0.8}
               />
-            </motion.g>
-          ) : null}
-
-          {/* Camera, with a little recoil at each shot */}
-          <motion.g
-            initial={false}
-            animate={
-              shooting
-                ? { x: [CAM.x, CAM.x, CAM.x - 1.5, CAM.x], y: CAM.y }
-                : { x: CAM.x, y: CAM.y }
-            }
-            transition={
-              shooting ? { duration: SHOT_S, times: [0, 0.5, 0.55, 0.8], repeat: Infinity } : spring
-            }
-          >
-            <Camera accent={accent} flashing={shooting} />
-          </motion.g>
-
-          {/* Prints pegged to the line */}
-          {numbers.slice(0, done).map((page, i) => {
-            const spot = hangAt(i, total);
-            const fresh = !still && i === done - 1;
-            return (
-              <motion.g
-                key={`print-${i}`}
-                data-part="print"
-                data-page={page}
-                initial={fresh ? { x: CAM.x - 3, y: CAM.y - 26, rotate: -20, scale: 0.6 } : false}
-                animate={{ x: spot.x, y: spot.y, rotate: finished ? 0 : i % 2 ? 4 : -4, scale: 1 }}
-                transition={spring}
+              <PageFace
+                x={STAND.x - STAND.w / 2 + 3}
+                y={STAND_Y + 4}
+                w={STAND.w - 6}
+                h={STAND.h - 10}
+                href={thumb}
+                accent={accent}
+                clip={`${clip}-stand`}
+              />
+              <text
+                x={STAND.x}
+                y={STAND_Y + STAND.h - 1.6}
+                textAnchor="middle"
+                fontSize={3.4}
+                fontWeight={800}
+                fill={`var(--${accent})`}
               >
-                <Print
-                  thumb={thumb}
-                  accent={accent}
-                  clip={`${clip}-p${i}`}
-                  page={page}
-                  developing={fresh}
+                p. {onStand}
+              </text>
+            </motion.g>
+
+            {/* Flash lighting up the page */}
+            {shooting ? (
+              <motion.g
+                data-part="flash"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 0, 0.85, 0] }}
+                transition={{ duration: SHOT_S, times: [0, 0.48, 0.52, 0.75], repeat: Infinity }}
+              >
+                <path
+                  d={`M${CAM.x + 19} ${CAM.y - 3} L${STAND.x - STAND.w / 2} ${STAND_Y} L${STAND.x - STAND.w / 2} ${STAND_Y + STAND.h} Z`}
+                  fill="#fff6d6"
+                  opacity={0.55}
+                />
+                <rect
+                  x={STAND.x - STAND.w / 2 - 2}
+                  y={STAND_Y - 2}
+                  width={STAND.w + 4}
+                  height={STAND.h + 4}
+                  rx={3}
+                  fill="#ffffff"
+                  opacity={0.5}
                 />
               </motion.g>
-            );
-          })}
+            ) : null}
+
+            {/* Camera, with a little recoil at each shot */}
+            <motion.g
+              initial={false}
+              animate={
+                shooting
+                  ? { x: [CAM.x, CAM.x, CAM.x - 1.5, CAM.x], y: CAM.y }
+                  : { x: CAM.x, y: CAM.y }
+              }
+              transition={
+                shooting
+                  ? { duration: SHOT_S, times: [0, 0.5, 0.55, 0.8], repeat: Infinity }
+                  : spring
+              }
+            >
+              <Camera accent={accent} flashing={shooting} />
+            </motion.g>
+
+            {/* Prints pegged to the line */}
+            {numbers.slice(0, done).map((page, i) => {
+              const spot = hangAt(i, total);
+              const fresh = !still && i === done - 1;
+              return (
+                <motion.g
+                  key={`print-${i}`}
+                  data-part="print"
+                  data-page={page}
+                  initial={fresh ? { x: CAM.x - 3, y: CAM.y - 26, rotate: -20, scale: 0.6 } : false}
+                  animate={{
+                    x: spot.x,
+                    y: spot.y,
+                    rotate: finished ? 0 : i % 2 ? 4 : -4,
+                    scale: 1,
+                  }}
+                  transition={spring}
+                >
+                  <Print
+                    thumb={thumb}
+                    accent={accent}
+                    clip={`${clip}-p${i}`}
+                    page={page}
+                    developing={fresh}
+                  />
+                </motion.g>
+              );
+            })}
+          </g>
 
           {/* The helper feeds the next page up to the copy stand, then cheers. */}
           <motion.g
@@ -347,10 +364,10 @@ export function CameraScene({
           >
             <Shuttle
               job="feed"
-              from={290}
-              to={STAND.x + STAND.w / 2 + 6}
-              rest={216}
-              y={FLOOR_Y - 20}
+              from={ghost ? HELPER_3D.from : 290}
+              to={ghost ? HELPER_3D.to : STAND.x + STAND.w / 2 + 6}
+              rest={ghost ? HELPER_3D.rest : 216}
+              y={ghost ? HELPER_3D.y : FLOOR_Y - 20}
               cycle={SHOT_S * 2}
               color={accent === 'mint' ? 'sunshine' : 'mint'}
               working={!finished}
@@ -360,7 +377,7 @@ export function CameraScene({
             />
           </motion.g>
 
-          {finished ? (
+          {finished && !ghost ? (
             <Sparkles
               still={still}
               points={[
@@ -371,6 +388,17 @@ export function CameraScene({
             />
           ) : null}
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="pdf-images"
+          width={W}
+          height={H}
+          progress={progress}
+          pip={pip}
+          accent={accent}
+          thumbs={thumb ? [thumb] : []}
+          slices={total}
+        />
       </With3DHelpers>
     </div>
   );
