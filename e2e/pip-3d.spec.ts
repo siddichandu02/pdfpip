@@ -23,8 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Sixteen stages, each scrolled to and played to its finale.
-  test.setTimeout(195_000);
+  // Seventeen stages, each scrolled to and played to its finale.
+  test.setTimeout(210_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -50,6 +50,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const camera = bench.getByTestId('camera-scene');
   const fishing = bench.getByTestId('fishing-scene');
   const folder = bench.getByTestId('folder-scene');
+  const pencil = bench.getByTestId('pencil-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -140,8 +141,18 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat desk and folder step aside for the 3D ones; the helper keeps clearing scraps.
   await expect(folder.locator('[data-part="folder-flat"]')).toBeHidden();
   await expect(folder.locator('[data-job="clear"]')).toHaveCount(1);
+  await show(16);
+  await expect(pencil).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(pencil.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'forms');
+  // The flat clipboard and pencil step aside for the 3D ones; the helper keeps sweeping.
+  await expect(pencil.locator('[data-part="pencil-flat"]')).toBeHidden();
+  await expect(pencil.locator('[data-job="sweep"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(pencil).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(pencil).toHaveAttribute('data-written', '4');
+  await expect(pencil).toHaveAttribute('data-flat', 'true');
+  await show(15);
   await expect(folder).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(folder).toHaveAttribute('data-written', 'Board minutes');
   await show(14);
@@ -311,6 +322,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(folder).toHaveAttribute('data-pip-3d', 'false');
   await expect(folder.locator('[data-part="folder-flat"]')).toBeVisible();
   await expect(folder.locator('[data-part="label-text"]')).toHaveText('Board minutes');
+  // And the flat clipboard, every answer written, in Fill form.
+  await stages.nth(16).scrollIntoViewIfNeeded();
+  const pencil = bench.getByTestId('pencil-scene');
+  await expect(pencil).toHaveAttribute('data-pip-3d', 'false');
+  await expect(pencil.locator('[data-part="pencil-flat"]')).toBeVisible();
+  await expect(pencil).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(pencil.locator('[data-part="row"][data-done="true"]')).toHaveCount(3);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

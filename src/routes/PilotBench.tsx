@@ -13,6 +13,7 @@ import { RollerScene } from '../components/wait/scenes/RollerScene';
 import { CameraScene } from '../components/wait/scenes/CameraScene';
 import { FishingScene } from '../components/wait/scenes/FishingScene';
 import { FolderScene } from '../components/wait/scenes/FolderScene';
+import { PencilScene } from '../components/wait/scenes/PencilScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -90,7 +91,8 @@ export function PilotBench({
             measure round its neck, it cuts your photo to size with giant shears. In Extract images
             it sits on a crate by a pond and reels each picture out into a bucket. In Edit details
             it peels the old label off a folder, writes the new title on a fresh one and sticks it
-            on.
+            on. In Fill form, in a green eyeshade, it fills in your form with a pencil longer than
+            it is tall.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -202,7 +204,7 @@ export function PilotBench({
         </OnScreen>
         <OnScreen>
           <WaitStage
-            title="Trimming holiday.jpg to 1920 × 1080"
+            title="Trimming holiday.jpg to 1920 � 1080"
             current={step}
             progress={within}
             accent="sunshine"
@@ -212,7 +214,7 @@ export function PilotBench({
                 accent="sunshine"
                 thumb={photos[2] ?? photos[0]}
                 aspect={16 / 9}
-                label="1920 × 1080"
+                label="1920 � 1080"
               />
             }
           />
@@ -317,6 +319,22 @@ export function PilotBench({
                 accent="sunshine"
                 thumb={pages[1] ?? pages[0]}
                 title="Board minutes"
+              />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Filling in the answers on signup.pdf"
+            current={step}
+            progress={within}
+            accent="coral"
+            scene={
+              <PencilScene
+                progress={progress}
+                accent="coral"
+                thumb={pages[2] ?? pages[0]}
+                flatten
               />
             }
           />
