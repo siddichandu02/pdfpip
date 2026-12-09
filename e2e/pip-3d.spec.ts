@@ -23,8 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Fifteen stages, each scrolled to and played to its finale.
-  test.setTimeout(180_000);
+  // Sixteen stages, each scrolled to and played to its finale.
+  test.setTimeout(195_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -49,6 +49,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const roller = bench.getByTestId('roller-scene');
   const camera = bench.getByTestId('camera-scene');
   const fishing = bench.getByTestId('fishing-scene');
+  const folder = bench.getByTestId('folder-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -133,8 +134,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat pond and bucket step aside for the 3D ones; the helper keeps netting.
   await expect(fishing.locator('[data-part="fishing-flat"]')).toBeHidden();
   await expect(fishing.locator('[data-job="net"]')).toHaveCount(1);
+  await show(15);
+  await expect(folder).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(folder.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'details');
+  // The flat desk and folder step aside for the 3D ones; the helper keeps clearing scraps.
+  await expect(folder.locator('[data-part="folder-flat"]')).toBeHidden();
+  await expect(folder.locator('[data-job="clear"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(folder).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(folder).toHaveAttribute('data-written', 'Board minutes');
+  await show(14);
   await expect(fishing).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(fishing).toHaveAttribute('data-caught', '4');
   await show(13);
@@ -295,6 +305,12 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(fishing).toHaveAttribute('data-pip-3d', 'false');
   await expect(fishing.locator('[data-part="fishing-flat"]')).toBeVisible();
   await expect(fishing.locator('[data-part="kept"]')).toHaveCount(4);
+  // And the flat folder, its new label stuck on, in Edit details.
+  await stages.nth(15).scrollIntoViewIfNeeded();
+  const folder = bench.getByTestId('folder-scene');
+  await expect(folder).toHaveAttribute('data-pip-3d', 'false');
+  await expect(folder.locator('[data-part="folder-flat"]')).toBeVisible();
+  await expect(folder.locator('[data-part="label-text"]')).toHaveText('Board minutes');
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

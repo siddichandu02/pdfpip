@@ -12,6 +12,7 @@ import { StampScene } from '../components/wait/scenes/StampScene';
 import { RollerScene } from '../components/wait/scenes/RollerScene';
 import { CameraScene } from '../components/wait/scenes/CameraScene';
 import { FishingScene } from '../components/wait/scenes/FishingScene';
+import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -87,7 +88,9 @@ export function PilotBench({
             a bow. In Convert it tosses a photo into a washing machine, holds the door shut while it
             tumbles into new colours, then pegs it on the line. In Resize, in spectacles with a tape
             measure round its neck, it cuts your photo to size with giant shears. In Extract images
-            it sits on a crate by a pond and reels each picture out into a bucket.
+            it sits on a crate by a pond and reels each picture out into a bucket. In Edit details
+            it peels the old label off a folder, writes the new title on a fresh one and sticks it
+            on.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -298,6 +301,22 @@ export function PilotBench({
                 thumb={pages[3] ?? pages[0]}
                 pictures={photos}
                 count={4}
+              />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Writing a new label for minutes.pdf"
+            current={step}
+            progress={within}
+            accent="sunshine"
+            scene={
+              <FolderScene
+                progress={progress}
+                accent="sunshine"
+                thumb={pages[1] ?? pages[0]}
+                title="Board minutes"
               />
             }
           />
