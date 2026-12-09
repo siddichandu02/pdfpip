@@ -217,6 +217,16 @@ All notable changes to PDFPip are listed here. The format follows
   The marker goes back in the cup, Pip lifts the label off the sheet,
   carries it over, presses it onto the tab and smooths it flat. At the end it
   pats the tab twice, a glint runs across the label and Pip cheers.
+- **Fill form wait scene in 3D**: Pip stands by a clipboard on a little
+  easel in a green see-through eyeshade, a pink eraser in one paw and a
+  pencil longer than itself in the other. It writes each answer in loopy
+  joined-up handwriting in step with the work, shuffling along as the line
+  grows, with graphite dust drifting off the point and a small sparkle as
+  each answer is finished, then ticks the box on the last row. It runs the
+  pencil back down the answers to check them over; when the answers are
+  being locked in, each field box melts into the paper as the pencil
+  passes. At the end it holds the pencil up and cheers. The helper sweeps
+  shavings by the sharpener the whole time.
 
 ### Fixed
 
