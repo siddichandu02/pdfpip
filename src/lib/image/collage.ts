@@ -6,9 +6,11 @@
 import type { Frame } from './collage-layout';
 import { cropBox, type CropView } from './resize-names';
 
+/** Photos edge to edge (flat), or as tilted prints with a white border. */
 export type CollageStyle = 'flat' | 'prints';
 /** "photo" spreads a blurred copy of the first photo behind the others. */
 export type CollageGround = 'photo' | (string & {});
+/** The file type the collage is saved as. */
 export type CollageType = 'image/jpeg' | 'image/png';
 
 /** Everything needed to draw a collage, in board units. */
@@ -32,10 +34,12 @@ export const SHAPES = [
   { id: 'photo', label: 'Photo', note: '3:2', aspect: 3 / 2 },
   { id: 'wide', label: 'Wide', note: '16:9', aspect: 16 / 9 },
 ] as const;
+/** The board's shape, one of SHAPES. */
 export type ShapeId = (typeof SHAPES)[number]['id'];
 
 /** Long side in pixels. */
 export const SIZES = { screen: 1920, large: 3000, print: 4800 } as const;
+/** How big the saved board is, one of SIZES. */
 export type SizeId = keyof typeof SIZES;
 
 export function collagePixels(aspect: number, long: number) {
@@ -71,7 +75,9 @@ export function photoBox(frame: Frame, style: CollageStyle): Frame {
 }
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+/** Anything the canvas can draw that knows its own size: an image, a bitmap or a canvas. */
 export type Picture = CanvasImageSource & { width: number; height: number };
+/** Makes a scratch drawing surface of the given size, or null where the browser cannot. */
 export type MakeCtx = (width: number, height: number) => Ctx | null;
 
 /** The colour (or the blurred photo) behind everything. Works in board units. */

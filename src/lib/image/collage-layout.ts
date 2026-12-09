@@ -1,6 +1,7 @@
 // Collage layouts: a board is cut into rows and columns, over and over, until
 // there is one frame per photo. No canvas here, so it is easy to test.
 
+/** Where one photo goes on the board, in board units. */
 export interface Frame {
   x: number;
   y: number;
@@ -8,6 +9,7 @@ export interface Frame {
   height: number;
 }
 
+/** A cut of the board (or of one of its parts) into rows or columns. */
 export interface Split {
   /** "row" puts its parts side by side, "col" puts them under each other. */
   dir: 'row' | 'col';
@@ -16,8 +18,10 @@ export interface Split {
   sizes: number[];
 }
 
+/** A part of a layout: a photo frame, or a split into more parts. */
 export type LayoutNode = 'photo' | Split;
 
+/** A named layout, as the layout picker lists it. */
 export interface Layout {
   id: string;
   name: string;

@@ -2,6 +2,7 @@
 // PNG and WebP are rewritten segment by segment; the picture data is copied
 // byte for byte, so there is no quality loss and the file barely changes size.
 
+/** The formats that can be cleaned without redrawing the picture. */
 export type StripKind = 'jpeg' | 'png' | 'webp';
 
 export class StripError extends Error {

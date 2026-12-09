@@ -1,6 +1,7 @@
 // What a photo gives away, in plain groups people understand. Kept apart from
 // the reader (which loads exifr) so the page can use these helpers cheaply.
 
+/** Where a photo was taken, from its GPS tags. */
 export interface PhotoLocation {
   lat: number;
   lon: number;
@@ -8,13 +9,16 @@ export interface PhotoLocation {
   altitude?: number;
 }
 
+/** The plain groups the hidden details are sorted into on the page. */
 export type DetailGroup = 'location' | 'when' | 'camera' | 'settings' | 'software' | 'owner';
 
+/** One line in a group, e.g. "Camera" and "Pixel 7". */
 export interface DetailRow {
   label: string;
   value: string;
 }
 
+/** What a photo gives away, read from its hidden tags and sorted for the page. */
 export interface PhotoDetails {
   location: PhotoLocation | null;
   /** Rows per group, only groups that have something. */

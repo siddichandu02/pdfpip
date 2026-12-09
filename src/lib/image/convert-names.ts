@@ -1,8 +1,10 @@
 // Small helpers the Convert image page uses. Kept apart from the batch code
 // (which pulls in JSZip) so the page bundle stays light.
 
+/** The formats photos can be converted to. */
 export type ConvertTarget = 'jpeg' | 'png' | 'webp';
 
+/** The Convert image page's settings, applied to every photo in the batch. */
 export interface ConvertSettings {
   to: ConvertTarget;
   /** 0.5 to 1. Only JPG and WebP use it; PNG is always lossless. */

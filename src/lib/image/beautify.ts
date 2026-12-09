@@ -5,6 +5,7 @@
 
 import { paintGround, type MakeCtx, type Picture } from './collage';
 
+/** The frame drawn round the screenshot: none, a light or dark browser window, or a phone. */
 export type FrameKind = 'none' | 'browser' | 'browser-dark' | 'phone';
 
 export const MESHES = {
@@ -65,8 +66,10 @@ export const MESHES = {
   string,
   { label: string; base: string; blobs: readonly (readonly [string, number, number])[] }
 >;
+/** One of the gradient mesh grounds above. */
 export type MeshId = keyof typeof MESHES;
 
+/** What sits behind the screenshot: a gradient mesh, a flat colour, a blurred copy of the shot, or nothing. */
 export type ShotGround =
   | { kind: 'mesh'; id: MeshId }
   | { kind: 'solid'; color: string }
@@ -79,8 +82,10 @@ export const SHOT_SHAPES = [
   { id: 'portrait', label: 'Portrait', note: '4:5', aspect: 4 / 5 },
   { id: 'wide', label: 'Wide', note: '16:9', aspect: 16 / 9 },
 ] as const;
+/** The board's shape: snug round the shot, or a fixed aspect from SHOT_SHAPES. */
 export type ShotShapeId = (typeof SHOT_SHAPES)[number]['id'];
 
+/** Every choice on the Beautify screenshot page, as the preview and the saved picture both read it. */
 export interface ShotLook {
   ground: ShotGround;
   /** Room around the screenshot, as a share of its framed long side (0 to 0.3). */
@@ -95,6 +100,7 @@ export interface ShotLook {
   shape: ShotShapeId;
 }
 
+/** A rectangle in the screenshot's own pixels. */
 export interface Box {
   x: number;
   y: number;

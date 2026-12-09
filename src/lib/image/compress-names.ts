@@ -3,8 +3,10 @@
 
 import { isHeic } from './convert-names';
 
+/** Keep each photo's own format, or turn them all into JPG or WebP. */
 export type OutputFormat = 'same' | 'jpeg' | 'webp';
 
+/** The Compress image page's settings, applied to every photo in the batch. */
 export interface ImageCompressSettings {
   /** 0.1 to 0.95. Ignored for PNG, which is always lossless. */
   quality: number;
