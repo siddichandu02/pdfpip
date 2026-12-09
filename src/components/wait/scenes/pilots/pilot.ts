@@ -40,6 +40,8 @@ export interface PilotContext {
   position?: NumberPosition;
   /** The watermark the roller paints on (Watermark). */
   mark?: PaintMark;
+  /** Everything was removed, so the new label gets a tick instead of words (Edit details). */
+  wiped?: boolean;
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */
