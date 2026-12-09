@@ -79,7 +79,7 @@ SVG, and the 3D layer only follows it.
 ### 3D scenes
 
 Some scenes also have a 3D cast (`scenes/pilots/`): Pip itself in 3D, holding and using its
-tool, and the scene's main props (the merge jar, the loaf and board, the card table, the stamping desk, the paint roller easel, the instant camera and clothesline, the fishing pond and bucket). The pieces:
+tool, and the scene's main props (the merge jar, the loaf and board, the card table, the stamping desk, the paint roller easel, the instant camera and clothesline, the fishing pond and bucket, the office desk with its folder and labels). The pieces:
 
 - **`*Plan.ts`** (e.g. `mergePlan.ts`, `breadPlan.ts`): the story as plain numbers and pure
   functions of progress and time. Shared by the flat scene, the 3D layer and the tests, so the

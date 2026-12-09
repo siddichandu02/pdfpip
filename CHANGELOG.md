@@ -207,6 +207,16 @@ All notable changes to PDFPip are listed here. The format follows
   the tin bucket and the line pays out until the card drops in; the water
   inside slops and the counter on the front goes up. At the end the rod
   leans on the bucket, the bucket sparkles and Pip cheers.
+- **Edit PDF metadata wait scene in 3D**: Pip works at a low office desk
+  with a pencil tucked behind its ear and a mug of tea steaming in its other
+  paw. It pinches the old label on the folder's tab, peels it off, crumples
+  it and lobs it into the wire bin across the desk (it bounces off the scraps
+  and the bin wobbles). Then it takes the marker out of the pencil cup and
+  writes your new title on a fresh label on the clipboard, letter by letter,
+  shuffling along as the words grow (a tick when you removed everything).
+  The marker goes back in the cup, Pip lifts the label off the sheet,
+  carries it over, presses it onto the tab and smooths it flat. At the end it
+  pats the tab twice, a glint runs across the label and Pip cheers.
 
 ### Fixed
 
