@@ -44,13 +44,16 @@ import {
   type FormValues,
 } from './form-fields';
 
+/** The wait screen's stages: reading the form, filling it in, saving the file. */
 export type FormStage = 'reading' | 'working' | 'packing';
 
+/** A progress report from the worker: the stage, and how far through it (0 to 1). */
 export interface FormProgress {
   stage: FormStage;
   progress: number;
 }
 
+/** What to fill in: the original file, the changed values and whether to flatten. */
 export interface FillRequest {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
@@ -60,6 +63,7 @@ export interface FillRequest {
   flatten: boolean;
 }
 
+/** The filled-in PDF, with how many fields changed and whether it was flattened. */
 export interface FillResult {
   bytes: Uint8Array;
   name: string;

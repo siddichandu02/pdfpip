@@ -12,6 +12,7 @@ export type PixelColors =
   /** A stencil: 1-bit samples, painted ones are drawn in black, the rest is see-through. */
   | { kind: 'mask' };
 
+/** The raw sample layout of an image stream: size, bit depth, colours and /Decode flip. */
 export interface PixelSource {
   width: number;
   height: number;

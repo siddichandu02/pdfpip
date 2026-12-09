@@ -31,8 +31,10 @@ import {
 } from './image-pixels';
 import { pictureName, type FoundImage, type PictureKind } from './picture-names';
 
+/** The wait screen's stages: reading the PDF, pulling pictures out, zipping them. */
 export type ExtractStage = 'reading' | 'working' | 'packing';
 
+/** A progress report from the worker: the stage, and how far through it (0 to 1). */
 export interface ExtractProgress {
   stage: ExtractStage;
   progress: number;
@@ -235,6 +237,7 @@ export async function openForImages(
 /** Biggest preview edge, in pixels. */
 export const PREVIEW_EDGE = 200;
 
+/** What `scanImages` found: every picture with its preview, and the page count. */
 export interface ScanResult {
   images: FoundImage[];
   /** Images in a form we can't read (fax and JBIG2 scans, odd colours). */

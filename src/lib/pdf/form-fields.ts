@@ -5,6 +5,7 @@ import { unsupportedChars } from './watermark-layout';
 /** Text, one or more picked options, or a tick. */
 export type FieldValue = string | string[] | boolean;
 
+/** What sort of control a field is: a text box, a tick box, radio buttons, a drop-down or a list. */
 export type FieldKind = 'text' | 'check' | 'radio' | 'select' | 'list';
 
 /** One place on a page where a field shows, as shares of the shown page from its top left. */
@@ -19,6 +20,7 @@ export interface FieldBox {
   option?: string;
 }
 
+/** One fillable field as the form panel shows it, with its current value and rules. */
 export interface FormField {
   /** Full name inside the PDF; unique. */
   name: string;
@@ -43,6 +45,10 @@ export interface FormField {
   multi: boolean;
 }
 
+/**
+ * Everything `scanForm` learned about a PDF form: its fields, plus the
+ * things the tool warns about (digital signatures, XFA, scripted totals).
+ */
 export interface FormScan {
   fields: FormField[];
   pages: number;
@@ -56,6 +62,7 @@ export interface FormScan {
   calculates: boolean;
 }
 
+/** Field values keyed by the field's full name, e.g. `{ "name": "Ada", "agree": true }`. */
 export type FormValues = Record<string, FieldValue>;
 
 export const valuesFrom = (fields: readonly FormField[]): FormValues =>

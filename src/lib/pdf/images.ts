@@ -10,8 +10,10 @@ import { placeImage, type ImagesOptions } from './page-layout';
 export { DEFAULT_OPTIONS, MARGINS, PAGE_SIZES, placeImage } from './page-layout';
 export type { ImagesOptions, Margin, Orientation, PageSize, Placement } from './page-layout';
 
+/** The wait screen's stages: reading the photos, laying out pages, saving the PDF. */
 export type ImagesStage = 'reading' | 'working' | 'packing';
 
+/** A progress report from the worker for Images to PDF. */
 export interface ImagesProgress {
   stage: ImagesStage;
   /** How far through this stage, 0 to 1. */
@@ -30,6 +32,7 @@ export interface ReadyImage {
  */
 export type ImageDecoder = (bytes: Uint8Array, type: string) => Promise<ReadyImage>;
 
+/** One picture to put on a page, as the user picked it. */
 export interface ImageSource {
   name: string;
   /** MIME type when known. Used with the file signature to pick a path. */
@@ -39,6 +42,7 @@ export interface ImageSource {
   undecoded?: boolean;
 }
 
+/** The finished PDF, its file name and how many pages it has. */
 export interface ImagesResult {
   bytes: Uint8Array;
   name: string;
