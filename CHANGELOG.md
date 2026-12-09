@@ -197,6 +197,16 @@ All notable changes to PDFPip are listed here. The format follows
   it up onto the clothesline, where a coloured peg catches it and it swings
   while it develops from dark to your page. At the end the prints hang
   straight, the line sparkles and Pip cheers.
+- **Extract images wait scene in 3D**: your page lies on the bank as a
+  little pond under moving water, with a lily pad drifting across it and
+  reeds swaying at the back. Pip, in a bucket hat with a fly on the band,
+  sits on an upturned crate with a fishing rod. For each picture the hook
+  is cast out with a plop, nibbles twitch the float, then a bite pulls it
+  under with a splash. Pip strikes and winds the reel while a card with
+  your real picture rises out of the water, dripping. The rod swings over
+  the tin bucket and the line pays out until the card drops in; the water
+  inside slops and the counter on the front goes up. At the end the rod
+  leans on the bucket, the bucket sparkles and Pip cheers.
 
 ### Fixed
 

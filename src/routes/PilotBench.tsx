@@ -86,7 +86,8 @@ export function PilotBench({
             a scrapbook with a pin from the cushion on its wrist, then claps the book shut and ties
             a bow. In Convert it tosses a photo into a washing machine, holds the door shut while it
             tumbles into new colours, then pegs it on the line. In Resize, in spectacles with a tape
-            measure round its neck, it cuts your photo to size with giant shears.
+            measure round its neck, it cuts your photo to size with giant shears. In Extract images
+            it sits on a crate by a pond and reels each picture out into a bucket.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
