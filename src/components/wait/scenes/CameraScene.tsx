@@ -7,6 +7,14 @@ import { Sheet, Shuttle } from './Shuttle';
 import { PageFace } from './PageFace';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
+import {
+  CAMERA_H as H,
+  CAMERA_W as W,
+  FLOOR_Y,
+  LINE,
+  MAX_PRINTS,
+  hangAt,
+} from './pilots/cameraPlan';
 
 export interface CameraSceneProps {
   /** Overall progress, 0 to 1. A print comes out as each share passes. */
@@ -19,27 +27,14 @@ export interface CameraSceneProps {
   className?: string;
 }
 
-/* Same coordinate space as Pip (left 160 of 300 units, full height). */
-const W = 300;
-const H = 180;
-const FLOOR_Y = 162;
+/* Same coordinate space as Pip (left 160 of 300 units, full height); the line and prints come from cameraPlan. */
 const STAND = { x: 252, w: 34, h: 46 };
 const STAND_Y = FLOOR_Y - 12 - STAND.h;
 const CAM = { x: 186, y: 104 };
 const PRINT = { w: 11, h: 14 };
-const LINE = { x1: 194, y1: 20, x2: 298, y2: 26 };
-const MAX_PRINTS = 8;
 const SHOT_S = 1.3;
 
 const edge = '#3b3358';
-
-/** Where print `i` of `n` hangs on the line, and how much the line sags there. */
-function hangAt(i: number, n: number) {
-  const t = n <= 1 ? 0.5 : 0.1 + (0.8 * i) / (n - 1);
-  const x = LINE.x1 + (LINE.x2 - LINE.x1) * t;
-  const y = LINE.y1 + (LINE.y2 - LINE.y1) * t + Math.sin(Math.PI * t) * 7;
-  return { x, y };
-}
 
 /** An instant camera on a tripod, lens facing right, drawn around (0, 0). */
 function Camera({ accent, flashing }: { accent: Accent; flashing: boolean }) {
