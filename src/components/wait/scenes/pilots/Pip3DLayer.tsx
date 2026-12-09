@@ -9,6 +9,7 @@ import { cardsPilot } from './cards3d';
 import { fishingPilot } from './fishing3d';
 import { folderPilot } from './folder3d';
 import { mergePilot } from './merge3d';
+import { pencilPilot } from './pencil3d';
 import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
 import { rollerPilot } from './roller3d';
@@ -36,7 +37,8 @@ export type PilotKind =
   | 'watermark'
   | 'pdf-images'
   | 'extract'
-  | 'details';
+  | 'details'
+  | 'forms';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -55,6 +57,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   'pdf-images': cameraPilot,
   extract: fishingPilot,
   details: folderPilot,
+  forms: pencilPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -89,6 +92,8 @@ export interface Pip3DLayerProps {
   mark?: PaintMark;
   /** Everything was removed: a tick instead of words (Edit details). */
   wiped?: boolean;
+  /** The answers are being locked in: the field boxes melt away (Fill form). */
+  flatten?: boolean;
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -108,7 +113,8 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
   useEffect(() => {
     latest.current = props;
   });
-  const { kind, width, height, pip, accent, slices, label, aspect, position, wiped } = props;
+  const { kind, width, height, pip, accent, slices, label, aspect, position, wiped, flatten } =
+    props;
   // Labels arrive as a fresh array on every render; rebuild only when the text changes.
   const labelKey = props.labels ? JSON.stringify(props.labels) : '';
   const markKey = props.mark ? JSON.stringify(props.mark) : '';
@@ -136,13 +142,28 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
       position,
       mark: markKey ? (JSON.parse(markKey) as PaintMark) : undefined,
       wiped,
+      flatten,
     });
     stage.start(
       (t, dt) => pilot.update(latest.current.progress, t, dt),
       () => latest.current.onReady?.(),
     );
     return () => stage.dispose();
-  }, [kind, width, height, pip, accent, slices, label, aspect, labelKey, position, markKey, wiped]);
+  }, [
+    kind,
+    width,
+    height,
+    pip,
+    accent,
+    slices,
+    label,
+    aspect,
+    labelKey,
+    position,
+    markKey,
+    wiped,
+    flatten,
+  ]);
 
   return (
     <div

@@ -42,6 +42,8 @@ export interface PilotContext {
   mark?: PaintMark;
   /** Everything was removed, so the new label gets a tick instead of words (Edit details). */
   wiped?: boolean;
+  /** The answers are being locked in, so the field boxes melt away (Fill form). */
+  flatten?: boolean;
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */
