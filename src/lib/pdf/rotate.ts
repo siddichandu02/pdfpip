@@ -10,14 +10,17 @@ export { rotateName } from './file-names';
 export { NO_EDIT, toDegrees } from './page-edits';
 export type { PageEdit } from './page-edits';
 
+/** The steps of a rotate run, in order; the wait screen shows one at a time. */
 export type RotateStage = 'reading' | 'working' | 'packing';
 
+/** A progress report sent while pages are being turned. */
 export interface RotateProgress {
   stage: RotateStage;
   /** How far through this stage, 0 to 1. */
   progress: number;
 }
 
+/** One file to rotate: its name, its bytes and what to do with each page. */
 export interface RotateRequest {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
@@ -25,6 +28,7 @@ export interface RotateRequest {
   edits: readonly PageEdit[];
 }
 
+/** The rotated file plus the numbers the done card shows. */
 export interface RotateResult {
   bytes: Uint8Array;
   name: string;

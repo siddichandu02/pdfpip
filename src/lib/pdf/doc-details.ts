@@ -7,6 +7,7 @@ export interface CustomDetail {
   value: string;
 }
 
+/** Everything the Edit metadata tool reads out of a PDF to show the user. */
 export interface PdfDetails {
   title: string;
   author: string;
@@ -25,6 +26,7 @@ export interface PdfDetails {
   pages: number;
 }
 
+/** What the user wants the saved file to say, and which old details to keep. */
 export interface DetailEdits {
   title: string;
   author: string;

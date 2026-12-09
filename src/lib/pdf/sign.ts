@@ -11,14 +11,17 @@ export { clampPlacement } from './signature-place';
 export type { Placement } from './signature-place';
 export { signName } from './file-names';
 
+/** The steps of a sign run, in order; the wait screen shows one at a time. */
 export type SignStage = 'reading' | 'working' | 'packing';
 
+/** A progress report sent while the signature is being added. */
 export interface SignProgress {
   stage: SignStage;
   /** How far through this stage, 0 to 1. */
   progress: number;
 }
 
+/** One file to sign: the signature picture, where it goes and on which pages. */
 export interface SignRequest {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
@@ -31,6 +34,7 @@ export interface SignRequest {
   pages: readonly number[];
 }
 
+/** The signed file plus the numbers the done card shows. */
 export interface SignResult {
   bytes: Uint8Array;
   name: string;
@@ -47,6 +51,7 @@ export class SignError extends Error {
   }
 }
 
+/** A page's visible box in PDF points, before its /Rotate: bottom left corner and size. */
 export interface PageBox {
   x: number;
   y: number;

@@ -8,8 +8,10 @@ import { toDegrees } from './page-edits';
 
 export { organizeName } from './file-names';
 
+/** The steps of an organize run, in order; the wait screen shows one at a time. */
 export type OrganizeStage = 'reading' | 'working' | 'packing';
 
+/** A progress report sent while the new file is being put together. */
 export interface OrganizeProgress {
   stage: OrganizeStage;
   /** How far through this stage, 0 to 1. */
@@ -20,17 +22,20 @@ export interface OrganizeProgress {
 export type OrganizeSlot =
   { kind: 'page'; file: number; page: number; turns: number } | { kind: 'blank'; turns: number };
 
+/** One of the PDFs the pages come from. */
 export interface OrganizeSource {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
 }
 
+/** The files to take pages from and the order to put them in. */
 export interface OrganizeRequest {
   sources: readonly OrganizeSource[];
   /** The new file, page by page. Page numbers are 0-based. */
   slots: readonly OrganizeSlot[];
 }
 
+/** The new file plus the numbers the done card shows. */
 export interface OrganizeResult {
   bytes: Uint8Array;
   name: string;

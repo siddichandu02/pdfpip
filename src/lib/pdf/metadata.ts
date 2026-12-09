@@ -21,19 +21,23 @@ import {
   type PdfDetails,
 } from './doc-details';
 
+/** The steps of an edit metadata run, in order; the wait screen shows one at a time. */
 export type DetailsStage = 'reading' | 'working' | 'packing';
 
+/** A progress report sent while the details are being rewritten. */
 export interface DetailsProgress {
   stage: DetailsStage;
   progress: number;
 }
 
+/** One file to rewrite: its name, its bytes and the new details. */
 export interface DetailsRequest {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
   edits: DetailEdits;
 }
 
+/** The saved file plus the numbers the done card shows. */
 export interface DetailsResult {
   bytes: Uint8Array;
   name: string;

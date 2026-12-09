@@ -6,14 +6,17 @@ import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import type { PlannedFile } from './split-plan';
 
+/** The steps of a split run, in order; the wait screen shows one at a time. */
 export type SplitStage = 'reading' | 'working' | 'packing';
 
+/** A progress report sent while the new files are being made. */
 export interface SplitProgress {
   stage: SplitStage;
   /** How far through this stage, 0 to 1. */
   progress: number;
 }
 
+/** One file to split and the files to make from it. */
 export interface SplitRequest {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
@@ -23,6 +26,7 @@ export interface SplitRequest {
   zipName: string;
 }
 
+/** One PDF, or a zip of several, plus the numbers the done card shows. */
 export interface SplitResult {
   bytes: Uint8Array;
   /** File name to save as. */
