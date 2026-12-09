@@ -20,6 +20,7 @@ export interface PlannedFile {
   label: string;
 }
 
+/** The files a split will make, in order, and the ZIP name when there are several. */
 export interface SplitPlan {
   files: PlannedFile[];
   /** Name of the zip when there is more than one file. */

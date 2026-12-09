@@ -3,8 +3,10 @@
  */
 import JSZip from 'jszip';
 
+/** The wait screen's stages for PDF to images: reading, drawing pages, packing the files. */
 export type ShotStage = 'reading' | 'working' | 'packing';
 
+/** One drawn page, encoded as PNG or JPG, with its pixel size. */
 export interface PageShot {
   name: string;
   bytes: Uint8Array;
@@ -13,6 +15,10 @@ export interface PageShot {
   height: number;
 }
 
+/**
+ * What to save: a single picture, or a ZIP of them in page order, plus the
+ * list of files inside for the done card.
+ */
 export interface PackedShots {
   bytes: Uint8Array;
   name: string;

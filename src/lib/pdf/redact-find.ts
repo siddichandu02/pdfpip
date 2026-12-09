@@ -14,6 +14,7 @@ export interface TextRun {
   size: number;
 }
 
+/** A page's text as pdf.js gives it: the page size and its runs of text with their spots. */
 export interface PageText {
   width: number;
   height: number;

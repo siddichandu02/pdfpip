@@ -9,6 +9,7 @@ export interface Rect {
   h: number;
 }
 
+/** A black box the user drew or a search found, as shares of its page. */
 export interface RedactBox extends Rect {
   id: string;
   /** 1-based. */

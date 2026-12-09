@@ -4,6 +4,7 @@ export interface PageRange {
   to: number;
 }
 
+/** The result of reading a typed range like "1-3, 5": the ranges, or a message to show. */
 export type RangeParse = { ok: true; ranges: PageRange[] } | { ok: false; error: string };
 
 const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);

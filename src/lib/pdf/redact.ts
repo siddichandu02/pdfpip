@@ -21,8 +21,10 @@ import {
 } from 'pdf-lib';
 import { redactName } from './redact-boxes';
 
+/** The wait screen's stages: reading, covering pages, saving the PDF. */
 export type RedactStage = 'reading' | 'working' | 'packing';
 
+/** A progress report from the worker: the stage, and how far through it (0 to 1). */
 export interface RedactProgress {
   stage: RedactStage;
   progress: number;
@@ -39,6 +41,7 @@ export interface PagePicture {
   height: number;
 }
 
+/** What to save: the original file and the covered pages, already drawn as pictures. */
 export interface RedactRequest {
   name: string;
   bytes: ArrayBuffer | Uint8Array;
@@ -47,6 +50,7 @@ export interface RedactRequest {
   boxes: number;
 }
 
+/** The redacted PDF, which pages became pictures and how many boxes were drawn. */
 export interface RedactResult {
   bytes: Uint8Array;
   name: string;

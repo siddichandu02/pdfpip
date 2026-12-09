@@ -1,10 +1,14 @@
 // Page maths for Images to PDF. No pdf-lib here, so the page UI can use it
 // without pulling the PDF library into the main bundle.
 
+/** A4, US Letter, or a page the size of each picture. */
 export type PageSize = 'a4' | 'letter' | 'fit';
+/** Which way the pages face; `auto` follows each picture's shape. */
 export type Orientation = 'auto' | 'portrait' | 'landscape';
+/** White space round each picture (see MARGINS for the sizes). */
 export type Margin = 'none' | 'small' | 'large';
 
+/** The page choices on the Images to PDF panel. */
 export interface ImagesOptions {
   size: PageSize;
   orientation: Orientation;
@@ -27,6 +31,7 @@ const PX_TO_PT = 0.75;
 /** PDF viewers refuse pages bigger than 200 inches on a side. */
 const MAX_PAGE = 14400;
 
+/** Where one picture goes: the page's size and the picture's box on it, in points. */
 export interface Placement {
   pageW: number;
   pageH: number;

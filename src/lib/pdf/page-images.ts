@@ -2,6 +2,7 @@
 // JSZip in here, so the page and the worker can both use it cheaply.
 import { pagesIn, parseRanges } from './ranges';
 
+/** The picture format pages are saved as. */
 export type ImageFormat = 'png' | 'jpg';
 
 /** Dots per inch: 72 is the page's own size in points, 300 is print quality. */
@@ -9,6 +10,7 @@ export type ImageDpi = 72 | 150 | 300;
 
 export const DPIS: readonly ImageDpi[] = [72, 150, 300];
 
+/** The choices on the PDF to images panel. */
 export interface PageImageOptions {
   format: ImageFormat;
   dpi: ImageDpi;
@@ -35,6 +37,7 @@ export const MIME: Record<ImageFormat, string> = {
 /** Biggest picture we draw, in pixels. Phones refuse much larger canvases. */
 export const MAX_IMAGE_PIXELS = 16_000_000;
 
+/** How big a page comes out in pixels at the chosen dpi. */
 export interface PixelSize {
   width: number;
   height: number;
