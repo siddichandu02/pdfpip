@@ -24,31 +24,38 @@ export const LINE = { x1: 194, y1: 20, x2: 298, y2: 26, sag: 7 };
 export const MAX_PRINTS = 8;
 
 /** Pip in 3D: this many times its model size, standing behind the camera. */
-export const CAMERA_SCALE = 1.7;
-export const CAMERA_FLOOR = 176;
-export const PIP_X = 168;
+export const CAMERA_SCALE = 2;
+export const CAMERA_FLOOR = 178;
+export const PIP_X = 124;
 export const PIP_Z = 6;
 /** How far Pip turns toward the camera. */
 export const PIP_TURN = 0.5;
 
 /** The camera body in 3D: middle, size (x along the lens), and the slot on top. */
-export const CAM_3D = { x: 196, y: 134, z: 12, w: 24, h: 16, d: 14 };
-export const SLOT = { x: 192, z: 12 };
+export const CAM_3D = { x: 160, y: 132, z: 14, w: 30, h: 20, d: 18 };
+export const SLOT = { x: 156, z: 14 };
 /** A print in 3D, and how much of it stays in the slot when it has come out. */
-export const PRINT_3D = { w: 12, h: 15, t: 0.3, inSlot: 3 };
+export const PRINT_3D = { w: 16, h: 20, t: 0.35, inSlot: 4 };
 /** The copy stand: where the page stands, its size, and how it turns toward the camera and the viewer. */
 export const STAND_3D = {
-  x: 256,
-  bottom: 176,
+  x: 228,
+  bottom: 178,
   z: 0,
-  w: 30,
-  h: 40,
+  w: 36,
+  h: 48,
   up: 30,
   turn: -0.75,
   lean: 0.12,
 };
-/** The line in 3D sits a little behind the scene's middle. */
-export const LINE_Z = -8;
+/**
+ * The line in 3D: longer than the flat one, tied off behind Pip on the left
+ * so its post does not stand in front of the camera, and set back a little.
+ * Prints hang along its right part (`HANG_FROM` to `HANG_TO` of its length).
+ */
+export const LINE_3D = { x1: 104, y1: 16, x2: 296, y2: 22, sag: 8 };
+export const LINE_Z = -10;
+export const HANG_FROM = 0.3;
+export const HANG_TO = 0.95;
 
 /** Steps of one page's trip, as shares of its slice of progress. */
 export const SHOT = { aim: 0.3, click: 0.38, eject: 0.55, grab: 0.66, wind: 0.76, flick: 0.82 };
@@ -95,9 +102,19 @@ export function hangAt(i: number, n: number) {
   return { x, y };
 }
 
-/** The peg's spot for print i in the world: the print's top middle on the line. */
+/** A point on the 3D line, t from 0 (left post) to 1 (right post), in scene units. */
+export function onLine3D(t: number) {
+  const L = LINE_3D;
+  return {
+    x: L.x1 + (L.x2 - L.x1) * t,
+    y: L.y1 + (L.y2 - L.y1) * t + Math.sin(Math.PI * t) * L.sag,
+  };
+}
+
+/** The peg's spot for print i in the world: the print's top middle on the 3D line. */
 export function pegPoint(i: number, n: number): Pt3 {
-  const h = hangAt(i, n);
+  const t = n <= 1 ? (HANG_FROM + HANG_TO) / 2 : HANG_FROM + ((HANG_TO - HANG_FROM) * i) / (n - 1);
+  const h = onLine3D(t);
   return { x: h.x, y: -h.y, z: LINE_Z + 1 };
 }
 
@@ -109,12 +126,12 @@ export function slotPoint(e: number): Pt3 {
 }
 
 /** Where the right paw rests between shots: on the camera's back corner. */
-export const PAW_REST: Pt3 = { x: 186, y: -126, z: 9 };
+export const PAW_REST: Pt3 = { x: 148, y: -124, z: 11 };
 /** Where the paw takes the print: its top edge, fully out of the slot. */
 export const GRAB = slotPoint(1);
 /** Wound back before the flick, and where the print leaves the paw. */
 export const WIND: Pt3 = { x: GRAB.x - 4, y: GRAB.y + 5, z: GRAB.z };
-export const RELEASE: Pt3 = { x: GRAB.x + 3, y: GRAB.y + 4, z: GRAB.z - 2 };
+export const RELEASE: Pt3 = { x: GRAB.x + 2, y: GRAB.y + 3, z: GRAB.z - 3 };
 
 export type ShotStep = 'aim' | 'click' | 'eject' | 'grab' | 'wind' | 'flick' | 'toss' | 'finale';
 export type PrintWhere = 'slot' | 'paw' | 'fly' | 'line' | 'none';

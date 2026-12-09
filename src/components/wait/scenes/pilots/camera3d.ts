@@ -40,7 +40,7 @@ import {
   CAMERA_FLOOR,
   CAMERA_SCALE as S,
   CAM_3D,
-  LINE,
+  LINE_3D as LINE,
   LINE_Z,
   PIP_TURN,
   PIP_X,
@@ -49,7 +49,6 @@ import {
   SLOT,
   STAND_3D,
   cameraFinale,
-  hangAt,
   pegPoint,
   printCount,
   shotPlan,
@@ -83,15 +82,15 @@ const hex = (c: Color) => `#${c.getHexString()}`;
 /** A floor rug the whole scene stands on. */
 function buildFloor(track: Track) {
   const rug = new Mesh(
-    track(new BoxGeometry(160, 1.2, 50)),
+    track(new BoxGeometry(210, 1.2, 50)),
     track(new MeshStandardMaterial({ color: '#3d3558', roughness: 0.95, flatShading: true })),
   );
-  rug.position.copy(world(222, CAMERA_FLOOR + 0.6, 2));
+  rug.position.copy(world(200, CAMERA_FLOOR + 0.6, 2));
   const stripe = new Mesh(
-    track(new BoxGeometry(160, 1.3, 3)),
+    track(new BoxGeometry(210, 1.3, 3)),
     track(new MeshStandardMaterial({ color: '#544a78', roughness: 0.95 })),
   );
-  stripe.position.copy(world(222, CAMERA_FLOOR + 0.6, 20));
+  stripe.position.copy(world(200, CAMERA_FLOOR + 0.6, 20));
   const g = new Group();
   g.add(rug, stripe);
   return g;
@@ -107,9 +106,9 @@ function buildTripod(track: Track) {
   const rubber = track(new MeshStandardMaterial({ color: '#2a2440', roughness: 0.9 }));
   const head = world(CAM_3D.x, TRIPOD_HEAD, CAM_3D.z);
   const feet = [
-    world(CAM_3D.x - 14, CAMERA_FLOOR, CAM_3D.z + 8),
-    world(CAM_3D.x + 14, CAMERA_FLOOR, CAM_3D.z + 8),
-    world(CAM_3D.x + 2, CAMERA_FLOOR, CAM_3D.z - 14),
+    world(CAM_3D.x - 17, CAMERA_FLOOR, CAM_3D.z + 9),
+    world(CAM_3D.x + 17, CAMERA_FLOOR, CAM_3D.z + 9),
+    world(CAM_3D.x + 2, CAMERA_FLOOR, CAM_3D.z - 16),
   ];
   feet.forEach((foot) => {
     const len = head.distanceTo(foot);
@@ -151,34 +150,34 @@ function buildCamera(ctx: PilotContext) {
     track(new MeshStandardMaterial({ color: ctx.accent, roughness: 0.5 })),
   );
   band.position.y = -1;
-  const hump = new Mesh(track(new BoxGeometry(10, 4, d - 3)), shell);
-  hump.position.set(-4, h / 2 + 2, 0);
+  const hump = new Mesh(track(new BoxGeometry(13, 5, d - 4)), shell);
+  hump.position.set(-5, h / 2 + 2.5, 0);
   const eyepiece = new Mesh(track(new BoxGeometry(1, 2.4, 3.6)), dark);
-  eyepiece.position.set(-9.5, h / 2 + 2.2, 0);
+  eyepiece.position.set(-11.8, h / 2 + 2.6, 0);
   const slot = new Mesh(track(new BoxGeometry(PRINT_3D.w + 1.6, 0.6, 1.6)), dark);
   slot.position.set(SLOT.x - CAM_3D.x, h / 2 + 0.2, SLOT.z - CAM_3D.z);
   // Lens: a barrel, the focus ring that turns while Pip lines up, and the glass.
-  const barrel = new Mesh(track(new CylinderGeometry(5.6, 6, 3, 18)), dark);
+  const barrel = new Mesh(track(new CylinderGeometry(7, 7.5, 3.4, 18)), dark);
   barrel.rotation.z = -Math.PI / 2;
-  barrel.position.set(w / 2 + 1.4, LENS.y - CAM_3D.y, LENS.z - CAM_3D.z);
+  barrel.position.set(w / 2 + 1.4, CAM_3D.y - LENS.y, LENS.z - CAM_3D.z);
   const ring = new Mesh(
-    track(new CylinderGeometry(5.2, 5.2, 2.2, 12)),
+    track(new CylinderGeometry(6.5, 6.5, 2.6, 12)),
     track(new MeshStandardMaterial({ color: '#4b4466', roughness: 0.5, flatShading: true })),
   );
   ring.rotation.z = -Math.PI / 2;
-  ring.position.set(w / 2 + 3.6, LENS.y - CAM_3D.y, LENS.z - CAM_3D.z);
+  ring.position.set(w / 2 + 4.2, CAM_3D.y - LENS.y, LENS.z - CAM_3D.z);
   ring.name = 'focus-ring';
   const glass = new Mesh(
-    track(new CylinderGeometry(3.8, 3.8, 0.6, 18)),
+    track(new CylinderGeometry(4.8, 4.8, 0.6, 18)),
     track(new MeshStandardMaterial({ color: '#1b1633', roughness: 0.1, metalness: 0.6 })),
   );
   glass.rotation.z = -Math.PI / 2;
-  glass.position.set(w / 2 + 4.8, LENS.y - CAM_3D.y, LENS.z - CAM_3D.z);
+  glass.position.set(w / 2 + 5.6, CAM_3D.y - LENS.y, LENS.z - CAM_3D.z);
   const glint = new Mesh(
     track(new SphereGeometry(0.9, 6, 4)),
     track(new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8 })),
   );
-  glint.position.set(w / 2 + 5.2, LENS.y - CAM_3D.y + 1.4, LENS.z - CAM_3D.z + 1.2);
+  glint.position.set(w / 2 + 6, CAM_3D.y - LENS.y + 1.8, LENS.z - CAM_3D.z + 1.2);
   // Flash window: glows when it fires.
   const flashMat = track(
     new MeshStandardMaterial({ color: '#fff6d6', emissive: '#fff6d6', emissiveIntensity: 0.1 }),
@@ -232,7 +231,7 @@ function buildCap(ctx: PilotContext) {
     track(new SphereGeometry(11, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2)),
     cloth,
   );
-  crown.scale.set(1.15, 0.5, 1.05);
+  crown.scale.set(1.15, 0.75, 1.05);
   const button = new Mesh(track(new SphereGeometry(1.4, 6, 4)), cloth);
   button.position.y = 5.4;
   const brim = new Mesh(
@@ -242,7 +241,7 @@ function buildCap(ctx: PilotContext) {
   brim.position.set(0, 0.2, 8.4);
   brim.scale.set(1, 1, 0.55);
   cap.add(crown, button, brim);
-  cap.position.set(0, 24.5, -0.5);
+  cap.position.set(0, 25.5, -0.5);
   cap.rotation.x = -0.12;
   return cap;
 }
@@ -738,12 +737,12 @@ export function cameraPilot(ctx: PilotContext): Pilot {
       if (sparks.points.visible) {
         const s = finaleFor - 0.2;
         for (let i = 0; i < SPARKS; i++) {
-          const h = hangAt(Math.floor(hash(i + 40) * n), n);
+          const h = pegPoint(Math.floor(hash(i + 40) * n), n);
           const rise = ((s * 0.4 + hash(i + 60)) % 1) * 14;
           sparks.set(
             i,
             h.x + (hash(i + 80) - 0.5) * 18,
-            -h.y - 6 - PRINT_3D.h * hash(i + 90) + rise,
+            h.y - 6 - PRINT_3D.h * hash(i + 90) + rise,
             LINE_Z + 6,
           );
         }
