@@ -6,6 +6,7 @@ import type { PaintMark, Pilot, PilotContext } from './pilot';
 import { breadPilot } from './bread3d';
 import { cameraPilot } from './camera3d';
 import { cardsPilot } from './cards3d';
+import { fishingPilot } from './fishing3d';
 import { mergePilot } from './merge3d';
 import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
@@ -32,7 +33,8 @@ export type PilotKind =
   | 'organize'
   | 'numbers'
   | 'watermark'
-  | 'pdf-images';
+  | 'pdf-images'
+  | 'extract';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -49,6 +51,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   numbers: stampPilot,
   watermark: rollerPilot,
   'pdf-images': cameraPilot,
+  extract: fishingPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {

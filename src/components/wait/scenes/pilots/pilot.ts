@@ -23,7 +23,10 @@ export interface PilotContext {
   pip: Color;
   /** The tool's accent colour. */
   accent: Color;
-  /** First-page pictures of the user's files, as image URLs. */
+  /**
+   * First-page pictures of the user's files, as image URLs. Extract images
+   * puts the PDF's page first (empty when there is none), then the pictures.
+   */
   thumbs: readonly string[];
   /** How many pieces the scene shows, where it has a count (Split's slices, Rotate's pages, Organize's cards). */
   slices?: number;
