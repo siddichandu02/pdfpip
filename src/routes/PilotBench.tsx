@@ -10,6 +10,7 @@ import { TailorScene } from '../components/wait/scenes/TailorScene';
 import { ShredderScene } from '../components/wait/scenes/ShredderScene';
 import { StampScene } from '../components/wait/scenes/StampScene';
 import { RollerScene } from '../components/wait/scenes/RollerScene';
+import { CameraScene } from '../components/wait/scenes/CameraScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -262,6 +263,22 @@ export function PilotBench({
                 thumb={pages[1] ?? pages[0]}
                 pages={4}
                 mark={{ text: 'CONFIDENTIAL', color: 'rgb(214 41 56)', angle: 35 }}
+              />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Snapping the pages of slides.pdf into pictures"
+            current={step}
+            progress={within}
+            accent="sky"
+            scene={
+              <CameraScene
+                progress={progress}
+                accent="sky"
+                thumb={pages[2] ?? pages[0]}
+                pages={[1, 2, 3, 4, 5, 6]}
               />
             }
           />

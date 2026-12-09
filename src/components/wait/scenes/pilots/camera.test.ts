@@ -165,7 +165,7 @@ describe('pdf to images in 3D', () => {
     expect(find(c.scene, 'print-1').visible).toBe(false);
     run(pilot, k / 4, 0.26, 30, 1);
     expect(print.getWorldPosition(new Vector3()).distanceTo(v(pegPoint(0, 4)))).toBeLessThan(0.01);
-    expect(find(print, 'peg').visible).toBe(true);
+    expect(print.getObjectByName('peg')?.visible).toBe(true);
   });
 
   it('fires the flash and squashes the bulb on the click', () => {
