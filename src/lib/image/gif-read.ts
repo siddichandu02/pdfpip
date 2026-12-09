@@ -2,6 +2,7 @@
 // frame's delay and the loop count, read from the blocks without decoding
 // any pixels. The GIF tests use it to check what the writer saved.
 
+/** What readGif finds in a GIF: canvas size, frame delays and loop count. */
 export interface GifInfo {
   width: number;
   height: number;

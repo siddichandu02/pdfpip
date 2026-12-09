@@ -1,10 +1,14 @@
 /** Most photos one GIF takes. More than this makes a file too big to share. */
 export const MAX_FRAMES = 60;
 
+/** How many times the GIF plays: forever, three times or once. */
 export type GifLoop = 'forever' | 'three' | 'once';
+/** Whole photo on a background, or cropped to fill the frame. */
 export type GifFit = 'fit' | 'fill';
+/** The GIF's long side, from the size buttons. */
 export type GifSizeId = 'small' | 'medium' | 'large';
 
+/** Every choice on the Make GIF page, as the preview and the saved GIF both read it. */
 export interface GifLook {
   /** How long each frame shows, in milliseconds. */
   delay: number;
@@ -62,6 +66,7 @@ export function gifSize(aspect: number, longSide: number) {
     : { width: even(longSide * a), height: even(longSide) };
 }
 
+/** A rectangle in the GIF frame's pixels. */
 export interface Rect {
   x: number;
   y: number;

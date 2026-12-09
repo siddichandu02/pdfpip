@@ -1,6 +1,7 @@
 // Sizes, crop maths and names for the Resize and crop page. Kept free of any
 // heavy imports so the page bundle stays light.
 
+/** A ready-made size on the Resize page, such as a passport photo or a profile picture. */
 export interface SizePreset {
   id: string;
   label: string;

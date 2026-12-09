@@ -4,6 +4,7 @@
  * that always starts the same way, so the same photos give the same palette.
  */
 
+/** A colour as red, green and blue, each 0 to 255. */
 export type Rgb = readonly [number, number, number];
 type Lab = [number, number, number];
 
@@ -21,6 +22,7 @@ export interface Spot {
   y: number;
 }
 
+/** One colour in the palette, found in the photos or picked with the dropper. */
 export interface Swatch {
   hex: string;
   rgb: Rgb;
@@ -33,8 +35,10 @@ export interface Swatch {
   picked?: boolean;
 }
 
+/** How the palette is sorted: most used first, light to dark, or round the colour wheel. */
 export type PaletteOrder = 'amount' | 'light' | 'hue';
 
+/** How many colours to find and whether to skip near-white and near-black. */
 export interface PaletteOptions {
   count: number;
   /** Leave out near-white and near-black, e.g. page backgrounds and text. */
@@ -366,6 +370,7 @@ export function hslText(rgb: Rgb): string {
   return `hsl(${Math.round((h * 60 + 360) % 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
 }
 
+/** The code formats a palette can be copied or saved as. */
 export type ExportFormat = 'css' | 'tailwind' | 'scss' | 'json';
 
 export const EXPORT_FILES: Record<ExportFormat, string> = {

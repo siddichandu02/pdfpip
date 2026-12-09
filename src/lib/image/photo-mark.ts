@@ -1,9 +1,13 @@
 // Watermark options and placement maths for photos. Shared by the live
 // preview and the worker, so what you see is what gets saved.
 
+/** A watermark of words, or the user's logo. */
 export type PhotoMarkKind = 'text' | 'logo';
+/** One mark in a chosen spot, or marks tiled across the whole photo. */
 export type PhotoMarkLayout = 'one' | 'tiled';
+/** The typefaces the words can be set in. */
 export type PhotoMarkFont = 'bold' | 'clean' | 'hand';
+/** What helps the mark stand out: nothing, a soft shadow or an outline. */
 export type PhotoMarkEdge = 'none' | 'shadow' | 'outline';
 /** A CSS colour, or "auto" for white on dark photos and ink on light ones. */
 export type PhotoMarkInk = string;
@@ -18,6 +22,7 @@ export interface PhotoMarkLook {
   scale: number;
 }
 
+/** Every choice on the Watermark photos page, as the preview and the worker both read it. */
 export interface PhotoMark {
   kind: PhotoMarkKind;
   text: string;
@@ -30,6 +35,7 @@ export interface PhotoMark {
   looks: Record<PhotoMarkLayout, PhotoMarkLook>;
 }
 
+/** Where a single mark sits, as shares across and down between the margins. */
 export interface Spot {
   x: number;
   y: number;
@@ -56,6 +62,7 @@ export const defaultPhotoMark = (year: number): PhotoMark => ({
 export const photoMarkReady = (mark: PhotoMark, hasLogo: boolean) =>
   mark.kind === 'logo' ? hasLogo : mark.text.trim().length > 0;
 
+/** A width and height, in pixels. */
 export interface Box {
   width: number;
   height: number;

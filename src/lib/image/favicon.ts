@@ -2,10 +2,13 @@
 // saves the real files: where the picture sits in each icon, the ICO file
 // (PNG pictures inside), and the manifest and <head> tags that go with them.
 
+/** Show the whole picture inside the icon, or fill the square and trim the sides. */
 export type IconFit = 'contain' | 'cover';
 
+/** Behind the picture: nothing (see-through) or a flat colour. */
 export type IconGround = { kind: 'clear' } | { kind: 'solid'; color: string };
 
+/** Every choice on the Favicon page, as the preview and the saved icons both read it. */
 export interface IconLook {
   /** Show the whole picture, or fill the square and trim the sides. */
   fit: IconFit;
@@ -29,6 +32,7 @@ export const MAX_CORNERS = 0.5;
  */
 export type IconVariant = 'plain' | 'apple' | 'maskable';
 
+/** One PNG icon in the saved set: its file name, size in pixels and kind. */
 export interface IconFile {
   name: string;
   size: number;
@@ -57,6 +61,7 @@ export const SAFE_ZONE = 0.8;
 /** Background used where an icon must not be see-through but none was picked. */
 export const FALLBACK_GROUND = '#ffffff';
 
+/** A rectangle in an icon's pixels. */
 export interface Box {
   x: number;
   y: number;
@@ -64,6 +69,7 @@ export interface Box {
   height: number;
 }
 
+/** How one icon is drawn: its size, background, corner shape and where the picture goes. */
 export interface IconLayout {
   size: number;
   /** Fill the whole square with this colour first, or leave it see-through. */
@@ -111,6 +117,7 @@ export function layoutIcon(
 
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Source = CanvasImageSource & { width: number; height: number };
+/** Makes a canvas of the given size (a page canvas or an OffscreenCanvas), or null where it cannot. */
 export type MakeCanvas = (w: number, h: number) => (HTMLCanvasElement | OffscreenCanvas) | null;
 
 function roundRect(ctx: Ctx2D, b: Box, r: number) {
@@ -211,6 +218,7 @@ export function readIcoSizes(bytes: Uint8Array): number[] {
   return Array.from({ length: count }, (_, i) => bytes[6 + i * 16] || 256);
 }
 
+/** What goes in the web manifest and the <head> tags alongside the icons. */
 export interface SiteInfo {
   /** The site or app's name, shown under the icon on a home screen. */
   name: string;

@@ -64,6 +64,7 @@ export function decodeHeicOnce(
   return copy;
 }
 
+/** The picked files made ready for the browser: HEIC photos decoded, everything else as it was. */
 export interface PreparedFiles {
   /** Every file in order: HEIC photos swapped for PNG copies, others as they were. */
   files: File[];

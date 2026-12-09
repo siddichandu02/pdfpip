@@ -11,6 +11,7 @@ const GAP = 16;
 const CHIP_COLOR = 300;
 const CHIP_LABEL = 112;
 
+/** Where everything goes on the saved palette card, in pixels: the photo and one chip per colour. */
 export interface CardLayout {
   width: number;
   height: number;
