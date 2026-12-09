@@ -10,6 +10,7 @@ import { convertedName, isHeic, TARGET_TYPE, type ConvertSettings } from './conv
 
 export * from './convert-names';
 
+/** The steps a convert run reports, in order: reading, converting, packing. */
 export type ConvertStage = 'reading' | 'working' | 'packing';
 
 /** A photo ready to draw. HEIC photos arrive already decoded, under their own name. */
@@ -20,6 +21,7 @@ export interface ConvertSource extends SourceImage {
   undecoded?: boolean;
 }
 
+/** One photo in its new format. `before` and `after` are file sizes in bytes. */
 export interface ConvertedImage {
   name: string;
   /** The type it came in as. */
@@ -31,6 +33,7 @@ export interface ConvertedImage {
   shrunk?: boolean;
 }
 
+/** The finished convert run: the file to save, one entry per photo, and the ones skipped. */
 export interface ConvertResult {
   /** One photo, or a ZIP when there are several. */
   bytes: Uint8Array;
@@ -42,6 +45,7 @@ export interface ConvertResult {
   fellBack: boolean;
 }
 
+/** A progress report from the convert worker: the stage, and how far through it (0 to 1). */
 export interface ConvertProgress {
   stage: ConvertStage;
   progress: number;

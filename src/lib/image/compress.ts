@@ -15,8 +15,10 @@ import type { CropBox } from './resize-names';
 
 export * from './compress-names';
 
+/** The steps a compress run reports, in order: reading the photos, making smaller copies, packing the result. */
 export type ImageCompressStage = 'reading' | 'working' | 'packing';
 
+/** A picked photo as the worker gets it: its file name, MIME type and raw bytes. */
 export interface SourceImage {
   name: string;
   type: string;
@@ -36,6 +38,11 @@ export type PhotoPainter = (
   height: number,
 ) => void;
 
+/**
+ * How to save one photo again: the MIME type to write, the quality (0 to 1)
+ * and the longest edge in pixels (null keeps the size), plus optional crop,
+ * exact size, per-photo fit and an overlay to paint on.
+ */
 export interface EncodeRequest {
   type: string;
   quality: number;
@@ -56,6 +63,7 @@ export interface EncodeRequest {
   paint?: PhotoPainter;
 }
 
+/** One photo saved again by an `ImageEncoder`: its bytes and the size it came out at. */
 export interface Encoded {
   bytes: Uint8Array;
   /** What the browser actually wrote; it may fall back to PNG for WebP. */
@@ -72,6 +80,7 @@ export interface Encoded {
 /** Draws and re-saves one photo. The worker passes an OffscreenCanvas one. */
 export type ImageEncoder = (source: SourceImage, request: EncodeRequest) => Promise<Encoded>;
 
+/** What happened to one photo in a compress run. `before` and `after` are file sizes in bytes. */
 export interface CompressedImage {
   name: string;
   type: string;
@@ -83,11 +92,16 @@ export interface CompressedImage {
   shrunk?: boolean;
 }
 
+/** A photo that could not be read or saved, and a short reason to show the person. */
 export interface SkippedImage {
   name: string;
   reason: string;
 }
 
+/**
+ * The finished compress run: the file to save, one entry per photo and the
+ * ones skipped, with the total size in bytes before and after.
+ */
 export interface ImageCompressResult {
   /** One photo, or a ZIP when there are several. */
   bytes: Uint8Array;
@@ -99,6 +113,7 @@ export interface ImageCompressResult {
   after: number;
 }
 
+/** A progress report from the compress worker: the stage, and how far through it (0 to 1). */
 export interface ImageCompressProgress {
   stage: ImageCompressStage;
   progress: number;
