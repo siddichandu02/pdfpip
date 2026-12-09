@@ -150,16 +150,16 @@ describe('fill form in 3D', () => {
     expect(worst).toBeLessThan(1.5);
   }, 20000);
 
-  it('holds the pencil in the right paw and the eraser in the left, glasses on', () => {
+  it('holds the pencil in the right paw and the eraser in the left, eyeshade on', () => {
     const c = ctx();
     const pilot = pencilPilot(c);
     run(pilot, 0, 0.3, 60);
     const pencil = find(c.scene, 'giant-pencil');
     expect(pencil.parent?.name).toBe('pip-paw-R');
     expect(find(c.scene, 'eraser').parent?.name).toBe('pip-paw-L');
-    const glasses = find(c.scene, 'reading-glasses');
-    // Worn on the face: up by Pip's eyes, well above the paws.
-    expect(glasses.getWorldPosition(new Vector3()).y).toBeGreaterThan(at(c.scene, 'pip-paw-R').y);
+    const shade = find(c.scene, 'eyeshade');
+    // Worn on the head, well above the paws.
+    expect(shade.getWorldPosition(new Vector3()).y).toBeGreaterThan(at(c.scene, 'pip-paw-R').y);
   });
 
   it('stands the pencil up once checked, then cheers and plays again', () => {

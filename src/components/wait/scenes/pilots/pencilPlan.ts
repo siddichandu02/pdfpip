@@ -1,8 +1,8 @@
 /*
  * The Fill form scene's story in plain numbers, shared by the flat scene,
  * the 3D layer and the tests. A clipboard with the user's form leans on a
- * little easel on a table; Pip stands to its left wearing round reading
- * glasses and works down the form with a pencil longer than Pip is tall,
+ * little easel on a table; Pip stands to its left in a green paperwork
+ * eyeshade and works down the form with a pencil longer than Pip is tall,
  * gripped in the right paw with the left paw steadying its back end.
  *
  * Three acts, the same split as the flat scene:
@@ -52,6 +52,8 @@ export const FIELD_3D = { u: -23, w: 46, h: 8.5 };
 /** How long each answer's handwriting runs, and how many loops it has. */
 export const LINE_LEN = [40, 30, 36];
 export const LINE_WAVES = [7, 5, 6];
+/** Heights of the handwriting's loops, taken in turn. */
+const LOOP_HEIGHT = [3.6, 2.2, 3.1, 1.7, 3.4, 2.4, 2.8];
 /** The two tick boxes on the last row: left edges and size. */
 export const TICK_BOX = { u: [-23, 0], size: 7 };
 
@@ -126,7 +128,7 @@ export function tickAt(k: number) {
 
 /**
  * Where the pencil's point is on row i's handwriting after share k (0..1),
- * as (u, v) on the board. Text rows loop up and down along a baseline the
+ * as (u, v) on the board. Text rows loop up and back along a baseline the
  * way joined-up writing does; the last row is the tick.
  */
 export function linePoint(i: number, k: number) {
@@ -135,8 +137,15 @@ export function linePoint(i: number, k: number) {
   const len = LINE_LEN[i] ?? 36;
   const waves = LINE_WAVES[i] ?? 6;
   const base = (ROW_V[i] ?? 0) - FIELD_3D.h / 2 + 2;
-  const up = Math.max(0, Math.sin(e * waves * Math.PI * 2 - 0.6)) * 3.6;
-  return { u: FIELD_3D.u + 2.5 + e * len, v: base + up };
+  // Each loop goes up and curls back on itself a little; loops vary in
+  // height so the line reads like words rather than a zigzag.
+  const phase = e * waves * Math.PI * 2;
+  const loop = Math.min(waves - 1, Math.floor(e * waves));
+  const tall = LOOP_HEIGHT[(loop + i * 3) % LOOP_HEIGHT.length] ?? 3;
+  return {
+    u: FIELD_3D.u + 2.5 + e * len - Math.sin(phase) * 0.9,
+    v: base + ((1 - Math.cos(phase)) / 2) * tall,
+  };
 }
 
 /** Out of the paper while the point is on it, and while it is lifted between rows. */

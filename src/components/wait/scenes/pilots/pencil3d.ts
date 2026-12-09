@@ -3,7 +3,7 @@
  * easel on a writing table; a gooseneck lamp warms it from the back right
  * with dust drifting in its light. On the table: a pencil sharpener with
  * curls of shavings round it, pink eraser crumbs and a neat stack of forms
- * already done. Pip stands to the left in round reading glasses, a pink
+ * already done. Pip stands to the left in a green see-through eyeshade, a pink
  * eraser in its left paw, gripping a pencil longer than it is tall.
  *
  * Write: Pip works down the form, the pencil's point laying down one loopy
@@ -15,7 +15,7 @@
  * the paper to check them over (when the answers are being locked in, each
  * field box melts into the paper as the point passes, with a shimmer), then
  * stands the pencil up. Finale: the pencil goes up in a cheer, a glint runs
- * across the glasses, sparkles round the board and Pip hops. The numbers
+ * across the eyeshade, sparkles round the board and Pip hops. The numbers
  * live in pencilPlan.ts.
  */
 import {
@@ -33,6 +33,7 @@ import {
   Object3D,
   PlaneGeometry,
   PointLight,
+  Quaternion,
   SphereGeometry,
   TorusGeometry,
   Vector3,
@@ -85,6 +86,7 @@ const ERASER_REST = new Vector3(-6, 14, 9);
 const PAW_UP = new Vector3(5, 15, 9);
 /** The pencil stood up, leaning a little toward the board. */
 const AIM_UP = new Vector3(0.25, 1, 0.15).normalize();
+const DOWN = new Vector3(0, -1, 0);
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const span = (k: number, a: number, b: number) => clamp01((k - a) / (b - a));
@@ -344,40 +346,43 @@ function buildPencil(accent: Color, track: Track): Tool & { butt: Object3D } {
   return { group, tip, butt };
 }
 
-/** Round wire reading glasses, worn on Pip's nose. Returns the frame and a glint plane for the finale. */
-function buildGlasses(fox: Fox, track: Track) {
-  const glasses = new Group();
-  glasses.name = 'reading-glasses';
-  const wire = track(
-    new MeshStandardMaterial({ color: '#2a2440', roughness: 0.3, metalness: 0.5 }),
+/**
+ * A green see-through eyeshade, the kind people wear for paperwork: a band
+ * round Pip's head and a brim curving out over the eyes. Returns it and a
+ * glint plane that runs across the brim in the finale.
+ */
+function buildEyeshade(fox: Fox, track: Track) {
+  const shade = new Group();
+  shade.name = 'eyeshade';
+  const band = new Mesh(
+    track(new TorusGeometry(9.6, 0.7, 6, 24)),
+    track(new MeshStandardMaterial({ color: '#1f7a55', roughness: 0.6, flatShading: true })),
   );
-  const lens = track(
-    new MeshStandardMaterial({
-      color: '#e8f6ff',
-      roughness: 0.05,
-      transparent: true,
-      opacity: 0.28,
-      depthWrite: false,
-    }),
+  band.rotation.x = Math.PI / 2;
+  // An open arc of a cone, facing forward (theta 0 is +z), wider at its rim.
+  const brim = new Mesh(
+    track(new CylinderGeometry(9.8, 15.5, 3.2, 18, 1, true, -1.15, 2.3)),
+    track(
+      new MeshStandardMaterial({
+        color: '#3ddc97',
+        roughness: 0.2,
+        transparent: true,
+        opacity: 0.55,
+        side: DoubleSide,
+        depthWrite: false,
+      }),
+    ),
   );
-  for (const side of [-1, 1]) {
-    const rim = new Mesh(track(new TorusGeometry(2.9, 0.32, 6, 18)), wire);
-    rim.position.set(side * 6.4, 0, 0);
-    rim.rotation.y = side * 0.32;
-    const glass = new Mesh(track(new CylinderGeometry(2.8, 2.8, 0.2, 16)), lens);
-    glass.rotation.x = Math.PI / 2;
-    glass.position.copy(rim.position);
-    glass.rotation.z = side * 0.32;
-    const arm = new Mesh(track(new BoxGeometry(0.35, 0.35, 8)), wire);
-    arm.position.set(side * 9.4, 0.6, -4);
-    arm.rotation.y = side * -0.25;
-    glasses.add(rim, glass, arm);
-  }
-  const bridge = new Mesh(track(new TorusGeometry(1.4, 0.3, 5, 10, Math.PI)), wire);
-  bridge.position.set(0, 0.4, 0.4);
-  glasses.add(bridge);
+  brim.name = 'eyeshade-brim';
+  brim.position.y = -1.4;
+  const edge = new Mesh(
+    track(new TorusGeometry(15.5, 0.35, 4, 18, 2.3)),
+    track(new MeshStandardMaterial({ color: '#1f7a55', roughness: 0.6 })),
+  );
+  edge.rotation.set(Math.PI / 2, 0, Math.PI / 2 - 1.15);
+  edge.position.y = -3;
   const glint = new Mesh(
-    track(new PlaneGeometry(1.1, 6)),
+    track(new PlaneGeometry(1.4, 3.6)),
     track(
       new MeshBasicMaterial({
         color: '#ffffff',
@@ -389,12 +394,11 @@ function buildGlasses(fox: Fox, track: Track) {
     ),
   );
   glint.rotation.z = -0.5;
-  glint.position.z = 0.4;
-  glasses.add(glint);
-  // A touch low on the nose, the way reading glasses sit.
-  glasses.position.set(0, 17.4, 9.4);
-  fox.head.add(glasses);
-  return { glasses, glint };
+  shade.add(band, brim, edge, glint);
+  shade.position.set(0, 23.5, 0.6);
+  shade.rotation.x = 0.12;
+  fox.head.add(shade);
+  return { shade, glint };
 }
 
 /** The pink eraser block held in the left paw. */
@@ -587,7 +591,7 @@ export function pencilPilot(ctx: PilotContext): Pilot {
   fox.root.scale.setScalar(S);
   fox.root.rotation.set(0.05, PENCIL_TURN, 0);
   ctx.scene.add(fox.root);
-  const glasses = buildGlasses(fox, track);
+  const eyeshade = buildEyeshade(fox, track);
   fox.gripL.add(buildEraser(track));
   const pencil = buildPencil(ctx.accent, track);
   fox.gripR.add(pencil.group);
@@ -605,6 +609,8 @@ export function pencilPilot(ctx: PilotContext): Pilot {
   sparks.points.visible = false;
   ctx.scene.add(sparks.points);
 
+  const parentQ = new Quaternion();
+  const upQ = new Quaternion();
   const target = new Vector3();
   const aim = new Vector3();
   const shoulder = new Vector3();
@@ -676,6 +682,12 @@ export function pencilPilot(ctx: PilotContext): Pilot {
           const now = snapshot(fox);
           cheer(fox, t);
           mixPose(fox, now, snapshot(fox), beats.cheer);
+          // Whatever the arm does, the pencil goes up point first, brandished.
+          fox.root.updateMatrixWorld(true);
+          const parent = fox.gripR.parent ?? fox.gripR;
+          parent.getWorldQuaternion(parentQ).invert();
+          upQ.setFromUnitVectors(DOWN, AIM_UP);
+          fox.gripR.quaternion.copy(parentQ.multiply(upQ));
         }
       }
 
@@ -773,11 +785,13 @@ export function pencilPilot(ctx: PilotContext): Pilot {
         rowSparks.done();
       }
 
-      // Finale: a glint across the glasses, sparkles round the board.
-      const glintMat = glasses.glint.material as MeshBasicMaterial;
+      // Finale: a glint across the eyeshade's brim, sparkles round the board.
+      const glintMat = eyeshade.glint.material as MeshBasicMaterial;
       const g = finale ? span(finaleFor, 0.4, 1.0) : 0;
       glintMat.opacity = g > 0 && g < 1 ? Math.sin(g * Math.PI) * 0.9 : 0;
-      glasses.glint.position.x = -10 + g * 20;
+      const ga = -1 + g * 2;
+      eyeshade.glint.position.set(Math.sin(ga) * 14, -2, Math.cos(ga) * 14);
+      eyeshade.glint.rotation.y = ga;
 
       sparks.points.visible = finale && finaleFor > 0.2;
       if (sparks.points.visible) {
