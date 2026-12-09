@@ -4,6 +4,7 @@ import type { NumberPosition } from '../../../../lib/pdf/number-format';
 import type { Accent } from '../../../ui/accent';
 import type { PaintMark, Pilot, PilotContext } from './pilot';
 import { breadPilot } from './bread3d';
+import { cameraPilot } from './camera3d';
 import { cardsPilot } from './cards3d';
 import { mergePilot } from './merge3d';
 import { pizzaPilot } from './pizza3d';
@@ -30,7 +31,8 @@ export type PilotKind =
   | 'exif'
   | 'organize'
   | 'numbers'
-  | 'watermark';
+  | 'watermark'
+  | 'pdf-images';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -46,6 +48,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   organize: cardsPilot,
   numbers: stampPilot,
   watermark: rollerPilot,
+  'pdf-images': cameraPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
