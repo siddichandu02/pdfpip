@@ -13,8 +13,10 @@ import type { ConvertSource } from './convert';
 import { convertedName, isHeic } from './convert-names';
 import { stripImage, stripKind } from './exif-strip';
 
+/** The steps a Remove EXIF run reports, in order: reading, cleaning, packing. */
 export type CleanStage = 'reading' | 'working' | 'packing';
 
+/** One photo with its hidden details removed. `before` and `after` are file sizes in bytes. */
 export interface CleanedImage {
   name: string;
   before: number;
@@ -23,6 +25,7 @@ export interface CleanedImage {
   method: 'lossless' | 'redrawn';
 }
 
+/** The finished clean: one photo, or a ZIP when there are several, with the ones skipped. */
 export interface CleanResult {
   bytes: Uint8Array;
   name: string;
@@ -31,6 +34,7 @@ export interface CleanResult {
   skipped: SkippedImage[];
 }
 
+/** A progress report from the clean worker: the stage, and how far through it (0 to 1). */
 export interface CleanProgress {
   stage: CleanStage;
   progress: number;

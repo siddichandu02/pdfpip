@@ -17,6 +17,7 @@ import {
 
 export * from './resize-names';
 
+/** The steps a resize run reports, in order: reading, resizing, packing. */
 export type ResizeStage = 'reading' | 'working' | 'packing';
 
 /** What to make. Every photo in a batch gets the same size. */
@@ -42,6 +43,7 @@ export interface ResizeSource extends SourceImage {
   undecoded?: boolean;
 }
 
+/** One resized photo: its new size in pixels and its file size in bytes before and after. */
 export interface ResizedImage {
   name: string;
   width: number;
@@ -53,6 +55,7 @@ export interface ResizedImage {
   after: number;
 }
 
+/** The finished resize run: the file to save, one entry per photo, and the ones skipped. */
 export interface ResizeResult {
   /** One photo, or a ZIP when there are several. */
   bytes: Uint8Array;
@@ -62,6 +65,7 @@ export interface ResizeResult {
   skipped: SkippedImage[];
 }
 
+/** A progress report from the resize worker: the stage, and how far through it (0 to 1). */
 export interface ResizeProgress {
   stage: ResizeStage;
   progress: number;

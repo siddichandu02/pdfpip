@@ -10,6 +10,7 @@ import { isHeic } from './convert-names';
 import { markedPhotoName } from './photo-mark';
 import { resizeOutputType } from './resize-names';
 
+/** The steps a photo watermark run reports, in order: reading, marking, packing. */
 export type MarkPhotosStage = 'reading' | 'working' | 'packing';
 
 /** A photo ready to draw. HEIC photos arrive already decoded, under their own name. */
@@ -20,6 +21,7 @@ export interface MarkSource extends SourceImage {
   undecoded?: boolean;
 }
 
+/** One photo with the watermark on. `before` and `after` are file sizes in bytes. */
 export interface MarkedPhoto {
   name: string;
   before: number;
@@ -28,6 +30,7 @@ export interface MarkedPhoto {
   shrunk?: boolean;
 }
 
+/** The finished watermark run: the file to save, one entry per photo, and the ones skipped. */
 export interface MarkPhotosResult {
   /** One photo, or a ZIP when there are several. */
   bytes: Uint8Array;
