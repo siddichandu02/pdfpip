@@ -23,8 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Fourteen stages, each scrolled to and played to its finale.
-  test.setTimeout(165_000);
+  // Fifteen stages, each scrolled to and played to its finale.
+  test.setTimeout(180_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -48,6 +48,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const stamp = bench.getByTestId('stamp-scene');
   const roller = bench.getByTestId('roller-scene');
   const camera = bench.getByTestId('camera-scene');
+  const fishing = bench.getByTestId('fishing-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -126,8 +127,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat camera and line step aside for the 3D ones; the helper keeps feeding pages.
   await expect(camera.locator('[data-part="camera-flat"]')).toBeHidden();
   await expect(camera.locator('[data-job="feed"]')).toHaveCount(1);
+  await show(14);
+  await expect(fishing).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(fishing.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'extract');
+  // The flat pond and bucket step aside for the 3D ones; the helper keeps netting.
+  await expect(fishing.locator('[data-part="fishing-flat"]')).toBeHidden();
+  await expect(fishing.locator('[data-job="net"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(fishing).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(fishing).toHaveAttribute('data-caught', '4');
+  await show(13);
   await expect(camera).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(camera).toHaveAttribute('data-shots', '6');
   await show(12);
@@ -279,6 +289,12 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(camera).toHaveAttribute('data-pip-3d', 'false');
   await expect(camera.locator('[data-part="camera-flat"]')).toBeVisible();
   await expect(camera.locator('[data-part="print"]')).toHaveCount(6);
+  // And the flat pond, every picture in the bucket, in Extract images.
+  await stages.nth(14).scrollIntoViewIfNeeded();
+  const fishing = bench.getByTestId('fishing-scene');
+  await expect(fishing).toHaveAttribute('data-pip-3d', 'false');
+  await expect(fishing.locator('[data-part="fishing-flat"]')).toBeVisible();
+  await expect(fishing.locator('[data-part="kept"]')).toHaveCount(4);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

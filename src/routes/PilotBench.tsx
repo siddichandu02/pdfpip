@@ -11,6 +11,7 @@ import { ShredderScene } from '../components/wait/scenes/ShredderScene';
 import { StampScene } from '../components/wait/scenes/StampScene';
 import { RollerScene } from '../components/wait/scenes/RollerScene';
 import { CameraScene } from '../components/wait/scenes/CameraScene';
+import { FishingScene } from '../components/wait/scenes/FishingScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -279,6 +280,23 @@ export function PilotBench({
                 accent="sky"
                 thumb={pages[2] ?? pages[0]}
                 pages={[1, 2, 3, 4, 5, 6]}
+              />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Reeling the pictures out of brochure.pdf"
+            current={step}
+            progress={within}
+            accent="mint"
+            scene={
+              <FishingScene
+                progress={progress}
+                accent="mint"
+                thumb={pages[3] ?? pages[0]}
+                pictures={photos}
+                count={4}
               />
             }
           />
