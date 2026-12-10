@@ -253,6 +253,18 @@ All notable changes to PDFPip are listed here. The format follows
   while the photo swings and cork crumbs puff out. Each photo wakes more of
   the bulbs, and the helper screws them in. At the end a wave of light runs
   along the string, every bulb glows and Pip cheers with a hop.
+- **Screenshot beautifier wait scene in 3D**: your screenshot lies on a
+  framer's turntable on a stand. Pip, in a tool belt with a pouch of nails,
+  stands on a low step beside it with a claw hammer. The turntable turns each
+  bare side round to Pip, who pushes the rim along with its free paw; a
+  frame stick hops over from the helper and lands a little proud, and Pip
+  knocks in two nails, each with a slow lift and a sharp tap that sends up a
+  spark and a puff of sawdust as the stick settles flush. Meanwhile the
+  coloured background blooms out from behind the screenshot with a shimmer
+  round its edge. At the end the framed picture lifts off and goes up on the
+  nail on the wall, swings and settles, a picture light comes on with dust
+  drifting in its beam, a glint runs across the glass and Pip cheers with the
+  hammer held high.
 
 ### Fixed
 

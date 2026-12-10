@@ -23,8 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Twenty stages, each scrolled to and played to its finale.
-  test.setTimeout(240_000);
+  // Twenty-one stages, each scrolled to and played to its finale.
+  test.setTimeout(255_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -54,6 +54,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const lens = bench.getByTestId('lens-scene');
   const blocks = bench.getByTestId('blocks-scene');
   const board = bench.getByTestId('board-scene');
+  const frame = bench.getByTestId('frame-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -169,7 +170,18 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await expect(board.locator('[data-part="board-flat"]')).toBeHidden();
   await expect(board.locator('[data-job="lights"]')).toHaveCount(1);
 
+  await show(20);
+  await expect(frame).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(frame.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'shot');
+  // The flat easel steps aside for the turntable; the helper keeps carrying sticks.
+  await expect(frame.locator('[data-part="frame-flat"]')).toBeHidden();
+  await expect(frame.locator('[data-job="carry"]')).toHaveCount(1);
+
   // Every scene reaches its finale.
+  await expect(frame).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(frame).toHaveAttribute('data-sides', '4');
+  await expect(frame).toHaveAttribute('data-hung', 'true');
+  await show(19);
   await expect(board).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(board).toHaveAttribute('data-pinned', '6');
   await expect(board).toHaveAttribute('data-lit', '9');
@@ -381,6 +393,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(board.locator('[data-part="board-flat"]')).toBeVisible();
   await expect(board).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(board.locator('[data-part="pinned-photo"]')).toHaveCount(6);
+  // And the flat easel, all four sides on and hung up, in Screenshot beautifier.
+  await stages.nth(20).scrollIntoViewIfNeeded();
+  const frame = bench.getByTestId('frame-scene');
+  await expect(frame).toHaveAttribute('data-pip-3d', 'false');
+  await expect(frame.locator('[data-part="frame-flat"]')).toBeVisible();
+  await expect(frame).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(frame.locator('[data-part="frame-side"]')).toHaveCount(4);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
