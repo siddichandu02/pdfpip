@@ -10,6 +10,7 @@ import type { IconLook, SiteInfo } from '../lib/image/favicon';
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';
 
+/** How the icons look and what the site is called. */
 export interface IconsSettings {
   look: IconLook;
   site: SiteInfo;
@@ -17,10 +18,13 @@ export interface IconsSettings {
   name: string;
 }
 
+/** The source picture as a file, plus the settings. */
 export type IconsRequest = PreparedRequest<IconsSettings>;
 
+/** Stages the worker reports, in order. */
 export type IconsStage = 'reading' | 'working' | 'packing';
 
+/** The ZIP of icons, its file list and a preview. */
 export interface IconsDone {
   bytes: Uint8Array;
   name: string;
@@ -30,4 +34,5 @@ export interface IconsDone {
   preview: Uint8Array;
 }
 
+/** Progress, the icon set or an error, as the worker sends them. */
 export type IconsReply = WorkerReply<IconsStage, IconsDone>;

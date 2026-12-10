@@ -10,8 +10,10 @@ import type { ShotLook } from '../lib/image/beautify';
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';
 
+/** File types the framed screenshot can be saved as. */
 export type BeautifyType = 'image/png' | 'image/jpeg';
 
+/** How to frame the screenshot and save it. */
 export interface BeautifySettings {
   look: ShotLook;
   /** 1 keeps the screenshot's own pixels, 2 doubles them for sharp text on big screens. */
@@ -20,10 +22,13 @@ export interface BeautifySettings {
   name: string;
 }
 
+/** The screenshot as a file, plus the settings. */
 export type BeautifyRequest = PreparedRequest<BeautifySettings>;
 
+/** Stages the worker reports, in order. */
 export type BeautifyStage = 'reading' | 'working' | 'packing';
 
+/** The framed picture, ready to download. */
 export interface BeautifyDone {
   bytes: Uint8Array;
   mime: string;
@@ -34,4 +39,5 @@ export interface BeautifyDone {
   shrunk: boolean;
 }
 
+/** Progress, the framed picture or an error, as the worker sends them. */
 export type BeautifyReply = WorkerReply<BeautifyStage, BeautifyDone>;

@@ -9,11 +9,14 @@
 import type { CompressLevel, CompressResult, CompressStage } from '../lib/pdf/compress';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The PDF to shrink and how hard to try. */
 export interface CompressWorkerRequest {
   file: File;
   level: CompressLevel;
 }
 
+/** The smaller PDF and its before and after sizes. */
 export type CompressDone = CompressResult;
 
+/** Progress, the smaller PDF or an error, as the worker sends them. */
 export type CompressReply = WorkerReply<CompressStage, CompressDone>;

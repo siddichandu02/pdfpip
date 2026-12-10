@@ -10,8 +10,11 @@ import type { ConvertResult, ConvertSettings, ConvertStage } from '../lib/image/
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The photos as files, plus the target format and quality. */
 export type ConvertWorkerRequest = PreparedRequest<ConvertSettings>;
 
+/** One converted picture, or a ZIP when there were several. */
 export type ConvertDone = ConvertResult;
 
+/** Progress, the converted file or an error, as the worker sends them. */
 export type ConvertReply = WorkerReply<ConvertStage, ConvertDone>;

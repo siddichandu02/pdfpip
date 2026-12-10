@@ -13,6 +13,8 @@ import type { WorkerReply } from './useWorkerJob';
 /** Nothing to set: every detail goes. */
 export type ExifWorkerRequest = PreparedRequest<null>;
 
+/** The cleaned photos (one file or a ZIP) and what was removed. */
 export type ExifDone = CleanResult;
 
+/** Progress, the cleaned photos or an error, as the worker sends them. */
 export type ExifReply = WorkerReply<CleanStage, ExifDone>;

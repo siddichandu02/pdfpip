@@ -24,10 +24,14 @@ export interface FillFormRequest {
   flatten: boolean;
 }
 
+/** Either job the worker does: find the fields, or fill them in. */
 export type FormsWorkerRequest = ScanFormRequest | FillFormRequest;
 
+/** The fields found in the PDF, or an error. */
 export type ScanFormReply = WorkerReply<'reading', FormScan>;
 
+/** The filled-in copy, ready to download. */
 export type FillFormDone = FillResult;
 
+/** Progress, the filled-in copy or an error, as the worker sends them. */
 export type FillFormReply = WorkerReply<FormStage, FillFormDone>;

@@ -10,6 +10,7 @@ import type { CollagePlan, CollageType } from '../lib/image/collage';
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';
 
+/** Where each photo goes and how to save the collage. */
 export interface CollageSettings {
   /** One frame per photo, in the same order as the files. */
   plan: CollagePlan;
@@ -19,10 +20,13 @@ export interface CollageSettings {
   name: string;
 }
 
+/** The photos as files, in frame order, plus the settings. */
 export type CollageRequest = PreparedRequest<CollageSettings>;
 
+/** Stages the worker reports, in order. */
 export type CollageStage = 'reading' | 'working' | 'packing';
 
+/** The finished collage, ready to download. */
 export interface CollageDone {
   bytes: Uint8Array;
   mime: string;
@@ -33,4 +37,5 @@ export interface CollageDone {
   shrunk: boolean;
 }
 
+/** Progress, the collage or an error, as the worker sends them. */
 export type CollageReply = WorkerReply<CollageStage, CollageDone>;

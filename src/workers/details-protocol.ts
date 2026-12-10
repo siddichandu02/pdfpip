@@ -23,10 +23,14 @@ export interface WriteDetailsRequest {
   edits: DetailEdits;
 }
 
+/** Either job the worker does: read the details, or write new ones. */
 export type DetailsWorkerRequest = ReadDetailsRequest | WriteDetailsRequest;
 
+/** What the PDF says about itself, or an error. */
 export type ReadDetailsReply = WorkerReply<'reading', PdfDetails>;
 
+/** The copy with its new details, ready to download. */
 export type WriteDetailsDone = DetailsResult;
 
+/** Progress, the updated copy or an error, as the worker sends them. */
 export type WriteDetailsReply = WorkerReply<DetailsStage, WriteDetailsDone>;
