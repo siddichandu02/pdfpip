@@ -2,10 +2,22 @@ import { motion } from 'framer-motion';
 import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
-import { canFill, START } from './paintFill';
 import type { Accent } from '../../ui/accent';
 import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
+import {
+  CAN,
+  CANS_FROM,
+  CANS_TO,
+  FLOOR_Y,
+  PAINT_H as H,
+  PAINT_W as W,
+  PIC,
+  canFill,
+  canX,
+  paintAct,
+  paletteOf,
+} from './pilots/paintPlan';
 import { With3DHelpers } from './With3DHelpers';
 
 /** Props for the Color palette tool's wait scene. */
@@ -22,21 +34,7 @@ export interface PaintSceneProps {
   className?: string;
 }
 
-/* Same coordinate space as Pip (left 160 of 300 units, full height). */
-const W = 300;
-const H = 180;
-const FLOOR_Y = 168;
-/** The photo on the easel, by its top left corner. */
-const PIC = { x: 196, y: 30, w: 58, h: 42 };
-const CAN = { w: 15, h: 19, top: FLOOR_Y - 19 };
-const MAX_CANS = 6;
-const CANS_FROM = 172;
-const CANS_TO = 292;
 const edge = '#3b3358';
-const FALLBACK = ['#7c5cff', '#ff6b8b', '#3ddc97', '#ffc857', '#4cc9f0'];
-
-const canX = (i: number, n: number) =>
-  n <= 1 ? (CANS_FROM + CANS_TO) / 2 : CANS_FROM + ((CANS_TO - CANS_FROM) * i) / (n - 1);
 
 /** A little landscape, for when there is no real photo. */
 function Landscape({ w, h }: { w: number; h: number }) {
@@ -73,12 +71,12 @@ export function PaintScene({
   const id = `paint-${useId().replace(/:/g, '')}`;
   const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const finished = p >= 1;
-  const palette = (colors?.length ? colors : FALLBACK).slice(0, MAX_CANS);
+  const palette = paletteOf(colors);
   const n = palette.length;
   const fills = palette.map((_, i) => canFill(p, i, n));
   const full = fills.filter((f) => f >= 1).length;
   const pouring = finished ? -1 : fills.findIndex((f) => f > 0 && f < 1);
-  const act = finished ? 'finale' : p < START ? 'intro' : 'action';
+  const act = paintAct(p);
   const pourColor = pouring >= 0 ? palette[pouring] : undefined;
 
   return (

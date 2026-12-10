@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
 import { describe, expect, it } from 'vitest';
-import { canFill } from './paintFill';
+import { canFill } from './pilots/paintPlan';
 import { PaintScene } from './PaintScene';
 
 const scene = () => screen.getByTestId('paint-scene');
