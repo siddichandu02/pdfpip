@@ -82,7 +82,7 @@ export const STEP_H = 6;
 export const PIP_Z = 12;
 export const FRAME_TURN = 1.0;
 /** How far left of the nails Pip stands (so the hammer meets them with the arm half bent). */
-export const REACH_X = 30;
+export const REACH_X = 22;
 
 /** The turntable: its middle, radius, and how far it leans back (radians). */
 export const DISC = { x: 226, y: 120, z: 0, r: 42, lean: 0.1 };
@@ -103,11 +103,11 @@ const KNOCK = 0.09;
 const TURN = 0.03;
 /** The very first turn, bringing the top side round, before any stick flies. */
 const FIRST_TURN = { from: 0.03, to: 0.07 };
-/** When the two taps on each nail land, as shares of that nail's time. */
-export const TAPS = [0.45, 0.9] as const;
-/** Nails per side, set this far each way along it from its middle. */
+/** When the tap on each nail lands, as a share of that nail's time (one firm blow each). */
+export const TAPS = [0.62] as const;
+/** Nails per side, set this far each way along it from its middle (in reach of Pip's short arm). */
 export const NAILS = 2;
-const NAIL_SPREAD = 0.28;
+const NAIL_SPREAD = 16;
 
 /** How far side k's middle is from the picture's middle (it is what faces Pip once turned). */
 export const sideDepth = (k: number) => (k % 2 === 0 ? OUT.h : OUT.w) / 2 - BAR / 2;
@@ -123,7 +123,7 @@ export function nailSpot(k: number, j: number) {
   const s = SIDES[Math.min(SIDE_COUNT - 1, Math.max(0, k))] ?? SIDES[0];
   const m = sideMiddle(k);
   const along = (j === 0 ? -1 : 1) * NAIL_SPREAD;
-  return s.w > s.h ? { u: m.u + along * s.w, v: m.v } : { u: m.u, v: m.v + along * s.h };
+  return s.w > s.h ? { u: m.u + along, v: m.v } : { u: m.u, v: m.v + along };
 }
 
 /**
@@ -184,8 +184,8 @@ export function nailOf(w: number) {
 
 /**
  * The hammer at w through one nail: how far it is wound back (0 resting on
- * the nail, 1 raised) and how far the nail has gone in (half per tap). Each
- * tap is a slow lift and a quick strike.
+ * the nail, 1 raised) and how far the nail has gone in. Each tap is a slow
+ * lift and a quick strike.
  */
 export function hammerSwing(w: number) {
   const k = clamp01(w);
@@ -196,8 +196,8 @@ export function hammerSwing(w: number) {
       sunk += 1 / TAPS.length;
       continue;
     }
-    if (k > tap - 0.32) {
-      lift = k < tap - 0.08 ? smooth((k - (tap - 0.32)) / 0.24) : 1 - (k - (tap - 0.08)) / 0.08;
+    if (k > tap - 0.42) {
+      lift = k < tap - 0.1 ? smooth((k - (tap - 0.42)) / 0.32) : 1 - (k - (tap - 0.1)) / 0.1;
     }
     break;
   }
