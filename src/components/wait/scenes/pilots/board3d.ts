@@ -79,7 +79,7 @@ const SPARKS = 18;
 
 /** Body-space paw spots for the throwing (left, front) paw and the fan paw. */
 const FAN_PAW = new Vector3(1.5, 17, 9);
-const AIM_PAW = new Vector3(-10.5, 29.5, 5);
+const AIM_PAW = new Vector3(-7, 28, 10);
 const WIND_PAW = new Vector3(-9.5, 31, -4.5);
 const RELEASE_PAW = new Vector3(-9, 27, 11);
 const FOLLOW_PAW = new Vector3(-5, 16, 11);
@@ -214,9 +214,10 @@ export function boardPilot(ctx: PilotContext): Pilot {
   const legs = new Group();
   legs.name = 'easel';
   [-1, 1].forEach((s) => {
-    const top = onBoard(CX + s * (BOARD.w / 2 - 16), BOARD.y - 8, -2);
+    // Behind the board all the way down: it leans back, so the legs end just behind its foot.
+    const top = onBoard(CX + s * (BOARD.w / 2 - 16), BOARD.y + 6, -3);
     const a = new Vector3(top.x, top.y, top.z);
-    const b = world(CX + s * (BOARD.w / 2 - 6), BOARD_FLOOR, 4);
+    const b = world(CX + s * (BOARD.w / 2 - 6), BOARD_FLOOR, BOARD_3D.z - 2.5);
     legs.add(beam(a, b, 3, wood, track));
   });
   const peg = onBoard(CX, BOARD.y - 6, -3);
@@ -302,7 +303,8 @@ export function boardPilot(ctx: PilotContext): Pilot {
     band.add(tail);
     return tail;
   });
-  band.position.set(0, 20.5, 1);
+  band.position.set(0, 22.6, 0.6);
+  band.rotation.x = -0.12;
   fox.head.add(band);
 
   // The cup of darts on the fan paw's forearm, three spares sticking up.

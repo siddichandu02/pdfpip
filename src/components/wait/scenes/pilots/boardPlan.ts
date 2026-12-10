@@ -49,7 +49,7 @@ export const BOARD_FLOOR = 178;
 export const PIP_X = 112;
 export const PIP_Z = 22;
 /** How far Pip turns toward the board. */
-export const BOARD_TURN = 1.05;
+export const BOARD_TURN = 0.9;
 /** The board in 3D: it leans back this far (radians) from its bottom edge at this depth. */
 export const BOARD_3D = { z: 0, lean: 0.07 };
 /** How deep a dart's point sinks into the cork, world units. */
