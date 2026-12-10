@@ -265,6 +265,16 @@ All notable changes to PDFPip are listed here. The format follows
   nail on the wall, swings and settles, a picture light comes on with dust
   drifting in its beam, a glint runs across the glass and Pip cheers with the
   hammer held high.
+- **Color palette wait scene in 3D**: your photo stands on an easel and a row
+  of open paint cans waits on a drop cloth. Pip, in a folded paper painter's
+  hat and up on a spattered stool, holds a giant eyedropper in one paw and a
+  deck of paint chips in the other. For each colour it dips the glass tip to
+  a spot on the photo, where a ring glows and specks of colour rise as the
+  bulb lets go and the paint climbs the glass; then it swings round and
+  squeezes, and the paint arcs over into its can with a splash and a splat on
+  the cloth. Full cans get their lids and a drip down the side, and that
+  colour's chip in the deck takes it on. At the end the deck fans open in the
+  palette's real colours and Pip holds it up with a hop.
 
 ### Fixed
 
