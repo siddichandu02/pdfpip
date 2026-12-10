@@ -10,6 +10,7 @@ import { cameraPilot } from './camera3d';
 import { cardsPilot } from './cards3d';
 import { fishingPilot } from './fishing3d';
 import { folderPilot } from './folder3d';
+import { framePilot } from './frame3d';
 import { lensPilot } from './lens3d';
 import { mergePilot } from './merge3d';
 import { pencilPilot } from './pencil3d';
@@ -44,7 +45,8 @@ export type PilotKind =
   | 'forms'
   | 'ocr'
   | 'qr'
-  | 'collage';
+  | 'collage'
+  | 'shot';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -67,6 +69,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   ocr: lensPilot,
   qr: blocksPilot,
   collage: boardPilot,
+  shot: framePilot,
 };
 
 const FALLBACK: Record<Accent, string> = {

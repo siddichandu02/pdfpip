@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BlocksScene } from '../components/wait/scenes/BlocksScene';
 import { BoardScene } from '../components/wait/scenes/BoardScene';
+import { FrameScene } from '../components/wait/scenes/FrameScene';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
@@ -370,6 +371,17 @@ export function PilotBench({
             progress={within}
             accent="sky"
             scene={<BoardScene progress={progress} accent="sky" photos={photos} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Framing a screenshot of the sales dashboard"
+            current={step}
+            progress={within}
+            accent="violet"
+            scene={
+              <FrameScene progress={progress} accent="violet" photo={photos[2] ?? photos[0]} />
+            }
           />
         </OnScreen>
       </div>
