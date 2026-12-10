@@ -244,6 +244,15 @@ All notable changes to PDFPip are listed here. The format follows
   the beam goes down. At the end the phone shows a tick, the blocks close
   up and lose their toy colours in a little wave, your logo presses into
   the middle and Pip cheers.
+- **Collage wait scene in 3D**: a cork board stands on an easel with a dark
+  string of fairy lights along the top. Pip, in a sweatband, stands on a rag
+  rug with your photos fanned in one paw and a cup of darts on that wrist.
+  For each photo it pulls out a dart, spears the front photo through its top
+  edge, sights along the dart, winds up and throws. The dart lobs across with
+  the photo fluttering under it and thunks into its spot, where it quivers
+  while the photo swings and cork crumbs puff out. Each photo wakes more of
+  the bulbs, and the helper screws them in. At the end a wave of light runs
+  along the string, every bulb glows and Pip cheers with a hop.
 
 ### Fixed
 
