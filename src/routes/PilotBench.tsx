@@ -20,6 +20,7 @@ import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { PaintScene } from '../components/wait/scenes/PaintScene';
 import { PencilScene } from '../components/wait/scenes/PencilScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
+import { RayScene } from '../components/wait/scenes/RayScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
 import { WaitStage } from '../components/wait/WaitStage';
@@ -399,6 +400,15 @@ export function PilotBench({
                 colors={['#2a6f97', '#61a5c2', '#f2cc8f', '#e07a5f', '#3d405b']}
               />
             }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Zapping the shop logo down to a favicon"
+            current={step}
+            progress={within}
+            accent="sky"
+            scene={<RayScene progress={progress} accent="sky" photo={photos[0]} />}
           />
         </OnScreen>
       </div>

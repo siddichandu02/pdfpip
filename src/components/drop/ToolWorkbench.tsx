@@ -37,6 +37,7 @@ const PIP_3D = new Set([
   'collage',
   'screenshot',
   'palette',
+  'favicon',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
