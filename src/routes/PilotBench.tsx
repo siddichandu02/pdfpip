@@ -3,6 +3,7 @@ import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
+import { LensScene } from '../components/wait/scenes/LensScene';
 import { MarkerScene } from '../components/wait/scenes/MarkerScene';
 import { PizzaScene } from '../components/wait/scenes/PizzaScene';
 import { SuitcaseScene } from '../components/wait/scenes/SuitcaseScene';
@@ -92,7 +93,8 @@ export function PilotBench({
             it sits on a crate by a pond and reels each picture out into a bucket. In Edit details
             it peels the old label off a folder, writes the new title on a fresh one and sticks it
             on. In Fill form, in a green eyeshade, it fills in your form with a pencil longer than
-            it is tall.
+            it is tall. In Image to text, in a deerstalker, it reads your photo through a big
+            magnifying glass by torchlight and the letters hop into its notebook.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -337,6 +339,15 @@ export function PilotBench({
                 flatten
               />
             }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Reading the words off note.jpg"
+            current={step}
+            progress={within}
+            accent="sky"
+            scene={<LensScene progress={progress} accent="sky" thumb={photos[1] ?? photos[0]} />}
           />
         </OnScreen>
       </div>
