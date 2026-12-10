@@ -8,6 +8,7 @@
 import type { SplitRequest, SplitResult, SplitStage } from '../lib/pdf/split';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The PDF, the pages each new file takes, and the name of the ZIP. */
 export interface SplitWorkerRequest {
   file: File;
   files: SplitRequest['files'];
@@ -19,4 +20,5 @@ export type SplitDone = Pick<SplitResult, 'bytes' | 'name' | 'files' | 'pages'> 
   mime: SplitResult['type'];
 };
 
+/** Progress, the new files or an error, as the worker sends them. */
 export type SplitReply = WorkerReply<SplitStage, SplitDone>;

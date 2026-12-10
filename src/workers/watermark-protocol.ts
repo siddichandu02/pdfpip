@@ -10,12 +10,15 @@ import type { MarkImage, MarkResult, MarkStage } from '../lib/pdf/watermark';
 import type { MarkOptions } from '../lib/pdf/watermark-layout';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The PDF, how the watermark looks, and its picture when it is one. */
 export interface WatermarkWorkerRequest {
   file: File;
   options: MarkOptions;
   image?: MarkImage;
 }
 
+/** The watermarked copy, ready to download. */
 export type WatermarkDone = MarkResult;
 
+/** Progress, the watermarked copy or an error, as the worker sends them. */
 export type WatermarkReply = WorkerReply<MarkStage, WatermarkDone>;

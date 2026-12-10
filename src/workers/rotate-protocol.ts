@@ -8,11 +8,14 @@
 import type { PageEdit, RotateResult, RotateStage } from '../lib/pdf/rotate';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The PDF and how each page turns. */
 export interface RotateWorkerRequest {
   file: File;
   edits: PageEdit[];
 }
 
+/** The turned copy, ready to download. */
 export type RotateDone = RotateResult;
 
+/** Progress, the turned copy or an error, as the worker sends them. */
 export type RotateReply = WorkerReply<RotateStage, RotateDone>;

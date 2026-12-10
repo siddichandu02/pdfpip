@@ -9,8 +9,11 @@ import type { ResizeResult, ResizeSettings, ResizeStage } from '../lib/image/res
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The photos as files, plus the new size and fit. */
 export type ResizeWorkerRequest = PreparedRequest<ResizeSettings>;
 
+/** The resized photos (one file or a ZIP), ready to download. */
 export type ResizeDone = ResizeResult;
 
+/** Progress, the resized photos or an error, as the worker sends them. */
 export type ResizeReply = WorkerReply<ResizeStage, ResizeDone>;

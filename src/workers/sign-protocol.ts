@@ -8,6 +8,7 @@
 import type { Placement, SignResult, SignStage } from '../lib/pdf/sign';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The PDF, the signature and where it goes. */
 export interface SignWorkerRequest {
   file: File;
   /** The signature as a transparent PNG. */
@@ -19,6 +20,8 @@ export interface SignWorkerRequest {
   pages: number[];
 }
 
+/** The signed copy, ready to download. */
 export type SignDone = SignResult;
 
+/** Progress, the signed copy or an error, as the worker sends them. */
 export type SignReply = WorkerReply<SignStage, SignDone>;
