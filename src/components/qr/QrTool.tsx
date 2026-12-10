@@ -11,6 +11,7 @@ import { ErrorCard } from '../result/ErrorCard';
 import { useObjectUrl } from '../result/useObjectUrl';
 import type { WaitStep } from '../wait/progress';
 import { BlocksScene } from '../wait/scenes/BlocksScene';
+import { prefetchPip3D } from '../wait/scenes/pilots/usePip3D';
 import { useStory } from '../wait/useStory';
 import { WaitStage } from '../wait/WaitStage';
 import type { PngSize, QrDesign } from './drawQr';
@@ -40,10 +41,15 @@ export function QrTool({
   const [size, setSize] = useState<PngSize>(1024);
   const [made, setMade] = useState<{ design: QrDesign; name: string } | null>(null);
 
-  const { job: work, clock, start, reset } = useQrJob(undefined, payloadOf(content) !== '');
+  const hasWords = payloadOf(content) !== '';
+  const { job: work, clock, start, reset } = useQrJob(undefined, hasWords);
   const story = useStory(work, clock, STEPS);
   const job = story.job;
   const still = useStillMotion();
+  // Fetch the 3D story's chunk once there is something to make, so it is ready when it plays.
+  useEffect(() => {
+    if (hasWords && !still) prefetchPip3D();
+  }, [hasWords, still]);
 
   // A slow logo must not replace one picked after it.
   const picks = useRef(0);
