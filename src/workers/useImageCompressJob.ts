@@ -14,6 +14,7 @@ interface ImageCompressOutput {
   after: number;
 }
 
+/** The Compress image job as the page sees it: idle, running, done with its file, or failed. */
 export type ImageCompressJob = WorkerJob<ImageCompressStage, ImageCompressOutput>;
 
 export const imageCompressWorker: WorkerFactory = () =>

@@ -13,6 +13,7 @@ interface ExifOutput {
   skipped: SkippedImage[];
 }
 
+/** The Remove EXIF job as the page sees it: idle, running, done with its file, or failed. */
 export type ExifJob = WorkerJob<CleanStage, ExifOutput>;
 
 export const exifWorker: WorkerFactory = () =>

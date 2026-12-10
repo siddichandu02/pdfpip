@@ -5,6 +5,7 @@ import type { WorkerFactory, WorkerJob } from './useWorkerJob';
 
 type PaletteOutput = Omit<PaletteDone, 'bytes' | 'card'> & { blob: Blob; card: Blob };
 
+/** The Palette job as the page sees it: idle, running, done with its file, or failed. */
 export type PaletteJob = WorkerJob<PaletteStage, PaletteOutput>;
 
 export const paletteWorker: WorkerFactory = () =>

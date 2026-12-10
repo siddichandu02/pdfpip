@@ -10,6 +10,7 @@ interface ImagesOutput {
   pages: number;
 }
 
+/** The Images to PDF job as the page sees it: idle, running, done with its file, or failed. */
 export type ImagesJob = WorkerJob<ImagesStage, ImagesOutput>;
 
 const defaultFactory: WorkerFactory = () =>

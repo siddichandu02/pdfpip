@@ -10,6 +10,7 @@ import type { ImagePreviewReply, ImagePreviewRequest } from './image-compress-pr
 import { imageCompressWorker } from './useImageCompressJob';
 import type { WorkerFactory } from './useWorkerJob';
 
+/** One re-saved version of the photo, with its real size and type. */
 export interface ImagePreview {
   /** Object URL of the re-saved photo, or null until the first one is ready. */
   url: string | null;
@@ -19,6 +20,7 @@ export interface ImagePreview {
   height: number;
 }
 
+/** What the before/after slider shows: the latest preview and whether a newer one is on its way. */
 export interface ImagePreviewState {
   preview: ImagePreview | null;
   /** A newer version is being made; the shown one is for older settings. */

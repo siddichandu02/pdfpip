@@ -9,6 +9,7 @@ import type { QrChecked, QrCheckRequest } from './qr-protocol';
 import { qrWorker } from './useQrJob';
 import type { WorkerFactory } from './useWorkerJob';
 
+/** The test scan's answer: still waiting for typing to pause, reads fine, does not read, or could not check. */
 export type ScanState = 'waiting' | 'scans' | 'fails' | 'unknown';
 
 /** Wait until typing pauses. */

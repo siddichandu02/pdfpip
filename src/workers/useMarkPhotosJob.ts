@@ -12,6 +12,7 @@ interface MarkPhotosOutput {
   skipped: SkippedImage[];
 }
 
+/** The Image watermark job as the page sees it: idle, running, done with its file, or failed. */
 export type MarkPhotosJob = WorkerJob<MarkPhotosStage, MarkPhotosOutput>;
 
 export const markPhotosWorker: WorkerFactory = () =>

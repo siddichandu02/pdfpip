@@ -5,6 +5,7 @@ import type { WorkerFactory, WorkerJob } from './useWorkerJob';
 
 type GifOutput = Omit<GifDone, 'bytes'> & { blob: Blob };
 
+/** The GIF maker job as the page sees it: idle, running, done with its file, or failed. */
 export type GifJob = WorkerJob<GifStage, GifOutput>;
 
 export const gifWorker: WorkerFactory = () =>

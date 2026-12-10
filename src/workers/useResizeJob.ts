@@ -12,6 +12,7 @@ interface ResizeOutput {
   skipped: SkippedImage[];
 }
 
+/** The Resize image job as the page sees it: idle, running, done with its file, or failed. */
 export type ResizeJob = WorkerJob<ResizeStage, ResizeOutput>;
 
 export const resizeWorker: WorkerFactory = () =>

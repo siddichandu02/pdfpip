@@ -5,6 +5,7 @@ import type { WorkerFactory, WorkerJob } from './useWorkerJob';
 
 type CollageOutput = Omit<CollageDone, 'bytes' | 'mime'> & { blob: Blob };
 
+/** The Collage job as the page sees it: idle, running, done with its file, or failed. */
 export type CollageJob = WorkerJob<CollageStage, CollageOutput>;
 
 export const collageWorker: WorkerFactory = () =>

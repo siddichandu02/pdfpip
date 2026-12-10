@@ -5,6 +5,7 @@ import type { WorkerFactory, WorkerJob } from './useWorkerJob';
 
 type BeautifyOutput = Omit<BeautifyDone, 'bytes' | 'mime'> & { blob: Blob };
 
+/** The Beautify screenshot job as the page sees it: idle, running, done with its file, or failed. */
 export type BeautifyJob = WorkerJob<BeautifyStage, BeautifyOutput>;
 
 export const beautifyWorker: WorkerFactory = () =>

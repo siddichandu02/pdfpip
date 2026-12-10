@@ -4,6 +4,7 @@ import type { QrDone, QrFinishRequest } from './qr-protocol';
 import { useDrawnJob } from './useDrawnJob';
 import type { WorkerFactory } from './useWorkerJob';
 
+/** The finished code as a PNG and an SVG, their file names, and whether our test scan read it. */
 export interface QrOutput {
   blob: Blob;
   svg: Blob;

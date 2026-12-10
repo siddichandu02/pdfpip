@@ -13,6 +13,7 @@ interface ConvertOutput {
   fellBack: boolean;
 }
 
+/** The Convert image job as the page sees it: idle, running, done with its file, or failed. */
 export type ConvertJob = WorkerJob<ConvertStage, ConvertOutput>;
 
 export const convertWorker: WorkerFactory = () =>

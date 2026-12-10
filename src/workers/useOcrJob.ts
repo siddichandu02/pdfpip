@@ -6,8 +6,10 @@ import type { OcrDone, OcrWorkerRequest } from './ocr-protocol';
 import { useDrawnJob } from './useDrawnJob';
 import type { WorkerFactory, WorkerJob } from './useWorkerJob';
 
+/** The Image to text job as the page sees it: idle, running, done with its file, or failed. */
 export type OcrJob = WorkerJob<'reading' | 'working' | 'packing', OcrResult>;
 
+/** A photo to read, with the turn the user gave it. */
 export interface OcrPhoto {
   file: File;
   turn: Turn;

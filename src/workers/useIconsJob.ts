@@ -5,6 +5,7 @@ import type { WorkerFactory, WorkerJob } from './useWorkerJob';
 
 type IconsOutput = Omit<IconsDone, 'bytes' | 'preview'> & { blob: Blob; preview: Blob };
 
+/** The Favicon maker job as the page sees it: idle, running, done with its file, or failed. */
 export type IconsJob = WorkerJob<IconsStage, IconsOutput>;
 
 export const iconsWorker: WorkerFactory = () =>

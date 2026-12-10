@@ -14,6 +14,7 @@ export interface PreparedRequest<Settings> {
 /** Share of the "reading" stage spent decoding HEIC photos on the page. */
 const DECODE_SHARE = 0.9;
 
+/** How photos are read and decoded on the page before the worker gets them; tests pass a stand-in. */
 export type Prepare = typeof prepareImages;
 
 interface Options<D extends object, R extends object> {
