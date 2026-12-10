@@ -17,6 +17,7 @@ import { RollerScene } from '../components/wait/scenes/RollerScene';
 import { CameraScene } from '../components/wait/scenes/CameraScene';
 import { FishingScene } from '../components/wait/scenes/FishingScene';
 import { FolderScene } from '../components/wait/scenes/FolderScene';
+import { PaintScene } from '../components/wait/scenes/PaintScene';
 import { PencilScene } from '../components/wait/scenes/PencilScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
@@ -381,6 +382,22 @@ export function PilotBench({
             accent="violet"
             scene={
               <FrameScene progress={progress} accent="violet" photo={photos[2] ?? photos[0]} />
+            }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Drawing a palette out of the beach photo"
+            current={step}
+            progress={within}
+            accent="sunshine"
+            scene={
+              <PaintScene
+                progress={progress}
+                accent="sunshine"
+                photo={photos[1] ?? photos[0]}
+                colors={['#2a6f97', '#61a5c2', '#f2cc8f', '#e07a5f', '#3d405b']}
+              />
             }
           />
         </OnScreen>

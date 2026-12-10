@@ -3,6 +3,8 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import {
@@ -78,6 +80,9 @@ export function PaintScene({
   const pouring = finished ? -1 : fills.findIndex((f) => f > 0 && f < 1);
   const act = paintAct(p);
   const pourColor = pouring >= 0 ? palette[pouring] : undefined;
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
+  const pip = accent === 'coral' ? 'violet' : 'coral';
 
   return (
     <div
@@ -87,6 +92,7 @@ export function PaintScene({
       data-act={act}
       data-full={full}
       data-cans={n}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <svg
@@ -105,151 +111,153 @@ export function PaintScene({
             ))}
           </defs>
 
-          {/* Easel and floor. */}
-          <path
-            d={`M${PIC.x + 12} ${PIC.y + PIC.h} L${PIC.x + 2} ${FLOOR_Y - 26} M${PIC.x + PIC.w - 12} ${PIC.y + PIC.h} L${PIC.x + PIC.w - 2} ${FLOOR_Y - 26}`}
-            stroke="#8a6a52"
-            strokeWidth={3}
-            strokeLinecap="round"
-          />
-          <rect x={160} y={FLOOR_Y} width={136} height={3} rx={1.5} fill="#4b4466" />
-
-          {/* The photo, with the colours it gives up dotted along its bottom edge. */}
-          <g transform={`translate(${PIC.x} ${PIC.y})`} data-part="photo">
-            <rect
-              x={-2.5}
-              y={-2.5}
-              width={PIC.w + 5}
-              height={PIC.h + 5}
-              rx={3}
-              fill="#f5f3ff"
-              stroke={edge}
-              strokeOpacity={0.3}
+          <g data-part="paint-flat" style={ghost ? { display: 'none' } : undefined}>
+            {/* Easel and floor. */}
+            <path
+              d={`M${PIC.x + 12} ${PIC.y + PIC.h} L${PIC.x + 2} ${FLOOR_Y - 26} M${PIC.x + PIC.w - 12} ${PIC.y + PIC.h} L${PIC.x + PIC.w - 2} ${FLOOR_Y - 26}`}
+              stroke="#8a6a52"
+              strokeWidth={3}
+              strokeLinecap="round"
             />
-            <g clipPath={`url(#${id}-pic)`}>
-              {photo ? (
-                <image
-                  href={photo}
-                  width={PIC.w}
-                  height={PIC.h}
-                  preserveAspectRatio="xMidYMid slice"
-                />
-              ) : (
-                <Landscape w={PIC.w} h={PIC.h} />
-              )}
-            </g>
-          </g>
+            <rect x={160} y={FLOOR_Y} width={136} height={3} rx={1.5} fill="#4b4466" />
 
-          {/* A drop of the colour being poured falls from the photo into its can. */}
-          {pourColor && !still ? (
-            <motion.circle
-              key={pouring}
-              data-part="drop"
-              r={2.6}
-              fill={pourColor}
-              stroke={edge}
-              strokeOpacity={0.25}
-              strokeWidth={0.5}
-              initial={{ cx: PIC.x + PIC.w / 2, cy: PIC.y + PIC.h, opacity: 0 }}
-              animate={{
-                cx: [PIC.x + PIC.w / 2, canX(pouring, n)],
-                cy: [PIC.y + PIC.h, CAN.top + 2],
-                opacity: [0, 1, 1, 0],
-              }}
-              transition={{ duration: 0.75, repeat: Infinity, repeatDelay: 0.15, ease: 'easeIn' }}
-            />
-          ) : null}
-
-          {/* The cans: each fills with one colour of the palette. */}
-          {palette.map((color, i) => {
-            const fill = fills[i] ?? 0;
-            const x = canX(i, n);
-            const level = (CAN.h - 3) * fill;
-            return (
-              <g
-                key={i}
-                transform={`translate(${x} ${CAN.top})`}
-                data-part="can"
-                data-fill={fill.toFixed(2)}
-              >
-                <path
-                  d={`M${-CAN.w / 2} 0 h${CAN.w} v${CAN.h - 1.5} q0 1.5 -1.5 1.5 h${-CAN.w + 3} q-1.5 0 -1.5 -1.5 Z`}
-                  fill="#dcd8ee"
-                  stroke={edge}
-                  strokeOpacity={0.35}
-                  strokeWidth={0.6}
-                />
-                <g clipPath={`url(#${id}-can-${i})`}>
-                  <motion.rect
-                    x={-CAN.w / 2}
-                    width={CAN.w}
-                    height={CAN.h}
-                    fill={color}
-                    initial={false}
-                    animate={{ y: CAN.h - 1.2 - level }}
-                    transition={
-                      still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 18 }
-                    }
+            {/* The photo, with the colours it gives up dotted along its bottom edge. */}
+            <g transform={`translate(${PIC.x} ${PIC.y})`} data-part="photo">
+              <rect
+                x={-2.5}
+                y={-2.5}
+                width={PIC.w + 5}
+                height={PIC.h + 5}
+                rx={3}
+                fill="#f5f3ff"
+                stroke={edge}
+                strokeOpacity={0.3}
+              />
+              <g clipPath={`url(#${id}-pic)`}>
+                {photo ? (
+                  <image
+                    href={photo}
+                    width={PIC.w}
+                    height={PIC.h}
+                    preserveAspectRatio="xMidYMid slice"
                   />
-                </g>
-                <rect
-                  x={-CAN.w / 2 - 0.8}
-                  y={-1.4}
-                  width={CAN.w + 1.6}
-                  height={2.4}
-                  rx={1.2}
-                  fill="#a9a3c7"
-                />
-                {/* A lid on the full ones. */}
-                {fill >= 1 ? (
-                  <motion.rect
-                    data-part="lid"
-                    x={-CAN.w / 2 - 1}
-                    y={-3.4}
-                    width={CAN.w + 2}
-                    height={2.6}
-                    rx={1.3}
-                    fill={color}
+                ) : (
+                  <Landscape w={PIC.w} h={PIC.h} />
+                )}
+              </g>
+            </g>
+
+            {/* A drop of the colour being poured falls from the photo into its can. */}
+            {pourColor && !still ? (
+              <motion.circle
+                key={pouring}
+                data-part="drop"
+                r={2.6}
+                fill={pourColor}
+                stroke={edge}
+                strokeOpacity={0.25}
+                strokeWidth={0.5}
+                initial={{ cx: PIC.x + PIC.w / 2, cy: PIC.y + PIC.h, opacity: 0 }}
+                animate={{
+                  cx: [PIC.x + PIC.w / 2, canX(pouring, n)],
+                  cy: [PIC.y + PIC.h, CAN.top + 2],
+                  opacity: [0, 1, 1, 0],
+                }}
+                transition={{ duration: 0.75, repeat: Infinity, repeatDelay: 0.15, ease: 'easeIn' }}
+              />
+            ) : null}
+
+            {/* The cans: each fills with one colour of the palette. */}
+            {palette.map((color, i) => {
+              const fill = fills[i] ?? 0;
+              const x = canX(i, n);
+              const level = (CAN.h - 3) * fill;
+              return (
+                <g
+                  key={i}
+                  transform={`translate(${x} ${CAN.top})`}
+                  data-part="can"
+                  data-fill={fill.toFixed(2)}
+                >
+                  <path
+                    d={`M${-CAN.w / 2} 0 h${CAN.w} v${CAN.h - 1.5} q0 1.5 -1.5 1.5 h${-CAN.w + 3} q-1.5 0 -1.5 -1.5 Z`}
+                    fill="#dcd8ee"
                     stroke={edge}
                     strokeOpacity={0.35}
-                    strokeWidth={0.5}
-                    initial={still ? false : { y: -14, opacity: 0 }}
-                    animate={{ y: -3.4, opacity: 1 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+                    strokeWidth={0.6}
                   />
-                ) : null}
-                <path
-                  d={`M${-CAN.w / 2 + 2} 2.5 v${CAN.h - 6}`}
-                  stroke="#fff"
-                  strokeOpacity={0.45}
-                  strokeWidth={1}
-                  strokeLinecap="round"
-                />
-              </g>
-            );
-          })}
+                  <g clipPath={`url(#${id}-can-${i})`}>
+                    <motion.rect
+                      x={-CAN.w / 2}
+                      width={CAN.w}
+                      height={CAN.h}
+                      fill={color}
+                      initial={false}
+                      animate={{ y: CAN.h - 1.2 - level }}
+                      transition={
+                        still ? { duration: 0 } : { type: 'spring', stiffness: 90, damping: 18 }
+                      }
+                    />
+                  </g>
+                  <rect
+                    x={-CAN.w / 2 - 0.8}
+                    y={-1.4}
+                    width={CAN.w + 1.6}
+                    height={2.4}
+                    rx={1.2}
+                    fill="#a9a3c7"
+                  />
+                  {/* A lid on the full ones. */}
+                  {fill >= 1 ? (
+                    <motion.rect
+                      data-part="lid"
+                      x={-CAN.w / 2 - 1}
+                      y={-3.4}
+                      width={CAN.w + 2}
+                      height={2.6}
+                      rx={1.3}
+                      fill={color}
+                      stroke={edge}
+                      strokeOpacity={0.35}
+                      strokeWidth={0.5}
+                      initial={still ? false : { y: -14, opacity: 0 }}
+                      animate={{ y: -3.4, opacity: 1 }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+                    />
+                  ) : null}
+                  <path
+                    d={`M${-CAN.w / 2 + 2} 2.5 v${CAN.h - 6}`}
+                    stroke="#fff"
+                    strokeOpacity={0.45}
+                    strokeWidth={1}
+                    strokeLinecap="round"
+                  />
+                </g>
+              );
+            })}
 
-          {/* Pip tips a big bucket in time with each pour. */}
-          {!finished ? (
-            <motion.g
-              data-part="bucket"
-              initial={false}
-              animate={still || pouring < 0 ? { rotate: 0 } : { rotate: [0, -24, -18, -24, 0] }}
-              transition={{ duration: 1.6, repeat: still || pouring < 0 ? 0 : Infinity }}
-              style={{ transformBox: 'view-box', transformOrigin: '150px 102px' }}
-            >
-              <path d="M141 92 q9 -9 18 0" fill="none" stroke="#6c6590" strokeWidth={1.4} />
-              <path
-                d="M140 94 h20 l-2.5 17 h-15 Z"
-                fill="#c8c2e4"
-                stroke={edge}
-                strokeOpacity={0.4}
-                strokeWidth={0.7}
-              />
-              <path d="M141 97 h18" stroke={pourColor ?? palette[0]} strokeWidth={3} />
-              <path d="M143 104 h14" stroke="#fff" strokeOpacity={0.4} strokeWidth={1} />
-            </motion.g>
-          ) : null}
+            {/* Pip tips a big bucket in time with each pour. */}
+            {!finished ? (
+              <motion.g
+                data-part="bucket"
+                initial={false}
+                animate={still || pouring < 0 ? { rotate: 0 } : { rotate: [0, -24, -18, -24, 0] }}
+                transition={{ duration: 1.6, repeat: still || pouring < 0 ? 0 : Infinity }}
+                style={{ transformBox: 'view-box', transformOrigin: '150px 102px' }}
+              >
+                <path d="M141 92 q9 -9 18 0" fill="none" stroke="#6c6590" strokeWidth={1.4} />
+                <path
+                  d="M140 94 h20 l-2.5 17 h-15 Z"
+                  fill="#c8c2e4"
+                  stroke={edge}
+                  strokeOpacity={0.4}
+                  strokeWidth={0.7}
+                />
+                <path d="M141 97 h18" stroke={pourColor ?? palette[0]} strokeWidth={3} />
+                <path d="M143 104 h14" stroke="#fff" strokeOpacity={0.4} strokeWidth={1} />
+              </motion.g>
+            ) : null}
+          </g>
 
           {/* The helper carries a lid from the stack to the cans. */}
           <Shuttle
@@ -278,8 +286,8 @@ export function PaintScene({
             }
           />
 
-          {/* Finale: a fan of paint chips in the palette's own colours. */}
-          {finished ? (
+          {/* Finale: a fan of paint chips in the palette's own colours (the 3D Pip holds its own). */}
+          {finished && !ghost ? (
             <g data-part="chips" transform={`translate(${PIC.x + PIC.w / 2} 118)`}>
               {palette.map((color, i) => {
                 const turn = n <= 1 ? 0 : -42 + (84 * i) / (n - 1);
@@ -317,7 +325,7 @@ export function PaintScene({
             </g>
           ) : null}
 
-          {finished ? (
+          {finished && !ghost ? (
             <Sparkles
               still={still}
               points={[
@@ -330,8 +338,19 @@ export function PaintScene({
         </svg>
         <Pip
           pose={finished ? 'celebrate' : 'hold'}
-          accent={accent === 'coral' ? 'violet' : 'coral'}
-          className="absolute top-0 left-0 h-full"
+          accent={pip}
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
+        />
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="palette"
+          width={W}
+          height={H}
+          progress={p}
+          pip={pip}
+          accent={accent}
+          thumbs={photo ? [photo] : []}
+          colors={palette}
         />
       </With3DHelpers>
     </div>

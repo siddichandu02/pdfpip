@@ -36,6 +36,7 @@ const PIP_3D = new Set([
   'image-to-text',
   'collage',
   'screenshot',
+  'palette',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
