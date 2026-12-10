@@ -1,7 +1,12 @@
+import { Color, Mesh, MeshBasicMaterial, Scene, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import type { Track } from '../../../pip3d/fox';
+import { paintPilot } from './paint3d';
 import {
   CANS_FROM,
   CANS_TO,
+  CAN_3D,
+  FLOOR_Y,
   FALLBACK,
   MAX_CANS,
   START,
@@ -140,5 +145,128 @@ describe('paint plan', () => {
     expect(paintFinale(0.8).fan).toBe(1);
     expect(paintFinale(1.2).cheer).toBe(1);
     expect(paintFinale(3).hop).toBe(0);
+  });
+});
+
+const track: Track = (thing) => thing;
+const ctx = (colors?: string[]) => ({
+  scene: new Scene(),
+  track,
+  pip: new Color('#ff6b8b'),
+  accent: new Color('#ffc857'),
+  thumbs: [],
+  colors,
+});
+function find(scene: Scene, name: string) {
+  scene.updateMatrixWorld(true);
+  const found = scene.getObjectByName(name);
+  if (!found) throw new Error(`no ${name}`);
+  return found;
+}
+const at = (scene: Scene, name: string) => find(scene, name).getWorldPosition(new Vector3());
+
+/** Runs the pilot from progress a to b over `frames` frames at 60 fps. */
+function run(pilot: ReturnType<typeof paintPilot>, a: number, b: number, frames: number, t0 = 0) {
+  let t = t0;
+  for (let i = 0; i < frames; i++) {
+    pilot.update(a + ((b - a) * (i + 1)) / frames, (t += 1 / 60), 1 / 60);
+  }
+  return t;
+}
+
+/** Progress in the middle of a step for can i of n. */
+function during(step: string, can: number, n: number) {
+  let lo = -1;
+  let hi = -1;
+  for (let i = 0; i <= 4000; i++) {
+    const trip = dropperTrip(i / 4000, n);
+    if (trip.step === step && trip.can === can) {
+      if (lo < 0) lo = i / 4000;
+      hi = i / 4000;
+    }
+  }
+  return (lo + hi) / 2;
+}
+
+describe('paint pilot', () => {
+  it('builds the easel, photo, a can per colour, Pip with its hat, dropper and chip deck', () => {
+    const c = ctx(['#112233', '#445566', '#778899']);
+    paintPilot(c);
+    ['pip', 'photo', 'painter-hat', 'eyedropper', 'dropper-tip', 'chip-deck'].forEach((n) =>
+      expect(find(c.scene, n)).toBeTruthy(),
+    );
+    for (let i = 0; i < 3; i++) expect(find(c.scene, `can-${i}`)).toBeTruthy();
+    expect(c.scene.getObjectByName('can-3')).toBeUndefined();
+  });
+
+  it('dips the dropper tip onto each colour spot while sipping', () => {
+    const n = 5;
+    const c = ctx();
+    const pilot = paintPilot(c);
+    let worst = 0;
+    for (let i = 0; i < n; i++) {
+      const p = during('sip', i, n);
+      run(pilot, p - 0.004, p, 20);
+      const s = spotOf(i);
+      worst = Math.max(worst, at(c.scene, 'dropper-tip').distanceTo(new Vector3(s.x, -s.y, s.z)));
+    }
+    expect(worst).toBeLessThan(2);
+  });
+
+  it('holds the tip out toward the cans while squeezing, and moves it without jumps', () => {
+    const n = 5;
+    const c = ctx();
+    const pilot = paintPilot(c);
+    let last: Vector3 | null = null;
+    let worst = 0;
+    let t = 0;
+    // Fine steps: a quick swing moves a little each frame, a jump would not shrink.
+    for (let i = 1; i <= 4000; i++) {
+      const p = (i / 4000) * 0.99;
+      pilot.update(p, (t += 1 / 60), 1 / 60);
+      const tip = at(c.scene, 'dropper-tip');
+      if (last) worst = Math.max(worst, tip.distanceTo(last));
+      last = tip;
+    }
+    expect(worst).toBeLessThan(3);
+    const p = during('squirt', 2, n);
+    run(pilot, p - 0.004, p, 20);
+    const tip = at(c.scene, 'dropper-tip');
+    // Out in front of Pip, above the cans.
+    expect(tip.x).toBeGreaterThan(160);
+    expect(-tip.y).toBeLessThan(FLOOR_Y - CAN_3D.h - 10);
+  });
+
+  it('fills the cans with their colours, puts the lids on and colours the chips by the end', () => {
+    const colors = ['#ff0000', '#00ff00', '#0000ff'];
+    const c = ctx(colors);
+    const pilot = paintPilot(c);
+    const t = run(pilot, 0, 1, 360);
+    run(pilot, 1, 1, 90, t);
+    for (let i = 0; i < 3; i++) {
+      const lid = find(c.scene, `can-${i}`).getObjectByName('lid');
+      expect(lid?.visible).toBe(true);
+      expect(lid?.position.y).toBeCloseTo(CAN_3D.h + 0.8, 0);
+    }
+    const deck = find(c.scene, 'chip-deck');
+    const swatches: string[] = [];
+    deck.traverse((o) => {
+      if (o instanceof Mesh && o.material instanceof MeshBasicMaterial)
+        swatches.push(`#${o.material.color.getHexString()}`);
+    });
+    expect(swatches).toEqual(colors);
+  });
+
+  it('starts over cleanly and survives a stalled frame', () => {
+    const c = ctx();
+    const pilot = paintPilot(c);
+    const t = run(pilot, 0, 1, 200);
+    run(pilot, 0, 0.05, 30, t);
+    const lid = find(c.scene, 'can-0').getObjectByName('lid');
+    expect(lid?.visible).toBe(false);
+    pilot.update(0.5, t + 5, 4);
+    pilot.update(Number.NaN, t + 5.1, 0.1);
+    const tip = at(c.scene, 'dropper-tip');
+    expect(Number.isFinite(tip.x + tip.y + tip.z)).toBe(true);
   });
 });

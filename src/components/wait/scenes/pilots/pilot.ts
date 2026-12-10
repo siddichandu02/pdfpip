@@ -64,6 +64,8 @@ export interface PilotContext {
   flatten?: boolean;
   /** The code the blocks carry (QR); a sample one when missing. */
   code?: BlockCode;
+  /** The palette being saved, as CSS colours (Color palette); house colours when missing. */
+  colors?: readonly string[];
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */

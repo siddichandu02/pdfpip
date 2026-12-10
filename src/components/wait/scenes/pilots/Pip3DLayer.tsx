@@ -19,6 +19,7 @@ import { folderPilot } from './folder3d';
 import { framePilot } from './frame3d';
 import { lensPilot } from './lens3d';
 import { mergePilot } from './merge3d';
+import { paintPilot } from './paint3d';
 import { pencilPilot } from './pencil3d';
 import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
@@ -52,7 +53,8 @@ export type PilotKind =
   | 'ocr'
   | 'qr'
   | 'collage'
-  | 'shot';
+  | 'shot'
+  | 'palette';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -76,6 +78,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   qr: blocksPilot,
   collage: boardPilot,
   shot: framePilot,
+  palette: paintPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -114,6 +117,8 @@ export interface Pip3DLayerProps {
   flatten?: boolean;
   /** The code the blocks carry (QR). */
   code?: BlockCode;
+  /** The palette being saved (Color palette). */
+  colors?: readonly string[];
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -139,6 +144,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
   const labelKey = props.labels ? JSON.stringify(props.labels) : '';
   const markKey = props.mark ? JSON.stringify(props.mark) : '';
   const codeKey = props.code ? JSON.stringify(props.code) : '';
+  const colorsKey = props.colors ? JSON.stringify(props.colors) : '';
 
   useEffect(() => {
     const el = host.current;
@@ -165,6 +171,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
       wiped,
       flatten,
       code: codeKey ? (JSON.parse(codeKey) as BlockCode) : undefined,
+      colors: colorsKey ? (JSON.parse(colorsKey) as string[]) : undefined,
     });
     stage.start(
       (t, dt) => pilot.update(latest.current.progress, t, dt),
@@ -186,6 +193,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
     wiped,
     flatten,
     codeKey,
+    colorsKey,
   ]);
 
   return (

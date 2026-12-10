@@ -61,12 +61,14 @@ export const paintAct = (p: number) =>
 
 /** Pip's spot on the floor (x, z), its size, and how far it turns to the photo and to the cans. */
 export const PAINT_PIP = { x: 146, z: 14 };
-export const PAINT_SCALE = 1.7;
+export const PAINT_SCALE = 1.55;
 export const SIP_TURN = -0.2;
 export const AIM_TURN = 0.6;
 
 /** The photo on the 3D easel, by its middle. */
-export const PHOTO_3D = { x: 92, y: 80, z: -10, w: 62, h: 46 };
+export const PHOTO_3D = { x: 90, y: 128, z: -10, w: 64, h: 46 };
+/** The 3D cans are bigger than the flat ones, to stand up next to the bigger Pip. */
+export const CAN_3D = { r: 9, h: 28 };
 
 /** Within one can's share of the work: reach the photo, draw the colour up, swing round, squeeze. */
 const REACH_TO = 0.14;
@@ -75,12 +77,12 @@ export const SQUIRT_FROM = 0.52;
 
 /** Where on the photo colour i is drawn from, as fractions of the photo (0,0 is top left). */
 const SPOTS = [
-  [0.72, 0.3],
-  [0.5, 0.66],
+  [0.72, 0.32],
+  [0.52, 0.62],
   [0.86, 0.7],
-  [0.6, 0.18],
-  [0.78, 0.86],
-  [0.92, 0.42],
+  [0.62, 0.26],
+  [0.76, 0.84],
+  [0.9, 0.44],
 ] as const;
 
 /** Scene point of colour i's spot on the 3D photo. */
@@ -94,7 +96,7 @@ export function spotOf(i: number) {
 }
 
 /** The paint's way in: the middle of can i's open top (scene units). */
-export const mouthOf = (i: number, n: number) => ({ x: canX(i, n), y: CAN.top, z: 0 });
+export const mouthOf = (i: number, n: number) => ({ x: canX(i, n), y: FLOOR_Y - CAN_3D.h, z: 0 });
 
 export type DropperStep = 'intro' | 'reach' | 'sip' | 'swing' | 'squirt' | 'wait' | 'finale';
 
