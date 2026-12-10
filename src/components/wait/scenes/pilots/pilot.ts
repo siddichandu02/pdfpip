@@ -1,3 +1,10 @@
+/*
+ * The contract between the 3D layer and each scene's pilot (`<x>3d.ts`): what
+ * a pilot is given to build its cast (scene, colours, the user's pictures and
+ * any scene-specific data), what it returns (a per-frame update), plus the
+ * small helpers every pilot shares (scene to world points, easing, Pip's
+ * blinks and tail sway).
+ */
 import { Vector3, type Color, type Scene } from 'three';
 import type { NumberPosition } from '../../../../lib/pdf/number-format';
 import type { Fox, Track } from '../../../pip3d/fox';

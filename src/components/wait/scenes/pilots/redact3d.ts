@@ -1,3 +1,10 @@
+/*
+ * Redact scene in 3D. Pip holds a long felt marker and draws a black bar over
+ * each line it hides, shuffling along the easel in step with the real
+ * progress, the cap held in its other paw; after the last line it clicks the
+ * cap back on and strikes a proud pose. The numbers live in redactPlan.ts and
+ * markerPath.ts (shared with the flat scene).
+ */
 import { CylinderGeometry, Group, Mesh, MeshStandardMaterial, Quaternion, Vector3 } from 'three';
 import { buildFox } from '../../../pip3d/fox';
 import { mixPose, proud, snapshot, type ArmPose } from '../../../pip3d/moves';

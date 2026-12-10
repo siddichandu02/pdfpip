@@ -1,3 +1,10 @@
+/*
+ * The switch between a wait scene's flat Pip and its 3D one. A scene calls
+ * usePip3D() for its state, hides its flat Pip and props while `ghost` is
+ * true, and renders <Pip3DSlot> with it. Tools call prefetchPip3D() when
+ * files are added so the 3D chunk (three.js and every pilot) is already in
+ * by the time the story starts.
+ */
 import { useState } from 'react';
 import { useStillMotion } from '../../../../useStillMotion';
 import { canUse3D } from '../three';

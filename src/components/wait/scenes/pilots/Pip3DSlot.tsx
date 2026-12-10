@@ -1,3 +1,8 @@
+/*
+ * Where a wait scene mounts its 3D layer: lazy-loads Pip3DLayer, and if the
+ * chunk fails to load or the layer throws, reports it so the scene falls back
+ * to its flat drawing. Renders nothing while 3D is off.
+ */
 import { lazy, Suspense } from 'react';
 import { Fallback } from '../Fallback';
 import type { Pip3DLayerProps } from './Pip3DLayer';

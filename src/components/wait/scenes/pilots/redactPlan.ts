@@ -1,10 +1,9 @@
-import { FLOOR_Y, MARK_END, markerState, type MarkerAct } from '../markerPath';
-
 /*
  * What the 3D Pip does in the redact scene at progress p. Pure numbers in
  * scene units, so the flat ink bars and the 3D marker read the same story and
  * tests can check any moment.
  */
+import { FLOOR_Y, MARK_END, markerState, type MarkerAct } from '../markerPath';
 
 /** Pip is drawn this many scene units per model unit (about as tall as the flat Pip). */
 export const REDACT_SCALE = 2;

@@ -1,3 +1,9 @@
+/*
+ * The 3D layer drawn over a wait scene: a transparent three.js canvas whose
+ * camera maps 1:1 onto the scene's viewBox. PILOTS maps each scene kind to
+ * its pilot; to add a 3D scene, write `<x>Plan.ts` and `<x>3d.ts`, add the
+ * kind here and render <Pip3DSlot kind=...> from the flat scene.
+ */
 import { useEffect, useRef } from 'react';
 import { cssColor, createSceneStage } from '../../../pip3d/sceneStage';
 import type { NumberPosition } from '../../../../lib/pdf/number-format';
