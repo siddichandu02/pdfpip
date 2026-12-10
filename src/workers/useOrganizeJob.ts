@@ -10,6 +10,7 @@ interface OrganizeOutput {
   blanks: number;
 }
 
+/** The Organize job as the page sees it: idle, running, done with its file, or failed. */
 export type OrganizeJob = WorkerJob<OrganizeStage, OrganizeOutput>;
 
 const defaultFactory: WorkerFactory = () =>

@@ -6,12 +6,14 @@ import type { ShotsDone, ShotsWorkerRequest } from './shots-protocol';
 import { useDrawnJob } from './useDrawnJob';
 import type { WorkerFactory, WorkerJob } from './useWorkerJob';
 
+/** The pictures of the pages: one file or a ZIP, and the files inside it. */
 export interface ShotsOutput {
   blob: Blob;
   name: string;
   files: ShotsDone['files'];
 }
 
+/** The PDF to images job as the page sees it: idle, running, done with its file, or failed. */
 export type PageImagesJob = WorkerJob<ShotStage, ShotsOutput>;
 
 const defaultFactory: WorkerFactory = () =>
@@ -26,6 +28,7 @@ const finish = ({ bytes, name, mime, files }: ShotsDone): ShotsOutput => ({
   files,
 });
 
+/** How pages are drawn on the page; tests pass a stand-in. */
 export type DrawPages = typeof drawPages;
 
 /** PDF to images: pages drawn on the page, then packed in a worker as one file or a ZIP. */

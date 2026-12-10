@@ -3,13 +3,16 @@ import type { ExtractStage, ScanResult } from '../lib/pdf/extract-images';
 import type { ExtractDone, ExtractRequest, ScanRequest } from './pictures-protocol';
 import { useWorkerJob, type WorkerFactory, type WorkerJob } from './useWorkerJob';
 
+/** The pictures taken out of the PDF: one file or a ZIP, and the files inside it. */
 export interface PicturesOutput {
   blob: Blob;
   name: string;
   files: ExtractDone['files'];
 }
 
+/** The Extract images job as the page sees it: idle, running, done with its file, or failed. */
 export type PicturesJob = WorkerJob<ExtractStage, PicturesOutput>;
+/** Counting a PDF's pictures before the user picks which to keep. */
 export type ScanJob = WorkerJob<'reading', ScanResult>;
 
 const defaultFactory: WorkerFactory = () =>

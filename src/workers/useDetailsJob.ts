@@ -4,6 +4,7 @@ import type { DetailsStage } from '../lib/pdf/metadata';
 import type { ReadDetailsRequest, WriteDetailsDone, WriteDetailsRequest } from './details-protocol';
 import { useWorkerJob, type WorkerFactory, type WorkerJob } from './useWorkerJob';
 
+/** The saved PDF, how many details were kept and whether everything was removed. */
 export interface DetailsOutput {
   blob: Blob;
   name: string;
@@ -11,7 +12,9 @@ export interface DetailsOutput {
   wiped: boolean;
 }
 
+/** The Edit metadata save job as the page sees it: idle, running, done with its file, or failed. */
 export type DetailsJob = WorkerJob<DetailsStage, DetailsOutput>;
+/** Reading a PDF's current details (title, author and so on) before the form shows them. */
 export type ReadDetailsJob = WorkerJob<'reading', PdfDetails>;
 
 const defaultFactory: WorkerFactory = () =>

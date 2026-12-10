@@ -11,6 +11,7 @@ interface RotateOutput {
   removed: number;
 }
 
+/** The Rotate job as the page sees it: idle, running, done with its file, or failed. */
 export type RotateJob = WorkerJob<RotateStage, RotateOutput>;
 
 const defaultFactory: WorkerFactory = () =>

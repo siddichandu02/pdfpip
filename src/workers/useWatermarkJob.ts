@@ -10,6 +10,7 @@ interface WatermarkOutput {
   perPage: number;
 }
 
+/** The Watermark job as the page sees it: idle, running, done with its file, or failed. */
 export type WatermarkJob = WorkerJob<MarkStage, WatermarkOutput>;
 
 const defaultFactory: WorkerFactory = () =>

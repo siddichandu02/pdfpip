@@ -13,6 +13,7 @@ interface CompressOutput {
   smaller: boolean;
 }
 
+/** The Compress PDF job as the page sees it: idle, running, done with its file, or failed. */
 export type CompressJob = WorkerJob<CompressStage, CompressOutput>;
 
 const defaultFactory: WorkerFactory = () =>

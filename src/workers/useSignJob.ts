@@ -10,6 +10,7 @@ interface SignOutput {
   signed: number;
 }
 
+/** The Sign job as the page sees it: idle, running, done with its file, or failed. */
 export type SignJob = WorkerJob<SignStage, SignOutput>;
 
 const defaultFactory: WorkerFactory = () =>

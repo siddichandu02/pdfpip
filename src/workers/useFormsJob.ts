@@ -4,6 +4,7 @@ import type { FormScan, FormValues } from '../lib/pdf/form-fields';
 import type { FillFormDone, FillFormRequest, ScanFormRequest } from './forms-protocol';
 import { useWorkerJob, type WorkerFactory, type WorkerJob } from './useWorkerJob';
 
+/** The filled PDF, how many fields changed and whether the answers were locked in. */
 export interface FormOutput {
   blob: Blob;
   name: string;
@@ -11,7 +12,9 @@ export interface FormOutput {
   flattened: boolean;
 }
 
+/** The Fill form save job as the page sees it: idle, running, done with its file, or failed. */
 export type FormJob = WorkerJob<FormStage, FormOutput>;
+/** Reading a PDF's form fields before the form shows them. */
 export type ScanFormJob = WorkerJob<'reading', FormScan>;
 
 const defaultFactory: WorkerFactory = () =>

@@ -12,6 +12,7 @@ interface NumbersOutput {
   last: string;
 }
 
+/** The Page numbers job as the page sees it: idle, running, done with its file, or failed. */
 export type NumbersJob = WorkerJob<NumberStage, NumbersOutput>;
 
 const defaultFactory: WorkerFactory = () =>

@@ -11,6 +11,7 @@ interface SplitOutput {
   pages: number;
 }
 
+/** The Split job as the page sees it: idle, running, done with its file, or failed. */
 export type SplitJob = WorkerJob<SplitStage, SplitOutput>;
 
 const defaultFactory: WorkerFactory = () =>

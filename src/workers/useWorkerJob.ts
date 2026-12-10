@@ -15,6 +15,7 @@ export type WorkerReply<S extends string, D extends object> =
   | ({ type: 'done' } & D)
   | { type: 'error'; message: string; fileName?: string };
 
+/** A tool job as the page sees it: idle, running (stage and progress), done with the tool's result `R`, or failed. */
 export type WorkerJob<S extends string, R extends object> =
   | { status: 'idle' }
   | { status: 'running'; stage: S; progress: number }
@@ -24,6 +25,7 @@ export type WorkerJob<S extends string, R extends object> =
 /** `updated`: the worker file is gone because a newer version was deployed. */
 export type FailReason = 'updated';
 
+/** Starts a tool's worker; tests pass a fake one. */
 export type WorkerFactory = () => Worker;
 
 /** When the current run started and finished, from performance.now(). */
@@ -32,6 +34,7 @@ export interface JobClock {
   doneAt: number | null;
 }
 
+/** What a tool tells `useWorkerJob`: how to start its worker and how to read its result. */
 export interface WorkerJobOptions<S extends string, D extends object, R extends object> {
   createWorker: WorkerFactory;
   /** The stage shown the moment a job starts. */

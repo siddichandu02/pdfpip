@@ -6,6 +6,7 @@ import type { RedactDone, RedactWorkerRequest } from './redact-protocol';
 import { useDrawnJob } from './useDrawnJob';
 import type { WorkerFactory, WorkerJob } from './useWorkerJob';
 
+/** The redacted PDF, the pages that had boxes and how many boxes were burned in. */
 export interface RedactOutput {
   blob: Blob;
   name: string;
@@ -13,6 +14,7 @@ export interface RedactOutput {
   boxes: number;
 }
 
+/** The Redact job as the page sees it: idle, running, done with its file, or failed. */
 export type RedactJob = WorkerJob<RedactStage, RedactOutput>;
 
 const defaultFactory: WorkerFactory = () =>
@@ -25,6 +27,7 @@ const finish = ({ bytes, name, pages, boxes }: RedactDone): RedactOutput => ({
   boxes,
 });
 
+/** How covered pages are drawn with their boxes; tests pass a stand-in. */
 export type DrawRedacted = typeof drawRedacted;
 
 /** Redact a PDF: covered pages drawn with their boxes on the page, then swapped in by a worker. */

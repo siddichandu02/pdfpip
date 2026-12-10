@@ -5,6 +5,7 @@ import { useWorkerJob, type WorkerFactory, type WorkerJob } from './useWorkerJob
 
 export type { WorkerFactory };
 
+/** The Merge job as the page sees it: idle, running, done with its file, or failed. */
 export type MergeJob = WorkerJob<MergeStage, { blob: Blob; size: number; pages: number }>;
 
 const defaultFactory: WorkerFactory = () =>
