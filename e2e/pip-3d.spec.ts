@@ -52,6 +52,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const folder = bench.getByTestId('folder-scene');
   const pencil = bench.getByTestId('pencil-scene');
   const lens = bench.getByTestId('lens-scene');
+  const blocks = bench.getByTestId('blocks-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -154,8 +155,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat photo and glass step aside for the 3D ones; the helper keeps carrying letters.
   await expect(lens.locator('[data-part="lens-flat"]')).toBeHidden();
   await expect(lens.locator('[data-job="carry"]')).toHaveCount(1);
+  await show(18);
+  await expect(blocks).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(blocks.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'qr');
+  // The flat table and blocks step aside for the 3D ones; the helper keeps tapping rows level.
+  await expect(blocks.locator('[data-part="blocks-flat"]')).toBeHidden();
+  await expect(blocks.locator('[data-job="tap"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(blocks).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(blocks).toHaveAttribute('data-laid', '25');
+  await show(17);
   await expect(lens).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(lens).toHaveAttribute('data-letters', '28');
   await show(16);
@@ -346,6 +356,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(lens.locator('[data-part="lens-flat"]')).toBeVisible();
   await expect(lens).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(lens.locator('[data-part="letter"]')).toHaveCount(25);
+  // And the flat wall, every block laid, in QR.
+  await stages.nth(18).scrollIntoViewIfNeeded();
+  const blocks = bench.getByTestId('blocks-scene');
+  await expect(blocks).toHaveAttribute('data-pip-3d', 'false');
+  await expect(blocks.locator('[data-part="blocks-flat"]')).toBeVisible();
+  await expect(blocks).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(blocks.locator('[data-part="block"]')).toHaveCount(25);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

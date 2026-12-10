@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_STEPS } from '../components/wait/progress';
+import { BlocksScene } from '../components/wait/scenes/BlocksScene';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
@@ -348,6 +349,15 @@ export function PilotBench({
             progress={within}
             accent="sky"
             scene={<LensScene progress={progress} accent="sky" thumb={photos[1] ?? photos[0]} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Stacking a QR code for the cafe menu"
+            current={step}
+            progress={within}
+            accent="mint"
+            scene={<BlocksScene progress={progress} accent="mint" />}
           />
         </OnScreen>
       </div>
