@@ -75,17 +75,17 @@ export const sideAt = (k: number) => FIRST + EVERY * k;
 /* ---------- 3D ---------- */
 
 /** Pip in 3D: drawn this many times its model size, on a low step left of the turntable. */
-export const FRAME_SCALE = 1.8;
+export const FRAME_SCALE = 1.65;
 export const FRAME_FLOOR = 178;
 /** The step Pip stands on, and how far it turns toward the turntable. */
-export const STEP_H = 6;
+export const STEP_H = 10;
 export const PIP_Z = 12;
 export const FRAME_TURN = 1.0;
 /** How far left of the nails Pip stands (so the hammer meets them with the arm half bent). */
-export const REACH_X = 22;
+export const REACH_X = 30;
 
 /** The turntable: its middle, radius, and how far it leans back (radians). */
-export const DISC = { x: 226, y: 120, z: 0, r: 42, lean: 0.1 };
+export const DISC = { x: 234, y: 120, z: 0, r: 42, lean: 0.1 };
 /** How far the picture sits in front of the turntable's face. */
 export const ON_DISC = 2.4;
 /** The wall the finished picture goes up on: nail, and the picture's middle when hung. */

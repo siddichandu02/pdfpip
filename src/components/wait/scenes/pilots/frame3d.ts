@@ -81,9 +81,11 @@ const STICKS = ['#b9834f', '#dcaa72'];
 /** The frame's sticks are this deep; nails stand this far out of a stick before they go in. */
 const STICK_D = 3.4;
 const NAIL_OUT = 2.6;
-/** The hammer, in model units: handle from the paw to the head, and the striking face. */
-const HANDLE = 9;
+/** The framing hammer, in model units: a long handle from the paw to the head, and the striking face. */
+const HANDLE = 15;
 const FACE_Z = -3.2;
+/** The framer's bench at the back left: middle of its top (scene units). */
+const BENCH = { x: 84, y: 146, z: -18 };
 const INNER = { w: OUT.w - BAR * 2, h: OUT.h - BAR * 2 };
 /** How far below the nail the picture's middle hangs. */
 const DROP_HANG = HUNG_3D.y - NAIL_3D.y;
@@ -426,6 +428,67 @@ export function framePilot(ctx: PilotContext): Pilot {
   const motes = buildPoints(MOTES, 2.2, new Color('#fff4d6'), track, true);
   motes.points.visible = false;
   ctx.scene.add(motes.points);
+
+  // A framer's bench on the left: a mitre box with its saw, a glue pot and corner clamps.
+  const bench = new Group();
+  bench.name = 'bench';
+  const top = new Mesh(track(new BoxGeometry(76, 4, 26)), wood);
+  top.position.copy(world(BENCH.x, BENCH.y + 2, BENCH.z));
+  bench.add(top);
+  [-1, 1].forEach((sx) =>
+    [-1, 1].forEach((sz) => {
+      const leg = new Mesh(track(new BoxGeometry(3.4, FRAME_FLOOR - BENCH.y - 4, 3.4)), wood);
+      leg.position.copy(
+        world(BENCH.x + sx * 33, (FRAME_FLOOR + BENCH.y + 4) / 2, BENCH.z + sz * 9),
+      );
+      bench.add(leg);
+    }),
+  );
+  const boxMat = mat('#c99a66');
+  const mitreBase = new Mesh(track(new BoxGeometry(30, 2.4, 10)), boxMat);
+  mitreBase.position.copy(world(BENCH.x - 14, BENCH.y - 1.2, BENCH.z + 2));
+  bench.add(mitreBase);
+  [-1, 1].forEach((sz) => {
+    const wall = new Mesh(track(new BoxGeometry(30, 7, 1.6)), boxMat);
+    wall.position.copy(world(BENCH.x - 14, BENCH.y - 5.8, BENCH.z + 2 + sz * 4.2));
+    bench.add(wall);
+  });
+  // A stick waiting in the box, and the back saw resting across it at 45 degrees.
+  const waiting = new Mesh(track(new BoxGeometry(26, 3.6, 4)), stickMats[1]);
+  waiting.position.copy(world(BENCH.x - 14, BENCH.y - 4.2, BENCH.z + 2));
+  bench.add(waiting);
+  const saw = new Group();
+  const blade = new Mesh(track(new BoxGeometry(24, 7, 0.4)), steel);
+  const spine = new Mesh(track(new BoxGeometry(24, 1.4, 1)), brass);
+  spine.position.y = 4;
+  const handle = new Mesh(track(new BoxGeometry(6, 8, 2)), accentMat);
+  handle.position.set(14, 3, 0);
+  saw.add(blade, spine, handle);
+  saw.position.copy(world(BENCH.x - 16, BENCH.y - 9, BENCH.z + 2));
+  saw.rotation.set(0, Math.PI / 4, -0.08);
+  bench.add(saw);
+  const pot = new Mesh(track(new CylinderGeometry(4, 3.6, 7, 10)), mat('#fbf9ff'));
+  pot.position.copy(world(BENCH.x + 14, BENCH.y - 3.5, BENCH.z - 2));
+  const brush = new Mesh(track(new CylinderGeometry(0.5, 0.5, 11, 5)), wood);
+  brush.position.copy(world(BENCH.x + 15.5, BENCH.y - 9, BENCH.z - 2));
+  brush.rotation.z = -0.25;
+  bench.add(pot, brush);
+  // Two corner clamps, ready for the next frame.
+  [0, 1].forEach((i) => {
+    const clamp = new Group();
+    const a = new Mesh(track(new BoxGeometry(9, 2.2, 2.2)), accentMat);
+    a.position.x = 4.5;
+    const b = new Mesh(track(new BoxGeometry(2.2, 9, 2.2)), accentMat);
+    b.position.y = 4.5;
+    const screw = new Mesh(track(new CylinderGeometry(0.5, 0.5, 6, 5)), steel);
+    screw.rotation.z = Math.PI / 4;
+    screw.position.set(5.5, 5.5, 0);
+    clamp.add(a, b, screw);
+    clamp.position.copy(world(BENCH.x + 26 - i * 6, BENCH.y - 1.1, BENCH.z + 6 + i * 2));
+    clamp.rotation.set(-Math.PI / 2, 0, 0.3 + i * 0.5);
+    bench.add(clamp);
+  });
+  ctx.scene.add(bench);
 
   // The step, Pip and its kit.
   const mid = (standFor(0) + standFor(1)) / 2;
