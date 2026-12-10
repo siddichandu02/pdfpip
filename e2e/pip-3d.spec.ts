@@ -23,8 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Seventeen stages, each scrolled to and played to its finale.
-  test.setTimeout(210_000);
+  // Eighteen stages, each scrolled to and played to its finale.
+  test.setTimeout(225_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -51,6 +51,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const fishing = bench.getByTestId('fishing-scene');
   const folder = bench.getByTestId('folder-scene');
   const pencil = bench.getByTestId('pencil-scene');
+  const lens = bench.getByTestId('lens-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -147,8 +148,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat clipboard and pencil step aside for the 3D ones; the helper keeps sweeping.
   await expect(pencil.locator('[data-part="pencil-flat"]')).toBeHidden();
   await expect(pencil.locator('[data-job="sweep"]')).toHaveCount(1);
+  await show(17);
+  await expect(lens).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(lens.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'ocr');
+  // The flat photo and glass step aside for the 3D ones; the helper keeps carrying letters.
+  await expect(lens.locator('[data-part="lens-flat"]')).toBeHidden();
+  await expect(lens.locator('[data-job="carry"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(lens).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(lens).toHaveAttribute('data-letters', '28');
+  await show(16);
   await expect(pencil).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(pencil).toHaveAttribute('data-written', '4');
   await expect(pencil).toHaveAttribute('data-flat', 'true');
@@ -329,6 +339,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(pencil.locator('[data-part="pencil-flat"]')).toBeVisible();
   await expect(pencil).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(pencil.locator('[data-part="row"][data-done="true"]')).toHaveCount(3);
+  // And the flat photo, every letter in the notebook, in Image to text.
+  await stages.nth(17).scrollIntoViewIfNeeded();
+  const lens = bench.getByTestId('lens-scene');
+  await expect(lens).toHaveAttribute('data-pip-3d', 'false');
+  await expect(lens.locator('[data-part="lens-flat"]')).toBeVisible();
+  await expect(lens).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(lens.locator('[data-part="letter"]')).toHaveCount(25);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
