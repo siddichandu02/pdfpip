@@ -7,6 +7,20 @@ import type { Accent } from '../../ui/accent';
 import { Helper } from './Helper';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
+import {
+  BLOCKS_H,
+  BLOCKS_W,
+  BUILD_END,
+  CELL,
+  N,
+  SCAN_END,
+  SIDE,
+  TABLE_Y,
+  WALL,
+  laidAt,
+  layOrder,
+  pieces,
+} from './pilots/blocksPlan';
 
 export interface BlocksSceneProps {
   /** Overall progress, 0 to 1. */
@@ -21,18 +35,9 @@ export interface BlocksSceneProps {
   className?: string;
 }
 
-/* Same coordinate space as Pip (left 160 of 300 units, full height). */
-const W = 300;
-const H = 180;
-const TABLE_Y = 156;
-/** The wall is this many blocks across and high. */
-const N = 5;
-const SIDE = 90;
-const WALL = { x: 190, y: TABLE_Y - SIDE - 2 };
-const CELL = SIDE / N;
+const W = BLOCKS_W;
+const H = BLOCKS_H;
 const PAW = { x: 138, y: 112 };
-const BUILD_END = 0.74;
-const SCAN_END = 0.96;
 
 const edge = '#3b3358';
 const COLORS: readonly Accent[] = ['mint', 'sky', 'sunshine', 'coral', 'violet'];
@@ -40,31 +45,15 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /** One path per block: the modules of the code that fall inside it. */
 function blockPaths(grid: QrGrid): string[] {
-  const m = SIDE / grid.size;
-  const paths = Array.from({ length: N * N }, () => '');
-  for (let r = 0; r < grid.size; r++) {
-    for (let c = 0; c < grid.size; c++) {
-      if (!grid.dark(r, c)) continue;
-      // A module on the seam is shared: each block draws its own piece.
-      const x = c * m;
-      const y = r * m;
-      for (let br = Math.floor(y / CELL); br * CELL < y + m - 1e-6 && br < N; br++) {
-        for (let bc = Math.floor(x / CELL); bc * CELL < x + m - 1e-6 && bc < N; bc++) {
-          const x0 = Math.max(x, bc * CELL) - bc * CELL;
-          const y0 = Math.max(y, br * CELL) - br * CELL;
-          const x1 = Math.min(x + m, (bc + 1) * CELL) - bc * CELL;
-          const y1 = Math.min(y + m, (br + 1) * CELL) - br * CELL;
-          paths[br * N + bc] +=
-            `M${x0.toFixed(2)} ${y0.toFixed(2)}h${(x1 - x0 + 0.05).toFixed(2)}v${(y1 - y0 + 0.05).toFixed(2)}H${x0.toFixed(2)}z`;
-        }
-      }
-    }
-  }
-  return paths;
+  return Array.from({ length: N * N }, (_, k) =>
+    pieces(grid.size, grid.dark, Math.floor(k / N), k % N)
+      .map(
+        (q) =>
+          `M${(q.x * CELL).toFixed(2)} ${(q.y * CELL).toFixed(2)}h${(q.w * CELL + 0.05).toFixed(2)}v${(q.h * CELL + 0.05).toFixed(2)}H${(q.x * CELL).toFixed(2)}z`,
+      )
+      .join(''),
+  );
 }
-
-/** Blocks are laid from the bottom row up, left to right. */
-const laidAt = (row: number, col: number) => (N - 1 - row) * N + col;
 
 /**
  * QR story in three acts, tied to real progress. Build: Pip tosses toy blocks,
@@ -91,7 +80,7 @@ export function BlocksScene({
     return g ? blockPaths(g) : [];
   }, [grid]);
   const total = N * N;
-  const laid = Math.min(total, Math.round((p / BUILD_END) * total));
+  const laid = laidAt(p);
   const doneRows = Math.floor(laid / N);
   const top = WALL.y + SIDE - doneRows * CELL;
   const swept = clamp01((p - BUILD_END) / (SCAN_END - BUILD_END));
@@ -139,7 +128,7 @@ export function BlocksScene({
           {paths.map((d, k) => {
             const row = Math.floor(k / N);
             const col = k % N;
-            const order = laidAt(row, col);
+            const order = layOrder(row, col);
             if (order >= laid) return null;
             const x = WALL.x + col * CELL;
             const y = WALL.y + row * CELL;
