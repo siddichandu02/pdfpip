@@ -23,8 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Eighteen stages, each scrolled to and played to its finale.
-  test.setTimeout(225_000);
+  // Twenty stages, each scrolled to and played to its finale.
+  test.setTimeout(240_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -53,6 +53,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const pencil = bench.getByTestId('pencil-scene');
   const lens = bench.getByTestId('lens-scene');
   const blocks = bench.getByTestId('blocks-scene');
+  const board = bench.getByTestId('board-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -161,8 +162,18 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // The flat table and blocks step aside for the 3D ones; the helper keeps tapping rows level.
   await expect(blocks.locator('[data-part="blocks-flat"]')).toBeHidden();
   await expect(blocks.locator('[data-job="tap"]')).toHaveCount(1);
+  await show(19);
+  await expect(board).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(board.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'collage');
+  // The flat board steps aside for the 3D one; the helper screws in the bulbs instead.
+  await expect(board.locator('[data-part="board-flat"]')).toBeHidden();
+  await expect(board.locator('[data-job="lights"]')).toHaveCount(1);
 
   // Every scene reaches its finale.
+  await expect(board).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(board).toHaveAttribute('data-pinned', '6');
+  await expect(board).toHaveAttribute('data-lit', '9');
+  await show(18);
   await expect(blocks).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(blocks).toHaveAttribute('data-laid', '25');
   await show(17);
@@ -363,6 +374,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(blocks.locator('[data-part="blocks-flat"]')).toBeVisible();
   await expect(blocks).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(blocks.locator('[data-part="block"]')).toHaveCount(25);
+  // And the flat cork board, every photo pinned, in Collage.
+  await stages.nth(19).scrollIntoViewIfNeeded();
+  const board = bench.getByTestId('board-scene');
+  await expect(board).toHaveAttribute('data-pip-3d', 'false');
+  await expect(board.locator('[data-part="board-flat"]')).toBeVisible();
+  await expect(board).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(board.locator('[data-part="pinned-photo"]')).toHaveCount(6);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_STEPS } from '../components/wait/progress';
 import { BlocksScene } from '../components/wait/scenes/BlocksScene';
+import { BoardScene } from '../components/wait/scenes/BoardScene';
 import { BreadScene } from '../components/wait/scenes/BreadScene';
 import { CardsScene } from '../components/wait/scenes/CardsScene';
 import { JarScene } from '../components/wait/scenes/JarScene';
@@ -95,7 +96,9 @@ export function PilotBench({
             it peels the old label off a folder, writes the new title on a fresh one and sticks it
             on. In Fill form, in a green eyeshade, it fills in your form with a pencil longer than
             it is tall. In Image to text, in a deerstalker, it reads your photo through a big
-            magnifying glass by torchlight and the letters hop into its notebook.
+            magnifying glass by torchlight and the letters hop into its notebook. In Collage, in a
+            sweatband, it throws a dart through each photo to pin it to a cork board, and the string
+            of lights along the top wakes up.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -358,6 +361,15 @@ export function PilotBench({
             progress={within}
             accent="mint"
             scene={<BlocksScene progress={progress} accent="mint" />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Pinning up a mood board of 6 photos"
+            current={step}
+            progress={within}
+            accent="sky"
+            scene={<BoardScene progress={progress} accent="sky" photos={photos} />}
           />
         </OnScreen>
       </div>
