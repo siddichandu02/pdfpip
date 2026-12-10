@@ -20,6 +20,7 @@ import { framePilot } from './frame3d';
 import { lensPilot } from './lens3d';
 import { mergePilot } from './merge3d';
 import { paintPilot } from './paint3d';
+import { rayPilot } from './ray3d';
 import { pencilPilot } from './pencil3d';
 import { pizzaPilot } from './pizza3d';
 import { redactPilot } from './redact3d';
@@ -54,7 +55,8 @@ export type PilotKind =
   | 'qr'
   | 'collage'
   | 'shot'
-  | 'palette';
+  | 'palette'
+  | 'favicon';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -79,6 +81,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   collage: boardPilot,
   shot: framePilot,
   palette: paintPilot,
+  favicon: rayPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {

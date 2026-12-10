@@ -71,16 +71,16 @@ export const SHELF_Y: readonly number[] = RAY_SIZES.reduce<number[]>((out, size,
  */
 
 /** Pip's spot on the floor (x, z), its size, and how far it turns toward the picture. */
-export const RAY_PIP = { x: 92, z: 16 };
+export const RAY_PIP = { x: 88, z: 16 };
 export const RAY_SCALE = 1.6;
-export const RAY_TURN = 0.95;
+export const RAY_TURN = 0.8;
 
 /** The 3D picture: its middle across, the pedestal top it stands on, depth, and the side at the start. */
-export const PIC_3D = { x: 200, base: 118, z: 0, side: 56 };
+export const PIC_3D = { x: 202, base: 124, z: 0, side: 56 };
 /** Side of the 3D picture once `zaps` zaps have landed. */
 export const side3d = (zaps: number) => (sideAfter(zaps) / START) * PIC_3D.side;
 /** Where the 3D muzzle is held while aiming (scene units). */
-export const MUZZLE_3D = { x: 140, y: 96, z: 22 };
+export const MUZZLE_3D = { x: 120, y: 110, z: 24 };
 
 /** The 3D rack: middle across, top shelf, gap, scale of the copies, depth. */
 export const RACK_3D = { x: 272, top: 40, gap: 6.4, scale: 0.42, z: -6 };
