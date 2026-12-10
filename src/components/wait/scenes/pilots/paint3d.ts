@@ -45,7 +45,8 @@ import {
   PAINT_PIP,
   PAINT_SCALE as S,
   PHOTO_3D,
-  canX,
+  STOOL_H,
+  can3dX,
   dropperTrip,
   levelOf,
   mouthOf,
@@ -60,14 +61,14 @@ import {
 
 /** The dropper's glass, from the collar to where the tip cone starts, in model units. */
 const TUBE = 18;
-const STREAM = 28;
+const STREAM = 40;
 const SPLASH = 12;
 const MOTES = 10;
 const SPARKLES = 14;
 /** Seconds per step of the lids' drop spring. */
 const SPRING_STEP = 1 / 120;
 /** Where the tip waits while Pip is not working (world, y up). */
-const READY_TIP = new Vector3(126, -138, 30);
+const READY_TIP = new Vector3(126, -126, 30);
 const READY_AIM = new Vector3(-0.15, -1, 0.45).normalize();
 /** Where the deck of chips sits in Pip's other paw (body space). */
 const DECK_PAW = new Vector3(9, 17, 9);
@@ -91,7 +92,7 @@ function buildDropper(track: Track, accent: Color) {
     new MeshStandardMaterial({
       color: '#eef6ff',
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.42,
       roughness: 0.08,
       depthWrite: false,
       side: DoubleSide,
@@ -99,29 +100,29 @@ function buildDropper(track: Track, accent: Color) {
   );
   const paint = track(new MeshStandardMaterial({ color: accent, roughness: 0.3 }));
 
-  const bulb = new Mesh(track(new IcosahedronGeometry(2.5, 1)), rubber);
-  bulb.position.y = 3.6;
+  const bulb = new Mesh(track(new IcosahedronGeometry(3.2, 1)), rubber);
+  bulb.position.y = 4.4;
   bulb.scale.set(1, 1.3, 1);
-  const collar = new Mesh(track(new CylinderGeometry(1.7, 1.7, 1.8, 10)), brass);
+  const collar = new Mesh(track(new CylinderGeometry(2.2, 2.2, 2, 10)), brass);
   collar.position.y = 0.4;
-  const tube = new Mesh(track(new CylinderGeometry(1.25, 1.25, TUBE, 12, 1, true)), glass);
+  const tube = new Mesh(track(new CylinderGeometry(1.75, 1.75, TUBE, 12, 1, true)), glass);
   tube.position.y = -0.5 - TUBE / 2;
-  const cone = new Mesh(track(new ConeGeometry(1.25, 4, 12, 1, true)), glass);
+  const cone = new Mesh(track(new ConeGeometry(1.75, 4, 12, 1, true)), glass);
   cone.rotation.x = Math.PI;
   cone.position.y = -0.5 - TUBE - 2;
   // Paint stands in the glass from the bottom up; the tip cone fills first.
-  const fillGeo = track(new CylinderGeometry(1, 1, 1, 12));
+  const fillGeo = track(new CylinderGeometry(1.45, 1.45, 1, 12));
   fillGeo.translate(0, 0.5, 0);
   const fill = new Mesh(fillGeo, paint);
   fill.position.y = -0.5 - TUBE;
-  const tipFill = new Mesh(track(new ConeGeometry(1, 3.4, 12)), paint);
+  const tipFill = new Mesh(track(new ConeGeometry(1.45, 3.4, 12)), paint);
   tipFill.rotation.x = Math.PI;
   tipFill.position.y = -0.5 - TUBE - 1.7;
   const shine = new Mesh(
     track(new BoxGeometry(0.25, TUBE * 0.8, 0.25)),
     track(new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6 })),
   );
-  shine.position.set(0.75, -0.5 - TUBE / 2, 0.85);
+  shine.position.set(1.05, -0.5 - TUBE / 2, 1.2);
   const tip = new Object3D();
   tip.name = 'dropper-tip';
   tip.position.y = -0.5 - TUBE - 4.2;
@@ -274,7 +275,9 @@ export function paintPilot(ctx: PilotContext): Pilot {
       track(new MeshBasicMaterial({ color: c })),
     );
     s.rotation.x = -Math.PI / 2;
-    s.position.copy(world(canX(i, n) + (hash(i) - 0.5) * 12, FLOOR_Y - 0.3, 10 + hash(i + 5) * 6));
+    s.position.copy(
+      world(can3dX(i, n) + (hash(i) - 0.5) * 12, FLOOR_Y - 0.3, 10 + hash(i + 5) * 6),
+    );
     s.scale.setScalar(0.001);
     ctx.scene.add(s);
     return s;
@@ -345,13 +348,97 @@ export function paintPilot(ctx: PilotContext): Pilot {
   ring.position.z = 0.3;
   board.add(ring);
 
+  // Pip's stool, spattered with the colours as they come out.
+  const stool = new Group();
+  stool.name = 'stool';
+  stool.position.copy(world(PAINT_PIP.x, FLOOR_Y, PAINT_PIP.z - 2));
+  const seat = new Mesh(track(new CylinderGeometry(13, 13, 2.4, 12)), wood);
+  seat.position.y = STOOL_H - 1.2;
+  stool.add(seat);
+  [0, 1, 2, 3].forEach((k) => {
+    const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+    const legMesh = new Mesh(track(new BoxGeometry(2, STOOL_H - 2.4, 2)), wood);
+    legMesh.position.set(Math.cos(a) * 9, (STOOL_H - 2.4) / 2, Math.sin(a) * 9);
+    stool.add(legMesh);
+  });
+  palette.forEach((c, i) => {
+    const dab = new Mesh(
+      track(new CircleGeometry(1 + hash(i + 12) * 0.9, 7)),
+      track(new MeshBasicMaterial({ color: c })),
+    );
+    const a = hash(i + 20) * Math.PI * 2;
+    dab.position.set(Math.cos(a) * 12.4, STOOL_H - 1.2, Math.sin(a) * 12.4);
+    dab.lookAt(
+      dab.position
+        .clone()
+        .multiplyScalar(2)
+        .setY(STOOL_H - 1.2),
+    );
+    stool.add(dab);
+  });
+  ctx.scene.add(stool);
+
+  // A shelf on the back wall: a jar of brushes and a couple of spare tins.
+  const shelf = new Group();
+  shelf.name = 'shelf';
+  shelf.position.copy(world(246, 52, -34));
+  const plank = new Mesh(track(new BoxGeometry(78, 2.4, 10)), wood);
+  shelf.add(plank);
+  [-30, 30].forEach((x) => {
+    const bracket = new Mesh(track(new BoxGeometry(2, 7, 7)), wood);
+    bracket.position.set(x, -4.4, -1);
+    shelf.add(bracket);
+  });
+  const jar = new Mesh(
+    track(new CylinderGeometry(4.6, 4.2, 10, 12, 1, true)),
+    track(
+      new MeshStandardMaterial({
+        color: '#dff1ff',
+        transparent: true,
+        opacity: 0.45,
+        roughness: 0.1,
+        side: DoubleSide,
+        depthWrite: false,
+      }),
+    ),
+  );
+  jar.position.set(-22, 6.2, 0);
+  shelf.add(jar);
+  [-1.8, 0.4, 2.2].forEach((dx, k) => {
+    const handle = new Mesh(track(new CylinderGeometry(0.6, 0.8, 16, 6)), wood);
+    handle.position.set(-22 + dx, 11, (k - 1) * 1.2);
+    handle.rotation.z = dx * 0.1;
+    const bristle = new Mesh(
+      track(new ConeGeometry(1, 3.4, 6)),
+      track(new MeshStandardMaterial({ color: hexes[k % n] ?? '#ffc857', roughness: 0.6 })),
+    );
+    bristle.position.set(0, 9.4, 0);
+    handle.add(bristle);
+    shelf.add(handle);
+  });
+  const spareTin = mat('#cfcae3', { roughness: 0.45, metalness: 0.35 });
+  [
+    [4, 0.8],
+    [18, 0.7],
+  ].forEach(([x = 0, k = 1], i) => {
+    const tinMesh = new Mesh(track(new CylinderGeometry(6 * k, 6 * k, 10 * k, 12)), spareTin);
+    tinMesh.position.set(x, 1.2 + 5 * k, 0);
+    const lidMesh = new Mesh(
+      track(new CylinderGeometry(6.4 * k, 6.4 * k, 1.2, 12)),
+      track(new MeshStandardMaterial({ color: hexes[(i + 2) % n] ?? '#7c5cff', roughness: 0.4 })),
+    );
+    lidMesh.position.set(x, 1.2 + 10 * k + 0.6, 0);
+    shelf.add(tinMesh, lidMesh);
+  });
+  ctx.scene.add(shelf);
+
   // The cans.
   const tin = mat('#d9d5ea', { roughness: 0.45, metalness: 0.35, side: DoubleSide });
   const rimMat = mat('#a9a3c7', { roughness: 0.4, metalness: 0.5 });
   const cans = palette.map((c, i) => {
     const built = buildCan(track, tin, rimMat, c);
     built.can.name = `can-${i}`;
-    built.can.position.copy(world(canX(i, n), FLOOR_Y, 0));
+    built.can.position.copy(world(can3dX(i, n), FLOOR_Y, 0));
     ctx.scene.add(built.can);
     return { ...built, lidY: 40, lidV: 0, fullAt: -1, level: 0 };
   });
@@ -369,6 +456,7 @@ export function paintPilot(ctx: PilotContext): Pilot {
 
   const deck = new Group();
   deck.name = 'chip-deck';
+  deck.scale.setScalar(1.3);
   fox.gripR.add(deck);
   const card = mat('#fbf9ff', { flatShading: false });
   const blank = new Color('#e7e3f3');
@@ -386,9 +474,9 @@ export function paintPilot(ctx: PilotContext): Pilot {
   });
 
   // Paint in flight, splashes, specks drawn up into the glass, a coloured glow at the can, finale sparkles.
-  const stream = buildPoints(STREAM, 3.4, palette[0] ?? ctx.accent, track, false);
+  const stream = buildPoints(STREAM, 4.6, palette[0] ?? ctx.accent, track, false);
   ctx.scene.add(stream.points);
-  const splash = buildPoints(SPLASH, 2.2, palette[0] ?? ctx.accent, track, false);
+  const splash = buildPoints(SPLASH, 3, palette[0] ?? ctx.accent, track, false);
   ctx.scene.add(splash.points);
   const motes = buildPoints(MOTES, 4, palette[0] ?? ctx.accent, track, true);
   ctx.scene.add(motes.points);
@@ -413,7 +501,7 @@ export function paintPilot(ctx: PilotContext): Pilot {
   const squirtPose = (i: number, outTip: Vector3, outAim: Vector3) => {
     const f = i / Math.max(1, n - 1);
     // Further cans: held a touch higher and further out, and tipped up more for the longer arc.
-    outTip.set(174 + f * 6, -(114 - f * 6), 24);
+    outTip.set(178 + f * 6, -(102 - f * 6), 24);
     return outAim.set(1, 0.1 + f * 0.15, -0.2).normalize();
   };
   /** Tip target and aim for sipping colour i from the photo. */
@@ -435,7 +523,7 @@ export function paintPilot(ctx: PilotContext): Pilot {
       const color = palette[trip.can] ?? ctx.accent;
 
       // Pip turns between the photo and the cans, and hops in the finale.
-      fox.root.position.copy(world(PAINT_PIP.x, FLOOR_Y - beats.hop * 7, PAINT_PIP.z));
+      fox.root.position.copy(world(PAINT_PIP.x, FLOOR_Y - STOOL_H - beats.hop * 7, PAINT_PIP.z));
       fox.root.rotation.set(0.04, turnAt(trip) - beats.cheer * 0.5, 0);
       aliveness(fox, t, 0, 0);
       fox.body.rotation.x = step === 'sip' ? 0.1 : step === 'squirt' ? 0.06 : 0.02;
@@ -498,7 +586,7 @@ export function paintPilot(ctx: PilotContext): Pilot {
         holdAt(
           fox,
           'L',
-          a.set(-10, 30 + Math.sin(finaleFor * 9) * 1.2 * beats.cheer, 7),
+          a.set(-15, 26 + Math.sin(finaleFor * 9) * 1.2 * beats.cheer, 6),
           b
             .set(0.25, -1, 0.15)
             .lerp(new Vector3(-0.2, 1, 0.2), beats.cheer)
@@ -512,7 +600,7 @@ export function paintPilot(ctx: PilotContext): Pilot {
       holdAt(
         fox,
         'R',
-        a.copy(DECK_PAW).add(b.set(1.5 * beats.fan, 12 * beats.fan, -1 * beats.fan)),
+        a.copy(DECK_PAW).add(b.set(6 * beats.fan, 8 * beats.fan, -1 * beats.fan)),
         DOWN,
       );
       chips.forEach((chip, i) => {
@@ -637,7 +725,7 @@ export function paintPilot(ctx: PilotContext): Pilot {
           const k = (finaleFor * 0.7 + hash(i + 70)) % 1;
           sparkles.set(
             i,
-            canX(0, n) - 10 + hash(i + 80) * (canX(n - 1, n) - canX(0, n) + 20),
+            can3dX(0, n) - 10 + hash(i + 80) * (can3dX(n - 1, n) - can3dX(0, n) + 20),
             -(FLOOR_Y - CAN_3D.h - 4) + k * 30,
             6 + hash(i + 90) * 10,
           );
