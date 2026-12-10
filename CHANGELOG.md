@@ -235,6 +235,15 @@ All notable changes to PDFPip are listed here. The format follows
   the notebook, each letter straightens up as it goes by, and the glass
   draws an underline. At the end a tick shows in the lens and Pip holds the
   glass up and cheers. The helper keeps carrying letter tiles.
+- **QR wait scene in 3D**: Pip stands on a striped play rug with a wicker
+  basket of toy blocks on its arm. It picks a block out, winds up and tosses
+  it, and the block tumbles into its slot in a wall on a low table with a
+  bounce and a puff of dust. Each block carries its own piece of your real
+  code, so the wall becomes the code row by row. Then Pip sets the basket
+  down and scans the wall with a phone, whose screen fills in the code as
+  the beam goes down. At the end the phone shows a tick, the blocks close
+  up and lose their toy colours in a little wave, your logo presses into
+  the middle and Pip cheers.
 
 ### Fixed
 
