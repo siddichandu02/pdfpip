@@ -227,6 +227,14 @@ All notable changes to PDFPip are listed here. The format follows
   being locked in, each field box melts into the paper as the pencil
   passes. At the end it holds the pencil up and cheers. The helper sweeps
   shavings by the sharpener the whole time.
+- **Image to text wait scene in 3D**: Pip, in a checked deerstalker, reads
+  your photo on an easel through a big brass magnifying glass, with a torch
+  in its other paw lighting the spot. The letter under the glass shows big
+  in the lens, and every letter it passes hops out of the glass and lands in
+  an open notebook on a crate, a little crooked. Then the glass passes over
+  the notebook, each letter straightens up as it goes by, and the glass
+  draws an underline. At the end a tick shows in the lens and Pip holds the
+  glass up and cheers. The helper keeps carrying letter tiles.
 
 ### Fixed
 
