@@ -15,6 +15,17 @@ export interface PaintMark {
   tiled?: boolean;
 }
 
+/** A QR code as the QR scene builds it: one '1' or '0' per module, row by row. */
+export interface BlockCode {
+  size: number;
+  bits: string;
+  /** CSS colours of the dark and light modules. */
+  ink?: string;
+  paper?: string;
+  /** The user's logo, pressed into the middle at the end. */
+  logo?: string;
+}
+
 /** What a pilot gets to build its 3D cast with. */
 export interface PilotContext {
   scene: Scene;
@@ -44,6 +55,8 @@ export interface PilotContext {
   wiped?: boolean;
   /** The answers are being locked in, so the field boxes melt away (Fill form). */
   flatten?: boolean;
+  /** The code the blocks carry (QR); a sample one when missing. */
+  code?: BlockCode;
 }
 
 /** Moves the 3D cast for one frame. t: seconds the layer has run; dt: since the last frame. */

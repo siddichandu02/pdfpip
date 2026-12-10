@@ -1,8 +1,13 @@
+import { Color, Scene, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { makeGrid } from '../../../../lib/qr/code';
+import type { Track } from '../../../pip3d/fox';
+import { blocksPilot } from './blocks3d';
+import type { BlockCode } from './pilot';
 import {
   BUILD_END,
   CELL,
+  GAP,
   N,
   WALL,
   blockAt,
@@ -114,5 +119,135 @@ describe('blocks plan', () => {
     expect(blocksFinale(1).cheer).toBe(1);
     expect(blocksFinale(0).logo).toBe(0);
     expect(blocksFinale(3).logo).toBeCloseTo(1, 2);
+  });
+});
+
+const track: Track = (thing) => thing;
+const ctx = (code?: BlockCode) => ({
+  scene: new Scene(),
+  track,
+  pip: new Color('#ff6b8b'),
+  accent: new Color('#3ddc97'),
+  thumbs: [] as string[],
+  code,
+});
+function find(scene: Scene, name: string) {
+  scene.updateMatrixWorld(true);
+  const found = scene.getObjectByName(name);
+  if (!found) throw new Error(`no ${name}`);
+  return found;
+}
+const at = (scene: Scene, name: string) => find(scene, name).getWorldPosition(new Vector3());
+
+/** Runs the pilot from progress a to b over `frames` frames at 60 fps. */
+function run(
+  pilot: ReturnType<typeof blocksPilot>,
+  a: number,
+  b: number,
+  frames: number,
+  t0 = 0,
+  each?: (p: number, t: number) => void,
+) {
+  let t = t0;
+  for (let i = 0; i < frames; i++) {
+    const p = a + ((b - a) * (i + 1)) / frames;
+    pilot.update(p, (t += 1 / 60), 1 / 60);
+    each?.(p, t);
+  }
+  return t;
+}
+
+describe('blocks pilot', () => {
+  it('builds the rug, table, basket, phone and 25 blocks', () => {
+    const c = ctx();
+    blocksPilot(c);
+    ['pip', 'play-rug', 'toy-table', 'block-basket', 'scan-phone', 'scan-beam'].forEach((n) =>
+      expect(find(c.scene, n)).toBeTruthy(),
+    );
+    for (let r = 0; r < N; r++)
+      for (let col = 0; col < N; col++) expect(find(c.scene, `qr-block-${r}-${col}`)).toBeTruthy();
+  });
+
+  it('keeps unlaid blocks out of sight and lands the rest in their slots', () => {
+    const c = ctx();
+    const pilot = blocksPilot(c);
+    run(pilot, 0, 0.37, 200);
+    const laid = laidAt(0.37);
+    for (let i = 0; i < N * N; i++) {
+      const { row, col } = blockAt(i);
+      const m = find(c.scene, `qr-block-${row}-${col}`);
+      const state = blockState(i, 0.37).where;
+      if (state === 'basket') expect(m.visible).toBe(false);
+      if (i < laid - 1) {
+        const s = slot(row, col);
+        expect(m.position.distanceTo(new Vector3(s.x, s.y, s.z))).toBeLessThan(0.01);
+      }
+    }
+  });
+
+  it('holds the next block in the right paw before the toss', () => {
+    const c = ctx();
+    const pilot = blocksPilot(c);
+    const per = BUILD_END / (N * N);
+    // Block 6 is in the paw while winding up.
+    run(pilot, 0, per * 5.5 + per * 0.45, 200);
+    const { row, col } = blockAt(6);
+    const block = find(c.scene, `qr-block-${row}-${col}`);
+    expect(block.visible).toBe(true);
+    expect(block.position.distanceTo(at(c.scene, 'pip-paw-R'))).toBeLessThan(8);
+  });
+
+  it('tosses from where the paw let go, without a jump', () => {
+    const c = ctx();
+    const pilot = blocksPilot(c);
+    const per = BUILD_END / (N * N);
+    const { row, col } = blockAt(8);
+    const block = find(c.scene, `qr-block-${row}-${col}`);
+    let last: Vector3 | null = null;
+    let worst = 0;
+    run(pilot, per * 7.5 + per * 0.4, per * 8.5, 120, 0, () => {
+      if (!block.visible) return;
+      if (last) worst = Math.max(worst, block.position.distanceTo(last));
+      last = block.position.clone();
+    });
+    // 120 frames over the trip: no single frame moves the block far.
+    expect(worst).toBeLessThan(9);
+  });
+
+  it('sets the basket down and lifts the phone for the scan', () => {
+    const c = ctx();
+    const pilot = blocksPilot(c);
+    const t = run(pilot, 0, BUILD_END - 0.01, 300);
+    expect(find(c.scene, 'scan-phone').visible).toBe(false);
+    run(pilot, BUILD_END + 0.01, 0.85, 60, t);
+    expect(find(c.scene, 'scan-phone').visible).toBe(true);
+    expect(find(c.scene, 'scan-beam').visible).toBe(true);
+    const basket = at(c.scene, 'block-basket');
+    expect(basket.distanceTo(at(c.scene, 'pip-paw-L'))).toBeGreaterThan(10);
+  });
+
+  it('closes the wall into one code in the finale and presses the logo in', () => {
+    const c = ctx({
+      size: 21,
+      bits: '10'.repeat(220).slice(0, 441),
+      logo: 'data:image/png;base64,',
+    });
+    const pilot = blocksPilot(c);
+    const t = run(pilot, 0, 0.99, 400);
+    run(pilot, 1, 1, 90, t);
+    expect(find(c.scene, 'scan-beam').visible).toBe(false);
+    expect(find(c.scene, 'qr-logo').visible).toBe(true);
+    // Neighbouring blocks now touch: no gap left between them.
+    const a = find(c.scene, `qr-block-${N - 1}-0`);
+    expect(a.scale.x * (CELL - GAP)).toBeCloseTo(CELL, 1);
+  });
+
+  it('puts blocks back in the basket when the story starts over', () => {
+    const c = ctx();
+    const pilot = blocksPilot(c);
+    const t = run(pilot, 0, 0.6, 200);
+    run(pilot, 0, 0, 5, t);
+    expect(find(c.scene, `qr-block-${N - 1}-${N - 1}`).visible).toBe(false);
+    expect(at(c.scene, 'block-basket').distanceTo(at(c.scene, 'pip-paw-L'))).toBeLessThan(1);
   });
 });

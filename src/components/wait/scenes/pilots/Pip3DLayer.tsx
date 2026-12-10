@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { cssColor, createSceneStage } from '../../../pip3d/sceneStage';
 import type { NumberPosition } from '../../../../lib/pdf/number-format';
 import type { Accent } from '../../../ui/accent';
-import type { PaintMark, Pilot, PilotContext } from './pilot';
+import type { BlockCode, PaintMark, Pilot, PilotContext } from './pilot';
+import { blocksPilot } from './blocks3d';
 import { breadPilot } from './bread3d';
 import { cameraPilot } from './camera3d';
 import { cardsPilot } from './cards3d';
@@ -40,7 +41,8 @@ export type PilotKind =
   | 'extract'
   | 'details'
   | 'forms'
-  | 'ocr';
+  | 'ocr'
+  | 'qr';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -61,6 +63,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   details: folderPilot,
   forms: pencilPilot,
   ocr: lensPilot,
+  qr: blocksPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -97,6 +100,8 @@ export interface Pip3DLayerProps {
   wiped?: boolean;
   /** The answers are being locked in: the field boxes melt away (Fill form). */
   flatten?: boolean;
+  /** The code the blocks carry (QR). */
+  code?: BlockCode;
   onReady?: () => void;
   onFail?: () => void;
 }
@@ -121,6 +126,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
   // Labels arrive as a fresh array on every render; rebuild only when the text changes.
   const labelKey = props.labels ? JSON.stringify(props.labels) : '';
   const markKey = props.mark ? JSON.stringify(props.mark) : '';
+  const codeKey = props.code ? JSON.stringify(props.code) : '';
 
   useEffect(() => {
     const el = host.current;
@@ -146,6 +152,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
       mark: markKey ? (JSON.parse(markKey) as PaintMark) : undefined,
       wiped,
       flatten,
+      code: codeKey ? (JSON.parse(codeKey) as BlockCode) : undefined,
     });
     stage.start(
       (t, dt) => pilot.update(latest.current.progress, t, dt),
@@ -166,6 +173,7 @@ export default function Pip3DLayer(props: Pip3DLayerProps) {
     markKey,
     wiped,
     flatten,
+    codeKey,
   ]);
 
   return (
