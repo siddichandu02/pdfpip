@@ -12,6 +12,8 @@ import type { WorkerReply } from './useWorkerJob';
 /** Images in page order; HEIC photos come already decoded. `settings` is the page layout. */
 export type ImagesWorkerRequest = PreparedRequest<ImagesOptions>;
 
+/** The finished PDF, ready to download. */
 export type ImagesDone = ImagesResult;
 
+/** Progress, the PDF or an error, as the worker sends them. */
 export type ImagesReply = WorkerReply<ImagesStage, ImagesDone>;

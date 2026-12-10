@@ -7,10 +7,12 @@
  */
 import type { MergeStage } from '../lib/pdf/merge';
 
+/** The PDFs to join, in the order they go. */
 export interface MergeRequest {
   files: File[];
 }
 
+/** Progress, the joined PDF and its page count, or an error naming the file that failed. */
 export type MergeReply =
   | { type: 'progress'; stage: MergeStage; progress: number }
   | { type: 'done'; bytes: Uint8Array; pages: number }

@@ -30,9 +30,12 @@ export interface ImagePreviewRequest {
   sourceType?: string;
 }
 
+/** The smaller photos (one file or a ZIP) and their before and after sizes. */
 export type ImageCompressDone = ImageCompressResult;
 
+/** Progress, the smaller photos or an error, as the worker sends them. */
 export type ImageCompressReply = WorkerReply<ImageCompressStage, ImageCompressDone>;
 
+/** The re-saved preview for request `id`, or word that it could not be made. */
 export type ImagePreviewReply =
   ({ type: 'preview'; id: number } & Encoded) | { type: 'preview-error'; id: number };

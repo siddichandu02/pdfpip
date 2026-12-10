@@ -24,10 +24,14 @@ export interface ExtractRequest {
   keys: string[];
 }
 
+/** Either job the worker does: list the images, or save the chosen ones. */
 export type PicturesWorkerRequest = ScanRequest | ExtractRequest;
 
+/** The images found in the PDF, or an error. */
 export type ScanReply = WorkerReply<'reading', ScanResult>;
 
+/** The saved images (one file or a ZIP), ready to download. */
 export type ExtractDone = PackedShots;
 
+/** Progress, the saved images or an error, as the worker sends them. */
 export type ExtractReply = WorkerReply<ExtractStage, ExtractDone>;

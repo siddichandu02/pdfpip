@@ -10,6 +10,7 @@ import type { Swatch } from '../lib/image/palette';
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The colours picked on the page and the name of the download. */
 export interface PaletteSettings {
   /** The palette as shown, in the order picked. */
   swatches: Swatch[];
@@ -20,8 +21,10 @@ export interface PaletteSettings {
 /** Only the first photo goes on the card; the palette itself was found on the page. */
 export type PaletteRequest = PreparedRequest<PaletteSettings>;
 
+/** Stages the worker reports, in order. */
 export type PaletteStage = 'reading' | 'working' | 'packing';
 
+/** The ZIP with the palette card and colour files, and the card on its own. */
 export interface PaletteDone {
   bytes: Uint8Array;
   name: string;
@@ -31,4 +34,5 @@ export interface PaletteDone {
   card: Uint8Array;
 }
 
+/** Progress, the palette files or an error, as the worker sends them. */
 export type PaletteReply = WorkerReply<PaletteStage, PaletteDone>;

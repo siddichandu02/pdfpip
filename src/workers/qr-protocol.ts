@@ -27,14 +27,17 @@ export interface QrFinishRequest {
   text: string;
 }
 
+/** Either job the worker does: a test scan, or the last check before the download. */
 export type QrWorkerRequest = QrCheckRequest | QrFinishRequest;
 
+/** The answer to test scan `id`: whether the code read back as its text. */
 export interface QrChecked {
   type: 'checked';
   id: number;
   scans: boolean;
 }
 
+/** The finished code as PNG and SVG, and whether it scanned. */
 export interface QrDone {
   name: string;
   png: Blob;
@@ -42,4 +45,5 @@ export interface QrDone {
   scans: boolean;
 }
 
+/** Progress, the finished code or an error, as the worker sends them. */
 export type QrReply = WorkerReply<'reading' | 'working' | 'packing', QrDone>;

@@ -9,11 +9,14 @@ import type { NumberOptions } from '../lib/pdf/number-format';
 import type { NumberResult, NumberStage } from '../lib/pdf/page-numbers';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The PDF to number and how the numbers look. */
 export interface NumbersWorkerRequest {
   file: File;
   options: NumberOptions;
 }
 
+/** The numbered copy, ready to download. */
 export type NumbersDone = NumberResult;
 
+/** Progress, the numbered copy or an error, as the worker sends them. */
 export type NumbersReply = WorkerReply<NumberStage, NumbersDone>;

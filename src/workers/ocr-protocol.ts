@@ -9,11 +9,14 @@ import type { OcrPicture, OcrResult } from '../lib/ocr/engine';
 import type { LangPack } from '../lib/ocr/langData';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The pictures to read and the language packs to read them with. */
 export interface OcrWorkerRequest {
   pictures: OcrPicture[];
   packs: LangPack[];
 }
 
+/** The text found on each picture. */
 export type OcrDone = OcrResult;
 
+/** Progress, the text or an error, as the worker sends them. */
 export type OcrReply = WorkerReply<'working' | 'packing', OcrDone>;

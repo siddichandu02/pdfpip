@@ -9,11 +9,14 @@
 import type { OrganizeResult, OrganizeSlot, OrganizeStage } from '../lib/pdf/organize';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The source PDFs and the pages to build, in their new order. */
 export interface OrganizeWorkerRequest {
   files: File[];
   slots: OrganizeSlot[];
 }
 
+/** The reordered PDF, ready to download. */
 export type OrganizeDone = OrganizeResult;
 
+/** Progress, the reordered PDF or an error, as the worker sends them. */
 export type OrganizeReply = WorkerReply<OrganizeStage, OrganizeDone>;

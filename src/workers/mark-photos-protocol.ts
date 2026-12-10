@@ -11,14 +11,18 @@ import type { MarkPhotosResult, MarkPhotosStage } from '../lib/image/mark-photos
 import type { PreparedRequest } from './usePreparedJob';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The watermark to put on every photo, and how it looks. */
 export interface MarkPhotosSettings {
   mark: PhotoMark;
   /** The mark drawn flat by the page (which has the fonts), as PNGs. */
   art: MarkArt<Blob>;
 }
 
+/** The photos as files, plus the watermark. */
 export type MarkPhotosRequest = PreparedRequest<MarkPhotosSettings>;
 
+/** The marked photos (one file or a ZIP), ready to download. */
 export type MarkPhotosDone = MarkPhotosResult;
 
+/** Progress, the marked photos or an error, as the worker sends them. */
 export type MarkPhotosReply = WorkerReply<MarkPhotosStage, MarkPhotosDone>;

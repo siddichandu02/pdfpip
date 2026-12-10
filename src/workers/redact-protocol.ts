@@ -8,12 +8,15 @@
 import type { PagePicture, RedactResult, RedactStage } from '../lib/pdf/redact';
 import type { WorkerReply } from './useWorkerJob';
 
+/** The PDF, the pages drawn with their black boxes burnt in, and how many boxes there are. */
 export interface RedactWorkerRequest {
   file: File;
   pictures: PagePicture[];
   boxes: number;
 }
 
+/** The redacted copy, ready to download. */
 export type RedactDone = RedactResult;
 
+/** Progress, the redacted copy or an error, as the worker sends them. */
 export type RedactReply = WorkerReply<RedactStage, RedactDone>;
