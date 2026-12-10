@@ -20,12 +20,15 @@ import {
   safe,
 } from './pilots/suitcasePlan';
 
+/** Props for the Compress PDF and Compress image tool's wait scene. */
 export interface SuitcaseSceneProps {
   /** Overall progress, 0 to 1. The zip pull travels along the seam with it. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The first page of the user's PDF, shown on the luggage tag. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

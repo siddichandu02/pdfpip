@@ -9,12 +9,15 @@ import { JAR_3D } from './pilots/mergePlan';
 import { Pip3DSlot } from './pilots/Pip3DSlot';
 import { usePip3D } from './pilots/usePip3D';
 
+/** Props for the Merge PDF tool's wait scene. */
 export interface JarSceneProps {
   /** Story progress, 0 to 1. Fills the jar; 1 plays the finale. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** First-page pictures of the user's files. Plain paper when empty. */
   thumbs?: readonly string[];
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

@@ -20,12 +20,15 @@ import {
   SPINE,
 } from './pilots/scrapbookPlan';
 
+/** Props for the Images to PDF tool's wait scene. */
 export interface ScrapbookSceneProps {
   /** Overall progress, 0 to 1. A photo gets pinned in as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's own photos. Drawn little scenes stand in when empty. */
   photos?: readonly string[];
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

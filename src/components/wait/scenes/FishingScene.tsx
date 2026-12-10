@@ -18,9 +18,11 @@ import {
 import { Pip3DSlot } from './pilots/Pip3DSlot';
 import { usePip3D } from './pilots/usePip3D';
 
+/** Props for the Extract images tool's wait scene. */
 export interface FishingSceneProps {
   /** Overall progress, 0 to 1. A picture is caught as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** How many pictures are being fished out. 5 when missing. */
   count?: number;
@@ -28,6 +30,7 @@ export interface FishingSceneProps {
   pictures?: readonly string[];
   /** The PDF's first page, shown as the pond's surface. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

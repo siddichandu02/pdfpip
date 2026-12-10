@@ -24,14 +24,17 @@ import {
   WASH_W as W,
 } from './pilots/washPlan';
 
+/** Props for the Convert image tool's wait scene. */
 export interface WashSceneProps {
   /** Overall progress, 0 to 1. The lights round the door fill with it. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's own photo, tumbling in the drum. */
   thumb?: string;
   /** The format it comes out as, shown on the machine and the tag: "JPG". */
   label?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

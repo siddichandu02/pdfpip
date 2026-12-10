@@ -14,9 +14,11 @@ import { usePip3D } from './pilots/usePip3D';
 /** The user's watermark as the scene paints it (shared with the 3D layer). */
 export type SceneMark = PaintMark;
 
+/** Props for the Watermark PDF tool's wait scene. */
 export interface RollerSceneProps {
   /** Overall progress, 0 to 1. Each page is painted over its share. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** How many pages Pip paints in the story. */
   pages?: number;
@@ -24,6 +26,7 @@ export interface RollerSceneProps {
   mark?: SceneMark;
   /** The user's first page, shown on every sheet. Ruled paper when missing. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

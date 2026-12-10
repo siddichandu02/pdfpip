@@ -7,12 +7,15 @@ import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
+/** Props for the Screenshot beautifier tool's wait scene. */
 export interface FrameSceneProps {
   /** Overall progress, 0 to 1. A side of the frame goes on as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's screenshot. A little app window when missing. */
   photo?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

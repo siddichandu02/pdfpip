@@ -18,14 +18,17 @@ import {
   hangAt,
 } from './pilots/cameraPlan';
 
+/** Props for the PDF to images tool's wait scene. */
 export interface CameraSceneProps {
   /** Overall progress, 0 to 1. A print comes out as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** Page numbers being photographed, in order. 1 to 5 when missing. */
   pages?: readonly number[];
   /** The user's first page, shown on the stand and on every print. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

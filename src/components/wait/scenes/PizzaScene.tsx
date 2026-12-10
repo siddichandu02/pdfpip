@@ -21,14 +21,17 @@ import {
 import { Pip3DSlot } from './pilots/Pip3DSlot';
 import { usePip3D } from './pilots/usePip3D';
 
+/** Props for the Rotate PDF tool's wait scene. */
 export interface PizzaSceneProps {
   /** Overall progress, 0 to 1. A turned page lands on the counter as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** How many pages Pip spins in the story. */
   pages?: number;
   /** The user's first page, shown on every page Pip spins. Ruled paper when missing. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

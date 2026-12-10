@@ -11,12 +11,15 @@ import { Pip3DSlot } from './pilots/Pip3DSlot';
 import { usePip3D } from './pilots/usePip3D';
 import { FLOOR_Y, FRAME_END, H, LINE, LINES, MARK_END, SHEET, W, markerState } from './markerPath';
 
+/** Props for the Redact PDF tool's wait scene. */
 export interface MarkerSceneProps {
   /** Overall progress, 0 to 1. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's first page, behind the lines. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

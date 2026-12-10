@@ -25,9 +25,11 @@ import {
   pieces,
 } from './pilots/blocksPlan';
 
+/** Props for the QR code tool's wait scene. */
 export interface BlocksSceneProps {
   /** Overall progress, 0 to 1. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The code being made; a sample one otherwise. */
   grid?: QrGrid;
@@ -35,6 +37,7 @@ export interface BlocksSceneProps {
   paper?: string;
   /** The user's logo, pressed into the middle at the end. */
   logo?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

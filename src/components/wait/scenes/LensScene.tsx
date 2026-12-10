@@ -19,12 +19,15 @@ import {
   linesAt,
 } from './pilots/lensPlan';
 
+/** Props for the Image to text tool's wait scene. */
 export interface LensSceneProps {
   /** Overall progress, 0 to 1. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The visitor's own photo. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

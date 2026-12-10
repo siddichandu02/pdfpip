@@ -21,12 +21,15 @@ import { Pip3DSlot } from './pilots/Pip3DSlot';
 import { usePip3D } from './pilots/usePip3D';
 import { With3DHelpers } from './With3DHelpers';
 
+/** Props for the Collage tool's wait scene. */
 export interface BoardSceneProps {
   /** Overall progress, 0 to 1. A photo is pinned up as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's photos, in turn. Plain landscapes when missing. */
   photos?: readonly string[];
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

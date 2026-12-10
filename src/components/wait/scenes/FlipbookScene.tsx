@@ -8,14 +8,17 @@ import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
+/** Props for the Make GIF tool's wait scene. */
 export interface FlipbookSceneProps {
   /** Overall progress, 0 to 1. A page is flipped as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's photos, one per page in turn. A bouncing ball when missing. */
   photos?: readonly string[];
   /** How many photos the GIF has, shown on the cover. */
   pages?: number;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

@@ -8,12 +8,15 @@ import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
+/** Props for the Favicon maker tool's wait scene. */
 export interface RaySceneProps {
   /** Overall progress, 0 to 1. The picture shrinks one size as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's picture. A little paper star when missing. */
   photo?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

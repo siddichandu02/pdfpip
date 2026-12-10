@@ -11,9 +11,11 @@ import { usePip3D } from './pilots/usePip3D';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
+/** Props for the Page numbers tool's wait scene. */
 export interface StampSceneProps {
   /** Overall progress, 0 to 1. A page gets its number as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** How many pages Pip stamps in the story. */
   pages?: number;
@@ -23,6 +25,7 @@ export interface StampSceneProps {
   position?: NumberPosition;
   /** The user's first page, shown on every sheet. Ruled paper when missing. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

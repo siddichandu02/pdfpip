@@ -10,9 +10,11 @@ import { Sparkles } from './Sparkles';
 import { alongPattern, PHOTO, patternBox, type Box } from './tailorPath';
 import { With3DHelpers } from './With3DHelpers';
 
+/** Props for the Resize image tool's wait scene. */
 export interface TailorSceneProps {
   /** Overall progress, 0 to 1. The cut runs around the pattern as it grows. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's photo. A drawn landscape when missing. */
   thumb?: string;
@@ -20,6 +22,7 @@ export interface TailorSceneProps {
   aspect?: number;
   /** Written on the tag the finished piece gets, e.g. "1080 × 1350". */
   label?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

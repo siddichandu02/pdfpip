@@ -20,14 +20,17 @@ import {
   writtenCount,
 } from './pilots/pencilPlan';
 
+/** Props for the Fill form tool's wait scene. */
 export interface PencilSceneProps {
   /** Overall progress, 0 to 1. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The user's first page, behind the form rows. */
   thumb?: string;
   /** Locking the answers in: the field boxes melt into the paper at the end. */
   flatten?: boolean;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

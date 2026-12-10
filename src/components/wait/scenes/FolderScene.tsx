@@ -21,9 +21,11 @@ import {
   writtenAt,
 } from './pilots/folderPlan';
 
+/** Props for the Edit metadata tool's wait scene. */
 export interface FolderSceneProps {
   /** Overall progress, 0 to 1. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** The new title written on the label. Empty means a blank label. */
   title?: string;
@@ -31,6 +33,7 @@ export interface FolderSceneProps {
   wiped?: boolean;
   /** The user's first page, peeking out of the folder. */
   thumb?: string;
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 

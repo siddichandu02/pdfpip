@@ -10,14 +10,17 @@ import { usePip3D } from './pilots/usePip3D';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
+/** Props for the Organize pages tool's wait scene. */
 export interface CardsSceneProps {
   /** Overall progress, 0 to 1. A card lands on the neat stack as each share passes. */
   progress: number;
+  /** The tool's accent colour, used for its props and glow. */
   accent?: Accent;
   /** How many cards Pip deals in the story. */
   cards?: number;
   /** First pages of the user's files, dealt in turn. Ruled paper when missing. */
   thumbs?: readonly string[];
+  /** Extra classes for the scene's box. */
   className?: string;
 }
 
