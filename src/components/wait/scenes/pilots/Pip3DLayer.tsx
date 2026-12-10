@@ -8,6 +8,7 @@ import { cameraPilot } from './camera3d';
 import { cardsPilot } from './cards3d';
 import { fishingPilot } from './fishing3d';
 import { folderPilot } from './folder3d';
+import { lensPilot } from './lens3d';
 import { mergePilot } from './merge3d';
 import { pencilPilot } from './pencil3d';
 import { pizzaPilot } from './pizza3d';
@@ -38,7 +39,8 @@ export type PilotKind =
   | 'pdf-images'
   | 'extract'
   | 'details'
-  | 'forms';
+  | 'forms'
+  | 'ocr';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -58,6 +60,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   extract: fishingPilot,
   details: folderPilot,
   forms: pencilPilot,
+  ocr: lensPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
