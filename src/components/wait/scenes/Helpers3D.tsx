@@ -1,3 +1,9 @@
+/*
+ * The 3D layer for a scene's helpers (its own lazy chunk, with three.js).
+ * It reads the flat helpers' markers every frame and poses a folded-paper
+ * figure on each one, so the scene keeps all of its choreography in SVG and
+ * Framer Motion. Loaded through With3DHelpers; see helperModel.ts for the model.
+ */
 import { useEffect, useRef } from 'react';
 import {
   AmbientLight,

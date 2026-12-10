@@ -1,3 +1,6 @@
+/*
+ * The little stars that pop in at the end of every flat wait scene.
+ */
 import { motion } from 'framer-motion';
 
 /** A four-point star centred on 0,0, 8 units across. */

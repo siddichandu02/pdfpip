@@ -1,3 +1,7 @@
+/*
+ * The helper's folded-paper 3D model and the rig Helpers3D poses each frame:
+ * body, ears, wings, eyes and legs as a few hundred flat-shaded triangles.
+ */
 import {
   CanvasTexture,
   CircleGeometry,

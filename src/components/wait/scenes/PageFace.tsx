@@ -1,3 +1,7 @@
+/*
+ * The printed side of a page in the flat wait scenes: the user's own first
+ * page, or a few ruled lines while there is none.
+ */
 import type { Accent } from '../../ui/accent';
 
 /**

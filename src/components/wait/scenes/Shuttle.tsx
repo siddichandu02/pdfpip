@@ -1,3 +1,8 @@
+/*
+ * A helper on a job: walks back and forth between two points with something
+ * in its arms (a sheet, a lid, a broom), plus the small loads helpers carry.
+ * Most scenes use this instead of placing a Helper by hand.
+ */
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import type { Accent } from '../../ui/accent';

@@ -1,3 +1,9 @@
+/*
+ * The small paper helper that works alongside Pip in every wait scene, drawn
+ * as SVG: standing, sitting, carrying, throwing pages and hopping in the
+ * finale. Scenes place it and say what it is doing; with 3D helpers on, the
+ * drawing becomes a set of invisible markers that Helpers3D follows.
+ */
 import { motion } from 'framer-motion';
 import { useContext, useEffect, useRef } from 'react';
 import type { Accent } from '../../ui/accent';

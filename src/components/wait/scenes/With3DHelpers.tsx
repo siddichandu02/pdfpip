@@ -1,3 +1,8 @@
+/*
+ * Wraps a flat wait scene so its helpers can be drawn in 3D: mounts the lazy
+ * Helpers3D layer over the scene and, once it is drawing, tells the flat
+ * helpers (through HelperGhost) to hide and leave only their markers.
+ */
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Fallback } from './Fallback';

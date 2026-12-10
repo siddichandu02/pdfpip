@@ -1,3 +1,6 @@
+/*
+ * The switch the flat helpers read to know whether a 3D twin is drawn over them.
+ */
 import { createContext } from 'react';
 
 /**

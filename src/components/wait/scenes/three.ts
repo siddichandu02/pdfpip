@@ -1,3 +1,7 @@
+/*
+ * WebGL support check and the lazy loader for the 3D helpers chunk, shared by
+ * every wait scene and by the tools that fetch the chunk ahead of time.
+ */
 let webgl: boolean | undefined;
 
 /** Whether this browser can draw WebGL. Checked once and remembered. */
