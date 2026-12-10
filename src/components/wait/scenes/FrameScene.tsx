@@ -5,6 +5,22 @@ import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
 import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
+import {
+  BAR,
+  FRAME_H as H,
+  FRAME_W as W,
+  FLOOR_Y,
+  HUNG_Y,
+  NAIL,
+  OUT,
+  PAW,
+  PIC,
+  PILE_X,
+  SIDES,
+  frameAct,
+  matAt,
+  sidesAt,
+} from './pilots/framePlan';
 import { With3DHelpers } from './With3DHelpers';
 
 /** Props for the Screenshot beautifier tool's wait scene. */
@@ -18,30 +34,6 @@ export interface FrameSceneProps {
   /** Extra classes for the scene's box. */
   className?: string;
 }
-
-/* Same coordinate space as Pip (left 160 of 300 units, full height). */
-const W = 300;
-const H = 180;
-const FLOOR_Y = 168;
-const PAW = { x: 146, y: 100 };
-/** The screenshot on the easel, by its middle. */
-const PIC = { x: 230, y: 104, w: 50, h: 34 };
-/** Room between the screenshot and the frame: the background it sits on. */
-const MAT = 9;
-const BAR = 5;
-const NAIL = { x: 230, y: 24 };
-/** Where the framed picture hangs in the finale (its middle). */
-const HUNG_Y = 66;
-const PILE_X = 286;
-
-const OUT = { w: PIC.w + MAT * 2 + BAR * 2, h: PIC.h + MAT * 2 + BAR * 2 };
-/** The four sides, in the order they go on, relative to the picture's middle. */
-const SIDES = [
-  { id: 'top', x: -OUT.w / 2, y: -OUT.h / 2, w: OUT.w, h: BAR },
-  { id: 'right', x: OUT.w / 2 - BAR, y: -OUT.h / 2, w: BAR, h: OUT.h },
-  { id: 'bottom', x: -OUT.w / 2, y: OUT.h / 2 - BAR, w: OUT.w, h: BAR },
-  { id: 'left', x: -OUT.w / 2, y: -OUT.h / 2, w: BAR, h: OUT.h },
-] as const;
 
 const WOOD = '#b9834f';
 const WOOD_LIGHT = '#dcaa72';
@@ -83,9 +75,9 @@ export function FrameScene({
   const id = `frame-${useId().replace(/:/g, '')}`;
   const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const finished = p >= 1;
-  const sides = finished ? 4 : p < 0.12 ? 0 : Math.min(4, Math.floor((p - 0.12) / 0.17) + 1);
-  const mat = finished ? 1 : Math.min(1, Math.max(0, (p - 0.05) / 0.7));
-  const act = finished ? 'finale' : sides === 0 ? 'intro' : 'action';
+  const sides = sidesAt(p);
+  const mat = matAt(p);
+  const act = frameAct(p);
   const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 140, damping: 16 };
 
   return (
