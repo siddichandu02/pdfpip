@@ -4,6 +4,7 @@ import type { NumberPosition } from '../../../../lib/pdf/number-format';
 import type { Accent } from '../../../ui/accent';
 import type { BlockCode, PaintMark, Pilot, PilotContext } from './pilot';
 import { blocksPilot } from './blocks3d';
+import { boardPilot } from './board3d';
 import { breadPilot } from './bread3d';
 import { cameraPilot } from './camera3d';
 import { cardsPilot } from './cards3d';
@@ -42,7 +43,8 @@ export type PilotKind =
   | 'details'
   | 'forms'
   | 'ocr'
-  | 'qr';
+  | 'qr'
+  | 'collage';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -64,6 +66,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   forms: pencilPilot,
   ocr: lensPilot,
   qr: blocksPilot,
+  collage: boardPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
