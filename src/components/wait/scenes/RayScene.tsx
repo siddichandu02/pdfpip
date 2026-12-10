@@ -3,7 +3,22 @@ import { useId } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { RAY_SIZES, zapsAt } from './rayZaps';
+import {
+  FAV,
+  FLOOR_Y,
+  MUZZLE,
+  PIC,
+  RAY_H as H,
+  RAY_SIZES,
+  RAY_W as W,
+  SHELF,
+  SHELF_SCALE,
+  SHELF_Y as shelfY,
+  TAB,
+  rayAct,
+  sideAfter,
+  zapsAt,
+} from './pilots/rayPlan';
 import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -20,31 +35,8 @@ export interface RaySceneProps {
   className?: string;
 }
 
-/* Same coordinate space as Pip (left 160 of 300 units, full height). */
-const W = 300;
-const H = 180;
-const FLOOR_Y = 168;
-/** The tip of the ray gun in Pip's paw. */
-const MUZZLE = { x: 166, y: 92 };
-/** The picture on its stand, by its middle. */
-const PIC = { x: 210, y: 86 };
-/** Side of the picture before the first zap. */
-const START = 62;
-/** The rack of little shelves where the helper stacks a copy of each size, big at the top. */
-const SHELF = { x: 274, top: 46, gap: 7 };
-/** Where the last, tiniest icon lands in the finale: the browser tab. */
-const TAB = { x: 178, y: 10, w: 84, h: 16 };
-const FAV = { x: TAB.x + 10, y: TAB.y + TAB.h / 2 };
-
+/* Same coordinate space as Pip (left 160 of 300 units, full height); the numbers live in rayPlan.ts. */
 const edge = '#3b3358';
-const SHELF_SCALE = 0.5;
-
-/** Bottom of each copy on the rack. */
-const shelfY: number[] = [];
-RAY_SIZES.forEach((size, i) => {
-  const above = shelfY[i - 1] ?? SHELF.top - SHELF.gap;
-  shelfY.push(above + SHELF.gap + size.side * SHELF_SCALE);
-});
 
 function Picture({ id, side, photo }: { id: string; side: number; photo?: string }) {
   const r = Math.max(1.5, side * 0.18);
@@ -115,8 +107,8 @@ export function RayScene({ progress, accent = 'sky', photo, className = '' }: Ra
   const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const finished = p >= 1;
   const zaps = zapsAt(p);
-  const act = finished ? 'finale' : zaps === 0 ? 'intro' : 'action';
-  const side = zaps === 0 ? START : (RAY_SIZES[zaps - 1]?.side ?? START);
+  const act = rayAct(p);
+  const side = sideAfter(zaps);
   const firing = !finished && zaps > 0;
   const ray = accent === 'mint' ? 'var(--sunshine)' : 'var(--mint)';
 

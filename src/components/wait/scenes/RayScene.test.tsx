@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
 import { describe, expect, it } from 'vitest';
 import { RayScene } from './RayScene';
-import { RAY_SIZES, zapsAt } from './rayZaps';
+import { RAY_SIZES, zapsAt } from './pilots/rayPlan';
 
 const scene = () => screen.getByTestId('ray-scene');
 const parts = (name: string) => scene().querySelectorAll(`[data-part="${name}"]`);
