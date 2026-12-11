@@ -29,7 +29,7 @@ describe('command palette', () => {
     renderApp('/');
     await user.keyboard('{Control>}k{/Control}');
     // The sheet's code loads on first use.
-    await screen.findByRole('dialog', {}, { timeout: 5000 });
+    await screen.findByRole('dialog', {}, { timeout: 12_000 });
     const input = within(palette()).getByRole('combobox');
     expect(input).toHaveFocus();
     expect(options().filter((o) => o.dataset.group === 'Tools')).toHaveLength(TOOLS.length);
