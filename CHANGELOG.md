@@ -291,6 +291,15 @@ All notable changes to PDFPip are listed here. The format follows
   onto its labelled shelf. At the end the tiniest icon flies up into the
   browser tab, the tab's title fills in with a ping, and Pip cheers and blows
   the smoke off the muzzle.
+- **Make GIF wait scene in 3D**: a spiral-bound flipbook stands on a little
+  easel with a film strip hanging above it. Pip, in a director's beret, claps
+  a clapperboard (the chalk number counts the frames) before each page, then
+  pinches the page's corner, rises on its toes to lift it and flicks it over
+  the spiral, where it bends as it swings round to hang behind the book. Your
+  photo underneath drops into its frame on the film strip. At the end the
+  last page goes over, a wrap clap, and Pip thumbs through the book so the
+  pictures move like the GIF will, with pages fluttering over, speed lines
+  and a play head running along the strip, then cheers.
 
 ### Fixed
 
