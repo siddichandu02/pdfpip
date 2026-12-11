@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tool pages live behind #/ routes, which crawlers treat as the home page,
+     so the home page is the only real URL to list. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://siddichandu02.github.io/pdfpip/</loc>
+    <changefreq>weekly</changefreq>
+  </url>
+</urlset>

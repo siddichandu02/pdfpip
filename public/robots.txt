@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://siddichandu02.github.io/pdfpip/sitemap.xml

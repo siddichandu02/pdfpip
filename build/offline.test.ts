@@ -25,6 +25,10 @@ describe('offline copy', () => {
     ).toEqual(['assets/ocr.worker-a1.js']);
   });
 
+  it('leaves out the files only search engines read', () => {
+    expect(offlineFiles([], ['robots.txt', 'sitemap.xml', 'favicon.svg'])).toEqual(['favicon.svg']);
+  });
+
   it('gets a new version whenever a file name changes', () => {
     const a = offlineVersion(['assets/index-a1.js']);
     expect(a).toMatch(/^[0-9a-f]{12}$/);

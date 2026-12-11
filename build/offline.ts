@@ -25,10 +25,17 @@ function walk(dir: string, root = dir): string[] {
  */
 const ON_USE = /\.traineddata|tesseract-core.*\.wasm$/;
 
+/** Files only search engines read. The app never needs them offline. */
+const FOR_CRAWLERS = new Set(['robots.txt', 'sitemap.xml']);
+
 /** The files the offline copy keeps: everything built, minus maps, big extras and the worker itself. */
 export function offlineFiles(built: readonly string[], publicFiles: readonly string[]): string[] {
   const keep = (file: string) =>
-    !file.endsWith('.map') && !ON_USE.test(file) && file !== 'sw.js' && file !== '404.html';
+    !file.endsWith('.map') &&
+    !ON_USE.test(file) &&
+    file !== 'sw.js' &&
+    file !== '404.html' &&
+    !FOR_CRAWLERS.has(file);
   return [...new Set([...built, ...publicFiles].filter(keep))].sort();
 }
 
