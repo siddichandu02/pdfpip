@@ -275,6 +275,16 @@ All notable changes to PDFPip are listed here. The format follows
   the cloth. Full cans get their lids and a drip down the side, and that
   colour's chip in the deck takes it on. At the end the deck fans open in the
   palette's real colours and Pip holds it up with a hop.
+- **Favicon maker wait scene in 3D**: your picture stands on a lab pedestal
+  with a size gauge behind it, a browser window waits along the top and a
+  rack of little shelves stands at the right. Pip, goggles up on its brow,
+  holds a paper ray gun in both paws. Before each zap the coils light up one
+  by one and sparks spiral into the muzzle; then the beam fires with rings
+  running down it, sparks burst off the picture, the gun kicks and the
+  picture squashes down to its next icon size while a copy of that size hops
+  onto its labelled shelf. At the end the tiniest icon flies up into the
+  browser tab, the tab's title fills in with a ping, and Pip cheers and blows
+  the smoke off the muzzle.
 
 ### Fixed
 
