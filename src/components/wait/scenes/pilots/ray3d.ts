@@ -69,6 +69,8 @@ import {
 const N = RAY_SIZES.length;
 /** The gun from the paw to the muzzle, in model units. */
 const GUN_LEN = 14.5;
+/** The gun is drawn this much bigger than its model, so it reads next to the big Pip. */
+const GUN_SCALE = 1.3;
 const RINGS = 4;
 const MOTES = 14;
 const BURST = 18;
@@ -138,6 +140,7 @@ function buildGun(track: Track, accent: Color, ray: Color) {
   tip.position.y = -GUN_LEN;
   group.add(tank, tankBand, body, ...coils.map((c) => c.coil), ...fins, dish, dishInner, orb);
   group.add(fore, tip);
+  group.scale.setScalar(GUN_SCALE);
   const tool: Tool = { group, tip };
   return {
     tool,
@@ -333,12 +336,12 @@ export function rayPilot(ctx: PilotContext): Pilot {
     const board = new Mesh(track(new BoxGeometry(30, 1.6, 9)), wood);
     board.position.copy(world(RACK_3D.x, y + 0.8, RACK_3D.z));
     const label = new Mesh(
-      track(new PlaneGeometry(9, 4.5)),
+      track(new PlaneGeometry(12, 6)),
       track(
         new MeshBasicMaterial({ map: labelTexture(track, size.label, ink), transparent: true }),
       ),
     );
-    label.position.copy(world(RACK_3D.x - 20, y - 2.6, RACK_3D.z + 4));
+    label.position.copy(world(RACK_3D.x - 22, y - 3.2, RACK_3D.z + 4));
     ctx.scene.add(board, label);
     const copy = buildPicture(track, photoMap, `copy-${i}`);
     const side = copySide(i);
@@ -573,7 +576,7 @@ export function rayPilot(ctx: PilotContext): Pilot {
         reach(fox, 'R', pawR, new Vector3(0.6, -1, 0.2));
       } else {
         // Finale: the gun held up by the muzzle, then brought to the snout to blow off the smoke.
-        const up = a.set(-6 + beats.blow * 10, 28 + beats.blow * 6, 8 + beats.blow * 6);
+        const up = a.set(-15 + beats.blow * 8, 27 + beats.blow * 3, 4 + beats.blow * 7);
         holdAt(
           fox,
           'L',
