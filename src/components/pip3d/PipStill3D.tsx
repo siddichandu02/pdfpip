@@ -63,7 +63,7 @@ export default function PipStill3D({ accent, dpr, turn = 0.5, onReady, onFail }:
     const scene = new Scene();
     const { sun, rim } = applyPaperLook(renderer, scene, cssColor('sky'));
     // Pip stands with its head near the top; leave a little room all round.
-    const frame = FOX_HEIGHT * 1.25;
+    const frame = FOX_HEIGHT * 1.1;
     const dist = frame / 2 / Math.tan((11 * Math.PI) / 180);
     const camera = new PerspectiveCamera(22, 1, 1, dist * 3);
     camera.position.set(0, FOX_HEIGHT / 2, dist);
