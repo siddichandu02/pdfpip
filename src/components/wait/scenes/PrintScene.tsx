@@ -4,6 +4,22 @@ import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
 import { Helper } from './Helper';
+import {
+  BELT_Y,
+  COUNT,
+  CRANK,
+  DRUM,
+  FLOOR_Y,
+  PHOTO,
+  PITCH,
+  PRINT_H as H,
+  PRINT_W as W,
+  TILES,
+  drumTurn,
+  printAct,
+  printedAt,
+  shiftAt,
+} from './pilots/printPlan';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
@@ -22,17 +38,6 @@ export interface PrintSceneProps {
   className?: string;
 }
 
-/* Same coordinate space as Pip (left 160 of 300 units, full height). */
-const W = 300;
-const H = 180;
-const FLOOR_Y = 166;
-const BELT_Y = 122;
-const DRUM = { x: 226, y: 66, r: 17 };
-const PHOTO = { w: 46, h: 34 };
-const PITCH = 54;
-const COUNT = 4;
-const CRANK = { x: 166, y: 100 };
-
 const edge = '#3b3358';
 
 /** A little landscape for when there is no real photo. */
@@ -47,18 +52,8 @@ function Landscape({ i }: { i: number }) {
   );
 }
 
-const TILES = [
-  [12, 9],
-  [34, 9],
-  [1, 18],
-  [23, 18],
-  [45, 18],
-  [12, 27],
-  [34, 27],
-];
-
 function MarkOn({ href, tiled, accent }: { href?: string; tiled?: boolean; accent: Accent }) {
-  const spots = tiled ? TILES : [[PHOTO.w / 2, PHOTO.h / 2]];
+  const spots: readonly (readonly number[])[] = tiled ? TILES : [[PHOTO.w / 2, PHOTO.h / 2]];
   const w = tiled ? 17 : 36;
   return (
     <g data-part="print-mark">
@@ -111,16 +106,12 @@ export function PrintScene({
   const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const finished = p >= 1;
   const turning = !still && !finished;
-  // The first photo starts just right of the drum; the last one ends just left of it.
-  const travel = (COUNT - 1) * PITCH + PHOTO.w + 8;
-  const shift = p * travel;
+  const shift = shiftAt(p);
   const ease = still
     ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 120, damping: 24, mass: 0.6 };
-  const printed = Array.from({ length: COUNT }, (_, i) => i).filter(
-    (i) => 4 + i * PITCH + PHOTO.w <= shift,
-  ).length;
-  const turn = -(shift / DRUM.r) * (180 / Math.PI);
+  const printed = printedAt(p);
+  const turn = drumTurn(shift);
 
   return (
     <div
@@ -128,7 +119,7 @@ export function PrintScene({
       style={{ aspectRatio: `${W} / ${H}` }}
       data-testid="print-scene"
       data-printed={printed}
-      data-act={finished ? 'finale' : 'action'}
+      data-act={printAct(p)}
     >
       <With3DHelpers width={W} height={H}>
         <svg
