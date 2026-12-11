@@ -6,6 +6,12 @@ All notable changes to PDFPip are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
+Sixteen new tools, for twenty-six in all, and every wait scene now plays in
+3D, with Pip holding and using a real tool in each one. Still nothing is sent
+to a server.
+
 ### Added
 
 - **Organize PDF**: put pages from one or more PDFs in any order on a drag and
@@ -311,6 +317,10 @@ All notable changes to PDFPip are listed here. The format follows
 
 ### Fixed
 
+- The privacy page and the README no longer talk about "uploads": the files
+  were never sent anywhere, and the words now say so.
+- Search engines get a robots.txt, a sitemap and a canonical address. They
+  are left out of the offline copy, which only keeps what the app needs.
 - The Pip lab no longer jumps to the bottom of the page on phones when it
   opens.
 
@@ -377,4 +387,6 @@ Image tools take many files at once and hand them back in one ZIP.
 - End-to-end tests run in Chromium, with optional Firefox and WebKit runs.
   Photo tools explain clearly when a browser is too old to redraw images.
 
+[Unreleased]: https://github.com/siddichandu02/pdfpip/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/siddichandu02/pdfpip/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/siddichandu02/pdfpip/releases/tag/v1.0.0
