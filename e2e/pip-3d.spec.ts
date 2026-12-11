@@ -41,8 +41,8 @@ test('the lab shows 2D and 3D Pip side by side in the same colour', async ({ pag
 });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Twenty-three stages, each scrolled to and played to its finale.
-  test.setTimeout(275_000);
+  // Twenty-four stages, each scrolled to and played to its finale.
+  test.setTimeout(290_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -75,6 +75,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const frame = bench.getByTestId('frame-scene');
   const paint = bench.getByTestId('paint-scene');
   const ray = bench.getByTestId('ray-scene');
+  const flip = bench.getByTestId('flipbook-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -211,7 +212,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await expect(ray.locator('[data-part="ray-flat"]')).toBeHidden();
   await expect(ray.locator('[data-job="carry"]')).toHaveCount(1);
 
+  await show(23);
+  await expect(flip).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(flip.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'gif');
+  // The flat easel and book step aside for the 3D ones; the helper keeps feeding photos.
+  await expect(flip.locator('[data-part="flip-flat"]')).toBeHidden();
+  await expect(flip.locator('[data-job="feed"]')).toHaveCount(1);
+
   // Every scene reaches its finale.
+  await expect(flip).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(flip).toHaveAttribute('data-flips', '6');
+  await show(22);
   await expect(ray).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(ray).toHaveAttribute('data-zaps', '6');
   await expect(ray).toHaveAttribute('data-in-tab', 'true');
@@ -456,6 +467,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(ray).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(ray).toHaveAttribute('data-in-tab', 'true');
   await expect(ray.locator('[data-part="copy"]')).toHaveCount(5);
+  // And the flat flipbook, thumbed through at the end, in Make GIF.
+  await stages.nth(23).scrollIntoViewIfNeeded();
+  const flip = bench.getByTestId('flipbook-scene');
+  await expect(flip).toHaveAttribute('data-pip-3d', 'false');
+  await expect(flip.locator('[data-part="flip-flat"]')).toBeVisible();
+  await expect(flip).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(flip.locator('[data-part="flick"]')).toHaveCount(1);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
