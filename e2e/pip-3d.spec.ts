@@ -76,6 +76,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const paint = bench.getByTestId('paint-scene');
   const ray = bench.getByTestId('ray-scene');
   const flip = bench.getByTestId('flipbook-scene');
+  const print = bench.getByTestId('print-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -219,7 +220,17 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await expect(flip.locator('[data-part="flip-flat"]')).toBeHidden();
   await expect(flip.locator('[data-job="feed"]')).toHaveCount(1);
 
+  await show(24);
+  await expect(print).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(print.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'photo-mark');
+  // The flat belt and drum step aside for the 3D press; the helper keeps running on the drum.
+  await expect(print.locator('[data-part="print-flat"]')).toBeHidden();
+  await expect(print.locator('[data-job="run"]')).toHaveCount(1);
+
   // Every scene reaches its finale.
+  await expect(print).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(print).toHaveAttribute('data-hung', '4');
+  await show(23);
   await expect(flip).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(flip).toHaveAttribute('data-flips', '6');
   await show(22);
@@ -474,6 +485,13 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(flip.locator('[data-part="flip-flat"]')).toBeVisible();
   await expect(flip).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(flip.locator('[data-part="flick"]')).toHaveCount(1);
+  // And the flat belt, every photo through the drum, in Watermark image.
+  await stages.nth(24).scrollIntoViewIfNeeded();
+  const print = bench.getByTestId('print-scene');
+  await expect(print).toHaveAttribute('data-pip-3d', 'false');
+  await expect(print.locator('[data-part="print-flat"]')).toBeVisible();
+  await expect(print).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(print).toHaveAttribute('data-printed', '4');
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
