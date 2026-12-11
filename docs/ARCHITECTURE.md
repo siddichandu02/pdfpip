@@ -104,9 +104,14 @@ The 3D rig is in `src/components/pip3d/`:
 - `tools.ts` builds the props: marker, spoon (with an optional longer handle), quill, knife and
   scissors.
 - `sceneStage.ts` sets up the renderer, lights and camera so that one unit at z = 0 is one unit
-  of the scene's SVG viewBox (with y flipped). It caps the pixel ratio at 1.5, drops to about 24
-  frames a second on software rendering, and stops drawing when the scene is off screen or the
-  tab is hidden.
+  of the scene's SVG viewBox (with y flipped). It drops to about 24 frames a second on software
+  rendering, and stops drawing when the scene is off screen or the tab is hidden.
+- `quality.ts` picks the pixel ratio for every 3D canvas (hero, scene stages, helpers): the
+  screen's own density up to 2x, one step down (1.5, 1.25, 1) after each slow second and back up
+  after a few smooth ones; always 1x on software rendering.
+- `look.ts` holds the shared lights (no tone mapping, a pale lilac sky-light ground) tuned so
+  Pip's page-facing folds match the flat drawing's colour, and `crisp()` for picture textures
+  (sRGB, mipmaps, anisotropic filtering). The Pip lab shows 2D and 3D Pip side by side to check.
 
 3D only loads when a scene starts, and never without WebGL, with reduced motion, or after the
 chunk fails to load: in those cases the flat scene plays exactly as before. The Pip lab

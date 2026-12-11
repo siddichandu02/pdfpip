@@ -90,6 +90,12 @@ All notable changes to PDFPip are listed here. The format follows
 
 ### Changed
 
+- **3D Pip looks as sharp and bright as the rest of the page**: the 3D
+  layers draw at the screen's full density (up to 2x) and step down only if
+  frames get slow. New lighting brings 3D Pip's colours in line with the flat
+  drawing, folds in shadow keep the paper's own colour, and page pictures in
+  the scenes are drawn at twice the resolution with smoother filtering. The
+  Pip lab shows both side by side.
 - **Home page**: the tools now sit on five shelves by what they are for
   (arrange pages, edit and sign, convert, shrink, make something new), with a
   row of shelf names to jump straight to one. Search looks through every tool,
