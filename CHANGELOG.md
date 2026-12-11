@@ -300,6 +300,14 @@ All notable changes to PDFPip are listed here. The format follows
   last page goes over, a wrap clap, and Pip thumbs through the book so the
   pictures move like the GIF will, with pages fluttering over, speed lines
   and a play head running along the strip, then cheers.
+- **Watermark image wait scene in 3D**: a little printing press. Your photos
+  lie on a tilted press bed, waiting in a pile at one end. Pip, in a folded
+  newspaper hat, turns the flywheel, and an inked drum rolls over each photo,
+  with your logo or words appearing exactly where the drum has passed and a
+  wet shine along the fresh ink. Each finished print pops off the end and
+  flies up to a drying line, where a peg snaps shut on it, while Pip points
+  up at it. At the end the last print goes up, Pip lets go of the wheel and
+  cheers. Every wait scene now has its 3D version.
 
 ### Fixed
 
