@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
 import { describe, expect, it, vi } from 'vitest';
-import { FLIP_PAGES, flipsAt } from './flipPages';
+import { FLIP_PAGES, flipsAt } from './pilots/flipPlan';
 import { FlipbookScene } from './FlipbookScene';
 
 const scene = () => screen.getByTestId('flipbook-scene');

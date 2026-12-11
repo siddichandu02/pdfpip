@@ -3,7 +3,19 @@ import { useEffect, useId, useState } from 'react';
 import { useStillMotion } from '../../../useStillMotion';
 import { Pip } from '../../pip/Pip';
 import type { Accent } from '../../ui/accent';
-import { BALL_HEIGHTS, FLIP_PAGES, flipsAt } from './flipPages';
+import {
+  BALL_HEIGHTS,
+  BOOK,
+  FLIP_H as H,
+  FLIP_PAGES,
+  FLICK,
+  FLIP_W as W,
+  FLOOR_Y,
+  PILE,
+  flipAct,
+  flipsAt,
+  pileLeft,
+} from './pilots/flipPlan';
 import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -22,16 +34,8 @@ export interface FlipbookSceneProps {
   className?: string;
 }
 
-/* Same coordinate space as Pip (left 160 of 300 units, full height). */
-const W = 300;
-const H = 180;
-const FLOOR_Y = 168;
-/** The flipbook, bound along its top edge by a paper spiral. */
-const BOOK = { x: 150, y: 60, w: 78, h: 56 };
-/** Pile of photos the helper brings over, one per page. */
-const PILE = { x: 278, y: FLOOR_Y - 6 };
 /** Frames a second while Pip flicks through the finished book. */
-const FLICK_MS = 120;
+const FLICK_MS = FLICK * 1000;
 
 const edge = '#3b3358';
 const paper = '#fffdf7';
@@ -154,7 +158,7 @@ export function FlipbookScene({
   const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
   const finished = p >= 1;
   const flips = flipsAt(p);
-  const act = finished ? 'finale' : flips === 0 ? 'intro' : 'action';
+  const act = flipAct(p);
   const { x, y, w, h } = BOOK;
   const helperColor: Accent = accent === 'coral' ? 'sky' : 'coral';
 
@@ -184,23 +188,21 @@ export function FlipbookScene({
 
           {/* Photos waiting on the floor; the pile shrinks as the helper takes them. */}
           <g data-part="pile">
-            {Array.from({ length: Math.max(0, 3 - Math.floor((flips / FLIP_PAGES) * 3)) }).map(
-              (_, i) => (
-                <rect
-                  key={i}
-                  x={PILE.x - 9 + (i % 2) * 1.5}
-                  y={PILE.y - i * 2.4}
-                  width={18}
-                  height={13}
-                  rx={1.5}
-                  transform={`rotate(${i % 2 ? 6 : -5} ${PILE.x} ${PILE.y})`}
-                  fill={['var(--sky)', 'var(--sunshine)', 'var(--mint)'][i]}
-                  stroke={edge}
-                  strokeOpacity={0.3}
-                  strokeWidth={0.5}
-                />
-              ),
-            )}
+            {Array.from({ length: pileLeft(flips) }).map((_, i) => (
+              <rect
+                key={i}
+                x={PILE.x - 9 + (i % 2) * 1.5}
+                y={PILE.y - i * 2.4}
+                width={18}
+                height={13}
+                rx={1.5}
+                transform={`rotate(${i % 2 ? 6 : -5} ${PILE.x} ${PILE.y})`}
+                fill={['var(--sky)', 'var(--sunshine)', 'var(--mint)'][i]}
+                stroke={edge}
+                strokeOpacity={0.3}
+                strokeWidth={0.5}
+              />
+            ))}
           </g>
 
           {/* Flipped pages, folded back over the spiral. */}
