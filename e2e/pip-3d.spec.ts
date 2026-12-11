@@ -23,8 +23,8 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
-  // Twenty-one stages, each scrolled to and played to its finale.
-  test.setTimeout(255_000);
+  // Twenty-three stages, each scrolled to and played to its finale.
+  test.setTimeout(275_000);
   const outside = watchOutside(page, baseURL);
   await page.goto('./#/lab/pip');
   test.skip(!(await hasWebGL(page)), 'this browser has no WebGL; the flat scenes are tested below');
@@ -56,6 +56,7 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   const board = bench.getByTestId('board-scene');
   const frame = bench.getByTestId('frame-scene');
   const paint = bench.getByTestId('paint-scene');
+  const ray = bench.getByTestId('ray-scene');
 
   // The 3D Pip takes over from the flat one in every scene.
   await expect(marker).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
@@ -185,7 +186,18 @@ test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   await expect(paint.locator('[data-part="paint-flat"]')).toBeHidden();
   await expect(paint.locator('[data-job="carry"]')).toHaveCount(1);
 
+  await show(22);
+  await expect(ray).toHaveAttribute('data-pip-3d', 'true', { timeout: 10_000 });
+  await expect(ray.getByTestId('pip-3d')).toHaveAttribute('data-kind', 'favicon');
+  // The flat stand and rack step aside for the 3D ones; the helper keeps carrying copies.
+  await expect(ray.locator('[data-part="ray-flat"]')).toBeHidden();
+  await expect(ray.locator('[data-job="carry"]')).toHaveCount(1);
+
   // Every scene reaches its finale.
+  await expect(ray).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(ray).toHaveAttribute('data-zaps', '6');
+  await expect(ray).toHaveAttribute('data-in-tab', 'true');
+  await show(21);
   await expect(paint).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(paint).toHaveAttribute('data-full', '5');
   await show(20);
@@ -418,6 +430,14 @@ test('without WebGL the pilots stay flat and still finish', async ({ page }) => 
   await expect(paint.locator('[data-part="paint-flat"]')).toBeVisible();
   await expect(paint).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
   await expect(paint.locator('[data-part="lid"]')).toHaveCount(5);
+  // And the flat ray, every size on the shelf and the last one in the tab, in Favicon maker.
+  await stages.nth(22).scrollIntoViewIfNeeded();
+  const ray = bench.getByTestId('ray-scene');
+  await expect(ray).toHaveAttribute('data-pip-3d', 'false');
+  await expect(ray.locator('[data-part="ray-flat"]')).toBeVisible();
+  await expect(ray).toHaveAttribute('data-act', 'finale', { timeout: 12_000 });
+  await expect(ray).toHaveAttribute('data-in-tab', 'true');
+  await expect(ray.locator('[data-part="copy"]')).toHaveCount(5);
 });
 
 test('with reduced motion no 3D layer loads', async ({ page }) => {
