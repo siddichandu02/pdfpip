@@ -58,7 +58,10 @@ export const FOX_HEIGHT = 74;
 
 const WHITE = new Color('#fbf9ff');
 const WHITE_SHADE = new Color('#e4ddf3');
-const INK = new Color('#1b1033');
+/** How dark the deepest fold gets, as a share of the accent (linear light). */
+const DEEPEN = 0.4;
+/** Matte paper with a soft sheen along the folds. */
+export const PAPER_ROUGHNESS = 0.7;
 
 /** A soft round shadow, blurred at the edge, drawn once into a texture. */
 function shadowTexture(track: Track) {
@@ -92,13 +95,16 @@ function hinged<T extends BufferGeometry>(g: T, length: number, down = false): T
  */
 export function buildFox(accent: Color, track: Track): Fox {
   const tint = (k: number) => accent.clone().lerp(WHITE, k);
-  const shade = (k: number) => accent.clone().lerp(INK, k);
+  // Folds in shadow mix toward a deeper version of the same colour rather
+  // than toward ink, so they stay as vivid as the 2D drawing's shading.
+  const deepAccent = accent.clone().multiplyScalar(DEEPEN);
+  const shade = (k: number) => accent.clone().lerp(deepAccent, k);
   const flat = (color: Color, side = false) =>
     track(
       new MeshStandardMaterial({
         color,
         flatShading: true,
-        roughness: 0.85,
+        roughness: PAPER_ROUGHNESS,
         side: side ? DoubleSide : FrontSide,
       }),
     );

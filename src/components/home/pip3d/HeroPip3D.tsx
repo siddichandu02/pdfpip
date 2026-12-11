@@ -1,11 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import {
-  AmbientLight,
   Color,
-  DirectionalLight,
   Group,
-  HemisphereLight,
-  NeutralToneMapping,
   PerspectiveCamera,
   Scene,
   SRGBColorSpace,
@@ -13,6 +9,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { isSoftware } from '../../pip3d/gpu';
+import { applyPaperLook } from '../../pip3d/look';
 import { adaptiveDpr } from '../../pip3d/quality';
 import type { IdleScene, Mood, Reaction } from '../heroPip';
 import { FOX_HEIGHT, buildFox, type Track } from '../../pip3d/fox';
@@ -77,7 +74,6 @@ export default function HeroPip3D(props: HeroPip3DProps) {
     const software = isSoftware(renderer);
     const minGap = software ? 1000 / 24 : 0;
     renderer.setClearColor(0x000000, 0);
-    renderer.toneMapping = NeutralToneMapping;
     const canvas = renderer.domElement;
     Object.assign(canvas.style, { width: '100%', height: '100%', display: 'block' });
     el.appendChild(canvas);
@@ -114,12 +110,7 @@ export default function HeroPip3D(props: HeroPip3DProps) {
     }
     const scene = new Scene();
     scene.add(world);
-    scene.add(new HemisphereLight(0xffffff, 0x2a1f4d, 1.3));
-    scene.add(new AmbientLight(0xffffff, 0.12));
-    const sun = new DirectionalLight(0xffffff, 2.2);
-    scene.add(sun);
-    const rim = new DirectionalLight(colors.sky, 2.0);
-    scene.add(rim);
+    const { sun, rim } = applyPaperLook(renderer, scene, colors.sky);
 
     const camera = new PerspectiveCamera(24, 1, 1, 10_000);
     let W = 0;

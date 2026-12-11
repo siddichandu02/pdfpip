@@ -1,15 +1,7 @@
-import {
-  AmbientLight,
-  Color,
-  DirectionalLight,
-  HemisphereLight,
-  NeutralToneMapping,
-  PerspectiveCamera,
-  Scene,
-  WebGLRenderer,
-} from 'three';
+import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { Track } from './fox';
 import { isSoftware } from './gpu';
+import { applyPaperLook } from './look';
 import { adaptiveDpr } from './quality';
 
 export interface SceneStage {
@@ -49,7 +41,6 @@ export function createSceneStage(
   });
   const software = isSoftware(renderer);
   renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = NeutralToneMapping;
   const minGap = software ? 1000 / 24 : 0;
   const canvas = renderer.domElement;
   Object.assign(canvas.style, { width: '100%', height: '100%', display: 'block' });
@@ -66,15 +57,9 @@ export function createSceneStage(
   const camera = new PerspectiveCamera(fov, width / height, 1, dist * 3);
   camera.position.set(width / 2, -height / 2, dist);
   const scene = new Scene();
-  scene.add(new HemisphereLight(0xffffff, 0x2a1f4d, 1.25));
-  scene.add(new AmbientLight(0xffffff, 0.12));
-  const sun = new DirectionalLight(0xffffff, 2.1);
+  const { sun, rim } = applyPaperLook(renderer, scene, cssColor('sky', '#4cc9f0'));
   sun.position.set(width / 2 - 60, 90, dist);
-  scene.add(sun);
-  // A cool light from behind traces the folds' edges, as on the helpers.
-  const rim = new DirectionalLight(cssColor('sky', '#4cc9f0'), 2.2);
   rim.position.set(width / 2 + 80, 40, -120);
-  scene.add(rim);
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host;

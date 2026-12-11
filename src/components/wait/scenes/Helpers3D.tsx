@@ -5,17 +5,9 @@
  * Framer Motion. Loaded through With3DHelpers; see helperModel.ts for the model.
  */
 import { useEffect, useRef } from 'react';
-import {
-  AmbientLight,
-  Color,
-  DirectionalLight,
-  HemisphereLight,
-  NeutralToneMapping,
-  PerspectiveCamera,
-  Scene,
-  WebGLRenderer,
-} from 'three';
+import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { isSoftware } from '../../pip3d/gpu';
+import { applyPaperLook } from '../../pip3d/look';
 import { adaptiveDpr } from '../../pip3d/quality';
 import { buildHelper, SOLE, type Rig } from './helperModel';
 
@@ -80,7 +72,6 @@ export default function Helpers3D({ width, height, onReady, onFail }: Helpers3DP
     }
     const software = isSoftware(renderer);
     renderer.setClearColor(0x000000, 0);
-    renderer.toneMapping = NeutralToneMapping;
     const canvas = renderer.domElement;
     canvas.style.width = '100%';
     canvas.style.height = '100%';
@@ -97,15 +88,9 @@ export default function Helpers3D({ width, height, onReady, onFail }: Helpers3DP
     const camera = new PerspectiveCamera(fov, width / height, 1, dist * 3);
     camera.position.set(width / 2, -height / 2, dist);
     const scene = new Scene();
-    scene.add(new HemisphereLight(0xffffff, 0x2a1f4d, 1.25));
-    scene.add(new AmbientLight(0xffffff, 0.1));
-    const sun = new DirectionalLight(0xffffff, 2.1);
+    const { sun, rim } = applyPaperLook(renderer, scene, cssColor('sky'));
     sun.position.set(width / 2 - 60, 90, dist);
-    scene.add(sun);
-    // A cool light from behind traces the folds' edges.
-    const rim = new DirectionalLight(cssColor('sky'), 2.2);
     rim.position.set(width / 2 + 80, 40, -120);
-    scene.add(rim);
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
