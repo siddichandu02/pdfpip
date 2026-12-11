@@ -61,7 +61,7 @@ export const printAct = (p: number) => (clamp(p) >= 1 ? ('finale' as const) : ('
  */
 
 /** The press bed: its ends, the height of its middle line, how deep it is and how far it leans back. */
-export const BED = { left: 150, right: 300, y: 128, depth: 40, tilt: 0.9 };
+export const BED = { left: 150, right: 300, y: 128, depth: 40, tilt: 0.5 };
 /** The 3D drum's radius and length (it lies across the bed at DRUM.x). */
 export const DRUM_3D = { r: 12, len: 44 };
 /** Belt travel over which a print flies from the end of the bed to its peg. */
@@ -71,9 +71,9 @@ export const LINE = { from: 24, to: 186, y: 18, z: -34 };
 /** Prints hang at this size on the line. */
 export const HANG_SCALE = 0.7;
 /** The flywheel Pip turns: middle, depth and the handle's distance from the middle. */
-export const WHEEL = { x: 142, y: 112, z: 6, r: 10 };
+export const WHEEL = { x: 146, y: 108, z: 12, r: 9 };
 /** Where Pip stands, how big it is drawn and how far it turns toward the press. */
-export const PRINT_PIP = { x: 116, z: 20 };
+export const PRINT_PIP = { x: 130, z: 28 };
 export const PRINT_SCALE = 1.55;
 export const PRINT_TURN = 0.75;
 /** Belt travel per flywheel radian. */
