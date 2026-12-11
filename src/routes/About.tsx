@@ -190,7 +190,16 @@ export default function About() {
           >
             MIT license
           </a>
-          .
+          . This is version {__APP_VERSION__} (
+          <a
+            href={`${REPO_URL}/blob/main/CHANGELOG.md`}
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-fg underline decoration-line-strong decoration-2 underline-offset-4 hover:decoration-fg"
+          >
+            what's new
+          </a>
+          ).
         </p>
       </InfoSection>
     </InfoPage>

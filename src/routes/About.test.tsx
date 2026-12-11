@@ -33,4 +33,11 @@ describe('about page', () => {
       expect.stringContaining('github.com'),
     );
   });
+
+  it('shows the version with a link to what changed', async () => {
+    renderApp('/about');
+    const link = await screen.findByRole('link', { name: "what's new" }, { timeout: 5000 });
+    expect(link).toHaveAttribute('href', expect.stringContaining('CHANGELOG.md'));
+    expect(link.parentElement).toHaveTextContent(/version \d+\.\d+\.\d+/);
+  });
 });
