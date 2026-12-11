@@ -71,9 +71,9 @@ export default function PipLab() {
         Every pose in every accent. Toggle the theme to check both.
       </p>
 
-      <PipCompare />
-
       <PilotBench pages={SAMPLE_PAGES} photos={SAMPLE_PHOTOS} />
+
+      <PipCompare />
 
       <div className="mt-16 grid gap-4 sm:grid-cols-3">
         {POSES.map((pose) => (
