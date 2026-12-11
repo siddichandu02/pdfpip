@@ -15,6 +15,8 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three';
+import { isSoftware } from '../../pip3d/gpu';
+import { adaptiveDpr } from '../../pip3d/quality';
 import { buildHelper, SOLE, type Rig } from './helperModel';
 
 export interface Helpers3DProps {
@@ -76,7 +78,7 @@ export default function Helpers3D({ width, height, onReady, onFail }: Helpers3DP
       callbacks.current.onFail?.();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const software = isSoftware(renderer);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = NeutralToneMapping;
     const canvas = renderer.domElement;
@@ -109,7 +111,11 @@ export default function Helpers3D({ width, height, onReady, onFail }: Helpers3DP
       const { clientWidth: w, clientHeight: h } = el;
       if (w > 0 && h > 0) renderer.setSize(w, h, false);
     };
-    resize();
+    // As sharp as the scene's SVG, stepping down if frames get slow.
+    const quality = adaptiveDpr(window.devicePixelRatio, software, (dpr) => {
+      renderer.setPixelRatio(dpr);
+      resize();
+    });
     const ro = new ResizeObserver(resize);
     ro.observe(el);
 
@@ -117,8 +123,11 @@ export default function Helpers3D({ width, height, onReady, onFail }: Helpers3DP
     let count = 0;
     let frame = 0;
     let told = false;
+    let last = 0;
 
     const tick = (now: number) => {
+      if (last) quality.frame(now - last);
+      last = now;
       const box = stage.getBoundingClientRect();
       const toX = (px: number) => ((px - box.left) / box.width) * width;
       const toY = (py: number) => ((py - box.top) / box.height) * height;

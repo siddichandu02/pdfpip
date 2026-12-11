@@ -13,6 +13,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { isSoftware } from '../../pip3d/gpu';
+import { adaptiveDpr } from '../../pip3d/quality';
 import type { IdleScene, Mood, Reaction } from '../heroPip';
 import { FOX_HEIGHT, buildFox, type Track } from '../../pip3d/fox';
 import { placeProps } from './place';
@@ -34,8 +35,6 @@ export interface HeroPip3DProps {
   onFail?: () => void;
 }
 
-/** Sharp enough on a phone without drawing four times the pixels. */
-const MAX_DPR = 1.5;
 /** How far the head turns toward the pointer, at most. */
 const MAX_YAW = 0.75;
 const MAX_PITCH = 0.4;
@@ -73,9 +72,9 @@ export default function HeroPip3D(props: HeroPip3DProps) {
     }
     // Without a graphics chip the browser draws WebGL on the processor. Pip
     // still plays there, at full size but fewer pixels and frames, so the
-    // rest of the page stays quick.
+    // rest of the page stays quick. Elsewhere it draws as sharp as the text
+    // around it (see quality.ts).
     const software = isSoftware(renderer);
-    renderer.setPixelRatio(software ? 1 : Math.min(window.devicePixelRatio || 1, MAX_DPR));
     const minGap = software ? 1000 / 24 : 0;
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = NeutralToneMapping;
@@ -139,7 +138,10 @@ export default function HeroPip3D(props: HeroPip3DProps) {
       sun.position.set(W * 0.2, 200, dist);
       rim.position.set(W, 60, -300);
     };
-    resize();
+    const quality = adaptiveDpr(window.devicePixelRatio, software, (dpr) => {
+      renderer.setPixelRatio(dpr);
+      resize();
+    });
     const ro = new ResizeObserver(resize);
     ro.observe(el);
 
@@ -205,6 +207,7 @@ export default function HeroPip3D(props: HeroPip3DProps) {
       }
       const { mood, scene: game, take, reaction, still, stage } = latest.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      if (last) quality.frame(now - last);
       last = now;
       const k = `${mood}:${game}:${take}:${reaction ?? ''}:${still}`;
       if (k !== key) {

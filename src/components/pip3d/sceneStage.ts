@@ -10,9 +10,7 @@ import {
 } from 'three';
 import type { Track } from './fox';
 import { isSoftware } from './gpu';
-
-/** Never draw more than this many device pixels per CSS pixel. */
-const MAX_DPR = 1.5;
+import { adaptiveDpr } from './quality';
 
 export interface SceneStage {
   scene: Scene;
@@ -32,8 +30,9 @@ export function cssColor(name: string, fallback = '#7c5cff') {
  * so that at z = 0 one unit is one unit of the scene's viewBox (y runs up, so
  * scene point (x, y) is world (x, -y, 0)); things nearer the viewer (z > 0)
  * grow a little, as they would. The loop only runs while the canvas is on
- * screen and the tab is visible, and draws at most 1.5 device pixels per CSS
- * pixel (1 and about 24 frames a second where WebGL runs on the processor).
+ * screen and the tab is visible. It draws at the screen's own density up to
+ * 2x, stepping down if frames get slow (see quality.ts; 1x and about 24
+ * frames a second where WebGL runs on the processor).
  * Throws if WebGL cannot start.
  */
 export function createSceneStage(
@@ -49,7 +48,6 @@ export function createSceneStage(
     powerPreference: 'low-power',
   });
   const software = isSoftware(renderer);
-  renderer.setPixelRatio(software ? 1 : Math.min(window.devicePixelRatio || 1, MAX_DPR));
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = NeutralToneMapping;
   const minGap = software ? 1000 / 24 : 0;
@@ -82,7 +80,10 @@ export function createSceneStage(
     const { clientWidth: w, clientHeight: h } = host;
     if (w > 0 && h > 0) renderer.setSize(w, h, false);
   };
-  resize();
+  const quality = adaptiveDpr(window.devicePixelRatio, software, (dpr) => {
+    renderer.setPixelRatio(dpr);
+    resize();
+  });
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 
@@ -100,6 +101,7 @@ export function createSceneStage(
     if (!running || !tick) return;
     frame = requestAnimationFrame(loop);
     if (minGap && now - drawn < minGap) return;
+    if (last) quality.frame(now - last);
     drawn = now;
     if (!begun) begun = now;
     // After a pause the story carries on from where it was, without a jump.
