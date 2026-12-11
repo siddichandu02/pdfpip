@@ -46,7 +46,7 @@ export interface PilotContext {
    * puts the PDF's page first (empty when there is none), then the pictures.
    */
   thumbs: readonly string[];
-  /** How many pieces the scene shows, where it has a count (Split's slices, Rotate's pages, Organize's cards). */
+  /** How many pieces the scene shows, where it has a count (Split's slices, Rotate's pages, Organize's cards, the GIF's frames). */
   slices?: number;
   /** A short label the scene shows, where it has one (Convert's new format, "JPG"). */
   label?: string;

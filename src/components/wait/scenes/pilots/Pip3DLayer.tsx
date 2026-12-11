@@ -15,6 +15,7 @@ import { breadPilot } from './bread3d';
 import { cameraPilot } from './camera3d';
 import { cardsPilot } from './cards3d';
 import { fishingPilot } from './fishing3d';
+import { flipPilot } from './flip3d';
 import { folderPilot } from './folder3d';
 import { framePilot } from './frame3d';
 import { lensPilot } from './lens3d';
@@ -56,7 +57,8 @@ export type PilotKind =
   | 'collage'
   | 'shot'
   | 'palette'
-  | 'favicon';
+  | 'favicon'
+  | 'gif';
 
 const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   redact: redactPilot,
@@ -82,6 +84,7 @@ const PILOTS: Record<PilotKind, (ctx: PilotContext) => Pilot> = {
   shot: framePilot,
   palette: paintPilot,
   favicon: rayPilot,
+  gif: flipPilot,
 };
 
 const FALLBACK: Record<Accent, string> = {
@@ -102,7 +105,7 @@ export interface Pip3DLayerProps {
   pip: Accent;
   accent: Accent;
   thumbs?: readonly string[];
-  /** Piece count for scenes that have one (Split's slices, Rotate's pages, Organize's cards). */
+  /** Piece count for scenes that have one (Split's slices, Rotate's pages, Organize's cards, the GIF's frames). */
   slices?: number;
   /** A short label for scenes that show one (Convert's new format). */
   label?: string;

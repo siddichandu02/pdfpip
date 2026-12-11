@@ -38,6 +38,7 @@ const PIP_3D = new Set([
   'screenshot',
   'palette',
   'favicon',
+  'images-to-gif',
 ]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';

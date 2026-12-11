@@ -16,6 +16,7 @@ import { StampScene } from '../components/wait/scenes/StampScene';
 import { RollerScene } from '../components/wait/scenes/RollerScene';
 import { CameraScene } from '../components/wait/scenes/CameraScene';
 import { FishingScene } from '../components/wait/scenes/FishingScene';
+import { FlipbookScene } from '../components/wait/scenes/FlipbookScene';
 import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { PaintScene } from '../components/wait/scenes/PaintScene';
 import { PencilScene } from '../components/wait/scenes/PencilScene';
@@ -101,7 +102,9 @@ export function PilotBench({
             it is tall. In Image to text, in a deerstalker, it reads your photo through a big
             magnifying glass by torchlight and the letters hop into its notebook. In Collage, in a
             sweatband, it throws a dart through each photo to pin it to a cork board, and the string
-            of lights along the top wakes up.
+            of lights along the top wakes up. In Make GIF, in a director's beret, it claps a
+            clapperboard and flips each photo of a flipbook over the spiral, then thumbs through it
+            so the pictures move.
             {still ? ' Your device asks for less motion, so the flat scenes show instead.' : ''}
           </p>
         </div>
@@ -409,6 +412,17 @@ export function PilotBench({
             progress={within}
             accent="sky"
             scene={<RayScene progress={progress} accent="sky" photo={photos[0]} />}
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Flipping holiday snaps into a GIF"
+            current={step}
+            progress={within}
+            accent="sunshine"
+            scene={
+              <FlipbookScene progress={progress} accent="sunshine" photos={photos} pages={6} />
+            }
           />
         </OnScreen>
       </div>

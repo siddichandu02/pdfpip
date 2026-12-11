@@ -16,6 +16,8 @@ import {
   flipsAt,
   pileLeft,
 } from './pilots/flipPlan';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 import { Shuttle } from './Shuttle';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
@@ -144,7 +146,8 @@ function Flick({ id, photos, still }: { id: string; photos: readonly string[]; s
  * page (a ball bouncing across the pages when there are no photos). Finale:
  * Pip thumbs through the bound book fast, the pictures move like the GIF will,
  * speed lines whoosh past and Pip cheers. With reduced motion the pages just
- * change and the finale shows the last page.
+ * change and the finale shows the last page. With WebGL, the 3D cast in
+ * pilots/flip3d.ts takes over Pip and the props; the helper stays flat.
  */
 export function FlipbookScene({
   progress,
@@ -161,6 +164,9 @@ export function FlipbookScene({
   const act = flipAct(p);
   const { x, y, w, h } = BOOK;
   const helperColor: Accent = accent === 'coral' ? 'sky' : 'coral';
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
+  const pip = accent === 'coral' ? 'violet' : 'coral';
 
   return (
     <div
@@ -169,6 +175,7 @@ export function FlipbookScene({
       data-testid="flipbook-scene"
       data-flips={flips}
       data-act={act}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <svg
@@ -176,156 +183,158 @@ export function FlipbookScene({
           className="absolute inset-0 h-full w-full"
           aria-hidden="true"
         >
-          {/* The easel and the floor. */}
-          <path
-            d={`M${x + 18} ${y + h} L${x + 14} ${FLOOR_Y} M${x + w - 12} ${y + h} L${x + w - 4} ${FLOOR_Y} M${x + w / 2} ${y + h} V${FLOOR_Y - 4}`}
-            stroke="#8a6a52"
-            strokeWidth={2.6}
-            strokeLinecap="round"
-          />
-          <rect x={x + 8} y={y + h + 2} width={w - 4} height={4} rx={2} fill="#b9834f" />
-          <rect x={160} y={FLOOR_Y} width={136} height={3} rx={1.5} fill="#4b4466" />
-
-          {/* Photos waiting on the floor; the pile shrinks as the helper takes them. */}
-          <g data-part="pile">
-            {Array.from({ length: pileLeft(flips) }).map((_, i) => (
-              <rect
-                key={i}
-                x={PILE.x - 9 + (i % 2) * 1.5}
-                y={PILE.y - i * 2.4}
-                width={18}
-                height={13}
-                rx={1.5}
-                transform={`rotate(${i % 2 ? 6 : -5} ${PILE.x} ${PILE.y})`}
-                fill={['var(--sky)', 'var(--sunshine)', 'var(--mint)'][i]}
-                stroke={edge}
-                strokeOpacity={0.3}
-                strokeWidth={0.5}
-              />
-            ))}
-          </g>
-
-          {/* Flipped pages, folded back over the spiral. */}
-          <g data-part="flipped">
-            {Array.from({ length: finished ? 0 : flips }, (_, i) => (
-              <path
-                key={i}
-                d={`M${x + 2} ${y - 1 - i * 1.3} h${w - 4}`}
-                stroke={i % 2 ? '#e8e2d4' : '#f6f1e6'}
-                strokeWidth={1.6}
-                strokeLinecap="round"
-              />
-            ))}
-          </g>
-
-          <Stack left={finished ? 3 : FLIP_PAGES - flips} />
-
-          {/* The page on top. */}
-          <rect
-            x={x}
-            y={y + 2}
-            width={w}
-            height={h}
-            rx={2}
-            fill={paper}
-            stroke={edge}
-            strokeOpacity={0.3}
-            strokeWidth={0.6}
-          />
-          {finished ? (
-            <Flick id={id} photos={photos} still={still} />
-          ) : flips > 0 ? (
-            <motion.g
-              key={`page-${flips}`}
-              data-part="page"
-              initial={still ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.2, delay: still ? 0 : 0.18 }}
-            >
-              <PagePicture id={`${id}-${flips}`} index={flips - 1} photos={photos} />
-            </motion.g>
-          ) : (
-            <text
-              x={x + w / 2}
-              y={y + h / 2 + 4}
-              textAnchor="middle"
-              fontSize={7}
-              fontWeight={800}
-              fill={edge}
-              opacity={0.55}
-              data-part="cover"
-            >
-              {pages ? `${pages} frames` : 'flipbook'}
-            </text>
-          )}
-
-          {/* The page Pip just flipped, swinging up over the spiral. */}
-          {flips > 0 && !finished && !still ? (
-            <motion.g
-              key={`flip-${flips}`}
-              data-part="flipping"
-              initial={{ scaleY: 1, opacity: 1 }}
-              animate={{ scaleY: -0.12, opacity: [1, 1, 0] }}
-              transition={{ duration: 0.45, ease: 'easeIn' }}
-              style={{ transformBox: 'view-box', transformOrigin: `${x + w / 2}px ${y}px` }}
-            >
-              <rect
-                x={x}
-                y={y + 2}
-                width={w}
-                height={h}
-                rx={2}
-                fill={paper}
-                stroke={edge}
-                strokeOpacity={0.3}
-                strokeWidth={0.6}
-              />
-              {flips > 1 ? (
-                <PagePicture id={`${id}-old-${flips}`} index={flips - 2} photos={photos} />
-              ) : null}
-            </motion.g>
-          ) : null}
-
-          {/* The paper spiral along the top. */}
-          <g data-part="spiral">
-            {Array.from({ length: 9 }, (_, i) => (
-              <ellipse
-                key={i}
-                cx={x + 7 + i * ((w - 14) / 8)}
-                cy={y + 1}
-                rx={1.8}
-                ry={3.2}
-                fill="none"
-                stroke={`var(--${accent === 'violet' ? 'sky' : 'violet'})`}
-                strokeWidth={1.1}
-              />
-            ))}
-          </g>
-
-          {/* Speed lines while Pip flicks through the finished book. */}
-          {finished && !still ? (
-            <g
-              data-part="whoosh"
-              stroke={`var(--${accent})`}
-              strokeWidth={1.4}
+          <g data-part="flip-flat" style={ghost ? { display: 'none' } : undefined}>
+            {/* The easel and the floor. */}
+            <path
+              d={`M${x + 18} ${y + h} L${x + 14} ${FLOOR_Y} M${x + w - 12} ${y + h} L${x + w - 4} ${FLOOR_Y} M${x + w / 2} ${y + h} V${FLOOR_Y - 4}`}
+              stroke="#8a6a52"
+              strokeWidth={2.6}
               strokeLinecap="round"
-            >
-              {[0, 1, 2].map((i) => (
-                <motion.path
+            />
+            <rect x={x + 8} y={y + h + 2} width={w - 4} height={4} rx={2} fill="#b9834f" />
+            <rect x={160} y={FLOOR_Y} width={136} height={3} rx={1.5} fill="#4b4466" />
+
+            {/* Photos waiting on the floor; the pile shrinks as the helper takes them. */}
+            <g data-part="pile">
+              {Array.from({ length: pileLeft(flips) }).map((_, i) => (
+                <rect
                   key={i}
-                  d={`M${x + w + 6} ${y + 14 + i * 12} h${12 - i * 3}`}
-                  initial={{ opacity: 0, x: -4 }}
-                  animate={{ opacity: [0, 1, 0], x: [-4, 6, 10] }}
-                  transition={{
-                    duration: 0.6,
-                    delay: i * 0.12,
-                    repeat: Infinity,
-                    repeatDelay: 0.2,
-                  }}
+                  x={PILE.x - 9 + (i % 2) * 1.5}
+                  y={PILE.y - i * 2.4}
+                  width={18}
+                  height={13}
+                  rx={1.5}
+                  transform={`rotate(${i % 2 ? 6 : -5} ${PILE.x} ${PILE.y})`}
+                  fill={['var(--sky)', 'var(--sunshine)', 'var(--mint)'][i]}
+                  stroke={edge}
+                  strokeOpacity={0.3}
+                  strokeWidth={0.5}
                 />
               ))}
             </g>
-          ) : null}
+
+            {/* Flipped pages, folded back over the spiral. */}
+            <g data-part="flipped">
+              {Array.from({ length: finished ? 0 : flips }, (_, i) => (
+                <path
+                  key={i}
+                  d={`M${x + 2} ${y - 1 - i * 1.3} h${w - 4}`}
+                  stroke={i % 2 ? '#e8e2d4' : '#f6f1e6'}
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                />
+              ))}
+            </g>
+
+            <Stack left={finished ? 3 : FLIP_PAGES - flips} />
+
+            {/* The page on top. */}
+            <rect
+              x={x}
+              y={y + 2}
+              width={w}
+              height={h}
+              rx={2}
+              fill={paper}
+              stroke={edge}
+              strokeOpacity={0.3}
+              strokeWidth={0.6}
+            />
+            {finished ? (
+              <Flick id={id} photos={photos} still={still} />
+            ) : flips > 0 ? (
+              <motion.g
+                key={`page-${flips}`}
+                data-part="page"
+                initial={still ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2, delay: still ? 0 : 0.18 }}
+              >
+                <PagePicture id={`${id}-${flips}`} index={flips - 1} photos={photos} />
+              </motion.g>
+            ) : (
+              <text
+                x={x + w / 2}
+                y={y + h / 2 + 4}
+                textAnchor="middle"
+                fontSize={7}
+                fontWeight={800}
+                fill={edge}
+                opacity={0.55}
+                data-part="cover"
+              >
+                {pages ? `${pages} frames` : 'flipbook'}
+              </text>
+            )}
+
+            {/* The page Pip just flipped, swinging up over the spiral. */}
+            {flips > 0 && !finished && !still ? (
+              <motion.g
+                key={`flip-${flips}`}
+                data-part="flipping"
+                initial={{ scaleY: 1, opacity: 1 }}
+                animate={{ scaleY: -0.12, opacity: [1, 1, 0] }}
+                transition={{ duration: 0.45, ease: 'easeIn' }}
+                style={{ transformBox: 'view-box', transformOrigin: `${x + w / 2}px ${y}px` }}
+              >
+                <rect
+                  x={x}
+                  y={y + 2}
+                  width={w}
+                  height={h}
+                  rx={2}
+                  fill={paper}
+                  stroke={edge}
+                  strokeOpacity={0.3}
+                  strokeWidth={0.6}
+                />
+                {flips > 1 ? (
+                  <PagePicture id={`${id}-old-${flips}`} index={flips - 2} photos={photos} />
+                ) : null}
+              </motion.g>
+            ) : null}
+
+            {/* The paper spiral along the top. */}
+            <g data-part="spiral">
+              {Array.from({ length: 9 }, (_, i) => (
+                <ellipse
+                  key={i}
+                  cx={x + 7 + i * ((w - 14) / 8)}
+                  cy={y + 1}
+                  rx={1.8}
+                  ry={3.2}
+                  fill="none"
+                  stroke={`var(--${accent === 'violet' ? 'sky' : 'violet'})`}
+                  strokeWidth={1.1}
+                />
+              ))}
+            </g>
+
+            {/* Speed lines while Pip flicks through the finished book. */}
+            {finished && !still ? (
+              <g
+                data-part="whoosh"
+                stroke={`var(--${accent})`}
+                strokeWidth={1.4}
+                strokeLinecap="round"
+              >
+                {[0, 1, 2].map((i) => (
+                  <motion.path
+                    key={i}
+                    d={`M${x + w + 6} ${y + 14 + i * 12} h${12 - i * 3}`}
+                    initial={{ opacity: 0, x: -4 }}
+                    animate={{ opacity: [0, 1, 0], x: [-4, 6, 10] }}
+                    transition={{
+                      duration: 0.6,
+                      delay: i * 0.12,
+                      repeat: Infinity,
+                      repeatDelay: 0.2,
+                    }}
+                  />
+                ))}
+              </g>
+            ) : null}
+          </g>
 
           {/* The helper brings each photo from the pile to the book. */}
           <Shuttle
@@ -354,7 +363,7 @@ export function FlipbookScene({
             }
           />
 
-          {finished ? (
+          {finished && !ghost ? (
             <Sparkles
               still={still}
               points={[
@@ -367,8 +376,19 @@ export function FlipbookScene({
         </svg>
         <Pip
           pose={finished ? 'celebrate' : 'hold'}
-          accent={accent === 'coral' ? 'violet' : 'coral'}
-          className="absolute top-0 left-0 h-full"
+          accent={pip}
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
+        />
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="gif"
+          width={W}
+          height={H}
+          progress={p}
+          pip={pip}
+          accent={accent}
+          thumbs={photos}
+          slices={pages}
         />
       </With3DHelpers>
     </div>
