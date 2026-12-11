@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { OnScreen, PilotBench } from './PilotBench';
+import { PipCompare } from './PipCompare';
 import { Pip, type PipPose } from '../components/pip/Pip';
 import { DoneCard } from '../components/result/DoneCard';
 import { ErrorCard } from '../components/result/ErrorCard';
@@ -69,6 +70,8 @@ export default function PipLab() {
       <p className="mt-3 max-w-xl text-muted">
         Every pose in every accent. Toggle the theme to check both.
       </p>
+
+      <PipCompare />
 
       <PilotBench pages={SAMPLE_PAGES} photos={SAMPLE_PHOTOS} />
 

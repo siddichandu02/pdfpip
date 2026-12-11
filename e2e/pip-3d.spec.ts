@@ -22,6 +22,24 @@ function watchOutside(page: Page, baseURL: string | undefined) {
 
 const pilots = (page: Page) => page.getByRole('region', { name: '3D pilots' });
 
+test('the lab shows 2D and 3D Pip side by side in the same colour', async ({ page }) => {
+  await page.goto('./#/lab/pip');
+  test.skip(!(await hasWebGL(page)), 'this browser has no WebGL');
+  const compare = page.getByTestId('pip-compare');
+  await expect(compare.getByRole('img', { name: 'Flat Pip in coral' })).toBeVisible();
+  const still = compare.getByTestId('pip-still-3d');
+  await expect(still).toHaveAttribute('data-drawn', 'true');
+  await page.getByRole('button', { name: 'violet' }).click();
+  await expect(compare.getByRole('img', { name: 'Flat Pip in violet' })).toBeVisible();
+  await page.getByRole('button', { name: '2x' }).click();
+  await expect(still).toHaveAttribute('data-drawn', 'true');
+  // The canvas draws at the picked density.
+  const ratio = await still
+    .locator('canvas')
+    .evaluate((c: HTMLCanvasElement) => c.width / c.clientWidth);
+  expect(ratio).toBeCloseTo(2, 1);
+});
+
 test('the lab plays every 3D scene to the end', async ({ page, baseURL }) => {
   // Twenty-three stages, each scrolled to and played to its finale.
   test.setTimeout(275_000);
