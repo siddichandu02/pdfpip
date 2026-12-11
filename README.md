@@ -28,7 +28,7 @@
   <img src="docs/media/home-dark.png" alt="The PDFPip home page: a big headline, a drop area for a file and a short animated story of a file staying on the device.">
 </picture>
 
-## Twenty-two tools, no uploads
+## Twenty-six tools, all on your device
 
 | PDF                                                                 | Images                                                                        |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -51,9 +51,13 @@ Details for each tool are [further down](#tools).
 ## A story instead of a spinner
 
 While a file is being worked on, Pip, a folded paper fox, acts out the job with a few paper
-helpers: pages go into a jar for Merge, a loaf of pages gets sliced for Split, a suitcase gets
-sat on for Compress. The progress bar follows the real steps (reading, working, saving), and
-when it is done the card turns over to show the download.
+helpers: pages get stirred into a jar for Merge, a loaf of pages gets sliced for Split, a
+suitcase gets sat on for Compress. Every scene is drawn in 3D (three.js) and Pip really holds
+its tools: a spoon, a marker, a quill, a magnifying glass. The progress bar follows the real
+steps (reading, working, saving), and when it is done the card turns over to show the download.
+Without WebGL, or with reduced motion turned on, the same story plays as a calm 2D scene. All
+of them can be watched without a file in the
+[Pip lab](https://siddichandu02.github.io/pdfpip/#/lab/pip).
 
 <p align="center">
   <img src="docs/media/merge-story.gif" width="632" alt="Merging two PDFs: Pip stands next to a glass jar while paper helpers stir the pages in, the progress bar walks through reading, joining and saving, then the card flips to show Your PDF is ready with a Download button.">
