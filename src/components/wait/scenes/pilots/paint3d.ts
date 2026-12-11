@@ -29,7 +29,6 @@ import {
   PlaneGeometry,
   PointLight,
   RingGeometry,
-  SRGBColorSpace,
   TorusGeometry,
   Vector3,
   type Material,
@@ -58,6 +57,7 @@ import {
   turnAt,
   type DropperStep,
 } from './paintPlan';
+import { crisp } from '../../../pip3d/look';
 
 /** The dropper's glass, from the collar to where the tip cone starts, in model units. */
 const TUBE = 18;
@@ -202,7 +202,7 @@ function clothTexture(track: Track) {
     }
   }
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   return tex;
 }
 

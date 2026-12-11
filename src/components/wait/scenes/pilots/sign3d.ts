@@ -28,7 +28,6 @@ import {
   PointLight,
   RingGeometry,
   SphereGeometry,
-  SRGBColorSpace,
   TorusGeometry,
   Vector3,
   BoxGeometry,
@@ -59,6 +58,7 @@ import {
   signPlan,
   signatureAt,
 } from './signPlan';
+import { crisp } from '../../../pip3d/look';
 
 /** Canvas pixels per scene unit on the sheet's texture. */
 const PX = 4;
@@ -191,7 +191,7 @@ function buildSheet(ctx: PilotContext) {
   c.height = SHEET_3D.h * PX;
   const g = c.getContext('2d');
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   const ink = `#${INK.clone().lerp(ctx.accent, 0.45).getHexString()}`;
   const wet = `#${INK.clone().lerp(ctx.accent, 0.8).lerp(PAPER, 0.25).getHexString()}`;
   let img: HTMLImageElement | null = null;

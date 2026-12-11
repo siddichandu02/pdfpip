@@ -10,10 +10,10 @@ import {
   Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
-  SRGBColorSpace,
   type Texture,
 } from 'three';
 import type { Track } from '../../pip3d/fox';
+import { crisp } from '../../pip3d/look';
 
 /** Page size in model units (about A4 in proportion). */
 export const PAGE_W = 11;
@@ -34,7 +34,7 @@ function pageTexture(band: string, track: Track) {
     for (let y = 36; y < 108; y += 10) g.fillRect(10, y, y % 20 ? 68 : 48, 4);
   }
   const t = track(new CanvasTexture(c));
-  t.colorSpace = SRGBColorSpace;
+  crisp(t);
   return t;
 }
 

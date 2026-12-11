@@ -18,7 +18,6 @@ import {
   Mesh,
   MeshStandardMaterial,
   Quaternion,
-  SRGBColorSpace,
   Vector3,
   type Material,
 } from 'three';
@@ -42,6 +41,7 @@ import {
   loafX,
   restX,
 } from './breadPlan';
+import { crisp } from '../../../pip3d/look';
 
 const CRUMBS = 26;
 const STEAM = 7;
@@ -66,7 +66,7 @@ function edgeTexture(track: Track, tint: Color) {
     for (let x = 3; x < 64; x += 6) g.fillRect(x, 0, 1, 64);
   }
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   return tex;
 }
 

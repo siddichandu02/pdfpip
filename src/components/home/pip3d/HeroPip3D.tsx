@@ -1,15 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import {
-  Color,
-  Group,
-  PerspectiveCamera,
-  Scene,
-  SRGBColorSpace,
-  Texture,
-  WebGLRenderer,
-} from 'three';
+import { Color, Group, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
 import { isSoftware } from '../../pip3d/gpu';
-import { applyPaperLook } from '../../pip3d/look';
+import { applyPaperLook, crisp, readAnisotropy } from '../../pip3d/look';
 import { adaptiveDpr } from '../../pip3d/quality';
 import type { IdleScene, Mood, Reaction } from '../heroPip';
 import { FOX_HEIGHT, buildFox, type Track } from '../../pip3d/fox';
@@ -72,6 +64,7 @@ export default function HeroPip3D(props: HeroPip3DProps) {
     // rest of the page stays quick. Elsewhere it draws as sharp as the text
     // around it (see quality.ts).
     const software = isSoftware(renderer);
+    readAnisotropy(renderer);
     const minGap = software ? 1000 / 24 : 0;
     renderer.setClearColor(0x000000, 0);
     const canvas = renderer.domElement;
@@ -173,7 +166,7 @@ export default function HeroPip3D(props: HeroPip3DProps) {
       img.onload = () => {
         if (pictureUrl !== url) return;
         picture = new Texture(img);
-        picture.colorSpace = SRGBColorSpace;
+        crisp(picture);
         picture.needsUpdate = true;
         things.setCaughtPicture(picture);
       };

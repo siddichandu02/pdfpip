@@ -13,10 +13,18 @@ import {
   type Color,
   DirectionalLight,
   HemisphereLight,
+  LinearMipmapLinearFilter,
   NoToneMapping,
   type Scene,
+  SRGBColorSpace,
+  type Texture,
   type WebGLRenderer,
 } from 'three';
+
+/** Sharper pages seen at an angle, without paying for the full 16x. */
+const MAX_ANISOTROPY = 8;
+/** What the graphics chip allows, read from the last renderer set up here. */
+let anisotropy = 1;
 
 /** Light strengths, tuned by measuring the rendered fox against the 2D fill. */
 export const LOOK = {
@@ -49,10 +57,29 @@ export function applyPaperLook(
   rimColor: Color,
 ): PaperLights {
   renderer.toneMapping = NoToneMapping;
+  readAnisotropy(renderer);
   scene.add(new HemisphereLight(LOOK.sky, LOOK.ground, LOOK.hemi));
   scene.add(new AmbientLight(0xffffff, LOOK.ambient));
   const sun = new DirectionalLight(0xffffff, LOOK.sun);
   const rim = new DirectionalLight(rimColor, LOOK.rim);
   scene.add(sun, rim);
   return { sun, rim };
+}
+
+/** Notes how much anisotropic filtering this graphics chip allows, for `crisp`. */
+export function readAnisotropy(renderer: WebGLRenderer) {
+  anisotropy = Math.min(MAX_ANISOTROPY, renderer.capabilities.getMaxAnisotropy() || 1);
+}
+
+/**
+ * Marks a picture texture (page thumbnail, label, photo) as sRGB, with
+ * mipmaps and anisotropic filtering, so it stays crisp when small or tilted.
+ * Use it on every texture that shows a picture, not on masks or glows.
+ */
+export function crisp<T extends Texture>(tex: T): T {
+  tex.colorSpace = SRGBColorSpace;
+  tex.generateMipmaps = true;
+  tex.minFilter = LinearMipmapLinearFilter;
+  tex.anisotropy = anisotropy;
+  return tex;
 }

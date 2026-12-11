@@ -32,7 +32,6 @@ import {
   Path,
   PlaneGeometry,
   PointLight,
-  SRGBColorSpace,
   Shape,
   SphereGeometry,
   TorusGeometry,
@@ -78,6 +77,7 @@ import {
   waterAt,
   drumAngle,
 } from './washPlan';
+import { crisp } from '../../../pip3d/look';
 
 const INK = new Color('#1b1633');
 const BODY = new Color('#eeeaf8');
@@ -129,7 +129,7 @@ function photoTexture(url: string | undefined, track: Track, recolour?: Color) {
   c.height = 72;
   const g = c.getContext('2d');
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   if (!g) return tex;
   const pad = 7;
   const iw = c.width - pad * 2;
@@ -187,7 +187,7 @@ function labelTexture(text: string, fg: string, bg: string, track: Track) {
   c.height = 36;
   const g = c.getContext('2d');
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   if (!g) return tex;
   g.fillStyle = bg;
   g.fillRect(0, 0, c.width, c.height);
@@ -205,7 +205,7 @@ function drumBackTexture(track: Track) {
   c.width = c.height = 128;
   const g = c.getContext('2d');
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   if (!g) return tex;
   g.fillStyle = '#3a3358';
   g.fillRect(0, 0, 128, 128);

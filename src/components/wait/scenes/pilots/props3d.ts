@@ -19,35 +19,42 @@ import {
   MeshStandardMaterial,
   Points,
   PointsMaterial,
-  SRGBColorSpace,
 } from 'three';
 import type { Fox, Track } from '../../../pip3d/fox';
+import { crisp } from '../../../pip3d/look';
+
+/** Page thumbnails are laid out on a 96 x 128 grid... */
+const PAGE_W = 96;
+const PAGE_H = 128;
+/** ...and drawn at twice that, so they stay sharp on 2x screens. */
+const PAGE_DENSITY = 2;
 
 /** A canvas texture: plain paper with ruled lines, or the user's page on top of it. */
 export function pageTexture(url: string | undefined, track: Track, tint: Color) {
   const c = document.createElement('canvas');
-  c.width = 96;
-  c.height = 128;
+  c.width = PAGE_W * PAGE_DENSITY;
+  c.height = PAGE_H * PAGE_DENSITY;
   const g = c.getContext('2d');
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   if (!g) return tex;
+  g.scale(PAGE_DENSITY, PAGE_DENSITY);
   const paper = `#${tint.clone().lerp(new Color('#fbf9ff'), 0.8).getHexString()}`;
   g.fillStyle = paper;
-  g.fillRect(0, 0, c.width, c.height);
+  g.fillRect(0, 0, PAGE_W, PAGE_H);
   g.fillStyle = '#d6cfe8';
   for (let l = 0; l < 6; l++) g.fillRect(12, 18 + l * 17, l === 5 ? 40 : 72, 6);
   if (url) {
     const img = new Image();
     img.onload = () => {
-      const scale = Math.max(
-        c.width / (img.naturalWidth || c.width),
-        c.height / (img.naturalHeight || c.height),
-      );
-      const w = (img.naturalWidth || c.width) * scale;
+      const iw = img.naturalWidth || PAGE_W;
+      const ih = img.naturalHeight || PAGE_H;
+      const scale = Math.max(PAGE_W / iw, PAGE_H / ih);
+      const w = iw * scale;
+      g.imageSmoothingQuality = 'high';
       g.fillStyle = paper;
-      g.fillRect(0, 0, c.width, c.height);
-      g.drawImage(img, (c.width - w) / 2, 0, w, (img.naturalHeight || c.height) * scale);
+      g.fillRect(0, 0, PAGE_W, PAGE_H);
+      g.drawImage(img, (PAGE_W - w) / 2, 0, w, ih * scale);
       tex.needsUpdate = true;
     };
     img.src = url;
@@ -152,7 +159,7 @@ export function canvasTexture(
   const g = c.getContext('2d');
   if (g) draw(g);
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   return { tex, canvas: c, g };
 }
 

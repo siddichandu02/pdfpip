@@ -27,7 +27,6 @@ import {
   Object3D,
   PlaneGeometry,
   Quaternion,
-  SRGBColorSpace,
   SphereGeometry,
   TorusGeometry,
   Vector3,
@@ -60,6 +59,7 @@ import {
   pinnedAt,
   pressLift,
 } from './scrapbookPlan';
+import { crisp } from '../../../pip3d/look';
 
 const INK = new Color('#1b1633');
 const PAPER = new Color('#fbf9ff');
@@ -94,7 +94,7 @@ function printTexture(url: string | undefined, i: number, track: Track) {
   c.height = 100;
   const g = c.getContext('2d');
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   if (!g) return tex;
   const pad = 8;
   const iw = c.width - pad * 2;
@@ -148,7 +148,7 @@ function coverTexture(accent: Color, track: Track) {
   c.height = 112;
   const g = c.getContext('2d');
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   if (!g) return tex;
   const cloth = accent.clone().lerp(new Color('#1b1033'), 0.22);
   g.fillStyle = `#${cloth.getHexString()}`;

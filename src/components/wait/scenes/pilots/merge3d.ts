@@ -23,7 +23,6 @@ import {
   PlaneGeometry,
   Points,
   PointsMaterial,
-  SRGBColorSpace,
   Vector3,
   type Material,
   type Texture,
@@ -54,6 +53,7 @@ import {
   PAW_TOSS,
   surfaceY,
 } from './mergePlan';
+import { crisp } from '../../../pip3d/look';
 
 const PAGE = { w: 14, h: 18 };
 /** Pages sink to this far above the jar's floor before they dissolve. */
@@ -80,7 +80,7 @@ function pictureTexture(url: string | undefined, track: Track) {
   c.height = 144;
   const g = c.getContext('2d');
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   if (!g) return tex;
   // Plain ruled paper until (or unless) the picture arrives.
   g.fillStyle = '#fbf9ff';

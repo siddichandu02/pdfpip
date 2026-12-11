@@ -28,7 +28,6 @@ import {
   NormalBlending,
   Object3D,
   PlaneGeometry,
-  SRGBColorSpace,
   TorusGeometry,
   Vector3,
   type BufferAttribute,
@@ -53,6 +52,7 @@ import {
   safe,
   sitAt,
 } from './suitcasePlan';
+import { crisp } from '../../../pip3d/look';
 
 const INK = new Color('#1b1633');
 const PAPER = new Color('#fbf9ff');
@@ -98,7 +98,7 @@ function fabric(track: Track, fill: string, stripe: string) {
     for (let y = 2; y < 32; y += 8) g.fillRect(0, y, 32, 3);
   }
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   return tex;
 }
 
@@ -132,7 +132,7 @@ function stickerTexture(track: Track) {
     g.stroke();
   }
   const tex = track(new CanvasTexture(c));
-  tex.colorSpace = SRGBColorSpace;
+  crisp(tex);
   return tex;
 }
 
