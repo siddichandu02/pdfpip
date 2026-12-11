@@ -16,10 +16,13 @@ import {
   PRINT_W as W,
   TILES,
   drumTurn,
+  hungAt,
   printAct,
   printedAt,
   shiftAt,
 } from './pilots/printPlan';
+import { Pip3DSlot } from './pilots/Pip3DSlot';
+import { usePip3D } from './pilots/usePip3D';
 import { Sparkles } from './Sparkles';
 import { With3DHelpers } from './With3DHelpers';
 
@@ -39,6 +42,8 @@ export interface PrintSceneProps {
 }
 
 const edge = '#3b3358';
+/** Where the helper runs while the 3D press is up: on top of the 3D drum, which sits lower. */
+const HELPER_3D_Y = 80;
 
 /** A little landscape for when there is no real photo. */
 function Landscape({ i }: { i: number }) {
@@ -92,6 +97,9 @@ function MarkOn({ href, tiled, accent }: { href?: string; tiled?: boolean; accen
  * mark is on them when they come out the other side, while a paper helper
  * runs on top of the drum like a log roller. Finale: the drum stops, the
  * helper hops and the prints sparkle. With reduced motion nothing spins.
+ * With WebGL the 3D press takes over (print3d.ts): Pip turns a flywheel, the
+ * drum prints onto photos lying on a tilted bed and the prints fly up to a
+ * drying line; the helper keeps running on the 3D drum.
  */
 export function PrintScene({
   progress,
@@ -112,6 +120,9 @@ export function PrintScene({
     : { type: 'spring' as const, stiffness: 120, damping: 24, mass: 0.6 };
   const printed = printedAt(p);
   const turn = drumTurn(shift);
+  const pip3d = usePip3D();
+  const ghost = pip3d.ghost;
+  const pip = accent === 'coral' ? 'violet' : 'coral';
 
   return (
     <div
@@ -119,7 +130,9 @@ export function PrintScene({
       style={{ aspectRatio: `${W} / ${H}` }}
       data-testid="print-scene"
       data-printed={printed}
+      data-hung={hungAt(p, finished ? 1 : 0)}
       data-act={printAct(p)}
+      data-pip-3d={ghost}
     >
       <With3DHelpers width={W} height={H}>
         <svg
@@ -139,138 +152,144 @@ export function PrintScene({
             </clipPath>
           </defs>
 
-          {/* Table with a roller belt */}
-          <path
-            d={`M166 ${BELT_Y + 8} V${FLOOR_Y} M288 ${BELT_Y + 8} V${FLOOR_Y}`}
-            stroke="#8a6a52"
-            strokeWidth={5}
-            strokeLinecap="round"
-          />
-          <rect x={150} y={FLOOR_Y} width={148} height={3} rx={1.5} fill="#4b4466" />
-          <rect x={150} y={BELT_Y} width={148} height={9} rx={4.5} fill="#4b4466" />
-          {Array.from({ length: 9 }, (_, i) => (
-            <motion.g
-              key={i}
-              initial={false}
-              animate={{ rotate: still ? 0 : turn * 2 }}
-              transition={ease}
-              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-            >
-              <circle cx={158 + i * 16.5} cy={BELT_Y + 4.5} r={3} fill="#6c6590" />
-              <path d={`M${156 + i * 16.5} ${BELT_Y + 4.5} h4`} stroke="#a9a2c8" strokeWidth={1} />
-            </motion.g>
-          ))}
+          <g data-part="print-flat" style={ghost ? { display: 'none' } : undefined}>
+            {/* Table with a roller belt */}
+            <path
+              d={`M166 ${BELT_Y + 8} V${FLOOR_Y} M288 ${BELT_Y + 8} V${FLOOR_Y}`}
+              stroke="#8a6a52"
+              strokeWidth={5}
+              strokeLinecap="round"
+            />
+            <rect x={150} y={FLOOR_Y} width={148} height={3} rx={1.5} fill="#4b4466" />
+            <rect x={150} y={BELT_Y} width={148} height={9} rx={4.5} fill="#4b4466" />
+            {Array.from({ length: 9 }, (_, i) => (
+              <motion.g
+                key={i}
+                initial={false}
+                animate={{ rotate: still ? 0 : turn * 2 }}
+                transition={ease}
+                style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+              >
+                <circle cx={158 + i * 16.5} cy={BELT_Y + 4.5} r={3} fill="#6c6590" />
+                <path
+                  d={`M${156 + i * 16.5} ${BELT_Y + 4.5} h4`}
+                  stroke="#a9a2c8"
+                  strokeWidth={1}
+                />
+              </motion.g>
+            ))}
 
-          {/* Photos on the belt. Left of the drum they carry the mark. */}
-          <g clipPath={`url(#${id}-belt)`}>
-            {Array.from({ length: COUNT }, (_, i) => {
-              const href = photos.length ? photos[i % photos.length] : undefined;
-              const x = { x: DRUM.x + 4 + i * PITCH - shift };
-              const y = BELT_Y - PHOTO.h - 1;
-              return (
-                <g key={i}>
-                  <motion.g initial={false} animate={x} transition={ease} data-part="print-photo">
-                    <g transform={`translate(0 ${y})`}>
-                      <rect
-                        x={-2}
-                        y={-2}
-                        width={PHOTO.w + 4}
-                        height={PHOTO.h + 3}
-                        rx={2.5}
-                        fill="#fbf9ff"
-                        stroke={edge}
-                        strokeWidth={0.7}
-                      />
-                      <g clipPath={`url(#${id}-photo)`}>
-                        {href ? (
-                          <image
-                            href={href}
-                            width={PHOTO.w}
-                            height={PHOTO.h}
-                            preserveAspectRatio="xMidYMid slice"
-                          />
-                        ) : (
-                          <Landscape i={i} />
-                        )}
-                      </g>
-                    </g>
-                  </motion.g>
-                  <g clipPath={`url(#${id}-done)`}>
-                    <motion.g initial={false} animate={x} transition={ease}>
+            {/* Photos on the belt. Left of the drum they carry the mark. */}
+            <g clipPath={`url(#${id}-belt)`}>
+              {Array.from({ length: COUNT }, (_, i) => {
+                const href = photos.length ? photos[i % photos.length] : undefined;
+                const x = { x: DRUM.x + 4 + i * PITCH - shift };
+                const y = BELT_Y - PHOTO.h - 1;
+                return (
+                  <g key={i}>
+                    <motion.g initial={false} animate={x} transition={ease} data-part="print-photo">
                       <g transform={`translate(0 ${y})`}>
+                        <rect
+                          x={-2}
+                          y={-2}
+                          width={PHOTO.w + 4}
+                          height={PHOTO.h + 3}
+                          rx={2.5}
+                          fill="#fbf9ff"
+                          stroke={edge}
+                          strokeWidth={0.7}
+                        />
                         <g clipPath={`url(#${id}-photo)`}>
-                          <MarkOn href={mark} tiled={tiled} accent={accent} />
+                          {href ? (
+                            <image
+                              href={href}
+                              width={PHOTO.w}
+                              height={PHOTO.h}
+                              preserveAspectRatio="xMidYMid slice"
+                            />
+                          ) : (
+                            <Landscape i={i} />
+                          )}
                         </g>
                       </g>
                     </motion.g>
+                    <g clipPath={`url(#${id}-done)`}>
+                      <motion.g initial={false} animate={x} transition={ease}>
+                        <g transform={`translate(0 ${y})`}>
+                          <g clipPath={`url(#${id}-photo)`}>
+                            <MarkOn href={mark} tiled={tiled} accent={accent} />
+                          </g>
+                        </g>
+                      </motion.g>
+                    </g>
                   </g>
-                </g>
-              );
-            })}
-          </g>
+                );
+              })}
+            </g>
 
-          {/* Post that holds the drum, and the ink roller that feeds it */}
-          <path
-            d={`M${DRUM.x - 4} ${BELT_Y} V${DRUM.y} h8 V${BELT_Y}`}
-            fill="#8f88b3"
-            stroke={edge}
-            strokeWidth={0.8}
-          />
-          <circle
-            cx={DRUM.x + 25}
-            cy={DRUM.y - 9}
-            r={8}
-            fill={`var(--${accent})`}
-            stroke={edge}
-            strokeWidth={0.8}
-          />
-          <circle cx={DRUM.x + 25} cy={DRUM.y - 9} r={2} fill={edge} />
+            {/* Post that holds the drum, and the ink roller that feeds it */}
+            <path
+              d={`M${DRUM.x - 4} ${BELT_Y} V${DRUM.y} h8 V${BELT_Y}`}
+              fill="#8f88b3"
+              stroke={edge}
+              strokeWidth={0.8}
+            />
+            <circle
+              cx={DRUM.x + 25}
+              cy={DRUM.y - 9}
+              r={8}
+              fill={`var(--${accent})`}
+              stroke={edge}
+              strokeWidth={0.8}
+            />
+            <circle cx={DRUM.x + 25} cy={DRUM.y - 9} r={2} fill={edge} />
 
-          {/* Drive belt from the crank */}
-          <path
-            d={`M${CRANK.x - 1.5} ${CRANK.y - 4} L${DRUM.x - 1.5} ${DRUM.y - 4} M${CRANK.x + 1.5} ${CRANK.y + 4} L${DRUM.x + 1.5} ${DRUM.y + 4}`}
-            stroke={edge}
-            strokeWidth={1.4}
-          />
+            {/* Drive belt from the crank */}
+            <path
+              d={`M${CRANK.x - 1.5} ${CRANK.y - 4} L${DRUM.x - 1.5} ${DRUM.y - 4} M${CRANK.x + 1.5} ${CRANK.y + 4} L${DRUM.x + 1.5} ${DRUM.y + 4}`}
+              stroke={edge}
+              strokeWidth={1.4}
+            />
 
-          {/* The drum, with raised type round its rim */}
-          <g transform={`translate(${DRUM.x} ${DRUM.y})`} data-part="drum" data-turning={turning}>
-            <motion.g
-              initial={false}
-              animate={{ rotate: still ? 0 : turn }}
-              transition={ease}
-              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-            >
-              {/* Keeps the middle of the group's box on the axle. */}
-              <circle r={DRUM.r + 4} fill="transparent" />
-              {Array.from({ length: 10 }, (_, i) => (
-                <rect
-                  key={i}
-                  x={-2.6}
-                  y={-DRUM.r - 2.6}
-                  width={5.2}
-                  height={5}
-                  rx={1}
-                  fill={`var(--${accent})`}
-                  transform={`rotate(${i * 36})`}
+            {/* The drum, with raised type round its rim */}
+            <g transform={`translate(${DRUM.x} ${DRUM.y})`} data-part="drum" data-turning={turning}>
+              <motion.g
+                initial={false}
+                animate={{ rotate: still ? 0 : turn }}
+                transition={ease}
+                style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+              >
+                {/* Keeps the middle of the group's box on the axle. */}
+                <circle r={DRUM.r + 4} fill="transparent" />
+                {Array.from({ length: 10 }, (_, i) => (
+                  <rect
+                    key={i}
+                    x={-2.6}
+                    y={-DRUM.r - 2.6}
+                    width={5.2}
+                    height={5}
+                    rx={1}
+                    fill={`var(--${accent})`}
+                    transform={`rotate(${i * 36})`}
+                  />
+                ))}
+                <circle r={DRUM.r} fill="#f3efff" stroke={edge} strokeWidth={1} />
+                <circle
+                  r={DRUM.r - 5}
+                  fill="none"
+                  stroke={`var(--${accent})`}
+                  strokeWidth={2.4}
+                  strokeDasharray="7 5"
                 />
-              ))}
-              <circle r={DRUM.r} fill="#f3efff" stroke={edge} strokeWidth={1} />
-              <circle
-                r={DRUM.r - 5}
-                fill="none"
-                stroke={`var(--${accent})`}
-                strokeWidth={2.4}
-                strokeDasharray="7 5"
-              />
-              <path
-                d={`M0 0 V-${DRUM.r - 7} M0 0 L9 5 M0 0 L-9 5`}
-                stroke="#8f88b3"
-                strokeWidth={2}
-                strokeLinecap="round"
-              />
-              <circle r={3.4} fill={edge} />
-            </motion.g>
+                <path
+                  d={`M0 0 V-${DRUM.r - 7} M0 0 L9 5 M0 0 L-9 5`}
+                  stroke="#8f88b3"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                />
+                <circle r={3.4} fill={edge} />
+              </motion.g>
+            </g>
           </g>
 
           {/* The helper runs on the drum, then hops for joy. */}
@@ -286,13 +305,13 @@ export function PrintScene({
           >
             <Helper
               x={DRUM.x}
-              y={DRUM.y - DRUM.r - 22}
+              y={ghost ? HELPER_3D_Y : DRUM.y - DRUM.r - 22}
               color={accent === 'mint' ? 'sky' : 'mint'}
               hopping={!still && finished}
             />
           </motion.g>
 
-          {finished ? (
+          {finished && !ghost ? (
             <Sparkles
               still={still}
               points={[
@@ -305,14 +324,15 @@ export function PrintScene({
         </svg>
         <Pip
           pose={finished ? 'celebrate' : 'hold'}
-          accent={accent === 'coral' ? 'violet' : 'coral'}
-          className="absolute top-0 left-0 h-full"
+          accent={pip}
+          className={`absolute top-0 left-0 h-full transition-opacity duration-300 ${ghost ? 'opacity-0' : ''}`}
         />
         {/* The crank turns in front of Pip's paw. */}
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="absolute inset-0 h-full w-full"
           aria-hidden="true"
+          style={ghost ? { display: 'none' } : undefined}
         >
           <path
             d={`M${CRANK.x} ${CRANK.y} V${BELT_Y}`}
@@ -335,6 +355,17 @@ export function PrintScene({
             </motion.g>
           </g>
         </svg>
+        <Pip3DSlot
+          pip3d={pip3d}
+          kind="photo-mark"
+          width={W}
+          height={H}
+          progress={p}
+          pip={pip}
+          accent={accent}
+          thumbs={photos}
+          mark={{ picture: mark, tiled }}
+        />
       </With3DHelpers>
     </div>
   );

@@ -21,6 +21,7 @@ import { FolderScene } from '../components/wait/scenes/FolderScene';
 import { PaintScene } from '../components/wait/scenes/PaintScene';
 import { PencilScene } from '../components/wait/scenes/PencilScene';
 import { QuillScene } from '../components/wait/scenes/QuillScene';
+import { PrintScene } from '../components/wait/scenes/PrintScene';
 import { RayScene } from '../components/wait/scenes/RayScene';
 import { ScrapbookScene } from '../components/wait/scenes/ScrapbookScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
@@ -423,6 +424,15 @@ export function PilotBench({
             scene={
               <FlipbookScene progress={progress} accent="sunshine" photos={photos} pages={6} />
             }
+          />
+        </OnScreen>
+        <OnScreen>
+          <WaitStage
+            title="Printing a logo onto 4 beach photos"
+            current={step}
+            progress={within}
+            accent="sunshine"
+            scene={<PrintScene progress={progress} accent="sunshine" photos={photos} tiled />}
           />
         </OnScreen>
       </div>
