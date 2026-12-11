@@ -53,7 +53,7 @@ export const landAt = (n: number) =>
  */
 
 /** Pip's spot on the floor (x, z), its size, and how far it turns toward the book. */
-export const FLIP_PIP = { x: 116, z: 20 };
+export const FLIP_PIP = { x: 126, z: 20 };
 export const FLIP_SCALE = 1.55;
 export const FLIP_TURN = 0.7;
 
@@ -66,9 +66,12 @@ export const STRIP = { x: 150, y: 12, w: 140, h: 24, z: -24 };
 /** The middle of frame i on the strip. */
 export const frameX = (i: number) => STRIP.x + (STRIP.w / FLIP_PAGES) * (i + 0.5);
 
-/** Angle (radians, over the top toward the viewer) where Pip lets go, and where a flipped page rests. */
-export const LET_GO = 1.0;
-export const REST = Math.PI - 0.1;
+/**
+ * Angle (radians, up toward the viewer) where Pip lets go, and where a
+ * flipped page rests: all the way round the spiral, hanging behind the book.
+ */
+export const LET_GO = 0.3;
+export const REST = Math.PI * 2 - 0.12;
 
 /** Within one flip's share of progress: settle after the last flip, clap, reach, then flip. */
 export const SETTLE_TO = 0.15;
@@ -77,7 +80,7 @@ export const REACH_TO = 0.55;
 /** The first share runs from the start: the intro holds, then the same moves, quicker. */
 const FIRST = { intro: 0.4, clap: 0.6, reach: 0.7 };
 /** Part of the flip with the paw still on the page; after that it swings over on its own. */
-export const GRAB = 0.45;
+export const GRAB = 0.3;
 
 export type FlipStep = 'intro' | 'clap' | 'reach' | 'flip' | 'settle' | 'wait' | 'finale';
 
@@ -123,7 +126,7 @@ const ease = (v: number) => {
 
 /**
  * How far over the top a page being flipped is, in radians: 0 lying on the
- * book, LET_GO where the paw lets go, REST hanging behind. Pip lifts it
+ * book, LET_GO where the paw lets go, REST hanging behind it. Pip lifts it
  * gently, then it swings on faster (no jump in speed at the hand-off).
  */
 export function pageAngle(k: number) {
