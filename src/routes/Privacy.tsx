@@ -13,7 +13,7 @@ import { useStillMotion } from '../useStillMotion';
 /** Things the site does not have at all. */
 const NEVER = [
   {
-    title: 'No uploads',
+    title: 'Nothing sent',
     body: 'There is no server program to receive a file. Tools run in this tab.',
   },
   { title: 'No analytics', body: 'No counters, no heatmaps, no "anonymous usage data".' },
