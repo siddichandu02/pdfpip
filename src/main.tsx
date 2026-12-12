@@ -2,6 +2,7 @@ import { StrictMode, startTransition } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App';
+import { I18nProvider, initialLocale, loadMessages } from './i18n';
 import { ToastProvider } from './components/ui';
 import './index.css';
 import { listenForInstall } from './offline/install';
@@ -27,14 +28,22 @@ if (import.meta.env.PROD) {
 // Hash URLs (#/tools/merge) work on GitHub Pages without a 404 redirect trick.
 // The first render runs as a transition so React builds the page in small
 // slices instead of one long task that keeps the browser from answering input.
-startTransition(() => {
-  createRoot(root).render(
-    <StrictMode>
-      <HashRouter>
-        <ToastProvider>
-          <App />
-        </ToastProvider>
-      </HashRouter>
-    </StrictMode>,
-  );
-});
+// Someone who picked Spanish or Hindi gets that wording in the very first
+// render; English is already in this bundle, so it starts right away.
+const locale = initialLocale();
+const start = () =>
+  startTransition(() => {
+    createRoot(root).render(
+      <StrictMode>
+        <I18nProvider initial={locale}>
+          <HashRouter>
+            <ToastProvider>
+              <App />
+            </ToastProvider>
+          </HashRouter>
+        </I18nProvider>
+      </StrictMode>,
+    );
+  });
+if (locale === 'en') start();
+else loadMessages(locale).then(start, start);
