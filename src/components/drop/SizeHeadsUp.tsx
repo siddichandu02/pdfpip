@@ -4,6 +4,7 @@
  * browser runs out of memory.
  */
 import { AnimatePresence, motion } from 'framer-motion';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { deviceMemory, sizeHint } from './sizeCheck';
 
@@ -18,7 +19,8 @@ export function SizeHeadsUp({
   memory?: number;
 }) {
   const still = useStillMotion();
-  const hint = sizeHint(files, kind, memory);
+  const { t } = useI18n();
+  const hint = sizeHint(files, kind, memory, t);
   return (
     <AnimatePresence initial={false}>
       {hint ? (

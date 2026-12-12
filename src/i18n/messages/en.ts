@@ -204,6 +204,20 @@ export const en = {
     offlineLine:
       'The tools are saved on this device and keep working with no connection. Image to text joins them after its first use.',
   },
+  sizes: {
+    device: 'This device has about {memory} GB of memory.',
+    pile: 'That is {size} in all. If your browser runs out of memory, work through them in two or three smaller batches.',
+    big: '{name} is {size}. It may take a while, and if your browser runs out of memory, a computer with more memory will cope better.',
+    huge: '{name} is a very large photo ({size}). It may take longer than usual to open and save.',
+  },
+  notFound: {
+    found: 'Found the way back.',
+    tap: 'Tap the crumpled page to unfold it.',
+    title: 'This page folded itself away.',
+    line: 'The link might be old or mistyped. Every tool is still one click away.',
+    back: 'Back to all tools',
+    didYouMean: 'Did you mean',
+  },
   palette: {
     label: 'Search tools and actions',
     placeholder: 'What do you want to do?',

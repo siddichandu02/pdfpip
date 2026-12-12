@@ -215,6 +215,20 @@ export const es: Translation<Messages> = {
     offlineLine:
       'Las herramientas están guardadas en este dispositivo y siguen funcionando sin conexión. Imagen a texto se suma tras usarla por primera vez.',
   },
+  sizes: {
+    device: 'Este dispositivo tiene unos {memory} GB de memoria.',
+    pile: 'Son {size} en total. Si el navegador se queda sin memoria, hazlo en dos o tres tandas más pequeñas.',
+    big: '{name} ocupa {size}. Puede tardar un rato, y si el navegador se queda sin memoria, un ordenador con más memoria lo llevará mejor.',
+    huge: '{name} es una foto muy grande ({size}). Puede tardar más de lo normal en abrirse y guardarse.',
+  },
+  notFound: {
+    found: 'Encontrado el camino de vuelta.',
+    tap: 'Toca la hoja arrugada para desplegarla.',
+    title: 'Esta página se dobló y desapareció.',
+    line: 'Puede que el enlace sea antiguo o esté mal escrito. Todas las herramientas siguen a un clic.',
+    back: 'Volver a todas las herramientas',
+    didYouMean: '¿Querías decir…?',
+  },
   palette: {
     label: 'Buscar herramientas y acciones',
     placeholder: '¿Qué quieres hacer?',

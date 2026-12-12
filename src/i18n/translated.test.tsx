@@ -110,4 +110,16 @@ describe('tools in another language', () => {
     expect(within(story).getAllByText('काम आपका डिवाइस करता है').length).toBeGreaterThan(0);
     expect(within(story).getByRole('button', { name: /कहानी/ })).toBeInTheDocument();
   });
+
+  it('shows the lost page and nearby tools in Spanish', async () => {
+    await loadMessages('es');
+    renderApp('/merg', 'es');
+    expect(
+      await screen.findByRole('heading', { name: 'Esta página se dobló y desapareció.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Unir PDF/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Volver a todas las herramientas' }),
+    ).toBeInTheDocument();
+  });
 });

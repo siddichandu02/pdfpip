@@ -6,16 +6,18 @@ import { Pip } from '../components/pip/Pip';
 import { accentDot } from '../components/ui/accent';
 import { TOOLS, toolPath } from '../tools';
 import { useDocumentTitle } from '../useDocumentTitle';
-import { useI18n } from '../i18n';
+import { useI18n, useLocalTools } from '../i18n';
 import { useStillMotion } from '../useStillMotion';
 import { nearTools } from './nearTools';
 
 export default function NotFound() {
-  useDocumentTitle(useI18n().t('pages.notFound'));
+  const { t } = useI18n();
+  useDocumentTitle(t('pages.notFound'));
   const { pathname } = useLocation();
   const still = useStillMotion();
   const [open, setOpen] = useState(false);
-  const near = nearTools(pathname, TOOLS);
+  // Matched on the English registry (the address is English), shown translated.
+  const near = useLocalTools(nearTools(pathname, TOOLS));
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center px-4 pt-12 pb-24 text-center sm:px-8 sm:pt-16">
@@ -28,35 +30,33 @@ export default function NotFound() {
         <Pip pose={open ? 'celebrate' : 'puzzled'} watch className="mb-1 h-24 shrink-0 sm:h-32" />
       </div>
       <p className="mt-3 text-sm text-muted" aria-live="polite">
-        {open ? 'Found the way back.' : 'Tap the crumpled page to unfold it.'}
+        {t(open ? 'notFound.found' : 'notFound.tap')}
       </p>
       <h1 className="mt-8 font-display text-4xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
-        This page folded itself away.
+        {t('notFound.title')}
       </h1>
-      <p className="mt-4 max-w-md text-lg text-muted">
-        The link might be old or mistyped. Every tool is still one click away.
-      </p>
+      <p className="mt-4 max-w-md text-lg text-muted">{t('notFound.line')}</p>
 
       {near.length > 0 ? (
-        <nav aria-label="Did you mean" className="mt-8">
-          <p className="text-sm font-semibold text-muted">Did you mean</p>
+        <nav aria-label={t('notFound.didYouMean')} className="mt-8">
+          <p className="text-sm font-semibold text-muted">{t('notFound.didYouMean')}</p>
           <ul className="mt-3 flex flex-wrap justify-center gap-2">
-            {near.map((t, i) => (
+            {near.map((tool, i) => (
               <motion.li
-                key={t.id}
+                key={tool.id}
                 initial={still ? false : { opacity: 0, y: 10, scale: 0.92 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: 'spring', stiffness: 380, damping: 22, delay: 0.15 + i * 0.07 }}
               >
                 <Link
-                  to={toolPath(t.id)}
+                  to={toolPath(tool.id)}
                   className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-4 font-semibold shadow-soft backdrop-blur-xl transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lifted active:translate-y-0 active:scale-95"
                 >
                   <span
                     aria-hidden="true"
-                    className={`size-2 rounded-full ${accentDot[t.accent]}`}
+                    className={`size-2 rounded-full ${accentDot[tool.accent]}`}
                   />
-                  {t.name}
+                  {tool.name}
                 </Link>
               </motion.li>
             ))}
@@ -73,7 +73,7 @@ export default function NotFound() {
           to="/"
           className="inline-flex h-11 items-center rounded-control bg-violet-fill px-5 font-semibold text-on-violet shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-glow-violet active:translate-y-0 active:scale-95"
         >
-          Back to all tools
+          {t('notFound.back')}
         </Link>
       </motion.div>
     </div>

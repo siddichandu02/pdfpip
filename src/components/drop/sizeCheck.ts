@@ -3,7 +3,11 @@
  * pile that is fine on a laptop can be too much for a phone. Nothing is
  * refused here (the drop rules do that); this only says what to expect.
  */
+import { makeTranslator, type I18n } from '../../i18n/context';
+import { en } from '../../i18n/messages/en';
 import { formatBytes } from './validate';
+
+const english = makeTranslator('en', en).t;
 
 const MB = 1024 * 1024;
 
@@ -36,21 +40,22 @@ export function sizeHint(
   files: readonly { name: string; size: number }[],
   kind: 'pdf' | 'image',
   memory?: number,
+  t: I18n['t'] = english,
 ): string | null {
   if (files.length === 0) return null;
   const total = files.reduce((sum, f) => sum + f.size, 0);
   const budget = memoryBudget(kind, memory);
   const low = memory !== undefined && memory <= 4;
-  const device = low ? ` This device has about ${memory} GB of memory.` : '';
+  const device = low ? ` ${t('sizes.device', { memory })}` : '';
   if (files.length > 1 && total > budget) {
-    return `That is ${size(total)} in all. If your browser runs out of memory, work through them in two or three smaller batches.${device}`;
+    return t('sizes.pile', { size: size(total) }) + device;
   }
   const biggest = files.reduce((a, b) => (b.size > a.size ? b : a));
   if (biggest.size > budget) {
-    return `${biggest.name} is ${size(biggest.size)}. It may take a while, and if your browser runs out of memory, a computer with more memory will cope better.${device}`;
+    return t('sizes.big', { name: biggest.name, size: size(biggest.size) }) + device;
   }
   if (kind === 'image' && biggest.size > HUGE_PHOTO) {
-    return `${biggest.name} is a very large photo (${size(biggest.size)}). It may take longer than usual to open and save.`;
+    return t('sizes.huge', { name: biggest.name, size: size(biggest.size) });
   }
   return null;
 }

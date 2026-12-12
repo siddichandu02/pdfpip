@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { makeTranslator } from '../../i18n/context';
+import { es } from '../../i18n/messages/es';
 import { HUGE_PHOTO, memoryBudget, sizeHint } from './sizeCheck';
 
 const MB = 1024 * 1024;
@@ -47,5 +49,14 @@ describe('sizeHint', () => {
     const pile = [f('a.pdf', 200), f('b.pdf', 250)];
     expect(sizeHint(pile, 'pdf', 8)).not.toMatch(/GB of memory/);
     expect(sizeHint(pile, 'pdf', 4)).toMatch(/about 4 GB of memory/);
+  });
+});
+
+describe('sizeHint in another language', () => {
+  it('uses the translator it is given', () => {
+    const { t } = makeTranslator('es', es);
+    const hint = sizeHint([{ name: 'scan.pdf', size: 180 * 1024 * 1024 }], 'pdf', 2, t);
+    expect(hint).toMatch(/^scan\.pdf ocupa 180\u00a0MB\./);
+    expect(hint).toMatch(/unos 2 GB de memoria\.$/);
   });
 });
