@@ -14,6 +14,11 @@ const SHELL = new URL('index.html', SCOPE).href;
 const ASSETS = new URL('assets/', SCOPE).href;
 // A page on a slow connection waits this long before the saved copy is used.
 const NAV_TIMEOUT_MS = 4000;
+// Files sent to the installed app from another app's share sheet. They are
+// held here on the device just long enough for the page to pick them up.
+const SHARE = new URL('share', SCOPE).href;
+const SHARED_CACHE = 'shared-files';
+const SHARED = new URL('shared/', SCOPE).href;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -82,8 +87,43 @@ async function asset(request) {
   return live;
 }
 
+/**
+ * Another app shared files with PDFPip. Keep them in a local cache (never
+ * sent anywhere) and open the home page, which takes them like a drop.
+ */
+async function share(request) {
+  const home = `${SCOPE}#/?shared`;
+  try {
+    const form = await request.formData();
+    const files = form.getAll('files').filter((item) => typeof item !== 'string');
+    await caches.delete(SHARED_CACHE);
+    const cache = await caches.open(SHARED_CACHE);
+    await Promise.all(
+      files.map((file, i) =>
+        cache.put(
+          `${SHARED}${i}`,
+          new Response(file, {
+            headers: {
+              'Content-Type': file.type || 'application/octet-stream',
+              'X-File-Name': encodeURIComponent(file.name),
+              'X-Last-Modified': String(file.lastModified || Date.now()),
+            },
+          }),
+        ),
+      ),
+    );
+    return Response.redirect(files.length ? home : SCOPE, 303);
+  } catch {
+    return Response.redirect(SCOPE, 303);
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method === 'POST' && request.url === SHARE) {
+    event.respondWith(share(request));
+    return;
+  }
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   // Other sites, and the "is there a newer version" check, go straight to the network.
