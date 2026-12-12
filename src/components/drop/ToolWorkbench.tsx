@@ -45,6 +45,7 @@ import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
 import { FileList } from './FileList';
 import { focusIsLost, focusSoon } from './focusSoon';
+import { SizeHeadsUp } from './SizeHeadsUp';
 import { UndoBar } from './UndoBar';
 import { useFileQueue, type FileQueue } from './useFileQueue';
 import { formatBytes, rulesFor, type Rejection } from './validate';
@@ -135,6 +136,7 @@ export function ToolWorkbench({
                 {items.length === 1 ? 'Remove' : 'Remove all'}
               </button>
             </div>
+            <SizeHeadsUp files={items.map((item) => item.file)} kind={input.kind} />
             {input.ordered && items.length > 1 ? (
               <p className="mb-4 text-sm text-muted">
                 Files are used top to bottom. Drag the grip or use the arrows to change the order.

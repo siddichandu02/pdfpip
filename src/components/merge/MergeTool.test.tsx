@@ -64,7 +64,7 @@ describe('MergeTool', () => {
     ]);
     const button = await screen.findByRole('button', { name: 'Merge 3 PDFs' });
     expect(button).toBeEnabled();
-    expect(button).toHaveAccessibleDescription(
+    expect(await screen.findByRole('note')).toHaveTextContent(
       /450 MB in all\. If your browser runs out of memory/,
     );
   });
