@@ -8,6 +8,7 @@
 import { isMissingCanvas } from '../browserSupport';
 import JSZip from 'jszip';
 import type { ImageEncoder, SkippedImage } from './compress';
+import { byteSize, readBytes } from './compress';
 import { uniqueNames } from './compress-names';
 import type { ConvertSource } from './convert';
 import { convertedName, isHeic } from './convert-names';
@@ -78,8 +79,8 @@ export async function cleanImages(
   const skipped: SkippedImage[] = [];
 
   for (const [i, source] of sources.entries()) {
-    const before = source.size ?? source.bytes.byteLength;
-    const bytes = new Uint8Array(source.bytes);
+    const before = source.size ?? byteSize(source.bytes);
+    const bytes = await readBytes(source.bytes);
     const kind = source.undecoded ? null : stripKind(bytes);
     let out: { bytes: Uint8Array; mime: string; method: CleanedImage['method'] } | null = null;
     if (kind) {

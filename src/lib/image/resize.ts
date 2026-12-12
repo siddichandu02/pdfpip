@@ -4,6 +4,7 @@
 
 import JSZip from 'jszip';
 import type { Encoded, ImageEncoder, SkippedImage, SourceImage } from './compress';
+import { byteSize } from './compress';
 import { uniqueNames } from './compress-names';
 import { isHeic } from './convert-names';
 import {
@@ -136,7 +137,7 @@ export async function resizeImages(
           height: encoded.height,
           sourceWidth: encoded.sourceWidth,
           sourceHeight: encoded.sourceHeight,
-          before: source.size ?? source.bytes.byteLength,
+          before: source.size ?? byteSize(source.bytes),
           after: encoded.bytes.byteLength,
         },
         bytes: encoded.bytes,

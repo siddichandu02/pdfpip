@@ -18,11 +18,25 @@ export * from './compress-names';
 /** The steps a compress run reports, in order: reading the photos, making smaller copies, packing the result. */
 export type ImageCompressStage = 'reading' | 'working' | 'packing';
 
-/** A picked photo as the worker gets it: its file name, MIME type and raw bytes. */
+/**
+ * A picked photo as the worker gets it: its file name, MIME type and bytes.
+ * Workers pass the picked file itself (a Blob), so a photo is only read into
+ * memory when its turn comes; tests pass plain bytes.
+ */
 export interface SourceImage {
   name: string;
   type: string;
-  bytes: ArrayBuffer;
+  bytes: ArrayBuffer | Blob;
+}
+
+/** Size in bytes of a photo's data, whether it is read yet or not. */
+export function byteSize(bytes: ArrayBuffer | Blob): number {
+  return bytes instanceof Blob ? bytes.size : bytes.byteLength;
+}
+
+/** The photo's data as bytes, reading the file if it has not been read yet. */
+export async function readBytes(bytes: ArrayBuffer | Blob): Promise<Uint8Array> {
+  return new Uint8Array(bytes instanceof Blob ? await bytes.arrayBuffer() : bytes);
 }
 
 /** A photo to shrink. HEIC photos arrive already decoded, under their own name. */
@@ -172,13 +186,13 @@ export async function compressImages(
       skipped.push({ name: source.name, reason: unreadableReason(source) });
     }
     if (encoded) {
-      const before = source.size ?? source.bytes.byteLength;
+      const before = source.size ?? byteSize(source.bytes);
       const resized =
         encoded.width !== encoded.sourceWidth || encoded.height !== encoded.sourceHeight;
       // A HEIC photo is never kept: the point is a copy every app can open.
       const keep =
         !heic && !resized && encoded.mime === source.type && encoded.bytes.byteLength >= before;
-      const bytes = keep ? new Uint8Array(source.bytes) : encoded.bytes;
+      const bytes = keep ? await readBytes(source.bytes) : encoded.bytes;
       done.push({
         item: {
           name: keep ? source.name : compressedImageName(source.name, encoded.mime),

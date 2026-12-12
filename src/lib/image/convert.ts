@@ -5,6 +5,7 @@
 
 import JSZip from 'jszip';
 import type { Encoded, ImageEncoder, SkippedImage, SourceImage } from './compress';
+import { byteSize } from './compress';
 import { uniqueNames } from './compress-names';
 import { convertedName, isHeic, TARGET_TYPE, type ConvertSettings } from './convert-names';
 
@@ -105,7 +106,7 @@ export async function convertImages(
           name: convertedName(source.name, encoded.mime),
           from: source.type,
           type: encoded.mime,
-          before: source.size ?? source.bytes.byteLength,
+          before: source.size ?? byteSize(source.bytes),
           after: encoded.bytes.byteLength,
           ...(encoded.shrunk ? { shrunk: true } : {}),
         },

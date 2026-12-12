@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
-import type { ImageEncoder } from './compress';
+import { byteSize, type ImageEncoder } from './compress';
 import {
   CONVERT_ZIP_NAME,
   convertImages,
@@ -25,7 +25,7 @@ const fakeEncode =
   async (source, req) => {
     if (opts.fail?.includes(source.name)) throw new Error('bad');
     return {
-      bytes: new Uint8Array(Math.round(source.bytes.byteLength / 2)),
+      bytes: new Uint8Array(Math.round(byteSize(source.bytes) / 2)),
       mime: opts.actualType ?? req.type,
       width: 10,
       height: 8,

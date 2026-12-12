@@ -54,7 +54,7 @@ self.onmessage = async (event: MessageEvent<ImageCompressWorkerRequest | ImagePr
       sources.push({
         name: file.name,
         type: file.type,
-        bytes: await file.arrayBuffer(),
+        bytes: file,
         size: sizes[i] ?? file.size,
       });
     }

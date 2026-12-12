@@ -23,7 +23,7 @@ self.onmessage = async (event: MessageEvent<ConvertWorkerRequest>) => {
       sources.push({
         name: file.name,
         type: file.type,
-        bytes: await file.arrayBuffer(),
+        bytes: file,
         size: sizes[i] ?? file.size,
         undecoded: undecoded.includes(i),
       });

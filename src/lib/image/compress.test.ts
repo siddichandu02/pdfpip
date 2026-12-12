@@ -11,6 +11,8 @@ import {
   type ImageEncoder,
   sourceType,
   type SourceImage,
+  byteSize,
+  readBytes,
 } from './compress';
 
 const src = (name: string, type: string, size: number): SourceImage => ({
@@ -24,7 +26,7 @@ const fakeEncode =
   (opts: { fail?: string[]; width?: number; actualType?: string } = {}): ImageEncoder =>
   async (source, req) => {
     if (opts.fail?.includes(source.name)) throw new Error('bad');
-    const size = Math.round(source.bytes.byteLength * req.quality);
+    const size = Math.round(byteSize(source.bytes) * req.quality);
     const full = opts.width ?? 1000;
     const width = req.maxEdge ? Math.min(full, req.maxEdge) : full;
     return {
@@ -103,6 +105,26 @@ describe('compressImages', () => {
     );
     expect(out.items[0]).toMatchObject({ name: 'tiny.jpg', kept: true, after: 100 });
     expect(out.bytes.byteLength).toBe(100);
+  });
+
+  it('keeps the original of a picked file that was never read up front', async () => {
+    const file = new File([new Uint8Array(100).fill(9)], 'tiny.jpg', { type: 'image/jpeg' });
+    const out = await compressImages(
+      [{ name: file.name, type: file.type, bytes: file }],
+      { ...settings, quality: 0.95 },
+      async (s, req) => ({ ...(await fakeEncode()(s, req)), bytes: new Uint8Array(150) }),
+    );
+    expect(out.items[0]).toMatchObject({ kept: true, before: 100, after: 100 });
+    expect([...out.bytes.slice(0, 3)]).toEqual([9, 9, 9]);
+  });
+
+  it('measures and reads bytes or files alike', async () => {
+    const raw = new Uint8Array([1, 2, 3]).buffer;
+    const file = new File([raw], 'a.png');
+    expect(byteSize(raw)).toBe(3);
+    expect(byteSize(file)).toBe(3);
+    expect([...(await readBytes(file))]).toEqual([1, 2, 3]);
+    expect([...(await readBytes(raw))]).toEqual([1, 2, 3]);
   });
 
   it('uses the copy when it was resized, even if it is not smaller', async () => {
