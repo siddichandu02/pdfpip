@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { cameFromShare, onLaunchFiles, takeSharedFiles, type Arrival } from '../../lib/incoming';
 import { useStillMotion } from '../../useStillMotion';
 import {
   HoveredToolContext,
@@ -28,7 +30,39 @@ export function PageDrop({ children, onLanded }: { children: ReactNode; onLanded
     landed.current = onLanded;
   }, [onLanded]);
 
-  const setSorted = useCallback((next: Sorted | null) => setSortedState(next), []);
+  const [arrival, setArrival] = useState<Arrival | null>(null);
+  const { search } = useLocation();
+  const navigate = useNavigate();
+
+  const setSorted = useCallback((next: Sorted | null) => {
+    setSortedState(next);
+    setArrival(null);
+  }, []);
+
+  // Files from another app land in the hero just like a drop.
+  const arrive = useCallback((files: File[], how: Arrival) => {
+    if (!files.length) return;
+    setSortedState(sortFiles(files));
+    setArrival(how);
+    landed.current?.();
+  }, []);
+
+  // Shared from another app's share sheet: sw.js kept them on this device.
+  const shared = cameFromShare(search);
+  const tookShared = useRef(false);
+  useEffect(() => {
+    // Once per visit (React may run effects twice in development).
+    if (!shared || tookShared.current) return;
+    tookShared.current = true;
+    void takeSharedFiles()
+      .then((files) => arrive(files, 'shared'))
+      .catch(() => {})
+      // Drop the marker so a reload does not look for them again.
+      .finally(() => navigate('/', { replace: true }));
+  }, [shared, arrive, navigate]);
+
+  // Opened with the installed app from the desktop.
+  useEffect(() => onLaunchFiles((files) => arrive(files, 'opened')), [arrive]);
 
   useEffect(() => {
     const end = () => {
@@ -68,6 +102,7 @@ export function PageDrop({ children, onLanded }: { children: ReactNode; onLanded
       const files = Array.from(e.dataTransfer?.files ?? []);
       if (!files.length) return;
       setSortedState(sortFiles(files));
+      setArrival(null);
       landed.current?.();
     };
     window.addEventListener('dragenter', enter);
@@ -85,7 +120,10 @@ export function PageDrop({ children, onLanded }: { children: ReactNode; onLanded
     };
   }, []);
 
-  const value = useMemo(() => ({ peek, sorted, setSorted }), [peek, sorted, setSorted]);
+  const value = useMemo(
+    () => ({ peek, sorted, setSorted, arrival }),
+    [peek, sorted, setSorted, arrival],
+  );
   const usable = peek ? peek.pdf + peek.image + peek.unknown : 0;
 
   return (

@@ -1,4 +1,5 @@
 import { createContext, useContext, type Dispatch, type SetStateAction } from 'react';
+import type { Arrival } from '../../lib/incoming';
 import type { ToolInfo } from '../../tools';
 import type { Sorted } from './suggest';
 
@@ -41,6 +42,8 @@ export interface PageDropValue {
   /** Files dropped on the page (or picked in the hero), waiting for a tool. */
   sorted: Sorted | null;
   setSorted: (sorted: Sorted | null) => void;
+  /** Set when the files came from another app rather than a drop or the picker. */
+  arrival: Arrival | null;
 }
 
 export const PageDropContext = createContext<PageDropValue | null>(null);
