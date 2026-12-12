@@ -54,3 +54,53 @@ test('can be installed: manifest and icons are served', async ({ page, request }
     expect(file.headers()['content-type']).toContain('image/png');
   }
 });
+
+test('files shared from another app open in the hero, without leaving the device', async ({
+  page,
+}) => {
+  const outside: string[] = [];
+  page.on('request', (r) => {
+    if (new URL(r.url()).hostname !== 'localhost') outside.push(r.url());
+  });
+  await page.goto('./');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller)
+      await new Promise((r) => navigator.serviceWorker.addEventListener('controllerchange', r));
+  });
+
+  // What the Android share sheet sends to the installed app: a form post to ./share.
+  const landed = await page.evaluate(async () => {
+    const form = new FormData();
+    form.append('files', new File(['%PDF-1.7\n'], 'lease draft.pdf', { type: 'application/pdf' }));
+    form.append('files', new File(['x'], 'beach.jpg', { type: 'image/jpeg' }));
+    const res = await fetch('share', { method: 'POST', body: form });
+    return res.url;
+  });
+  expect(landed).toMatch(/\/pdfpip\/(#\/\?shared)?$/);
+
+  await page.goto('./#/?shared');
+  await expect(page.getByRole('heading', { name: 'What should we do with it?' })).toBeVisible();
+  await expect(page.getByTestId('hero-arrival')).toHaveText('Shared from another app');
+  await expect(page.getByTestId('hero-drop-file')).toHaveText(/1 PDF and 1 image/);
+  // The marker is gone, so a reload starts fresh.
+  await expect(page).toHaveURL(/#\/$/);
+  await page.reload();
+  await expect(page.getByTestId('hero-arrival')).toHaveCount(0);
+  expect(outside).toEqual([]);
+});
+
+test('the manifest offers PDFPip in the share sheet and "Open with"', async ({ page, request }) => {
+  await page.goto('./');
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const manifest = (await (await request.get(new URL(href ?? '', page.url()).href)).json()) as {
+    share_target: { action: string; method: string; params: { files: { accept: string[] }[] } };
+    file_handlers: { accept: Record<string, string[]> }[];
+  };
+  expect(manifest.share_target.method).toBe('POST');
+  expect(manifest.share_target.action).toBe('./share');
+  expect(manifest.share_target.params.files[0]?.accept).toEqual(
+    expect.arrayContaining(['application/pdf', 'image/jpeg', 'image/heic']),
+  );
+  expect(Object.keys(manifest.file_handlers[0]?.accept ?? {})).toContain('application/pdf');
+});
