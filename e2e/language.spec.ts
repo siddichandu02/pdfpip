@@ -38,3 +38,26 @@ test.describe('with a Hindi browser', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
   });
 });
+
+test.describe('with a Spanish browser', () => {
+  test.use({ locale: 'es-ES' });
+
+  test('the search sheet and the drop card speak Spanish', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Buscar herramientas' }).first().click();
+    const sheet = page.getByRole('dialog', { name: 'Buscar herramientas y acciones' });
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole('combobox').fill('passport');
+    await expect(sheet.getByRole('option').first()).toContainText('Redimensionar y recortar');
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+
+    await page.getByTestId('hero-file-input').setInputFiles({
+      name: 'notas.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n%%EOF'),
+    });
+    await expect(page.getByRole('heading', { name: '¿Qué hacemos con esto?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Elegir otro' })).toBeVisible();
+  });
+});
