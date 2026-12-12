@@ -27,8 +27,10 @@ export async function fileFrom(response: Response, fallback: string): Promise<Fi
   }
   const type = response.headers.get('Content-Type') ?? '';
   const modified = Number(response.headers.get('X-Last-Modified')) || Date.now();
-  const blob = await response.blob();
-  return new File([blob], name, {
+  // Raw bytes rather than a Blob: a Blob from another realm (a test runner's
+  // fetch) is not always taken as file content.
+  const bytes = await response.arrayBuffer();
+  return new File([bytes], name, {
     type: type === 'application/octet-stream' ? '' : type,
     lastModified: modified,
   });
