@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useI18n } from '../../i18n';
 import { INFO_PAGES } from './pages';
 
 /** Shared frame for the privacy, questions and about pages. */
@@ -16,9 +17,10 @@ export function InfoPage({
   children: ReactNode;
 }) {
   const { pathname } = useLocation();
+  const { t } = useI18n();
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-8 sm:pt-14">
-      <nav aria-label="About this site" className="mb-8 sm:mb-10">
+      <nav aria-label={t('pages.siteNav')} className="mb-8 sm:mb-10">
         <ul className="flex flex-wrap gap-2">
           {INFO_PAGES.map((p) => {
             const here = p.path === pathname;
@@ -33,7 +35,7 @@ export function InfoPage({
                       : 'border border-line-strong text-muted hover:border-fg/40 hover:text-fg'
                   }`}
                 >
-                  {p.title}
+                  {t(p.key)}
                 </Link>
               </li>
             );

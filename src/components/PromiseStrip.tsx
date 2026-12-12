@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '../i18n';
 import { accentText, type Accent } from './ui/accent';
 
 interface PromiseItem {
-  title: string;
-  body: string;
+  id: 'tab' | 'signup' | 'kept';
   accent: Accent;
   icon: ReactNode;
 }
@@ -18,8 +18,7 @@ const stroke = {
 
 const PROMISES: PromiseItem[] = [
   {
-    title: 'Works in this tab',
-    body: 'Your browser reads and edits the file. It is never sent to a server.',
+    id: 'tab',
     accent: 'mint',
     icon: (
       <>
@@ -29,8 +28,7 @@ const PROMISES: PromiseItem[] = [
     ),
   },
   {
-    title: 'No sign-up',
-    body: 'Open a tool and drop a file in. There is no account to create.',
+    id: 'signup',
     accent: 'sky',
     icon: (
       <>
@@ -40,8 +38,7 @@ const PROMISES: PromiseItem[] = [
     ),
   },
   {
-    title: 'Nothing kept',
-    body: 'Close the tab and your files are gone. No history, no copies.',
+    id: 'kept',
     accent: 'coral',
     icon: (
       <>
@@ -54,14 +51,15 @@ const PROMISES: PromiseItem[] = [
 
 /** Three plain promises in one frosted strip, split by hairlines. */
 export function PromiseStrip({ className = '' }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <ul
-      aria-label="How your files are handled"
+      aria-label={t('promises.label')}
       className={`grid overflow-hidden rounded-panel border border-line bg-surface shadow-soft backdrop-blur-xl sm:grid-cols-3 ${className}`}
     >
       {PROMISES.map((p) => (
         <li
-          key={p.title}
+          key={p.id}
           className="flex gap-4 border-line p-5 not-last:border-b sm:p-6 sm:not-last:border-r sm:not-last:border-b-0"
         >
           <svg
@@ -72,8 +70,12 @@ export function PromiseStrip({ className = '' }: { className?: string }) {
             {p.icon}
           </svg>
           <div>
-            <h3 className="font-display text-lg font-bold tracking-tight">{p.title}</h3>
-            <p className="mt-1 text-[0.95rem] leading-relaxed text-muted">{p.body}</p>
+            <h3 className="font-display text-lg font-bold tracking-tight">
+              {t(`promises.${p.id}.title`)}
+            </h3>
+            <p className="mt-1 text-[0.95rem] leading-relaxed text-muted">
+              {t(`promises.${p.id}.body`)}
+            </p>
           </div>
         </li>
       ))}

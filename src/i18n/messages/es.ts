@@ -44,6 +44,7 @@ export const es: Translation<Messages> = {
     about: 'Acerca de',
     notFound: 'Página no encontrada',
     lab: 'Laboratorio de Pip',
+    siteNav: 'Sobre este sitio',
   },
   home: {
     titleStart: 'Todas las herramientas de PDF e imagen que necesitas,',

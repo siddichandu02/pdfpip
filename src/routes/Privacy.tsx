@@ -8,6 +8,7 @@ import { PrivacyProof } from '../components/privacy/PrivacyProof';
 import { useToast } from '../components/ui';
 import { forgetSettings, savedSettings } from '../lib/savedSettings';
 import { useDocumentTitle } from '../useDocumentTitle';
+import { useI18n } from '../i18n';
 import { useStillMotion } from '../useStillMotion';
 
 /** Things the site does not have at all. */
@@ -123,7 +124,7 @@ function SavedOnDevice() {
 }
 
 export default function Privacy() {
-  useDocumentTitle('Privacy');
+  useDocumentTitle(useI18n().t('pages.privacy'));
 
   return (
     <InfoPage

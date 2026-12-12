@@ -45,6 +45,7 @@ export const en = {
     about: 'About',
     notFound: 'Page not found',
     lab: 'Pip lab',
+    siteNav: 'About this site',
   },
   home: {
     titleStart: 'Every PDF and image tool you need,',

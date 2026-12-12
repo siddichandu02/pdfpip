@@ -47,6 +47,7 @@ export const hi: Translation<Messages> = {
     about: 'परिचय',
     notFound: 'पेज नहीं मिला',
     lab: 'Pip की लैब',
+    siteNav: 'इस साइट के बारे में',
   },
   home: {
     titleStart: 'PDF और फ़ोटो के सारे टूल,',

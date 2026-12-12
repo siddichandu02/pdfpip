@@ -9,6 +9,7 @@ import { ToolIcon } from '../components/tools/ToolIcon';
 import { accentDot } from '../components/ui/accent';
 import { TOOLS, toolPath } from '../tools';
 import { useDocumentTitle } from '../useDocumentTitle';
+import { useI18n } from '../i18n';
 import { useStillMotion } from '../useStillMotion';
 
 /** The open source work PDFPip stands on, with each project's license. */
@@ -115,7 +116,7 @@ function MeetPip() {
 }
 
 export default function About() {
-  useDocumentTitle('About');
+  useDocumentTitle(useI18n().t('pages.about'));
 
   return (
     <InfoPage

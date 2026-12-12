@@ -6,6 +6,7 @@ import { InfoPage } from '../components/info/InfoPage';
 import { REPO_URL } from '../components/layout/Header';
 import { Pip } from '../components/pip/Pip';
 import { useDocumentTitle } from '../useDocumentTitle';
+import { useI18n } from '../i18n';
 import { useStillMotion } from '../useStillMotion';
 
 function Question({
@@ -76,7 +77,7 @@ function Question({
 }
 
 export default function Faq() {
-  useDocumentTitle('Questions');
+  useDocumentTitle(useI18n().t('pages.faq'));
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(['uploaded']));
   const topics = searchFaq(FAQ, query);

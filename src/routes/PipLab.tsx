@@ -33,6 +33,7 @@ import { TailorScene } from '../components/wait/scenes/TailorScene';
 import { WashScene } from '../components/wait/scenes/WashScene';
 import { WaitStage } from '../components/wait/WaitStage';
 import { useDocumentTitle } from '../useDocumentTitle';
+import { useI18n } from '../i18n';
 
 const POSES: PipPose[] = ['sit', 'wave', 'puzzled', 'hold', 'celebrate', 'shrug'];
 const LAB_BLOB = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
@@ -53,7 +54,7 @@ const SAMPLE_PHOTOS = ['#4cc9f0', '#ffc857', '#ff6b8b', '#3ddc97'].map((c) => sa
  * across accents and themes.
  */
 export default function PipLab() {
-  useDocumentTitle('Pip lab');
+  useDocumentTitle(useI18n().t('pages.lab'));
   const [scrub, setScrub] = useState(0.4);
   const [replay, setReplay] = useState(0);
   const [samples, setSamples] = useState(true);

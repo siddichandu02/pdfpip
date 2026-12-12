@@ -6,11 +6,12 @@ import { Pip } from '../components/pip/Pip';
 import { accentDot } from '../components/ui/accent';
 import { TOOLS, toolPath } from '../tools';
 import { useDocumentTitle } from '../useDocumentTitle';
+import { useI18n } from '../i18n';
 import { useStillMotion } from '../useStillMotion';
 import { nearTools } from './nearTools';
 
 export default function NotFound() {
-  useDocumentTitle('Page not found');
+  useDocumentTitle(useI18n().t('pages.notFound'));
   const { pathname } = useLocation();
   const still = useStillMotion();
   const [open, setOpen] = useState(false);

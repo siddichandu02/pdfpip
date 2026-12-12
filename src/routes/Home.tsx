@@ -7,6 +7,7 @@ import { PageDrop } from '../components/home/PageDrop';
 import { PrivacyProof } from '../components/privacy/PrivacyProof';
 import { PromiseStrip } from '../components/PromiseStrip';
 import { CountUp } from '../components/tools/CountUp';
+import { useI18n } from '../i18n';
 import { ToolBrowser } from '../components/tools/ToolBrowser';
 import { TOOLS } from '../tools';
 import { useDocumentTitle } from '../useDocumentTitle';
@@ -35,6 +36,7 @@ export default function Home() {
   const reduced = useReducedMotion();
   const [proofOpen, setProofOpen] = useState(false);
   const proofId = useId();
+  const { t } = useI18n();
   useDocumentTitle();
 
   // A file dropped on the open page lands in the hero; bring it into view.
@@ -53,7 +55,7 @@ export default function Home() {
     <PageDrop onLanded={showHero}>
       <div className="mx-auto flex max-w-6xl flex-col px-4 pt-6 pb-8 sm:px-8 sm:pt-12">
         <h1 className="font-display text-[clamp(2rem,5.4vw,4.1rem)] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance">
-          {['Every PDF and image tool you need,', 'right in your browser.'].map((text, i) => (
+          {[t('home.titleStart'), t('home.titleEnd')].map((text, i) => (
             <Fragment key={text}>
               {i > 0 ? ' ' : null}
               <motion.span
@@ -72,8 +74,7 @@ export default function Home() {
         <div className="mt-5 grid items-start gap-x-12 gap-y-12 sm:mt-6 sm:gap-y-16 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <div className="max-w-xl min-w-0">
             <p className="text-lg leading-relaxed text-muted sm:text-xl">
-              Merge, split, compress, sign and convert. Your files are processed on your device and
-              never sent to a server.{' '}
+              {t('home.intro')}{' '}
               <button
                 type="button"
                 aria-expanded={proofOpen}
@@ -81,7 +82,7 @@ export default function Home() {
                 onClick={() => setProofOpen((o) => !o)}
                 className="tap rounded font-semibold whitespace-nowrap text-fg underline decoration-mint/70 decoration-2 underline-offset-4 hover:decoration-mint"
               >
-                {proofOpen ? 'Hide the check' : 'How can I check?'}
+                {proofOpen ? t('home.hideCheck') : t('home.showCheck')}
               </button>
             </p>
             <div id={proofId}>
@@ -116,7 +117,7 @@ export default function Home() {
               id="tools-heading"
               className="flex items-center gap-3 font-display text-2xl font-bold tracking-tight sm:text-3xl"
             >
-              All tools
+              {t('home.allTools')}
               <span
                 aria-hidden="true"
                 data-testid="tools-count"
@@ -126,16 +127,16 @@ export default function Home() {
               </span>
             </h2>
             <p className="text-sm text-muted">
-              Tip:{' '}
+              {t('home.tipStart')}{' '}
               <button
                 type="button"
                 onClick={goToDrop}
                 className="tap rounded font-semibold text-fg underline decoration-violet/60 decoration-2 underline-offset-4 hover:decoration-violet"
               >
-                <span className="pointer-coarse:hidden">drop a file at the top</span>
-                <span className="hidden pointer-coarse:inline">choose a file at the top</span>
+                <span className="pointer-coarse:hidden">{t('home.tipDrop')}</span>
+                <span className="hidden pointer-coarse:inline">{t('home.tipChoose')}</span>
               </button>{' '}
-              and we&rsquo;ll suggest the right tool.
+              {t('home.tipEnd')}
             </p>
           </div>
           <ToolBrowser tools={TOOLS} />
