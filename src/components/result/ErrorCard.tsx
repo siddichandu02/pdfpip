@@ -1,4 +1,4 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
 import { playSound } from '../../lib/sound';
 import type { FailReason } from '../../workers/useWorkerJob';
 import { Pip } from '../pip/Pip';
@@ -18,6 +18,10 @@ export interface ErrorCardProps {
   reason?: FailReason;
   /** Reload the page. Swappable for tests. */
   onReload?: () => void;
+  /** Label of the retry button. */
+  retryLabel?: string;
+  /** Extra content under the buttons, e.g. details of what broke. */
+  children?: ReactNode;
 }
 
 const reloadPage = () => window.location.reload();
@@ -32,6 +36,8 @@ export function ErrorCard({
   backLabel = 'Back to your files',
   reason,
   onReload = reloadPage,
+  retryLabel = 'Try again',
+  children,
 }: ErrorCardProps) {
   const id = useId();
   const heading = useFocusOnMount<HTMLHeadingElement>();
@@ -44,7 +50,7 @@ export function ErrorCard({
   );
   const retry = (
     <Button key="retry" variant={fileName ? 'ghost' : 'primary'} onClick={onRetry}>
-      Try again
+      {retryLabel}
     </Button>
   );
   const back = (
@@ -67,6 +73,7 @@ export function ErrorCard({
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         {updated ? [reload, back] : fileName ? [back, retry] : [retry, back]}
       </div>
+      {children}
     </section>
   );
 }

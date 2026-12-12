@@ -1,7 +1,9 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { CrashDetails } from '../components/result/CrashDetails';
 import { ErrorCard } from '../components/result/ErrorCard';
 import { accentText } from '../components/ui/accent';
 import type { ToolInfo } from '../tools';
+import { isLoadError } from './loadError';
 import { loaderFor } from './toolLoaders';
 import { hasNewerVersion } from '../workers/appVersion';
 import type { FailReason } from '../workers/useWorkerJob';
@@ -18,6 +20,7 @@ export function ToolPanel({ tool }: { tool: ToolInfo }) {
   return (
     <PanelBoundary
       key={attempt}
+      toolName={tool.name}
       onRetry={() => {
         // lazy() remembers a failed load, so start over with a new one.
         setPanel(makePanel(tool.id));
@@ -54,19 +57,28 @@ export function PanelPlaceholder({ tool }: { tool: ToolInfo }) {
 interface BoundaryProps {
   children: ReactNode;
   onRetry: () => void;
+  /** Named on the crash screen, e.g. "Merge PDF". */
+  toolName?: string;
 }
 
 interface BoundaryState {
   failed: boolean;
+  /** `load`: the tool's code never arrived. `crash`: it arrived and then broke. */
+  kind?: 'load' | 'crash';
+  error?: unknown;
   reason?: FailReason;
 }
 
-/** Catches a tool that failed to load and offers a retry, or a reload after a new release. */
+/**
+ * Wraps each tool. A tool that could not be fetched gets a retry (or a reload
+ * after a new release); a tool that broke while in use gets Pip's crash screen,
+ * which starts the tool over and says what broke.
+ */
 export class PanelBoundary extends Component<BoundaryProps, BoundaryState> {
   state: BoundaryState = { failed: false };
 
-  static getDerivedStateFromError(): BoundaryState {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown): BoundaryState {
+    return { failed: true, error, kind: isLoadError(error) ? 'load' : 'crash' };
   }
 
   componentDidCatch() {
@@ -78,6 +90,24 @@ export class PanelBoundary extends Component<BoundaryProps, BoundaryState> {
   render() {
     if (!this.state.failed) return this.props.children;
     const updated = this.state.reason === 'updated';
+    const home = () => window.location.assign(import.meta.env.BASE_URL);
+    if (this.state.kind === 'crash' && !updated) {
+      const name = this.props.toolName ?? 'This tool';
+      return (
+        <div className="mt-12 sm:mt-16">
+          <ErrorCard
+            title={`${name} tripped over something`}
+            message="A part of the tool broke while it was working. Your files are still only on this device and nothing was sent anywhere. Start over to add them again."
+            retryLabel="Start over"
+            onRetry={this.props.onRetry}
+            onBack={home}
+            backLabel="All tools"
+          >
+            <CrashDetails where={name} error={this.state.error} />
+          </ErrorCard>
+        </div>
+      );
+    }
     return (
       <div className="mt-12 sm:mt-16">
         <ErrorCard
@@ -89,7 +119,7 @@ export class PanelBoundary extends Component<BoundaryProps, BoundaryState> {
           }
           reason={this.state.reason}
           onRetry={this.props.onRetry}
-          onBack={() => window.location.assign(import.meta.env.BASE_URL)}
+          onBack={home}
           backLabel="All tools"
         />
       </div>
