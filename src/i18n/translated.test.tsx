@@ -72,4 +72,33 @@ describe('tools in another language', () => {
     await user.keyboard('zzqq');
     expect(within(sheet).getByText('Todavía no hay nada llamado “zzqq”')).toBeInTheDocument();
   });
+
+  it('offers tools for a dropped file in Spanish', async () => {
+    const user = userEvent.setup();
+    await loadMessages('es');
+    renderApp('/', 'es');
+    await screen.findByRole('heading', { level: 1 });
+    expect(
+      screen.getByRole('button', { name: /Suelta un archivo para empezar/ }),
+    ).toBeInTheDocument();
+    const pdf = new File(['%PDF-1.4'], 'notas.pdf', { type: 'application/pdf' });
+    const photo = new File(['x'], 'playa.jpg', { type: 'image/jpeg' });
+    await user.upload(screen.getByTestId('hero-file-input'), [pdf, photo]);
+    expect(
+      await screen.findByRole('heading', { name: '¿Qué hacemos con esto?' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('hero-drop-file')).toHaveTextContent(
+      /^1 PDF y 1 imagen, .+ en total$/,
+    );
+    expect(screen.getByRole('button', { name: 'Elegir otro' })).toBeInTheDocument();
+  });
+
+  it('names a file type it cannot open in Hindi', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    await loadMessages('hi');
+    renderApp('/', 'hi');
+    await screen.findByRole('heading', { level: 1 });
+    await user.upload(screen.getByTestId('hero-file-input'), new File(['x'], 'a.docx'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('DOCX फ़ाइलें अभी नहीं खुल सकतीं।');
+  });
 });

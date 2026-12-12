@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cameFromShare, onLaunchFiles, takeSharedFiles, type Arrival } from '../../lib/incoming';
+import { useI18n, type I18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import {
   HoveredToolContext,
@@ -20,6 +21,7 @@ import { sortFiles, type Sorted } from './suggest';
  */
 export function PageDrop({ children, onLanded }: { children: ReactNode; onLanded?: () => void }) {
   const still = useStillMotion();
+  const { t, tn } = useI18n();
   const [peek, setPeek] = useState<DragPeek | null>(null);
   const [sorted, setSortedState] = useState<Sorted | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -152,8 +154,8 @@ export function PageDrop({ children, onLanded }: { children: ReactNode; onLanded
               className="absolute inset-x-4 bottom-6 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full border border-line-strong bg-surface-strong px-5 py-3 text-center text-sm font-semibold shadow-lifted backdrop-blur-xl sm:text-base"
             >
               {usable
-                ? `Drop ${describePeek(peek)} on a glowing card, or anywhere to see every option`
-                : "That file can't be opened yet. Try a PDF or a photo."}
+                ? t('pageDrop.hint', { what: describePeek(peek, t, tn) })
+                : t('pageDrop.cantOpen')}
             </motion.p>
           </motion.div>
         ) : null}
@@ -162,13 +164,10 @@ export function PageDrop({ children, onLanded }: { children: ReactNode; onLanded
   );
 }
 
-function describePeek(p: DragPeek): string {
-  const parts: string[] = [];
-  if (p.pdf) parts.push(p.pdf > 1 ? `${p.pdf} PDFs` : 'the PDF');
-  if (p.image) parts.push(p.image > 1 ? `${p.image} photos` : 'the photo');
-  if (!parts.length) {
-    const n = p.unknown;
-    return n > 1 ? `your ${n} files` : 'your file';
-  }
-  return parts.join(' and ');
+/** "the PDF", "3 photos", "the PDF and 2 photos": what is being dragged in. */
+function describePeek(p: DragPeek, t: I18n['t'], tn: I18n['tn']): string {
+  const pdfs = p.pdf ? tn('pageDrop.pdfs', p.pdf) : '';
+  const images = p.image ? tn('pageDrop.photos', p.image) : '';
+  if (pdfs && images) return t('hero.both', { pdfs, images });
+  return pdfs || images || tn('pageDrop.files', Math.max(p.unknown, 1));
 }

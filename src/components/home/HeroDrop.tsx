@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useI18n, useLocalTool, type CountKey, type Key } from '../../i18n';
 import { toolPath, type ToolInfo } from '../../tools';
 import { TOUCH_QUERY, useMedia } from '../../useMedia';
 import { useStillMotion } from '../../useStillMotion';
@@ -23,19 +24,20 @@ import { sortFiles, suggestTools, type Sorted } from './suggest';
 import { HeroPipLayer, HeroPipStage } from './HeroPipStage';
 import { useCaughtPicture, useHeroPip, useLate3D } from './heroPipHooks';
 
-function describe(sorted: Sorted): string {
+type Say = (key: Key, values?: Record<string, string | number>) => string;
+type SayCount = (key: CountKey, count: number) => string;
+
+/** One line about what was picked: the name for one file, counts for more. */
+function describe(sorted: Sorted, t: Say, tn: SayCount): string {
   const files = [...sorted.pdf, ...sorted.image];
   const first = files[0];
   if (!first) return '';
   const size = formatBytes(files.reduce((sum, f) => sum + f.size, 0));
   if (files.length === 1) return `${first.name}, ${size}`;
-  const parts = [
-    sorted.pdf.length ? `${sorted.pdf.length} PDF${sorted.pdf.length > 1 ? 's' : ''}` : null,
-    sorted.image.length
-      ? `${sorted.image.length} image${sorted.image.length > 1 ? 's' : ''}`
-      : null,
-  ].filter(Boolean);
-  return `${parts.join(' and ')}, ${size} in total`;
+  const pdfs = sorted.pdf.length ? tn('hero.pdfs', sorted.pdf.length) : '';
+  const images = sorted.image.length ? tn('hero.images', sorted.image.length) : '';
+  const both = pdfs && images ? t('hero.both', { pdfs, images }) : pdfs || images;
+  return t('hero.total', { files: both, size });
 }
 
 /**
@@ -43,6 +45,7 @@ function describe(sorted: Sorted): string {
  * it is clear why the home page opened with something already in it.
  */
 function ArrivalTag({ how, still }: { how: Arrival; still: boolean }) {
+  const { t } = useI18n();
   return (
     <motion.span
       data-testid="hero-arrival"
@@ -74,9 +77,18 @@ function ArrivalTag({ how, still }: { how: Arrival; still: boolean }) {
           />
         )}
       </svg>
-      {how === 'shared' ? 'Shared from another app' : 'Opened with PDFPip'}
+      {t(how === 'shared' ? 'hero.shared' : 'hero.opened')}
     </motion.span>
   );
+}
+
+/** Names the kind of file that cannot be opened, when there is just one. */
+function unsupportedLine(files: File[], t: Say): string {
+  if (files.length > 1) return t('hero.cantOpenMany');
+  const type = extensionOf(files[0]?.name ?? '')
+    .toUpperCase()
+    .slice(1);
+  return type ? t('hero.cantOpenType', { type }) : t('hero.cantOpenOne');
 }
 
 const ACCEPT = [...PDF_RULES.extensions, ...IMAGE_RULES.extensions].join(',');
@@ -108,9 +120,13 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
   const asleep = useIdle(NAP_AFTER, !over && !showing && !sorted);
   const setSorted = page ? page.setSorted : setOwnSorted;
   const headingId = useId();
+  const { t, tn } = useI18n();
+  const localTool = useLocalTool();
 
   const usable = sorted ? sorted.pdf.length + sorted.image.length : 0;
-  const tools = sorted && usable ? suggestTools(sorted) : [];
+  // Suggestions come from the registry; names and blurbs are shown translated.
+  const tools =
+    sorted && usable ? suggestTools(sorted).map((tool) => localTool(tool.id) ?? tool) : [];
   const unsupported = sorted && usable === 0 ? sorted.other : [];
 
   // Pip lives in the card's right-hand corner and reacts to all of this.
@@ -221,11 +237,11 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <h2 id={headingId} className="font-display text-xl font-bold tracking-tight">
-                        What should we do with it?
+                        {t('hero.ask')}
                       </h2>
                       <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-muted">
                         <span className="max-w-full min-w-0 truncate" data-testid="hero-drop-file">
-                          {describe(sorted)}
+                          {describe(sorted, t, tn)}
                         </span>
                         {page?.arrival ? <ArrivalTag how={page.arrival} still={still} /> : null}
                       </p>
@@ -235,7 +251,7 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
                       onClick={reset}
                       className="shrink-0 rounded-lg text-sm font-semibold text-muted transition-colors hover:text-coral"
                     >
-                      Pick another
+                      {t('hero.pickAnother')}
                     </button>
                   </div>
                   <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -279,9 +295,7 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
                     id={`${headingId}-zone`}
                     role="button"
                     tabIndex={0}
-                    aria-label={
-                      touch ? 'Choose a file to start' : 'Drop a file to start or choose one'
-                    }
+                    aria-label={t(touch ? 'hero.choose' : 'hero.dropOrChoose')}
                     aria-describedby={`${headingId}-hint`}
                     onClick={open}
                     onKeyDown={onKeyDown}
@@ -290,20 +304,18 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
                     <div className="min-w-0">
                       <p className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
                         {over ? (
-                          'Let go'
+                          t('hero.letGo')
                         ) : (
                           <>
-                            <span className="pointer-coarse:hidden">Drop a file to start</span>
-                            <span className="hidden pointer-coarse:inline">
-                              Choose a file to start
-                            </span>
+                            <span className="pointer-coarse:hidden">{t('hero.drop')}</span>
+                            <span className="hidden pointer-coarse:inline">{t('hero.choose')}</span>
                           </>
                         )}
                       </p>
                       <p id={`${headingId}-hint`} className="mt-1.5 text-[0.95rem] text-muted">
-                        A PDF or a photo.{' '}
+                        {t('hero.hint')}{' '}
                         <span className="font-semibold text-fg underline decoration-violet/60 decoration-2 underline-offset-4 group-hover:decoration-violet">
-                          Browse your files
+                          {t('hero.browse')}
                         </span>
                       </p>
                     </div>
@@ -314,15 +326,9 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
                       className="mx-5 -mt-2 mb-5 rounded-xl bg-coral/12 px-4 py-3 text-sm sm:mx-7"
                     >
                       <span className={`font-semibold ${accentText.coral}`}>
-                        {unsupported.length === 1
-                          ? `${
-                              extensionOf(unsupported[0]?.name ?? '')
-                                .toUpperCase()
-                                .slice(1) || 'This'
-                            } files can't be opened yet.`
-                          : "These files can't be opened yet."}
+                        {unsupportedLine(unsupported, t)}
                       </span>{' '}
-                      Try a PDF or a JPG, PNG, HEIC or WebP photo.
+                      {t('hero.tryInstead')}
                     </p>
                   ) : null}
                 </motion.div>
