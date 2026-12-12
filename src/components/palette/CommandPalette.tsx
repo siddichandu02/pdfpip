@@ -6,7 +6,8 @@ import { prefetchTool } from '../../routes/toolLoaders';
 import { useTheme } from '../../theme/useTheme';
 import { playSound, setSoundOn } from '../../lib/sound';
 import { useSoundOn } from '../../useSoundOn';
-import { getTool, rankTools, TOOLS, toolPath, type ToolInfo } from '../../tools';
+import { useI18n, useLocalTools, type Key as TextKey } from '../../i18n';
+import { rankTools, toolPath, type ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
 import { Pip } from '../pip/Pip';
 import { ToolIcon } from '../tools/ToolIcon';
@@ -29,6 +30,13 @@ interface Command {
   run: () => void;
 }
 
+const GROUP_KEYS: Record<Command['group'], TextKey> = {
+  Recent: 'palette.groups.recent',
+  Tools: 'palette.groups.tools',
+  Actions: 'palette.groups.actions',
+  Pages: 'palette.groups.pages',
+};
+
 const fold = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -45,6 +53,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const listId = useId();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const { t, tn } = useI18n();
+  const tools = useLocalTools();
 
   const commands = useMemo(() => {
     const openTool = (tool: ToolInfo) => () => {
@@ -55,7 +65,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       key: `${group}-${tool.id}`,
       group,
       title: tool.name,
-      detail: tool.ready ? tool.blurb : 'Being built right now',
+      detail: tool.ready ? tool.blurb : t('palette.building'),
       accent: tool.accent,
       icon: <ToolIcon id={tool.id} className="size-5" />,
       tool,
@@ -66,8 +76,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         key: 'theme',
         group: 'Actions',
-        title: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
-        detail: 'Change how the site looks. It remembers your pick.',
+        title: t(theme === 'dark' ? 'theme.toLight' : 'theme.toDark'),
+        detail: t('palette.themeDetail'),
         accent: 'sunshine',
         icon: theme === 'dark' ? <SunIcon /> : <MoonIcon />,
         words: 'theme light dark mode colors',
@@ -79,8 +89,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         key: 'sound',
         group: 'Actions',
-        title: sound ? 'Turn sound effects off' : 'Turn sound effects on',
-        detail: 'Soft paper sounds when files land, leave and finish.',
+        title: t(sound ? 'palette.soundOff' : 'palette.soundOn'),
+        detail: t('palette.soundDetail'),
         accent: 'mint',
         icon: <SpeakerIcon />,
         words: 'sound effects audio mute volume noise',
@@ -93,8 +103,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         key: 'shortcuts',
         group: 'Actions',
-        title: 'Keyboard shortcuts',
-        detail: 'Every key that does something on this site.',
+        title: t('palette.shortcuts'),
+        detail: t('palette.shortcutsDetail'),
         accent: 'sky',
         icon: <KeysIcon />,
         words: 'keyboard shortcuts keys help hotkeys',
@@ -103,8 +113,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         key: 'home',
         group: 'Actions',
-        title: 'Go to all tools',
-        detail: 'The home page with every tool.',
+        title: t('palette.home'),
+        detail: t('palette.homeDetail'),
         accent: 'violet',
         icon: <HomeIcon />,
         words: 'home all tools start page',
@@ -119,8 +129,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       actions.push({
         key: 'install',
         group: 'Actions',
-        title: reach === 'ios' ? 'Add to Home Screen' : 'Install the app',
-        detail: 'Its own window, works with no connection.',
+        title: t(reach === 'ios' ? 'palette.installIos' : 'palette.install'),
+        detail: t('palette.installDetail'),
         accent: 'mint',
         icon: <InstallIcon />,
         words: 'install app home screen offline pwa desktop add download',
@@ -133,8 +143,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           void install().then((added) => {
             if (added) {
               toast({
-                title: 'Added to your apps',
-                description: 'It opens in its own window and works offline.',
+                title: t('palette.installed'),
+                description: t('palette.installedDetail'),
                 tone: 'success',
               });
             }
@@ -146,8 +156,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     const pages: Command[] = PAGE_COMMANDS.map((page): Command => ({
       key: page.path,
       group: 'Pages',
-      title: page.title,
-      detail: page.detail,
+      title: t(page.title),
+      detail: t(page.detail),
       accent: page.accent,
       icon: page.icon,
       words: page.words,
@@ -159,27 +169,44 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
 
     const q = fold(query);
     if (!q) {
+      const byId = new Map(tools.map((tool) => [tool.id, tool]));
       const recentTools = recent
-        .map((id) => getTool(id))
-        .filter((t): t is ToolInfo => !!t)
-        .map((t) => toolCommand(t, 'Recent'));
+        .map((id) => byId.get(id))
+        .filter((tool): tool is ToolInfo => !!tool)
+        .map((tool) => toolCommand(tool, 'Recent'));
       const recentIds = new Set(recent);
       return [
         ...recentTools,
-        ...TOOLS.filter((t) => !recentIds.has(t.id)).map((t) => toolCommand(t, 'Tools')),
+        ...tools
+          .filter((tool) => !recentIds.has(tool.id))
+          .map((tool) => toolCommand(tool, 'Tools')),
         ...actions,
         ...pages,
       ];
     }
     const words = q.split(' ');
     return [
-      ...rankTools(TOOLS, q).map((t) => toolCommand(t, 'Tools')),
+      ...rankTools(tools, q).map((tool) => toolCommand(tool, 'Tools')),
       ...[...actions, ...pages].filter((a) => {
+        // English words stay searchable in every language.
         const hay = fold(`${a.title} ${a.words ?? ''}`);
         return words.every((w) => hay.includes(w));
       }),
     ];
-  }, [query, recent, theme, toggleTheme, sound, navigate, pathname, onClose, reach, toast]);
+  }, [
+    query,
+    recent,
+    theme,
+    toggleTheme,
+    sound,
+    navigate,
+    pathname,
+    onClose,
+    reach,
+    toast,
+    t,
+    tools,
+  ]);
 
   const shown = Math.min(active, Math.max(commands.length - 1, 0));
   const current = commands[shown];
@@ -214,7 +241,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Sheet label="Search tools and actions" onClose={onClose} testId="command-palette" phone="top">
+    <Sheet label={t('palette.label')} onClose={onClose} testId="command-palette" phone="top">
       <div className="flex items-center gap-3 border-b-2 border-line px-5 transition-colors focus-within:border-violet">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 text-muted">
           <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -228,14 +255,14 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           aria-controls={listId}
           aria-activedescendant={current ? optionId(shown) : undefined}
           aria-autocomplete="list"
-          aria-label="Search tools and actions"
+          aria-label={t('palette.label')}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          placeholder="What do you want to do?"
+          placeholder={t('palette.placeholder')}
           autoComplete="off"
           spellCheck={false}
           className="palette-input h-16 min-w-0 flex-1 bg-transparent font-display text-lg font-semibold tracking-tight placeholder:font-normal placeholder:text-muted sm:text-xl"
@@ -246,22 +273,22 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {query.trim() ? `${commands.length} ${commands.length === 1 ? 'result' : 'results'}` : ''}
+        {query.trim() ? tn('palette.count', commands.length) : ''}
       </p>
 
       {commands.length === 0 ? (
         <div className="flex flex-col items-center px-6 py-10 text-center">
           <Pip pose="puzzled" className="h-20" />
           <p className="mt-3 font-display text-lg font-bold tracking-tight text-balance">
-            Nothing called “{query.trim()}” yet
+            {t('palette.none', { query: query.trim() })}
           </p>
-          <p className="mt-1 text-sm text-muted">Try “pdf”, “photo” or “passport”.</p>
+          <p className="mt-1 text-sm text-muted">{t('palette.noneTip')}</p>
         </div>
       ) : (
         <ul
           id={listId}
           role="listbox"
-          aria-label="Results"
+          aria-label={t('palette.results')}
           className="max-h-[min(56vh,28rem)] overflow-y-auto overscroll-contain p-2"
         >
           {commands.map((c, i) => {
@@ -274,7 +301,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                     role="presentation"
                     className="px-3 pt-3 pb-1.5 text-xs font-semibold text-muted first:pt-1"
                   >
-                    {heading === 'Recent' ? 'Opened lately' : heading}
+                    {t(GROUP_KEYS[heading])}
                   </p>
                 ) : null}
                 <div
@@ -324,13 +351,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       <div className="hidden items-center gap-4 border-t border-line px-5 py-3 text-xs text-muted sm:flex">
         <span className="flex items-center gap-1.5">
           <Key>↑</Key>
-          <Key>↓</Key> to move
+          <Key>↓</Key> {t('palette.move')}
         </span>
         <span className="flex items-center gap-1.5">
-          <Key>↵</Key> to open
+          <Key>↵</Key> {t('palette.open')}
         </span>
         <span className="ml-auto flex items-center gap-1.5">
-          <Key>Esc</Key> to close
+          <Key>Esc</Key> {t('palette.close')}
         </span>
       </div>
     </Sheet>
@@ -403,32 +430,32 @@ function InstallIcon() {
 /** The pages about the site itself. */
 const PAGE_COMMANDS: readonly {
   path: string;
-  title: string;
-  detail: string;
+  title: TextKey;
+  detail: TextKey;
   accent: Accent;
   icon: ReactNode;
   words: string;
 }[] = [
   {
     path: '/privacy',
-    title: 'Privacy',
-    detail: 'How your files stay on your device, with a live check.',
+    title: 'pages.privacy',
+    detail: 'palette.privacyDetail',
     accent: 'mint',
     icon: <ShieldIcon />,
     words: 'privacy safe secure upload data tracking cookies',
   },
   {
     path: '/faq',
-    title: 'Questions',
-    detail: 'Answers about privacy, file limits and offline use.',
+    title: 'pages.faq',
+    detail: 'palette.faqDetail',
     accent: 'violet',
     icon: <QuestionIcon />,
     words: 'faq questions help answers support',
   },
   {
     path: '/about',
-    title: 'About',
-    detail: 'Who makes PDFPip, meet Pip, open source credits.',
+    title: 'pages.about',
+    detail: 'palette.aboutDetail',
     accent: 'coral',
     icon: <InfoIcon />,
     words: 'about pip credits license open source who',

@@ -52,4 +52,24 @@ describe('tools in another language', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'PDF जोड़ें' })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe('PDF जोड़ें | PDFPip'));
   });
+
+  it('searches the command palette in Spanish, English words included', async () => {
+    const user = userEvent.setup();
+    await loadMessages('es');
+    renderApp('/', 'es');
+    await screen.findByRole('heading', { level: 1 });
+    await user.keyboard('{Control>}k{/Control}');
+    const sheet = await screen.findByRole(
+      'dialog',
+      { name: 'Buscar herramientas y acciones' },
+      { timeout: 12_000 },
+    );
+    expect(within(sheet).getByText('Acciones')).toBeInTheDocument();
+    await user.keyboard('merge');
+    const first = within(sheet).getAllByRole('option')[0];
+    expect(first).toHaveTextContent('Unir PDF');
+    await user.clear(within(sheet).getByRole('combobox'));
+    await user.keyboard('zzqq');
+    expect(within(sheet).getByText('Todavía no hay nada llamado “zzqq”')).toBeInTheDocument();
+  });
 });
