@@ -38,7 +38,8 @@ describe('mergePdfs', () => {
     );
     const stages = [...new Set(events.map((e) => e.stage))];
     expect(stages).toEqual(['reading', 'working', 'packing']);
-    expect(events.filter((e) => e.stage === 'reading').map((e) => e.progress)).toEqual([0, 0.5, 1]);
+    expect(events.filter((e) => e.stage === 'reading').map((e) => e.progress)).toEqual([0, 1]);
+    expect(events.filter((e) => e.stage === 'working').map((e) => e.progress)).toEqual([0, 0.5, 1]);
     expect(events.at(-1)).toEqual({ stage: 'packing', progress: 1 });
   });
 
@@ -60,6 +61,34 @@ describe('mergePdfs', () => {
         { name: 'junk.pdf', bytes: junk },
       ]),
     ).rejects.toMatchObject({ name: 'MergeError', fileName: 'junk.pdf' });
+  });
+
+  it('reads each file only when its turn comes', async () => {
+    const order: string[] = [];
+    const lazy = (name: string, pages: number) => ({
+      name,
+      bytes: async () => {
+        order.push(`read ${name}`);
+        return makePdf(pages);
+      },
+    });
+    const merged = await mergePdfs([lazy('a.pdf', 1), lazy('b.pdf', 2)], (p) => {
+      if (p.stage === 'working') order.push(`working ${p.progress}`);
+    });
+    expect(merged.pages).toBe(3);
+    expect(order).toEqual(['read a.pdf', 'working 0', 'working 0.5', 'read b.pdf', 'working 1']);
+  });
+
+  it('lets a file that cannot be read from disk fail on its own terms', async () => {
+    const gone = new DOMException('moved', 'NotReadableError');
+    await expect(
+      mergePdfs([
+        {
+          name: 'moved.pdf',
+          bytes: () => Promise.reject(gone),
+        },
+      ]),
+    ).rejects.toBe(gone);
   });
 
   it('refuses an empty list', async () => {
