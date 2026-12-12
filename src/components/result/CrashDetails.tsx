@@ -4,12 +4,14 @@
  * decides whether to paste it into an issue.
  */
 import { useState } from 'react';
+import { useI18n } from '../../i18n';
 import { crashReport } from './crashReport';
 
 /** Folded-away details of a crash with a copy button. */
 export function CrashDetails({ where, error }: { where: string; error: unknown }) {
   const [copied, setCopied] = useState<'yes' | 'no' | null>(null);
   const text = crashReport(where, error);
+  const { t } = useI18n();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -27,25 +29,27 @@ export function CrashDetails({ where, error }: { where: string; error: unknown }
         >
           ›
         </span>
-        What broke
+        {t('errors.whatBroke')}
       </summary>
       <pre className="mt-3 max-h-40 overflow-auto rounded-xl border border-line bg-canvas/60 p-3 text-xs leading-relaxed whitespace-pre-wrap text-muted">
         {text}
       </pre>
       <div className="mt-2 flex items-center justify-between gap-3">
         <p className="text-xs text-muted" aria-live="polite">
-          {copied === 'yes'
-            ? 'Copied. Paste it into a bug report if you like.'
-            : copied === 'no'
-              ? 'Could not copy. Select the text above instead.'
-              : 'It stays on this page unless you paste it somewhere.'}
+          {t(
+            copied === 'yes'
+              ? 'errors.copied'
+              : copied === 'no'
+                ? 'errors.copyFailed'
+                : 'errors.staysHere',
+          )}
         </p>
         <button
           type="button"
           onClick={() => void copy()}
           className="tap shrink-0 rounded-lg font-semibold text-muted transition-colors hover:text-fg"
         >
-          Copy details
+          {t('errors.copy')}
         </button>
       </div>
     </details>

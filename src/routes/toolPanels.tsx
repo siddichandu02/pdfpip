@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import { CrashDetails } from '../components/result/CrashDetails';
 import { ErrorCard } from '../components/result/ErrorCard';
 import { accentText } from '../components/ui/accent';
+import { useI18n } from '../i18n';
 import type { ToolInfo } from '../tools';
 import { isLoadError } from './loadError';
 import { loaderFor } from './toolLoaders';
@@ -39,6 +40,7 @@ export function ToolPanel({ tool }: { tool: ToolInfo }) {
  * load (the usual case) never flashes it.
  */
 export function PanelPlaceholder({ tool }: { tool: ToolInfo }) {
+  const { t } = useI18n();
   return (
     <div
       role="status"
@@ -49,7 +51,9 @@ export function PanelPlaceholder({ tool }: { tool: ToolInfo }) {
         <span />
         <span className={accentText[tool.accent]} />
       </span>
-      <span className="text-sm font-semibold text-muted">Getting {tool.name} ready</span>
+      <span className="text-sm font-semibold text-muted">
+        {t('errors.loading', { name: tool.name })}
+      </span>
     </div>
   );
 }
@@ -89,40 +93,62 @@ export class PanelBoundary extends Component<BoundaryProps, BoundaryState> {
 
   render() {
     if (!this.state.failed) return this.props.children;
-    const updated = this.state.reason === 'updated';
-    const home = () => window.location.assign(import.meta.env.BASE_URL);
-    if (this.state.kind === 'crash' && !updated) {
-      const name = this.props.toolName ?? 'This tool';
-      return (
-        <div className="mt-12 sm:mt-16">
-          <ErrorCard
-            title={`${name} tripped over something`}
-            message="A part of the tool broke while it was working. Your files are still only on this device and nothing was sent anywhere. Start over to add them again."
-            retryLabel="Start over"
-            onRetry={this.props.onRetry}
-            onBack={home}
-            backLabel="All tools"
-          >
-            <CrashDetails where={name} error={this.state.error} />
-          </ErrorCard>
-        </div>
-      );
-    }
+    return (
+      <PanelFailure
+        crashed={this.state.kind === 'crash'}
+        error={this.state.error}
+        reason={this.state.reason}
+        toolName={this.props.toolName}
+        onRetry={this.props.onRetry}
+      />
+    );
+  }
+}
+
+/** What a broken or missing tool shows; a function so it can read the language. */
+function PanelFailure({
+  crashed,
+  error,
+  reason,
+  toolName,
+  onRetry,
+}: {
+  crashed: boolean;
+  error: unknown;
+  reason?: FailReason;
+  toolName?: string;
+  onRetry: () => void;
+}) {
+  const { t } = useI18n();
+  const updated = reason === 'updated';
+  const home = () => window.location.assign(import.meta.env.BASE_URL);
+  if (crashed && !updated) {
+    const name = toolName ?? t('errors.someTool');
     return (
       <div className="mt-12 sm:mt-16">
         <ErrorCard
-          title={updated ? 'A newer version is ready' : 'This tool did not load'}
-          message={
-            updated
-              ? 'The site was updated while this tab was open. Reload to get the new version.'
-              : 'Part of the page could not be fetched. Check your connection and try again.'
-          }
-          reason={this.state.reason}
-          onRetry={this.props.onRetry}
+          title={t('errors.toolCrash', { name })}
+          message={t('errors.toolCrashLine')}
+          retryLabel={t('errors.startOver')}
+          onRetry={onRetry}
           onBack={home}
-          backLabel="All tools"
-        />
+          backLabel={t('errors.allTools')}
+        >
+          <CrashDetails where={name} error={error} />
+        </ErrorCard>
       </div>
     );
   }
+  return (
+    <div className="mt-12 sm:mt-16">
+      <ErrorCard
+        title={t(updated ? 'errors.newer' : 'errors.toolLoad')}
+        message={t(updated ? 'errors.newerLine' : 'errors.toolLoadLine')}
+        reason={reason}
+        onRetry={onRetry}
+        onBack={home}
+        backLabel={t('errors.allTools')}
+      />
+    </div>
+  );
 }

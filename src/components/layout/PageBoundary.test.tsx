@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { I18nContext, makeTranslator } from '../../i18n/context';
+import { hi } from '../../i18n/messages/hi';
 import { PageBoundary } from './PageBoundary';
 
 let broken = true;
@@ -45,6 +47,27 @@ describe('PageBoundary', () => {
     expect(screen.queryByText('What broke')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reload page' }));
     expect(onReload).toHaveBeenCalledOnce();
+    vi.mocked(console.error).mockRestore();
+  });
+
+  it('speaks the chosen language', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const i18n = {
+      locale: 'hi' as const,
+      switching: false,
+      setLocale: () => {},
+      ...makeTranslator('hi', hi),
+    };
+    render(
+      <I18nContext.Provider value={i18n}>
+        <PageBoundary>
+          <Missing />
+        </PageBoundary>
+      </I18nContext.Provider>,
+    );
+    expect(screen.getByRole('heading', { name: 'यह पेज लोड नहीं हुआ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'पेज रीलोड करें' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'सभी टूल' })).toBeInTheDocument();
     vi.mocked(console.error).mockRestore();
   });
 });

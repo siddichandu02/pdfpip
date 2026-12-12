@@ -4,6 +4,7 @@
  * the header and footer stay, so the way home is always there.
  */
 import { Component, Fragment, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { isLoadError } from '../../routes/loadError';
 import { CrashDetails } from '../result/CrashDetails';
 import { ErrorCard } from '../result/ErrorCard';
@@ -38,26 +39,29 @@ export class PageBoundary extends Component<Props, State> {
   render() {
     const { error, attempt } = this.state;
     if (error === undefined) return <Fragment key={attempt}>{this.props.children}</Fragment>;
-    const load = isLoadError(error);
-    return (
-      <div className="mx-auto max-w-3xl px-4 pt-10 pb-16 sm:px-8 sm:pt-20">
-        <ErrorCard
-          title={load ? 'This page did not load' : 'This page tripped over something'}
-          message={
-            load
-              ? 'Part of the page could not be fetched. Check your connection, then reload.'
-              : 'Something on the page broke. Your files are still only on this device and nothing was sent anywhere.'
-          }
-          retryLabel={load ? 'Reload page' : 'Try again'}
-          onRetry={this.retry}
-          onBack={() => window.location.assign(import.meta.env.BASE_URL)}
-          backLabel="All tools"
-        >
-          {load ? null : (
-            <CrashDetails where={`Page ${window.location.hash || '#/'}`} error={error} />
-          )}
-        </ErrorCard>
-      </div>
-    );
+    return <PageCrash error={error} onRetry={this.retry} />;
   }
+}
+
+/** The crash screen itself; a function so it can read the language. */
+function PageCrash({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  const { t } = useI18n();
+  const load = isLoadError(error);
+  return (
+    <div className="mx-auto max-w-3xl px-4 pt-10 pb-16 sm:px-8 sm:pt-20">
+      <ErrorCard
+        title={t(load ? 'errors.pageLoad' : 'errors.pageCrash')}
+        message={t(load ? 'errors.pageLoadLine' : 'errors.pageCrashLine')}
+        retryLabel={t(load ? 'errors.reload' : 'errors.tryAgain')}
+        onRetry={onRetry}
+        onBack={() => window.location.assign(import.meta.env.BASE_URL)}
+        backLabel={t('errors.allTools')}
+      >
+        {load ? null : (
+          // Kept in English: it is meant for a bug report.
+          <CrashDetails where={`Page ${window.location.hash || '#/'}`} error={error} />
+        )}
+      </ErrorCard>
+    </div>
+  );
 }

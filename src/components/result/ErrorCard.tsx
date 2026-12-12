@@ -1,4 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { playSound } from '../../lib/sound';
 import type { FailReason } from '../../workers/useWorkerJob';
 import { Pip } from '../pip/Pip';
@@ -33,29 +34,30 @@ export function ErrorCard({
   fileName,
   onRetry,
   onBack,
-  backLabel = 'Back to your files',
+  backLabel,
   reason,
   onReload = reloadPage,
-  retryLabel = 'Try again',
+  retryLabel,
   children,
 }: ErrorCardProps) {
   const id = useId();
+  const { t } = useI18n();
   const heading = useFocusOnMount<HTMLHeadingElement>();
   useEffect(() => playSound('bonk'), []);
   const updated = reason === 'updated';
   const reload = (
     <Button key="reload" variant="primary" onClick={onReload}>
-      Reload page
+      {t('errors.reload')}
     </Button>
   );
   const retry = (
     <Button key="retry" variant={fileName ? 'ghost' : 'primary'} onClick={onRetry}>
-      {retryLabel}
+      {retryLabel ?? t('errors.tryAgain')}
     </Button>
   );
   const back = (
     <Button key="back" variant={fileName && !updated ? 'primary' : 'ghost'} onClick={onBack}>
-      {backLabel}
+      {backLabel ?? t('errors.backToFiles')}
     </Button>
   );
   return (
@@ -67,7 +69,7 @@ export function ErrorCard({
         tabIndex={-1}
         className="mt-5 font-display text-3xl font-bold tracking-tight text-balance outline-none"
       >
-        {updated ? 'A newer version is ready' : title}
+        {updated ? t('errors.newer') : title}
       </h2>
       <p className="mx-auto mt-3 max-w-md text-muted">{message}</p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

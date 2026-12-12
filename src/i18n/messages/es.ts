@@ -184,6 +184,37 @@ export const es: Translation<Messages> = {
     iosChoose: 'Elige',
     iosAdd: 'Añadir a pantalla de inicio',
   },
+  errors: {
+    loading: 'Preparando {name}',
+    backToFiles: 'Volver a tus archivos',
+    tryAgain: 'Intentar de nuevo',
+    reload: 'Recargar la página',
+    allTools: 'Todas las herramientas',
+    startOver: 'Empezar de nuevo',
+    newer: 'Hay una versión más nueva',
+    newerLine:
+      'El sitio se actualizó mientras esta pestaña estaba abierta. Recarga para tener la versión nueva.',
+    toolCrash: '{name} se tropezó con algo',
+    someTool: 'Esta herramienta',
+    toolCrashLine:
+      'Una parte de la herramienta falló mientras trabajaba. Tus archivos siguen solo en este dispositivo y no se envió nada a ningún sitio. Empieza de nuevo para volver a añadirlos.',
+    toolLoad: 'Esta herramienta no se cargó',
+    toolLoadLine:
+      'No se pudo descargar una parte de la página. Revisa tu conexión e inténtalo de nuevo.',
+    pageCrash: 'Esta página se tropezó con algo',
+    pageCrashLine:
+      'Algo de la página falló. Tus archivos siguen solo en este dispositivo y no se envió nada a ningún sitio.',
+    pageLoad: 'Esta página no se cargó',
+    pageLoadLine: 'No se pudo descargar una parte de la página. Revisa tu conexión y recarga.',
+    whatBroke: 'Qué falló',
+    copy: 'Copiar detalles',
+    copied: 'Copiado. Pégalo en un informe de error si quieres.',
+    copyFailed: 'No se pudo copiar. Selecciona el texto de arriba.',
+    staysHere: 'Se queda en esta página salvo que lo pegues en algún sitio.',
+    offlineTitle: 'Lista para funcionar sin conexión',
+    offlineLine:
+      'Las herramientas están guardadas en este dispositivo y siguen funcionando sin conexión. Imagen a texto se suma tras usarla por primera vez.',
+  },
   palette: {
     label: 'Buscar herramientas y acciones',
     placeholder: '¿Qué quieres hacer?',
