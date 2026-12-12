@@ -7,6 +7,7 @@ import {
 } from 'framer-motion';
 import { useLayoutEffect, useState } from 'react';
 import { useLocation, useOutlet } from 'react-router-dom';
+import { PageBoundary } from './PageBoundary';
 
 const slide: Variants = {
   initial: { opacity: 0, y: 18, scale: 0.985 },
@@ -58,7 +59,9 @@ export function AnimatedOutlet() {
           (confetti, Pip's loops). A fresh context stops it at the page edge.
         */}
         <PresenceContext.Provider value={null}>
-          <FrozenOutlet />
+          <PageBoundary>
+            <FrozenOutlet />
+          </PageBoundary>
         </PresenceContext.Provider>
       </motion.div>
     </AnimatePresence>
