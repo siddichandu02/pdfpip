@@ -101,4 +101,13 @@ describe('tools in another language', () => {
     await user.upload(screen.getByTestId('hero-file-input'), new File(['x'], 'a.docx'));
     expect(await screen.findByRole('alert')).toHaveTextContent('DOCX फ़ाइलें अभी नहीं खुल सकतीं।');
   });
+
+  it('tells the file story in Hindi', async () => {
+    await loadMessages('hi');
+    renderApp('/', 'hi');
+    const story = await screen.findByRole('region', { name: 'आपकी फ़ाइल के साथ क्या होता है' });
+    expect(within(story).getByRole('list', { name: 'तीन कदम' })).toBeInTheDocument();
+    expect(within(story).getAllByText('काम आपका डिवाइस करता है').length).toBeGreaterThan(0);
+    expect(within(story).getByRole('button', { name: /कहानी/ })).toBeInTheDocument();
+  });
 });

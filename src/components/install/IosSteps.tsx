@@ -1,3 +1,5 @@
+import { useI18n } from '../../i18n';
+
 function ShareIcon() {
   return (
     <svg
@@ -19,15 +21,16 @@ function ShareIcon() {
 
 /** How to add the site to the home screen in Safari on iPhone and iPad. */
 export function IosSteps({ className = '' }: { className?: string }) {
+  const { t } = useI18n();
   return (
     <ol className={`space-y-1.5 text-[0.95rem] ${className}`} data-testid="install-steps">
       <li>
-        <span className="font-semibold">1.</span> Tap <ShareIcon />{' '}
-        <span className="font-semibold">Share</span> in Safari&rsquo;s toolbar.
+        <span className="font-semibold">1.</span> {t('install.iosTap')} <ShareIcon />{' '}
+        <span className="font-semibold">{t('install.iosShare')}</span> {t('install.iosToolbar')}
       </li>
       <li>
-        <span className="font-semibold">2.</span> Choose{' '}
-        <span className="font-semibold">Add to Home Screen</span>.
+        <span className="font-semibold">2.</span> {t('install.iosChoose')}{' '}
+        <span className="font-semibold">{t('install.iosAdd')}</span>.
       </li>
     </ol>
   );

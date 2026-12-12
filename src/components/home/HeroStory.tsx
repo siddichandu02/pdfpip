@@ -1,5 +1,6 @@
 import { useInView } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { tally, useNetEntries } from '../../lib/netWatch';
 import { useStillMotion } from '../../useStillMotion';
 import { formatBytes } from '../drop/validate';
@@ -9,22 +10,20 @@ import { HeroScene, type StoryStep } from './HeroScene';
 const STEP_MS: readonly [number, number, number] = [3000, 3300, 3300];
 
 const STEPS = [
-  { title: 'Drop your file in', line: 'It opens in this tab, read straight from your disk.' },
-  {
-    title: 'Your device does the work',
-    line: 'Your computer or phone does the work. Nothing leaves it.',
-  },
-  { title: 'Save the result', line: 'The new file goes to Downloads. Nothing is left behind.' },
+  { title: 'story.dropTitle', line: 'story.dropLine' },
+  { title: 'story.workTitle', line: 'story.workLine' },
+  { title: 'story.saveTitle', line: 'story.saveLine' },
 ] as const;
 
 /** The live reading, so step 2 shows a measurement instead of a claim. */
 function SentSoFar() {
-  const t = tally(useNetEntries());
-  const clean = t.outsideRequests === 0;
+  const net = tally(useNetEntries());
+  const { t } = useI18n();
+  const clean = net.outsideRequests === 0;
   return (
     <span
       data-testid="story-sent"
-      title="Sent to other sites since you opened this page, checked live"
+      title={t('story.sentTitle')}
       className={`inline-flex items-center gap-1 rounded-full border px-2 py-px text-xs font-semibold whitespace-nowrap ${
         clean ? 'border-mint/30 bg-mint/10 text-mint' : 'border-coral/40 bg-coral/10 text-coral'
       }`}
@@ -33,7 +32,7 @@ function SentSoFar() {
         aria-hidden="true"
         className={`size-1.5 rounded-full ${clean ? 'bg-mint' : 'bg-coral'}`}
       />
-      {formatBytes(t.outsideBytes)} sent
+      {t('story.sent', { size: formatBytes(net.outsideBytes) })}
     </span>
   );
 }
@@ -61,6 +60,7 @@ export function HeroStory({ className = '' }: { className?: string }) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { amount: 0.3 });
   const tabVisible = useTabVisible();
+  const { t } = useI18n();
   const [step, setStep] = useState<StoryStep>(0);
   // Bumped each time the loop starts over, so the sheets drop in fresh.
   const [round, setRound] = useState(0);
@@ -135,17 +135,17 @@ export function HeroStory({ className = '' }: { className?: string }) {
                 id="story-heading"
                 className="font-display text-base leading-tight font-bold tracking-tight sm:text-xl"
               >
-                What happens to your file
+                {t('story.heading')}
               </h2>
               <span className="hidden text-xs text-muted lg:inline">
-                Sent to other sites: <SentSoFar />
+                {t('story.sentLabel')} <SentSoFar />
               </span>
             </div>
             <button
               type="button"
               onClick={() => setPaused(!isPaused)}
-              aria-label={isPaused ? 'Play the story' : 'Pause the story'}
-              title={isPaused ? 'Play' : 'Pause'}
+              aria-label={t(isPaused ? 'story.play' : 'story.pause')}
+              title={t(isPaused ? 'story.playShort' : 'story.pauseShort')}
               className="tap -mt-1 -mr-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted transition-[color,background-color,scale] hover:bg-surface-strong hover:text-fg active:scale-90 motion-reduce:active:scale-100"
             >
               <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
@@ -159,7 +159,7 @@ export function HeroStory({ className = '' }: { className?: string }) {
           </div>
           {/* Phones: a short list. Wider screens: three steps side by side. */}
           <ol
-            aria-label="Three steps"
+            aria-label={t('story.steps')}
             className="mt-2 space-y-1 lg:mt-4 lg:grid lg:grid-cols-3 lg:gap-5 lg:space-y-0 pointer-coarse:space-y-0"
           >
             {STEPS.map((s, i) => {
@@ -194,10 +194,10 @@ export function HeroStory({ className = '' }: { className?: string }) {
                       >
                         {i + 1}
                       </span>
-                      <span className="min-w-0 lg:font-semibold">{s.title}</span>
+                      <span className="min-w-0 lg:font-semibold">{t(s.title)}</span>
                     </span>
                     <span className="mt-1 hidden text-sm leading-snug text-muted lg:block">
-                      {s.line}
+                      {t(s.line)}
                     </span>
                   </button>
                 </li>
@@ -205,7 +205,7 @@ export function HeroStory({ className = '' }: { className?: string }) {
             })}
           </ol>
           <p className="mt-2.5 text-xs text-muted lg:hidden">
-            Sent to other sites: <SentSoFar />
+            {t('story.sentLabel')} <SentSoFar />
           </p>
         </div>
       </div>

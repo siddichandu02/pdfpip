@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState } from 'react';
+import { useI18n } from '../../i18n';
 import { install, remindLater, useInstallState } from '../../offline/install';
 import { useOfflineState } from '../../offline/offline';
 import { IosSteps } from '../install/IosSteps';
@@ -68,6 +69,7 @@ function HomeScreen({ placed, leaning }: { placed: boolean; leaning: boolean }) 
 
 function OfflineLine() {
   const offline = useOfflineState();
+  const { t } = useI18n();
   if (offline === 'off') return null;
   return (
     <p className="mt-3 text-sm text-muted" data-testid="offline-status">
@@ -75,11 +77,7 @@ function OfflineLine() {
         className={`mr-2 inline-block size-2 -translate-y-px rounded-full align-middle ${offline === 'ready' ? 'bg-mint' : 'animate-pulse bg-sunshine motion-reduce:animate-none'}`}
         aria-hidden="true"
       />
-      <span>
-        {offline === 'ready'
-          ? 'Already saved on this device, so the tools work offline in this browser too.'
-          : 'Saving the tools on this device for offline use...'}
-      </span>
+      <span>{t(offline === 'ready' ? 'install.ready' : 'install.saving')}</span>
     </p>
   );
 }
@@ -94,6 +92,7 @@ export function InstallSlip({ className = '' }: { className?: string }) {
   const [added, setAdded] = useState(false);
   const [leaning, setLeaning] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { t } = useI18n();
   const phone = state === 'ios' || touchScreen();
   const show = added || state === 'prompt' || state === 'ios';
 
@@ -134,12 +133,10 @@ export function InstallSlip({ className = '' }: { className?: string }) {
                     id="install-heading"
                     className="font-display text-2xl font-bold tracking-tight sm:text-3xl"
                   >
-                    Added
+                    {t('install.added')}
                   </h2>
                   <p className="mt-2 leading-relaxed text-muted">
-                    {phone
-                      ? 'PDFPip is on your home screen now. It opens in its own window and works offline.'
-                      : 'PDFPip is in your apps now. It opens in its own window and works offline.'}
+                    {t(phone ? 'install.addedPhone' : 'install.addedDesktop')}
                   </p>
                 </>
               ) : (
@@ -148,22 +145,19 @@ export function InstallSlip({ className = '' }: { className?: string }) {
                     id="install-heading"
                     className="font-display text-2xl font-bold tracking-tight sm:text-3xl"
                   >
-                    {phone ? 'Keep it on your home screen' : 'Install it as an app'}
+                    {t(phone ? 'install.titlePhone' : 'install.titleDesktop')}
                   </h2>
-                  <p className="mt-2 leading-relaxed text-muted">
-                    It opens in its own window and works with no connection, even on a plane. Your
-                    files still never leave your device.
-                  </p>
+                  <p className="mt-2 leading-relaxed text-muted">{t('install.body')}</p>
                   {state === 'ios' ? <IosSteps className="mt-4" /> : null}
                   <OfflineLine />
                   <div className="mt-5 flex flex-wrap justify-center gap-3 sm:justify-start">
                     {state === 'prompt' ? (
                       <Button onClick={() => void onInstall()} disabled={busy}>
-                        {phone ? 'Add to home screen' : 'Install app'}
+                        {t(phone ? 'install.buttonPhone' : 'install.buttonDesktop')}
                       </Button>
                     ) : null}
                     <Button variant="ghost" onClick={() => remindLater()}>
-                      {state === 'ios' ? 'Got it' : 'Not now'}
+                      {t(state === 'ios' ? 'install.gotIt' : 'install.notNow')}
                     </Button>
                   </div>
                 </>

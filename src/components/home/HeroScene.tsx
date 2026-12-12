@@ -1,5 +1,6 @@
 import { animate, motion, useMotionValue, useTransform, type Transition } from 'framer-motion';
 import { useEffect } from 'react';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 
 export type StoryStep = 0 | 1 | 2;
@@ -193,6 +194,7 @@ function WorkLayer({
   still: boolean;
 }) {
   const D = 3;
+  const { t: say } = useI18n();
   const pct = useMotionValue(still ? 100 : 0);
   const label = useTransform(pct, (v) => `${Math.round(v)}%`);
   const width = useTransform(pct, (v) => (v / 100) * 206);
@@ -241,7 +243,7 @@ function WorkLayer({
         transition={t(0.3, { delay: D * 0.22 })}
       >
         <text x="120" y="160" fontSize="9" fontWeight="700" className="fill-fg font-sans">
-          Merging on this device
+          {say('story.merging')}
         </text>
         <motion.text
           x="326"
@@ -408,6 +410,7 @@ function SaveLayer({ t }: { t: (d: number, extra?: Transition) => Transition }) 
  */
 export function HeroScene({ step, className = '' }: { step: StoryStep; className?: string }) {
   const still = useStillMotion();
+  const { t: say } = useI18n();
   /** A transition, or an instant jump with reduced motion. */
   const t = (duration: number, extra: Transition = {}): Transition =>
     still ? { duration: 0 } : { duration, ease: 'easeInOut', ...extra };
@@ -417,13 +420,7 @@ export function HeroScene({ step, className = '' }: { step: StoryStep; className
       viewBox="0 0 480 282"
       className={`h-auto w-full ${className}`}
       role="img"
-      aria-label={
-        [
-          'Two PDFs are dragged from the desktop into a browser tab.',
-          'The tab merges them on this device. The line to the servers stays cut.',
-          'Download is clicked and the merged file drops into the Downloads folder.',
-        ][step]
-      }
+      aria-label={say((['story.scene0', 'story.scene1', 'story.scene2'] as const)[step])}
       data-step={step}
     >
       {/* Servers, far away, behind a line that is cut. */}
@@ -443,7 +440,7 @@ export function HeroScene({ step, className = '' }: { step: StoryStep; className
           fontWeight="600"
           className="fill-muted font-sans"
         >
-          servers
+          {say('story.servers')}
         </text>
       </g>
       <path
