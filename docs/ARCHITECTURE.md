@@ -44,7 +44,11 @@ Merge is the simplest tool to follow; every other tool has the same shape.
 1. **Drop.** `DropZone` checks each file against the tool's drop rules (extensions, size, how
    many; `drop/validate.ts`, built from the tool's `input` in `tools.ts`) and adds it to
    `useFileQueue`. Files can also arrive from the home page's
-   big drop area, which hands them over with `drop/handoff.ts`.
+   big drop area, which hands them over with `drop/handoff.ts`. The home page itself also takes
+   files from other apps (`lib/incoming.ts`): a share from Android posts to `./share`, which the
+   offline copy (`build/sw.js`) answers by keeping the files in the `shared-files` cache and
+   opening `#/?shared`; `PageDrop` then takes them out (once) like a drop. "Open with" on the
+   desktop comes through `window.launchQueue`. Both are declared in `manifest.webmanifest`.
 2. **Start.** The tool screen calls its job hook, e.g. `useMergeJob`. That hook is a thin wrapper
    round `workers/useWorkerJob.ts` (or `usePreparedJob.ts` for tools with settings). The worker
    is started as soon as there are files (`warm`), so its code is already loaded when the button

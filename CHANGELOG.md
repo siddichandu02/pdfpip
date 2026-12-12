@@ -6,6 +6,15 @@ All notable changes to PDFPip are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Share to PDFPip and Open with PDFPip**: once the app is installed, PDFs
+  and photos can be shared to it from other apps on Android, or opened with it
+  from the desktop in Chrome and Edge. They land on the home page with the
+  tools that can open them and a small tag saying where they came from. Shared
+  files are passed along by the offline copy on the device and are removed as
+  soon as the page takes them.
+
 ## [1.1.0] - 2026-12-11
 
 Sixteen new tools, for twenty-six in all, and every wait scene now plays in

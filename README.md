@@ -176,6 +176,11 @@ browser, so it opens and works with no connection. It can also be installed: Chr
 Android show an "Install app" offer on the home page, and on iPhone or iPad you add it from
 Safari's Share menu. The offline copy only holds the app's own files, never anything you open.
 
+Once installed, PDFPip also shows up where you send files from. On Android, share a PDF or a
+photo from any app and pick PDFPip; on a desktop with Chrome or Edge, right-click a file and
+choose "Open with" PDFPip. Either way the files land on the home page with the tools that can
+open them. A shared file is handed over by the offline copy on your device, never by a server.
+
 ## Keyboard
 
 Press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd> <kbd>K</kbd> on a Mac) on any page to search
