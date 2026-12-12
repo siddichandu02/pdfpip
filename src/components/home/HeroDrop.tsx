@@ -223,11 +223,11 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
                       <h2 id={headingId} className="font-display text-xl font-bold tracking-tight">
                         What should we do with it?
                       </h2>
-                      <p className="mt-1 flex min-w-0 items-center gap-2 text-sm text-muted">
-                        {page?.arrival ? <ArrivalTag how={page.arrival} still={still} /> : null}
-                        <span className="truncate" data-testid="hero-drop-file">
+                      <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-muted">
+                        <span className="max-w-full min-w-0 truncate" data-testid="hero-drop-file">
                           {describe(sorted)}
                         </span>
+                        {page?.arrival ? <ArrivalTag how={page.arrival} still={still} /> : null}
                       </p>
                     </div>
                     <button
