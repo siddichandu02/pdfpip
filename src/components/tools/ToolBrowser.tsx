@@ -8,6 +8,7 @@ import {
   type CategoryFilter as Category,
   type ToolInfo,
 } from '../../tools';
+import { useI18n, useLocalShelf } from '../../i18n';
 import { Pip } from '../pip/Pip';
 import { Button } from '../ui';
 import { CategoryFilter, type CategoryOption } from './CategoryFilter';
@@ -16,8 +17,6 @@ import { ShelfJump } from './ShelfJump';
 import { ToolGrid } from './ToolGrid';
 import { ToolSearch } from './ToolSearch';
 import { useNewTools } from './useNewTools';
-
-const typeName: Record<Exclude<Category, 'all'>, string> = { pdf: 'PDF', image: 'image' };
 
 /**
  * Tool grid with a type filter and a search box above it. With nothing typed
@@ -31,16 +30,22 @@ export function ToolBrowser({ tools }: { tools: readonly ToolInfo[] }) {
   const deferredQuery = useDeferredValue(query);
   const q = deferredQuery.trim();
   const fresh = useNewTools(tools);
+  const { t, tn } = useI18n();
+  const local = useLocalShelf();
 
   // Every tool that matches the words, whatever the type filter says.
   const matches = useMemo(() => (q ? rankTools(tools, q) : tools), [tools, q]);
   const options = useMemo<CategoryOption[]>(
     () => [
-      { value: 'all', label: 'All', count: matches.length },
-      { value: 'pdf', label: 'PDF', count: filterTools(matches, 'pdf', '').length },
-      { value: 'image', label: 'Image', count: filterTools(matches, 'image', '').length },
+      { value: 'all', label: t('browser.all'), count: matches.length },
+      { value: 'pdf', label: t('browser.pdf'), count: filterTools(matches, 'pdf', '').length },
+      {
+        value: 'image',
+        label: t('browser.image'),
+        count: filterTools(matches, 'image', '').length,
+      },
     ],
-    [matches],
+    [matches, t],
   );
   const shown = useMemo(() => filterTools(matches, category, ''), [matches, category]);
   const shelves = useMemo(() => byShelf(shown), [shown]);
@@ -69,7 +74,7 @@ export function ToolBrowser({ tools }: { tools: readonly ToolInfo[] }) {
       </div>
 
       <p className="sr-only" aria-live="polite" data-testid="tool-count">
-        {filtered ? `Showing ${shown.length} of ${tools.length} tools` : ''}
+        {filtered ? t('browser.showing', { shown: shown.length, total: tools.length }) : ''}
       </p>
 
       {q ? (
@@ -77,7 +82,7 @@ export function ToolBrowser({ tools }: { tools: readonly ToolInfo[] }) {
           tools={shown}
           fresh={fresh}
           className="mt-5 sm:mt-6"
-          label={`Tools matching ${q}`}
+          label={t('browser.matching', { query: q })}
         />
       ) : (
         <>
@@ -94,12 +99,12 @@ export function ToolBrowser({ tools }: { tools: readonly ToolInfo[] }) {
                   tabIndex={-1}
                   className="flex items-baseline gap-2.5 rounded font-display text-xl font-bold tracking-tight outline-offset-4 sm:text-2xl"
                 >
-                  {shelf.name}
+                  {local(shelf).name}
                   <span className="font-sans text-sm font-semibold text-muted tabular-nums">
                     {onShelf.length}
                   </span>
                 </h3>
-                <p className="text-sm text-muted">{shelf.line}</p>
+                <p className="text-sm text-muted">{local(shelf).line}</p>
               </div>
               <ToolGrid
                 tools={onShelf}
@@ -127,27 +132,23 @@ export function ToolBrowser({ tools }: { tools: readonly ToolInfo[] }) {
             {elsewhere.length > 0 && category !== 'all' ? (
               <>
                 <h3 className="mt-4 font-display text-xl font-bold tracking-tight text-balance">
-                  No {typeName[category]} tool called “{q}”
+                  {t(`browser.noneOfType.${category}`, { query: q })}
                 </h3>
                 <p className="mt-1.5 max-w-sm text-muted">
-                  {elsewhere.length === 1
-                    ? `1 ${typeName[other]} tool matches.`
-                    : `${elsewhere.length} ${typeName[other]} tools match.`}
+                  {tn(`browser.otherMatches.${other}`, elsewhere.length)}
                 </p>
                 <Button variant="ghost" className="mt-5" onClick={() => setCategory(other)}>
-                  Show {typeName[other]} tools
+                  {t(`browser.showOther.${other}`)}
                 </Button>
               </>
             ) : (
               <>
                 <h3 className="mt-4 font-display text-xl font-bold tracking-tight text-balance">
-                  {q ? `No tool called “${q}” yet` : 'No tools here yet'}
+                  {q ? t('browser.noneCalled', { query: q }) : t('browser.noneHere')}
                 </h3>
-                <p className="mt-1.5 max-w-sm text-muted">
-                  Try a shorter word like “pdf” or “photo”, or look through every tool.
-                </p>
+                <p className="mt-1.5 max-w-sm text-muted">{t('browser.tryShorter')}</p>
                 <Button variant="ghost" className="mt-5" onClick={showAll}>
-                  Show all tools
+                  {t('browser.showAll')}
                 </Button>
               </>
             )}

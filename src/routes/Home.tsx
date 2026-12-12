@@ -7,7 +7,7 @@ import { PageDrop } from '../components/home/PageDrop';
 import { PrivacyProof } from '../components/privacy/PrivacyProof';
 import { PromiseStrip } from '../components/PromiseStrip';
 import { CountUp } from '../components/tools/CountUp';
-import { useI18n } from '../i18n';
+import { useI18n, useLocalTools } from '../i18n';
 import { ToolBrowser } from '../components/tools/ToolBrowser';
 import { TOOLS } from '../tools';
 import { useDocumentTitle } from '../useDocumentTitle';
@@ -37,6 +37,7 @@ export default function Home() {
   const [proofOpen, setProofOpen] = useState(false);
   const proofId = useId();
   const { t } = useI18n();
+  const tools = useLocalTools();
   useDocumentTitle();
 
   // A file dropped on the open page lands in the hero; bring it into view.
@@ -139,7 +140,7 @@ export default function Home() {
               {t('home.tipEnd')}
             </p>
           </div>
-          <ToolBrowser tools={TOOLS} />
+          <ToolBrowser tools={tools} />
         </section>
 
         <PromiseStrip className="mt-12 later [contain-intrinsic-size:auto_220px] sm:mt-16" />

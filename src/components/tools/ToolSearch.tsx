@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../../i18n';
 
 interface ToolSearchProps {
   value: string;
@@ -15,6 +16,7 @@ const isTyping = (el: Element | null) =>
 /** Search field for the tool grid. Press "/" anywhere to jump to it, Escape to clear. */
 export function ToolSearch({ value, onChange, className = '' }: ToolSearchProps) {
   const input = useRef<HTMLInputElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -35,7 +37,7 @@ export function ToolSearch({ value, onChange, className = '' }: ToolSearchProps)
   return (
     <div className={`relative ${className}`}>
       <label htmlFor="tool-search" className="sr-only">
-        Search tools
+        {t('browser.search')}
       </label>
       <svg
         viewBox="0 0 24 24"
@@ -57,7 +59,7 @@ export function ToolSearch({ value, onChange, className = '' }: ToolSearchProps)
             onChange('');
           }
         }}
-        placeholder="Search tools"
+        placeholder={t('browser.search')}
         autoComplete="off"
         spellCheck={false}
         aria-keyshortcuts="/"
@@ -67,7 +69,7 @@ export function ToolSearch({ value, onChange, className = '' }: ToolSearchProps)
         <button
           type="button"
           onClick={clear}
-          aria-label="Clear search"
+          aria-label={t('browser.clearSearch')}
           className="absolute top-1/2 right-2 z-10 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-strong hover:text-fg"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">

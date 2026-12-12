@@ -7,6 +7,7 @@ import { markOpened } from '../components/tools/opened';
 import { PrivacyPill } from '../components/privacy/PrivacyPill';
 import { Badge } from '../components/ui';
 import { accentText } from '../components/ui/accent';
+import { useI18n, useLocalTool } from '../i18n';
 import { getTool, type ToolInfo } from '../tools';
 import { useDocumentTitle } from '../useDocumentTitle';
 import NotFound from './NotFound';
@@ -20,7 +21,9 @@ export default function ToolPage() {
 }
 
 function ToolView({ tool }: { tool: ToolInfo }) {
-  useDocumentTitle(tool.name);
+  const { t } = useI18n();
+  const shown = useLocalTool()(tool.id) ?? tool;
+  useDocumentTitle(shown.name);
   // The privacy check counts from the moment this tool opened.
   const [openedAt] = useState(() => performance.now());
 
@@ -47,14 +50,14 @@ function ToolView({ tool }: { tool: ToolInfo }) {
             strokeLinejoin="round"
           />
         </svg>
-        All tools
+        {t('footer.allTools')}
       </Link>
       <h1
         className={`mt-6 font-display text-5xl leading-none font-extrabold tracking-tight sm:text-7xl ${accentText[tool.accent]}`}
       >
-        {tool.name}
+        {shown.name}
       </h1>
-      <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">{tool.blurb}</p>
+      <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">{shown.blurb}</p>
       {tool.ready ? <PrivacyPill since={openedAt} className="mt-6" /> : null}
       {tool.ready ? null : (
         <Badge accent={tool.accent} dot className="mt-8 px-3.5 py-1 text-sm">
@@ -63,7 +66,7 @@ function ToolView({ tool }: { tool: ToolInfo }) {
       )}
       <div className="max-w-3xl">
         {tool.needsCanvas && !canRedrawPhotos() ? (
-          <BrowserTooOld toolName={tool.name} accent={tool.accent} />
+          <BrowserTooOld toolName={shown.name} accent={tool.accent} />
         ) : (
           <ToolPanel tool={tool} />
         )}

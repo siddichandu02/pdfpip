@@ -1,5 +1,6 @@
 import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { useId, useRef, type KeyboardEvent } from 'react';
+import { useI18n } from '../../i18n';
 import type { CategoryFilter as Category } from '../../tools';
 
 export interface CategoryOption {
@@ -21,6 +22,7 @@ interface CategoryFilterProps {
  */
 export function CategoryFilter({ options, value, onChange, className = '' }: CategoryFilterProps) {
   const reduced = useReducedMotion();
+  const { t, tn } = useI18n();
   const groupId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -51,7 +53,7 @@ export function CategoryFilter({ options, value, onChange, className = '' }: Cat
     <LayoutGroup id={groupId}>
       <div
         role="radiogroup"
-        aria-label="Tool type"
+        aria-label={t('browser.toolType')}
         className={`inline-flex rounded-control border border-line bg-surface p-1 shadow-soft backdrop-blur-xl ${className}`}
       >
         {options.map((option, i) => {
@@ -83,7 +85,7 @@ export function CategoryFilter({ options, value, onChange, className = '' }: Cat
               <span className="relative">{option.label}</span>
               <span
                 className={`relative min-w-5 rounded-md px-1 text-xs tabular-nums ${selected ? 'bg-black/20' : 'bg-surface-strong'}`}
-                aria-label={`${option.count} tools`}
+                aria-label={tn('browser.count', option.count)}
               >
                 {option.count}
               </span>

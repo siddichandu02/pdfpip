@@ -8,6 +8,7 @@ import {
 } from 'framer-motion';
 import { useState, type CSSProperties, type DragEvent, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useI18n } from '../../i18n';
 import { prefetchTool } from '../../routes/toolLoaders';
 import { toolPath, type ToolInfo } from '../../tools';
 import { handOff } from '../drop/handoff';
@@ -44,6 +45,7 @@ interface ToolCardProps {
 }
 
 export function ToolCard({ tool, featured = false, isNew = false, heading = 'h3' }: ToolCardProps) {
+  const { t } = useI18n();
   const Heading = heading;
   const reduced = useReducedMotion();
   // Pointer position over the card, -0.5 to 0.5 on each axis.
@@ -175,7 +177,7 @@ export function ToolCard({ tool, featured = false, isNew = false, heading = 'h3'
                 id={`tool-${tool.id}-new`}
                 className={`new-sticker inline-flex h-6 items-center rounded-full px-2.5 text-xs font-bold shadow-soft ${accentFill[tool.accent]}`}
               >
-                New
+                {t('browser.newBadge')}
               </span>
             ) : null}
           </div>
