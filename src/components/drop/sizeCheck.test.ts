@@ -23,13 +23,13 @@ describe('sizeHint', () => {
 
   it('suggests batches for a big pile', () => {
     expect(sizeHint([f('a.pdf', 150), f('b.pdf', 150), f('c.pdf', 150)], 'pdf')).toMatch(
-      /^That is 450 MB in all\. If your browser runs out of memory, work through them/,
+      /^That is 450\sMB in all\. If your browser runs out of memory, work through them/,
     );
   });
 
   it('names one huge file', () => {
     expect(sizeHint([f('scan.pdf', 180)], 'pdf', 2)).toMatch(
-      /^scan\.pdf is 180 MB\..*This device has about 2 GB of memory\.$/,
+      /^scan\.pdf is 180\u00a0MB\..*This device has about 2 GB of memory\.$/,
     );
   });
 
@@ -37,6 +37,10 @@ describe('sizeHint', () => {
     expect(sizeHint([{ name: 'pano.jpg', size: HUGE_PHOTO + 1 }], 'image')).toMatch(
       /^pano\.jpg is a very large photo/,
     );
+  });
+
+  it('keeps a size on one line', () => {
+    expect(sizeHint([f('a.pdf', 300), f('b.pdf', 300)], 'pdf')).toContain('600\u00a0MB');
   });
 
   it('only mentions memory on smaller devices', () => {

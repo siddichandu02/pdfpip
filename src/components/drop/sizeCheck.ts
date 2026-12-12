@@ -7,6 +7,9 @@ import { formatBytes } from './validate';
 
 const MB = 1024 * 1024;
 
+/** "27 MB" with a no-break space, so a size never wraps across two lines. */
+const size = (bytes: number) => formatBytes(bytes).replace(' ', '\u00a0');
+
 /** Total bytes a tool can comfortably hold at once, by file kind and device memory (GB). */
 export function memoryBudget(kind: 'pdf' | 'image', deviceMemory?: number): number {
   const base = kind === 'pdf' ? 400 : 300;
@@ -40,14 +43,14 @@ export function sizeHint(
   const low = memory !== undefined && memory <= 4;
   const device = low ? ` This device has about ${memory} GB of memory.` : '';
   if (files.length > 1 && total > budget) {
-    return `That is ${formatBytes(total)} in all. If your browser runs out of memory, work through them in two or three smaller batches.${device}`;
+    return `That is ${size(total)} in all. If your browser runs out of memory, work through them in two or three smaller batches.${device}`;
   }
   const biggest = files.reduce((a, b) => (b.size > a.size ? b : a));
   if (biggest.size > budget) {
-    return `${biggest.name} is ${formatBytes(biggest.size)}. It may take a while, and if your browser runs out of memory, a computer with more memory will cope better.${device}`;
+    return `${biggest.name} is ${size(biggest.size)}. It may take a while, and if your browser runs out of memory, a computer with more memory will cope better.${device}`;
   }
   if (kind === 'image' && biggest.size > HUGE_PHOTO) {
-    return `${biggest.name} is a very large photo (${formatBytes(biggest.size)}). It may take longer than usual to open and save.`;
+    return `${biggest.name} is a very large photo (${size(biggest.size)}). It may take longer than usual to open and save.`;
   }
   return null;
 }
