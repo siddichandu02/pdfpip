@@ -61,7 +61,7 @@ export const FAQ: readonly FaqTopic[] = [
         id: 'size',
         q: 'How big can my files be?',
         a: [
-          'There is no set limit. Work happens in your device’s memory, so a laptop handles more than a phone. Merge gives a heads-up when the files add up to more than 400 MB.',
+          'Each PDF can be up to 200 MB and each photo up to 50 MB. Work happens in your device’s memory, so a laptop handles more than a phone. Every tool gives a heads-up when your files are big for the device you are on, a little sooner on phones, and suggests smaller batches if the browser might run out of memory.',
         ],
         words: 'size limit large mb gb memory',
       },

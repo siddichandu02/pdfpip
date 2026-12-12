@@ -67,6 +67,23 @@ If a worker dies without a message, `useWorkerJob` tells two cases apart: the wo
 because a newer version was deployed (it offers a reload), or the browser killed it (usually
 memory). Each run gets a fresh worker that is closed afterwards.
 
+### Big files and things that break
+
+- **Heads-up.** `drop/sizeCheck.ts` compares the files with a memory budget for their kind
+  (400 MB of PDFs, 300 MB of photos, a third or two thirds of that when `navigator.deviceMemory`
+  says 2 or 4 GB) and `SizeHeadsUp` shows the result above the file list in every tool. It never
+  blocks anything; the drop rules do that.
+- **One file at a time.** Merge reads each file only when its turn comes and lets go of it once
+  its pages are copied. The photo batch tools (compress, convert, resize, remove EXIF, image
+  watermark) hand the picked `File` to the worker's encoder, which decodes it straight from the
+  file (`byteSize` and `readBytes` in `lib/image/compress.ts`), so photos are never all read up
+  front.
+- **Crashes.** Each tool sits in `PanelBoundary` (`routes/toolPanels.tsx`). Code that could not be
+  fetched (`routes/loadError.ts`) gets a retry, or a reload after a new release; a tool that broke
+  while in use gets Pip's crash screen with "Start over" and the error behind "What broke", which
+  can be copied for a bug report. Every page also sits in `layout/PageBoundary.tsx`, so a crash
+  outside a tool keeps the header and footer.
+
 ## Wait scenes
 
 Every tool has its own scene in `src/components/wait/scenes/`, e.g. `JarScene` for Merge and
