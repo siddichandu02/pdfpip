@@ -26,6 +26,7 @@ If you want to add a tool, read this first, then follow "Add a new tool" in
 | `src/workers/`                       | One Web Worker per tool, a `*-protocol.ts` with its messages, and `use*Job` hooks |
 | `src/offline/`                       | The offline copy (service worker) and the install prompt                          |
 | `src/theme/`                         | Light and dark theme, saved per browser                                           |
+| `src/i18n/`                          | Languages: the wording per language, `useI18n`, the picker's choice and loading   |
 | `e2e/`                               | Playwright tests that push real files through the production build                |
 
 ## From drop to download
@@ -137,6 +138,22 @@ The 3D rig is in `src/components/pip3d/`:
 3D only loads when a scene starts, and never without WebGL, with reduced motion, or after the
 chunk fails to load: in those cases the flat scene plays exactly as before. The Pip lab
 (`#/lab/pip`) plays every 3D scene on its own, without running a tool.
+
+## Languages
+
+All wording lives in `src/i18n/messages/`. `en.ts` is the source and sets the shape; `es.ts` and
+`hi.ts` are typed against it, so a missing or extra key fails the type check, and
+`i18n.test.ts` also checks that every sentence keeps the same `{slots}`. Components call
+`const { t, tn } = useI18n()`: `t('home.allTools')` for a sentence, `t('browser.showing', { shown,
+total })` to fill slots, and `tn('browser.count', n)` for one with plural forms (`one` / `other`,
+picked by `Intl.PluralRules`). A key a language lacks falls back to English.
+
+English is bundled; the other languages are small chunks loaded with `import()` the first time
+they are picked (`load.ts`). `main.tsx` loads a saved choice before the first render, so there is
+no English flash. `I18nProvider` sets `<html lang>`, which screen readers use and which turns on
+the Devanagari rules in `index.css` (looser leading so vowel marks are not clipped, no negative
+tracking). The tool registry (`src/tools.ts`) stays in English; `useLocalTools` swaps in the
+translated name and blurb and keeps the English words in `keywords` so search still finds them.
 
 ## Testing
 

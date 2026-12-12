@@ -188,6 +188,14 @@ every tool by name or by what you want to do ("join", "passport", "gps"). The to
 lately come first, and are also listed above the tool grid on the home page. They are kept in
 your browser's local storage and nowhere else. Press <kbd>?</kbd> to see every shortcut.
 
+## Languages
+
+PDFPip speaks English, Spanish (Español) and Hindi (हिन्दी). It starts in your browser's language
+and the globe in the header switches it; your pick is kept in local storage. The home page, tool
+names and the footer are translated today, and the tool screens are being translated next. Hindi
+uses the Devanagari font already on your device (Noto Sans Devanagari, Nirmala UI or Kohinoor), so
+nothing is downloaded from a font service.
+
 ## Sound
 
 The speaker next to the theme switch turns on small sound effects: a soft pop when a file is

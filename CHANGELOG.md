@@ -8,17 +8,13 @@ All notable changes to PDFPip are listed here. The format follows
 
 ### Added
 
-- **Share to PDFPip and Open with PDFPip**: once the app is installed, PDFs
-  and photos can be shared to it from other apps on Android, or opened with it
-  from the desktop in Chrome and Edge. They land on the home page with the
-  tools that can open them and a small tag saying where they came from. Shared
-  files are passed along by the offline copy on the device and are removed as
-  soon as the page takes them.
-- Every tool now gives a heads-up when the files are big for the device you
-  are on (a little sooner on phones with less memory), not only Merge.
-- If a tool breaks while you use it, Pip shows a crash screen with a
-  "Start over" button and the error details to copy for a bug report,
-  instead of a blank page. The rest of the site has the same safety net.
+- **Languages**: the site now speaks English, Spanish and Hindi. Pick one from
+  the globe in the header; it starts in your browser's language and remembers
+  your choice on this device. The home page, the tool list, tool names, page
+  titles and the footer are translated so far, and the tool screens follow.
+  Search still finds a tool by its English name. Spanish and Hindi sit in
+  their own small files, so the page loads only the language you use, and all
+  three work offline.
 
 ### Changed
 

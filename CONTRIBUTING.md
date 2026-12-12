@@ -166,6 +166,7 @@ file list, your job hook, `useStory` to stretch the run into the wait story, the
 | File                                | What to add                                                                                        |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `src/tools.ts`                      | An entry: id, name, category, shelf, `added` date, accent, blurb, `input`, keywords, `ready: true` |
+| `src/i18n/messages/*.ts`            | `tools.<id>.name` and `.blurb` in every language (English must match `src/tools.ts`)               |
 | `src/routes/toolLoaders.ts`         | `reverse: () => import('../components/reverse/ReverseTool').then((m) => m.ReverseTool)`            |
 | `src/components/tools/ToolIcon.tsx` | A 24 x 24 line icon under the tool's id (a plain page shows until then)                            |
 | `src/components/home/suggest.ts`    | The id in the lists for the file kinds it opens, so a home drop suggests it                        |
