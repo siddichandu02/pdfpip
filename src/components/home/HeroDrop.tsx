@@ -14,6 +14,7 @@ import { useStillMotion } from '../../useStillMotion';
 import { handOff } from '../drop/handoff';
 import { IMAGE_RULES, PDF_RULES, extensionOf, formatBytes, rulesFor } from '../drop/validate';
 import { useIdle } from '../../useIdle';
+import type { Arrival } from '../../lib/incoming';
 import { ToolIcon } from '../tools/ToolIcon';
 import { accentSoft, accentText } from '../ui/accent';
 import { accessoryFor } from '../pip/accessories';
@@ -35,6 +36,47 @@ function describe(sorted: Sorted): string {
       : null,
   ].filter(Boolean);
   return `${parts.join(' and ')}, ${size} in total`;
+}
+
+/**
+ * A small tag beside the file name when the files came from another app, so
+ * it is clear why the home page opened with something already in it.
+ */
+function ArrivalTag({ how, still }: { how: Arrival; still: boolean }) {
+  return (
+    <motion.span
+      data-testid="hero-arrival"
+      data-arrival={how}
+      initial={still ? false : { opacity: 0, x: -10, rotate: -6 }}
+      animate={{ opacity: 1, x: 0, rotate: 0 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 20, delay: 0.15 }}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-mint/14 py-0.5 pr-2.5 pl-2 text-xs font-semibold text-fg ring-1 ring-mint/40"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 text-mint">
+        {how === 'shared' ? (
+          // A folded paper plane, like the one Pip throws on the hero.
+          <path
+            d="M1.5 7.2 14.5 1.5 11.2 14.5 7.6 9.4zM7.6 9.4 14.5 1.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+        ) : (
+          // A page coming out of a folder.
+          <path
+            d="M1.8 5.5V13a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V6.6a1 1 0 0 0-1-1H8L6.6 3.8H2.8a1 1 0 0 0-1 1.7M5.5 10.5 8 8l2.5 2.5M8 8v4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+      </svg>
+      {how === 'shared' ? 'Shared from another app' : 'Opened with PDFPip'}
+    </motion.span>
+  );
 }
 
 const ACCEPT = [...PDF_RULES.extensions, ...IMAGE_RULES.extensions].join(',');
@@ -181,11 +223,11 @@ export function HeroDrop({ className = '', id }: { className?: string; id?: stri
                       <h2 id={headingId} className="font-display text-xl font-bold tracking-tight">
                         What should we do with it?
                       </h2>
-                      <p
-                        className="mt-0.5 truncate text-sm text-muted"
-                        data-testid="hero-drop-file"
-                      >
-                        {describe(sorted)}
+                      <p className="mt-1 flex min-w-0 items-center gap-2 text-sm text-muted">
+                        {page?.arrival ? <ArrivalTag how={page.arrival} still={still} /> : null}
+                        <span className="truncate" data-testid="hero-drop-file">
+                          {describe(sorted)}
+                        </span>
                       </p>
                     </div>
                     <button
