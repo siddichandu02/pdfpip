@@ -1,7 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useI18n } from '../../i18n';
 import { whenIdle } from '../../lib/whenIdle';
+import { LanguageMenu } from '../LanguageMenu';
 import { modKey, openOverlay } from '../palette/store';
 import { SoundToggle } from '../SoundToggle';
 import { ThemeToggle } from '../ThemeToggle';
@@ -13,6 +15,7 @@ export const REPO_URL = 'https://github.com/siddichandu02/pdfpip';
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const reduced = useReducedMotion();
+  const { t } = useI18n();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -35,11 +38,11 @@ export function Header() {
           : 'border-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:h-20 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:h-20 sm:gap-3 sm:px-8">
         <Link
           to="/"
           className="group tap mr-auto flex items-center gap-2.5 rounded-xl"
-          aria-label="PDFPip, home"
+          aria-label={t('site.homeLabel')}
         >
           <motion.span
             className="flex items-center gap-2.5"
@@ -52,7 +55,7 @@ export function Header() {
           </motion.span>
         </Link>
         <SearchButton />
-        <nav aria-label="Main" className="flex items-center gap-1">
+        <nav aria-label={t('site.nav')} className="hidden items-center gap-1 sm:flex">
           <NavLink
             to="/"
             end
@@ -62,18 +65,19 @@ export function Header() {
               }`
             }
           >
-            Tools
+            {t('site.tools')}
           </NavLink>
           <a
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
             className="hidden size-11 place-items-center rounded-full text-muted transition-colors hover:text-fg sm:grid"
-            aria-label="Source code on GitHub (opens in a new tab)"
+            aria-label={t('site.github')}
           >
             <GitHubIcon className="size-5" />
           </a>
         </nav>
+        <LanguageMenu />
         <SoundToggle />
         <ThemeToggle />
       </div>
@@ -84,11 +88,12 @@ export function Header() {
 /** Opens the tool search. Shows the shortcut on wider screens. */
 function SearchButton() {
   const [mod] = useState(modKey);
+  const { t } = useI18n();
   return (
     <button
       type="button"
       onClick={() => openOverlay('palette')}
-      aria-label="Search tools"
+      aria-label={t('site.searchTools')}
       aria-keyshortcuts="Control+K Meta+K"
       aria-haspopup="dialog"
       className="group flex h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-muted transition-colors hover:text-fg sm:border sm:border-line sm:bg-surface sm:pr-2 sm:pl-3.5 sm:hover:border-line-strong"
@@ -97,7 +102,7 @@ function SearchButton() {
         <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
         <path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
-      <span className="hidden text-sm font-semibold md:inline">Find a tool</span>
+      <span className="hidden text-sm font-semibold md:inline">{t('site.findTool')}</span>
       <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 font-sans text-xs font-semibold sm:inline">
         {mod} K
       </kbd>

@@ -1,5 +1,6 @@
 import { motion, useReducedMotion, type Transition } from 'framer-motion';
 import { playSound, setSoundOn } from '../lib/sound';
+import { useI18n } from '../i18n';
 import { useSoundOn } from '../useSoundOn';
 
 const spring: Transition = { type: 'spring', stiffness: 320, damping: 20 };
@@ -10,6 +11,7 @@ const spring: Transition = { type: 'spring', stiffness: 320, damping: 20 };
  */
 export function SoundToggle({ className = '' }: { className?: string }) {
   const on = useSoundOn();
+  const { t: say } = useI18n();
   const reduced = useReducedMotion();
   const t = reduced ? { duration: 0.15 } : spring;
 
@@ -25,8 +27,8 @@ export function SoundToggle({ className = '' }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-pressed={on}
-      aria-label="Sound effects"
-      title={on ? 'Sound effects on' : 'Sound effects off'}
+      aria-label={say('sound.label')}
+      title={say(on ? 'sound.on' : 'sound.off')}
       whileTap={reduced ? undefined : { scale: 0.88 }}
       whileHover={reduced ? undefined : { scale: 1.06 }}
       transition={spring}

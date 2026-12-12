@@ -1,5 +1,6 @@
 import { motion, useReducedMotion, type Transition } from 'framer-motion';
 import { useId } from 'react';
+import { useI18n } from '../i18n';
 import { useTheme } from '../theme/useTheme';
 
 const spring: Transition = { type: 'spring', stiffness: 260, damping: 18 };
@@ -14,15 +15,16 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   const reduced = useReducedMotion();
   const maskId = useId();
   const isDark = theme === 'dark';
-  const next = isDark ? 'light' : 'dark';
+  const { t: say } = useI18n();
+  const label = say(isDark ? 'theme.toLight' : 'theme.toDark');
   const t = reduced ? { duration: 0.2 } : spring;
 
   return (
     <motion.button
       type="button"
       onClick={toggleTheme}
-      aria-label={`Switch to ${next} theme`}
-      title={`Switch to ${next} theme`}
+      aria-label={label}
+      title={label}
       whileTap={reduced ? undefined : { scale: 0.88 }}
       whileHover={reduced ? undefined : { scale: 1.06 }}
       transition={spring}
