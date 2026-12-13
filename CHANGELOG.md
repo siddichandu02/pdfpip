@@ -16,9 +16,10 @@ All notable changes to PDFPip are listed here. The format follows
   translated, along with the parts every tool shares: the drop area and its
   messages, the file list, the undo slip, the wait screen and the done card.
   Merge, Split, Compress PDF, Images to PDF, Compress image, Convert image,
-  Rotate pages and Sign PDF (signature pad, zoom and placement included) are
-  fully translated, page range mistakes included; the other tool screens
-  follow.
+  Rotate pages, Sign PDF (signature pad, zoom and placement included),
+  Organize PDF, Remove EXIF (every photo detail label included) and Resize &
+  crop are fully translated, page range mistakes included; the other tool
+  screens follow.
   Search still finds a tool by its English name. Spanish and Hindi sit in
   their own small files, so the page loads only the language you use, and all
   three work offline.
