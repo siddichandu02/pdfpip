@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeExifJpeg, makeExifPng, makeJpeg, makePng } from '../../test/make-image';
-import { formatCoords, formatTaken, revealLine, summarizeDetails } from './exif-details';
+import { formatCoords, formatTaken, summarizeDetails } from './exif-details';
 import { readPhotoDetails } from './exif-read';
 
 const HOLIDAY = {
@@ -82,13 +82,5 @@ describe('format helpers', () => {
 
   it('formats coordinates with hemispheres', () => {
     expect(formatCoords({ lat: -1.5, lon: -70.25 })).toBe('1.50000° S, 70.25000° W');
-  });
-
-  it('sums up what a photo reveals', () => {
-    expect(revealLine(summarizeDetails({ latitude: 1, longitude: 2, Make: 'X' }))).toBe(
-      'Location and camera',
-    );
-    expect(revealLine(summarizeDetails({ ColorSpace: 1 }))).toBe('Only technical details');
-    expect(revealLine(summarizeDetails({}))).toBe('Nothing hidden');
   });
 });

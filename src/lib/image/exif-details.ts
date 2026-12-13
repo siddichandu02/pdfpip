@@ -12,9 +12,48 @@ export interface PhotoLocation {
 /** The plain groups the hidden details are sorted into on the page. */
 export type DetailGroup = 'location' | 'when' | 'camera' | 'settings' | 'software' | 'owner';
 
+/** Every row label, in English. The page shows its own words for each (see ROW_ID). */
+export type RowLabel =
+  | 'Coordinates'
+  | 'Altitude'
+  | 'Taken'
+  | 'Last edited'
+  | 'Name'
+  | 'Copyright'
+  | 'Camera serial number'
+  | 'Lens serial number'
+  | 'Device'
+  | 'Lens'
+  | 'Aperture'
+  | 'Shutter'
+  | 'ISO'
+  | 'Focal length'
+  | 'App'
+  | 'Computer';
+
+/** A short id per row label, used to look up the row's name in other languages. */
+export const ROW_ID = {
+  Coordinates: 'coordinates',
+  Altitude: 'altitude',
+  Taken: 'taken',
+  'Last edited': 'edited',
+  Name: 'name',
+  Copyright: 'copyright',
+  'Camera serial number': 'serial',
+  'Lens serial number': 'lensSerial',
+  Device: 'device',
+  Lens: 'lens',
+  Aperture: 'aperture',
+  Shutter: 'shutter',
+  ISO: 'iso',
+  'Focal length': 'focal',
+  App: 'app',
+  Computer: 'computer',
+} as const satisfies Record<RowLabel, string>;
+
 /** One line in a group, e.g. "Camera" and "Pixel 7". */
 export interface DetailRow {
-  label: string;
+  label: RowLabel;
   value: string;
 }
 
@@ -48,15 +87,6 @@ export const GROUP_ORDER: readonly DetailGroup[] = [
   'settings',
   'software',
 ];
-
-export const GROUP_TITLE: Record<DetailGroup, string> = {
-  location: 'Where it was taken',
-  when: 'When it was taken',
-  owner: 'Who it belongs to',
-  camera: 'The camera or phone',
-  settings: 'Camera settings',
-  software: 'Editing apps',
-};
 
 type Raw = Record<string, unknown>;
 
@@ -160,7 +190,7 @@ function location(raw: Raw): PhotoLocation | null {
 export function summarizeDetails(raw: Raw | null | undefined): PhotoDetails {
   if (!raw) return NO_DETAILS;
   const groups: PhotoDetails['groups'] = {};
-  const add = (group: DetailGroup, label: string, value: string | null) => {
+  const add = (group: DetailGroup, label: RowLabel, value: string | null) => {
     if (!value) return;
     (groups[group] ??= []).push({ label, value });
   };
@@ -223,21 +253,3 @@ export function summarizeDetails(raw: Raw | null | undefined): PhotoDetails {
 
 /** How many groups have something to remove. */
 export const revealCount = (d: PhotoDetails) => Object.keys(d.groups).length;
-
-/** One short line for a photo in the list: "Location, date and camera". */
-export function revealLine(d: PhotoDetails): string {
-  const words: Record<DetailGroup, string> = {
-    location: 'location',
-    when: 'date',
-    owner: 'owner',
-    camera: 'camera',
-    settings: 'settings',
-    software: 'apps',
-  };
-  const found = GROUP_ORDER.filter((g) => d.groups[g]).map((g) => words[g]);
-  if (!found.length) return d.total ? 'Only technical details' : 'Nothing hidden';
-  const first = found[0] as string;
-  found[0] = first.charAt(0).toUpperCase() + first.slice(1);
-  if (found.length === 1) return found[0] as string;
-  return `${found.slice(0, -1).join(', ')} and ${found[found.length - 1]}`;
-}

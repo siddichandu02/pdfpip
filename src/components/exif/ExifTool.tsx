@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useI18n, type I18n } from '../../i18n';
 import {
   GROUP_ORDER,
-  GROUP_TITLE,
-  revealLine,
+  ROW_ID,
   type DetailGroup,
   type PhotoDetails,
 } from '../../lib/image/exif-details';
@@ -29,14 +29,10 @@ import { useStory } from '../wait/useStory';
 import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { Globe } from './Globe';
-import { batchLine, singleLine } from './lines';
+import { batchLine, revealWords, singleLine } from './lines';
 import { usePhotoDetails } from './usePhotoDetails';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Finding the hidden tags' },
-  { id: 'working', label: 'Shredding them' },
-  { id: 'packing', label: 'Handing back clean photos' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Each kind of detail keeps one colour everywhere: here, in the list and in the story. */
 const GROUP_COLOR: Record<DetailGroup, string> = {
@@ -48,14 +44,20 @@ const GROUP_COLOR: Record<DetailGroup, string> = {
   software: 'var(--mint)',
 };
 
-const photosWord = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
-
 /** Remove EXIF: show what each photo gives away, then strip it in a worker. */
 export function ExifTool({ tool }: { tool: ToolInfo }) {
+  const i18n = useI18n();
+  const { t, tn, locale } = i18n;
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`exif.${id}`) })),
+    // t changes with the locale; the steps only need rebuilding then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const files = useMemo(() => queue.items.map((i) => i.file), [queue.items]);
   const { job: work, clock, start, reset } = useExifJob(undefined, files.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const [thumb] = useThumbnails(job.status === 'running' ? files : [], 1);
   const details = usePhotoDetails(files);
@@ -118,10 +120,10 @@ export function ExifTool({ tool }: { tool: ToolInfo }) {
             <WaitStage
               title={
                 many
-                  ? `Removing details from ${photosWord(files.length)}`
-                  : `Removing details from ${files[0]?.name ?? 'your photo'}`
+                  ? t('exif.titleMany', { photos: tn('exif.photos', files.length) })
+                  : t('exif.titleOne', { name: files[0]?.name ?? '' })
               }
-              steps={STEPS}
+              steps={steps}
               current={job.stage}
               progress={job.progress}
               accent={tool.accent}
@@ -132,10 +134,10 @@ export function ExifTool({ tool }: { tool: ToolInfo }) {
           ) : job.status === 'done' ? (
             <DoneCard
               accent={tool.accent}
-              title={job.items.length > 1 ? 'Your photos are clean' : 'Your photo is clean'}
+              title={job.items.length > 1 ? t('exif.readyMany') : t('exif.readyOne')}
               fileName={job.name}
               blob={job.blob}
-              details={doneDetails(job.items, job.skipped)}
+              details={doneDetails(job.items, job.skipped, i18n)}
               extra={
                 job.items.length === 1 && job.blob.type.startsWith('image/') ? (
                   <CleanCheck blob={job.blob} accent={tool.accent} />
@@ -147,12 +149,12 @@ export function ExifTool({ tool }: { tool: ToolInfo }) {
                   />
                 ) : null
               }
-              downloadLabel={job.items.length > 1 ? 'Download ZIP' : 'Download photo'}
-              actions={[{ label: 'Clean other photos', onClick: startOver }]}
+              downloadLabel={job.items.length > 1 ? t('exif.downloadZip') : t('exif.download')}
+              actions={[{ label: t('exif.again'), onClick: startOver }]}
             />
           ) : (
             <ErrorCard
-              title={many ? 'Your photos were not cleaned' : 'Your photo was not cleaned'}
+              title={many ? t('exif.failedMany') : t('exif.failedOne')}
               message={job.message}
               fileName={job.fileName}
               reason={job.reason}
@@ -169,18 +171,16 @@ export function ExifTool({ tool }: { tool: ToolInfo }) {
 function doneDetails(
   items: readonly { method: 'lossless' | 'redrawn'; name: string }[],
   skipped: readonly { name: string }[],
+  { t, tn }: Pick<I18n, 't' | 'tn'>,
 ) {
   const redrawn = items.filter((i) => i.method === 'redrawn').length;
-  const parts = [
-    `Location, date, camera and every other hidden detail removed from ${photosWord(items.length)}.`,
-  ];
-  if (redrawn === 0) parts.push('Same picture, every pixel kept.');
-  else if (redrawn < items.length)
-    parts.push(`${redrawn} saved again as a new file (HEIC as JPG, others as PNG).`);
-  else parts.push(redrawn === 1 ? 'Saved again as a new file.' : 'Saved again as new files.');
+  const parts = [t('exif.doneRemoved', { photos: tn('exif.photos', items.length) })];
+  if (redrawn === 0) parts.push(t('exif.doneKept'));
+  else if (redrawn < items.length) parts.push(t('exif.doneSomeRedrawn', { count: redrawn }));
+  else parts.push(tn('exif.doneRedrawn', redrawn));
   if (skipped.length) {
     parts.push(
-      `Left out ${skipped.map((s) => s.name).join(', ')}: ${skipped.length === 1 ? 'it' : 'they'} could not be opened.`,
+      tn('exif.doneSkipped', skipped.length, { names: skipped.map((s) => s.name).join(', ') }),
     );
   }
   return parts.join(' ');
@@ -188,6 +188,7 @@ function doneDetails(
 
 /** Reads the cleaned photo again on this device, as proof nothing is left. */
 function CleanCheck({ blob, accent }: { blob: Blob; accent: Accent }) {
+  const { t, tn } = useI18n();
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
     let live = true;
@@ -222,9 +223,7 @@ function CleanCheck({ blob, accent }: { blob: Blob; accent: Accent }) {
           />
         </svg>
       </span>
-      {left === 0
-        ? 'Checked again on this device: no personal details left.'
-        : `Checked again: ${left} details are still readable.`}
+      {left === 0 ? t('exif.checkedClean') : tn('exif.checkedLeft', left)}
     </p>
   );
 }
@@ -237,6 +236,8 @@ interface PanelProps {
 }
 
 function ExifPanel({ items, details, accent, onClean }: PanelProps) {
+  const i18n = useI18n();
+  const { t, tn } = i18n;
   const [picked, setPicked] = useState(0);
   const index = Math.min(picked, items.length - 1);
   const shown = items[index]?.file;
@@ -246,7 +247,7 @@ function ExifPanel({ items, details, accent, onClean }: PanelProps) {
   const withPlace = files.filter((f) => details.get(f)?.location).length;
   const total = files.reduce((n, f) => n + f.size, 0);
   const many = items.length > 1;
-  const notes = panelNotes(files);
+  const notes = panelNotes(files).map((id) => t(`exif.${id}`));
 
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
@@ -257,11 +258,16 @@ function ExifPanel({ items, details, accent, onClean }: PanelProps) {
       >
         {!readAll
           ? many
-            ? `Looking inside ${photosWord(items.length)}…`
-            : 'Looking inside your photo…'
+            ? t('exif.lookingMany', { photos: tn('exif.photos', items.length) })
+            : t('exif.lookingOne')
           : many
-            ? batchLine(files.length, withPlace, files.filter((f) => hasAny(details.get(f))).length)
-            : singleLine(shownDetails)}
+            ? batchLine(
+                files.length,
+                withPlace,
+                files.filter((f) => hasAny(details.get(f))).length,
+                i18n,
+              )
+            : singleLine(shownDetails, i18n)}
       </h2>
 
       {many ? (
@@ -285,8 +291,11 @@ function ExifPanel({ items, details, accent, onClean }: PanelProps) {
         <div className="space-y-2 text-sm text-muted">
           <p className="text-base">
             {many
-              ? `${photosWord(items.length)}, ${formatBytes(total)} in total. You get them back in one ZIP.`
-              : `${shown?.name} is ${formatBytes(total)}. The original stays as it is.`}
+              ? t('exif.totalMany', {
+                  photos: tn('exif.photos', items.length),
+                  size: formatBytes(total),
+                })
+              : t('exif.totalOne', { name: shown?.name ?? '', size: formatBytes(total) })}
           </p>
           {notes.map((n) => (
             <p key={n}>{n}</p>
@@ -301,7 +310,9 @@ function ExifPanel({ items, details, accent, onClean }: PanelProps) {
           className="w-full shrink-0 sm:w-auto"
           icon={<ShredIcon />}
         >
-          {many ? `Clean ${photosWord(items.length)}` : 'Remove details'}
+          {many
+            ? t('exif.cleanMany', { photos: tn('exif.photos', items.length) })
+            : t('exif.cleanOne')}
         </Button>
       </div>
     </div>
@@ -310,14 +321,15 @@ function ExifPanel({ items, details, accent, onClean }: PanelProps) {
 
 const hasAny = (d: PhotoDetails | undefined) => !!d && Object.keys(d.groups).length > 0;
 
-function panelNotes(files: readonly File[]): string[] {
+type PanelNote = 'noteLossless' | 'noteHeic' | 'noteGif';
+
+function panelNotes(files: readonly File[]): PanelNote[] {
   const labels = new Set(files.map(formatLabel));
-  const notes: string[] = [];
+  const notes: PanelNote[] = [];
   const lossless = [...labels].some((l) => l === 'JPG' || l === 'PNG' || l === 'WebP');
-  if (lossless)
-    notes.push('JPG, PNG and WebP keep every pixel. Only the hidden details are cut out.');
-  if (labels.has('HEIC')) notes.push('HEIC photos are opened on this device and saved as JPG.');
-  if (labels.has('GIF')) notes.push('GIF is saved as PNG; only the first frame is kept.');
+  if (lossless) notes.push('noteLossless');
+  if (labels.has('HEIC')) notes.push('noteHeic');
+  if (labels.has('GIF')) notes.push('noteGif');
   return notes;
 }
 
@@ -335,11 +347,13 @@ function PhotoStrip({
   accent: Accent;
   onPick: (i: number) => void;
 }) {
+  const i18n = useI18n();
+  const { t } = i18n;
   return (
     <div
       className="-mx-1 mt-5 flex gap-2 overflow-x-auto px-1 py-1"
       role="group"
-      aria-label="Pick a photo to look inside"
+      aria-label={t('exif.strip')}
     >
       {items.map((item, i) => {
         const d = details.get(item.file);
@@ -350,7 +364,11 @@ function PhotoStrip({
             type="button"
             onClick={() => onPick(i)}
             aria-pressed={on}
-            aria-label={`${item.file.name}: ${d ? revealLine(d) : 'reading'}`}
+            aria-label={
+              d
+                ? t('exif.thumb', { name: item.file.name, line: revealWords(d, i18n) })
+                : t('exif.thumbReading', { name: item.file.name })
+            }
             className={`relative size-16 shrink-0 overflow-hidden rounded-xl border-2 transition-[border-color,transform] focus-visible:outline-2 focus-visible:outline-offset-2 sm:size-[4.5rem] ${
               on
                 ? `border-current ${accentText[accent]} -translate-y-0.5`
@@ -443,6 +461,7 @@ function TagChip({ group }: { group: DetailGroup }) {
 
 /** What the photo gives away, most revealing first. */
 function Findings({ details }: { details: PhotoDetails | undefined }) {
+  const { t, tn } = useI18n();
   if (!details) {
     return (
       <div className="space-y-3" aria-hidden="true">
@@ -460,11 +479,7 @@ function Findings({ details }: { details: PhotoDetails | undefined }) {
         className="grid place-items-center rounded-2xl border border-dashed border-line-strong p-6 text-center text-muted"
         data-testid="findings-empty"
       >
-        <p>
-          {details.total
-            ? `${details.total} technical ${details.total === 1 ? 'detail' : 'details'}, like the colour space. Nothing that points to you.`
-            : 'No hidden details found.'}
-        </p>
+        <p>{details.total ? tn('exif.technical', details.total) : t('exif.nothing')}</p>
       </div>
     );
   }
@@ -477,11 +492,11 @@ function Findings({ details }: { details: PhotoDetails | undefined }) {
               <TagChip group={g} />
             </span>
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold">{GROUP_TITLE[g]}</h3>
+              <h3 className="font-semibold">{t(`exifGroup.${g}`)}</h3>
               <dl className="mt-0.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 text-sm">
                 {details.groups[g]?.map((row) => (
                   <div key={row.label} className="contents">
-                    <dt className="text-muted">{row.label}</dt>
+                    <dt className="text-muted">{t(`exifRow.${ROW_ID[row.label]}`)}</dt>
                     <dd className="font-medium break-words tabular-nums">
                       {row.value.split(', ').map((part, i) => (
                         <Fragment key={i}>
@@ -494,9 +509,7 @@ function Findings({ details }: { details: PhotoDetails | undefined }) {
                 ))}
               </dl>
               {g === 'location' ? (
-                <p className="mt-1 text-xs text-muted">
-                  Precise to a few metres. Anyone you send this photo to can see it.
-                </p>
+                <p className="mt-1 text-xs text-muted">{t('exif.precise')}</p>
               ) : null}
             </div>
             {g === 'location' && details.location ? (
@@ -505,11 +518,7 @@ function Findings({ details }: { details: PhotoDetails | undefined }) {
           </li>
         ))}
       </ul>
-      {extra > 0 ? (
-        <p className="mt-2 text-sm text-muted">
-          Plus {extra} technical {extra === 1 ? 'detail' : 'details'}. All of it goes.
-        </p>
-      ) : null}
+      {extra > 0 ? <p className="mt-2 text-sm text-muted">{tn('exif.extra', extra)}</p> : null}
     </div>
   );
 }
