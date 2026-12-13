@@ -9,6 +9,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { clampPlacement, type Placement } from '../../lib/pdf/signature-place';
+import { useI18n, type I18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { PdfPages } from '../drop/preview';
 import type { Accent } from '../ui/accent';
@@ -75,6 +76,7 @@ export function SignaturePlacer({
   accent,
 }: SignaturePlacerProps) {
   const still = useStillMotion();
+  const { t } = useI18n();
   const view = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -351,7 +353,7 @@ export function SignaturePlacer({
     grab.current = null;
     setDragging(null);
     setLens(null);
-    setSaid(describe(shown));
+    setSaid(describe(shown, t));
   };
 
   const dropAt = (clientX: number, clientY: number) => {
@@ -362,7 +364,7 @@ export function SignaturePlacer({
     const hFrac = shown.w * aspect * shape;
     const next = fitted({ ...shown, x: x - shown.w / 2, y: y - hFrac / 2 });
     onPlaceChange(next);
-    setSaid(describe(next));
+    setSaid(describe(next, t));
   };
 
   // ---- the viewer: pan, pinch, tap to drop -----------------------------------------
@@ -500,7 +502,7 @@ export function SignaturePlacer({
     e.stopPropagation();
     const next = fitted({ ...shown, ...change });
     onPlaceChange(next);
-    setSaid(describe(next));
+    setSaid(describe(next, t));
   };
 
   const onZoomKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -532,7 +534,7 @@ export function SignaturePlacer({
           role="region"
           // A focusable region so arrow keys and Page Up/Down scroll it.
           tabIndex={0}
-          aria-label={`Page ${page + 1}. Scroll or drag to look around.`}
+          aria-label={t('placer.view', { page: page + 1 })}
           data-testid="sign-view"
           data-dock-avoid
           data-zoom={zoom.toFixed(3)}
@@ -578,8 +580,8 @@ export function SignaturePlacer({
               <motion.div
                 role="group"
                 tabIndex={0}
-                aria-roledescription="movable signature"
-                aria-label={`Your signature on page ${page + 1}`}
+                aria-roledescription={t('placer.role')}
+                aria-label={t('placer.box', { page: page + 1 })}
                 aria-describedby={hintId}
                 data-testid="signature-box"
                 data-x={shown.x.toFixed(4)}
@@ -648,9 +650,7 @@ export function SignaturePlacer({
         ) : null}
       </div>
       <p id={hintId} className="mt-3 max-w-[30rem] text-center text-xs text-muted">
-        Drag to move, pull the corner to resize, or tap the page to drop it there. Zoom with the
-        buttons, Ctrl + scroll or a pinch, then drag the page to look around. Arrow keys nudge the
-        signature 1 px (Shift for 10), + and − resize.
+        {t('placer.hint')}
       </p>
       <p className="sr-only" aria-live="polite">
         {said}
@@ -659,7 +659,7 @@ export function SignaturePlacer({
   );
 }
 
-function describe(p: Placement) {
-  const r = (n: number) => `${Math.round(n * 100)}%`;
-  return `Signature ${r(p.x)} from the left, ${r(p.y)} from the top, ${r(p.w)} of the page wide.`;
+function describe(p: Placement, t: I18n['t']) {
+  const r = (n: number) => Math.round(n * 100);
+  return t('placer.said', { left: r(p.x), top: r(p.y), wide: r(p.w) });
 }

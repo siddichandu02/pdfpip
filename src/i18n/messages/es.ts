@@ -721,6 +721,23 @@ export const es: Translation<Messages> = {
     handwriting: 'Letra',
     area: 'Zona para dibujar la firma',
   },
+  placer: {
+    view: 'Página {page}. Desplázate o arrastra para recorrerla.',
+    role: 'firma movible',
+    box: 'Tu firma en la página {page}',
+    hint: 'Arrastra para moverla, tira de la esquina para cambiar su tamaño o toca la página para dejarla ahí. Haz zoom con los botones, Ctrl + rueda o pellizcando, y arrastra la página para recorrerla. Las flechas mueven la firma 1 px (10 con Mayús); + y − cambian su tamaño.',
+    said: 'Firma a {left}% de la izquierda, a {top}% de arriba, {wide}% del ancho de la página.',
+  },
+  zoom: {
+    bar: 'Ampliación',
+    out: 'Alejar',
+    in: 'Acercar',
+    actual: 'Tamaño real',
+    actualLabel: 'Ampliación {zoom}. Ver a tamaño real',
+    level: 'Ampliación {zoom}',
+    fitPage: 'Página entera',
+    fitWidth: 'Ajustar al ancho',
+  },
   palette: {
     label: 'Buscar herramientas y acciones',
     placeholder: '¿Qué quieres hacer?',

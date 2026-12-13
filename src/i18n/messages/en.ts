@@ -703,6 +703,23 @@ export const en = {
     handwriting: 'Handwriting',
     area: 'Signature drawing area',
   },
+  placer: {
+    view: 'Page {page}. Scroll or drag to look around.',
+    role: 'movable signature',
+    box: 'Your signature on page {page}',
+    hint: 'Drag to move, pull the corner to resize, or tap the page to drop it there. Zoom with the buttons, Ctrl + scroll or a pinch, then drag the page to look around. Arrow keys nudge the signature 1 px (Shift for 10), + and − resize.',
+    said: 'Signature {left}% from the left, {top}% from the top, {wide}% of the page wide.',
+  },
+  zoom: {
+    bar: 'Zoom',
+    out: 'Zoom out',
+    in: 'Zoom in',
+    actual: 'Actual size',
+    actualLabel: 'Zoom {zoom}. Show at actual size',
+    level: 'Zoom {zoom}',
+    fitPage: 'Fit page',
+    fitWidth: 'Fit width',
+  },
   palette: {
     label: 'Search tools and actions',
     placeholder: 'What do you want to do?',

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
 import { MAX_ZOOM, MIN_ZOOM, zoomLabel, type FitMode } from './zoom';
@@ -24,40 +25,41 @@ export function ZoomBar({
   onFit,
   onActualSize,
 }: ZoomBarProps) {
+  const { t } = useI18n();
   const label = zoomLabel(zoom);
   return (
     <div
       role="toolbar"
-      aria-label="Zoom"
+      aria-label={t('zoom.bar')}
       className="mb-2 flex w-full flex-wrap items-center justify-between gap-2"
     >
       <div className="flex items-center rounded-full border border-line bg-surface p-0.5 shadow-soft backdrop-blur-xl">
-        <RoundButton label="Zoom out" disabled={zoom <= MIN_ZOOM + 0.001} onClick={onZoomOut}>
+        <RoundButton label={t('zoom.out')} disabled={zoom <= MIN_ZOOM + 0.001} onClick={onZoomOut}>
           <path d="M4 8h8" />
         </RoundButton>
         <button
           type="button"
           onClick={onActualSize}
-          aria-label={`Zoom ${label}. Show at actual size`}
-          title="Actual size"
+          aria-label={t('zoom.actualLabel', { zoom: label })}
+          title={t('zoom.actual')}
           data-testid="zoom-level"
           className="h-9 min-w-16 rounded-full px-2 text-sm font-semibold tabular-nums transition-colors hover:bg-surface-strong"
         >
           {label}
         </button>
-        <RoundButton label="Zoom in" disabled={zoom >= MAX_ZOOM - 0.001} onClick={onZoomIn}>
+        <RoundButton label={t('zoom.in')} disabled={zoom >= MAX_ZOOM - 0.001} onClick={onZoomIn}>
           <path d="M4 8h8M8 4v8" />
         </RoundButton>
       </div>
       <p className="sr-only" aria-live="polite">
-        {`Zoom ${label}`}
+        {t('zoom.level', { zoom: label })}
       </p>
       <div className="flex items-center gap-1 rounded-full border border-line bg-surface p-0.5 shadow-soft backdrop-blur-xl">
-        <FitButton mode="page" fit={fit} accent={accent} onFit={onFit} label="Fit page">
+        <FitButton mode="page" fit={fit} accent={accent} onFit={onFit} label={t('zoom.fitPage')}>
           <rect x="4" y="2.5" width="8" height="11" rx="1.2" />
           <path d="M6.5 6h3M6.5 8.5h3" />
         </FitButton>
-        <FitButton mode="width" fit={fit} accent={accent} onFit={onFit} label="Fit width">
+        <FitButton mode="width" fit={fit} accent={accent} onFit={onFit} label={t('zoom.fitWidth')}>
           <path d="M2.5 8h11M4.5 6 2.5 8l2 2M11.5 6l2 2-2 2" />
         </FitButton>
       </div>

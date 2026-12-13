@@ -169,6 +169,10 @@ describe('SignTool in another language', () => {
     expect(
       screen.getByText('Firma las 3 páginas en el mismo sitio. lease.pdf queda como está.'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('toolbar', { name: 'Ampliación' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Acercar' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Tu firma en la página 1' })).toBeInTheDocument();
+    expect(screen.getByText(/Las flechas mueven la firma 1 px/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Firmar PDF' }));
     expect(state.start.mock.calls[0]?.[0].pages).toEqual([0, 1, 2]);
   });
