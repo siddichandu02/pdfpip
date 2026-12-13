@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { PDFDocument } from 'pdf-lib';
+import { makePdf } from './make-pdf';
 
 test('picks a language from the header and keeps it after a reload', async ({ page }) => {
   const elsewhere: string[] = [];
@@ -59,5 +62,38 @@ test.describe('with a Spanish browser', () => {
     });
     await expect(page.getByRole('heading', { name: '¿Qué hacemos con esto?' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Elegir otro' })).toBeVisible();
+  });
+
+  test('merges two PDFs with every step in Spanish', async ({ page }) => {
+    const pdf = (name: string, pages: number) => ({
+      name,
+      mimeType: 'application/pdf',
+      buffer: makePdf(pages, name),
+    });
+    await page.goto('./#/tools/merge');
+    const input = page.getByTestId('file-input');
+    await input.setInputFiles([pdf('uno.pdf', 2)]);
+    await expect(page.getByRole('button', { name: 'Unir PDF', exact: true })).toBeDisabled();
+    await input.setInputFiles([pdf('dos.pdf', 1)]);
+    await expect(page.getByRole('button', { name: 'Añadir más PDF' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Archivos elegidos' })).toBeVisible();
+
+    // Take one out and bring it back with the Spanish undo slip.
+    await page.getByRole('button', { name: 'Quitar dos.pdf' }).click();
+    await expect(page.getByTestId('undo-bar')).toContainText('Quitado: dos.pdf');
+    await page.getByRole('button', { name: 'Deshacer' }).click();
+    await expect(page.getByTestId('file-row')).toHaveCount(2);
+
+    await page.getByRole('button', { name: 'Unir 2 PDF' }).click();
+    await expect(page.getByRole('heading', { name: 'Tu PDF está listo' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/2 archivos unidos, 3 páginas y/)).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: 'Descargar PDF' }).click(),
+    ]);
+    const merged = await PDFDocument.load(await readFile(await download.path()));
+    expect(merged.getPageCount()).toBe(3);
   });
 });
