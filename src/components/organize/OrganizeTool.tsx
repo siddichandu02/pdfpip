@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { useI18n } from '../../i18n';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
 import { useOrganizeJob } from '../../workers/useOrganizeJob';
@@ -46,13 +47,7 @@ import {
 import { PageBoard, type BoardAction } from './PageBoard';
 import { usePdfDecks } from './usePdfDecks';
 
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your PDFs' },
-  { id: 'working', label: 'Shuffling the pages' },
-  { id: 'packing', label: 'Saving the new file' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 interface Board {
   /** The files the board was last synced with. */
@@ -72,9 +67,16 @@ function readyDecks(items: readonly QueuedFile[], states: Record<string, PdfPage
 
 /** Organize PDF: lay out every page of one or more PDFs, rearrange, save in a worker. */
 export function OrganizeTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`organize.${id}`) })),
+    // t changes with the locale; the steps only need rebuilding then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useOrganizeJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const states = usePdfDecks(queue.items);
@@ -172,8 +174,8 @@ export function OrganizeTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title="Putting your pages in order"
-                steps={STEPS}
+                title={t('organize.title')}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -186,27 +188,24 @@ export function OrganizeTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your PDF is ready"
+                title={t('organize.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={[
-                  pagesWord(job.pages),
-                  job.blanks ? `${job.blanks} blank` : null,
-                  formatBytes(job.blob.size),
-                ]
-                  .filter(Boolean)
-                  .join(', ')
-                  .concat('.')}
-                downloadLabel="Download PDF"
+                details={t(job.blanks ? 'organize.detailsBlank' : 'organize.details', {
+                  pages: tn('organize.pages', job.pages),
+                  blanks: tn('organize.blanks', job.blanks),
+                  size: formatBytes(job.blob.size),
+                })}
+                downloadLabel={t('organize.download')}
                 actions={[
-                  { label: 'Organize another PDF', onClick: startOver },
-                  { label: 'Keep editing', onClick: reset },
+                  { label: t('organize.again'), onClick: startOver },
+                  { label: t('organize.keepEditing'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your pages were not saved"
+                title={t('organize.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={() => run(lastRun)}
@@ -239,6 +238,7 @@ function OrganizePanel({
   accent,
   onSave,
 }: OrganizePanelProps) {
+  const { t, tn } = useI18n();
   const [said, setSaid] = useState('');
   const [focusId, setFocusId] = useState<string | null>(null);
   const clearFocus = useCallback(() => setFocusId(null), []);
@@ -274,7 +274,8 @@ function OrganizePanel({
     if (focus !== undefined) setFocusId(focus);
   };
 
-  const name = (t: Tile | undefined) => (t ? tileName(t, looks, showLetters) : 'page');
+  const name = (tile: Tile | undefined) =>
+    tile ? tileName(tile, looks, showLetters, t) : t('board.blankPage');
 
   const onAction = (a: BoardAction) => {
     switch (a.type) {
@@ -282,7 +283,7 @@ function OrganizePanel({
         setBoard((b) => ({ ...b, history: pushHistory(b.history, b.tiles) }));
         return;
       case 'dropped':
-        setSaid(`Moved ${name(tiles[a.at])} to position ${a.at + 1}.`);
+        setSaid(t('organize.saidMoved', { name: name(tiles[a.at]), at: a.at + 1 }));
         return;
       case 'move': {
         const moved = tiles[a.from];
@@ -291,32 +292,40 @@ function OrganizePanel({
           setBoard((b) => ({ ...b, tiles: next }));
           return;
         }
-        commit(next, `Moved ${name(moved)} to position ${a.to + 1}.`, moved?.id ?? null);
+        commit(
+          next,
+          t('organize.saidMoved', { name: name(moved), at: a.to + 1 }),
+          moved?.id ?? null,
+        );
         return;
       }
       case 'turn': {
         const next = turnTile(tiles, a.at, a.by);
-        commit(next, `Turned page ${a.at + 1}.`);
+        commit(next, t('organize.saidTurned', { page: a.at + 1 }));
         return;
       }
       case 'duplicate': {
         const next = duplicateTile(tiles, a.at);
-        commit(next, `Copied page ${a.at + 1}. The copy is page ${a.at + 2}.`, next[a.at + 1]?.id);
+        commit(
+          next,
+          t('organize.saidCopied', { page: a.at + 1, copy: a.at + 2 }),
+          next[a.at + 1]?.id,
+        );
         return;
       }
       case 'blank': {
         const next = insertBlank(tiles, a.at);
-        commit(next, `Added a blank page at position ${a.at + 2}.`, next[a.at + 1]?.id);
+        commit(next, t('organize.saidBlank', { at: a.at + 2 }), next[a.at + 1]?.id);
         return;
       }
       case 'remove': {
         if (tiles.length <= 1) {
-          setSaid('Keep at least one page. A PDF cannot be empty.');
+          setSaid(t('organize.keepOne'));
           return;
         }
         const next = removeTile(tiles, a.at);
         const neighbour = next[Math.min(a.at, next.length - 1)];
-        commit(next, `Removed ${name(tiles[a.at])}. Press Ctrl+Z to bring it back.`, neighbour?.id);
+        commit(next, t('organize.saidRemoved', { name: name(tiles[a.at]) }), neighbour?.id);
       }
     }
   };
@@ -325,12 +334,12 @@ function OrganizePanel({
     const prev = history.at(-1);
     if (!prev) return;
     setBoard((b) => ({ ...b, tiles: prev, history: b.history.slice(0, -1) }));
-    setSaid('Undone.');
+    setSaid(t('organize.saidUndone'));
   };
   const startAgain = () => {
     commit(
       decks.flatMap((d) => deckTiles(d)),
-      'Back to the original order.',
+      t('organize.saidReset'),
     );
   };
 
@@ -352,27 +361,25 @@ function OrganizePanel({
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="font-display text-xl font-bold tracking-tight">Arrange your pages</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t('organize.heading')}</h2>
           <p className="mt-1 max-w-prose text-sm text-muted">
-            {loading
-              ? 'Opening the pages...'
-              : 'Drag pages into any order. On a phone, hold a page to pick it up.'}
+            {loading ? t('organize.opening') : t('organize.hint')}
           </p>
         </div>
         <div className="flex gap-2 text-sm font-semibold">
-          <Chip onClick={undo} disabled={!history.length} title="Undo (Ctrl+Z)">
+          <Chip onClick={undo} disabled={!history.length} title={t('organize.undoTitle')}>
             <UndoIcon />
-            Undo
+            {t('organize.undo')}
           </Chip>
           <Chip onClick={startAgain} disabled={untouched || loading}>
             <ResetIcon />
-            Start over
+            {t('organize.startOver')}
           </Chip>
         </div>
       </div>
 
       {showLetters ? (
-        <ul aria-label="Pages used from each file" className="mt-4 flex flex-wrap gap-2">
+        <ul aria-label={t('organize.used')} className="mt-4 flex flex-wrap gap-2">
           {items.map((item, i) => {
             const look = looks[item.id];
             const color = `var(--${DECK_COLORS[i % DECK_COLORS.length]})`;
@@ -391,7 +398,9 @@ function OrganizePanel({
                 </span>
                 <span className="truncate font-semibold">{item.file.name}</span>
                 <span className="shrink-0 text-muted">
-                  {look ? `${used} of ${look.pages.count}` : 'opening'}
+                  {look
+                    ? t('organize.usedCount', { used, count: look.pages.count })
+                    : t('organize.fileOpening')}
                 </span>
               </li>
             );
@@ -401,16 +410,16 @@ function OrganizePanel({
 
       <details className="group mt-4 text-sm text-muted">
         <summary className="w-fit cursor-pointer rounded font-semibold hover:text-fg">
-          Keyboard keys
+          {t('organize.keys')}
         </summary>
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <Key k="Arrow keys">Go to the next page</Key>
-          <Key k="Shift + arrows">Move the page</Key>
-          <Key k="D">Copy it</Key>
-          <Key k="B">Add a blank page after it</Key>
-          <Key k="R">Turn it (Shift + R turns it back)</Key>
-          <Key k="Delete">Remove it</Key>
-          <Key k="Ctrl + Z">Undo</Key>
+          <Key k={t('organize.keyArrows')}>{t('organize.doArrows')}</Key>
+          <Key k={t('organize.keyShift')}>{t('organize.doShift')}</Key>
+          <Key k="D">{t('organize.doCopy')}</Key>
+          <Key k="B">{t('organize.doBlank')}</Key>
+          <Key k="R">{t('organize.doTurn')}</Key>
+          <Key k={t('organize.keyDelete')}>{t('organize.doRemove')}</Key>
+          <Key k="Ctrl + Z">{t('organize.doUndo')}</Key>
         </dl>
       </details>
 
@@ -444,10 +453,13 @@ function OrganizePanel({
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted">
           {loading
-            ? 'Opening the pages...'
+            ? t('organize.opening')
             : untouched && decks.length < 2
-              ? 'Move, copy or add a page to begin.'
-              : `The new PDF has ${pagesWord(tiles.length)}${blanks ? `, ${blanks} of them blank` : ''}. Your files are not changed.`}
+              ? t('organize.begin')
+              : t(blanks ? 'organize.newPdfBlank' : 'organize.newPdf', {
+                  pages: tn('organize.pages', tiles.length),
+                  blanks,
+                })}
         </p>
         <Button
           variant="accent"
@@ -459,7 +471,7 @@ function OrganizePanel({
           className="shrink-0"
           icon={<ShuffleIcon />}
         >
-          Save PDF
+          {t('organize.save')}
         </Button>
       </div>
     </div>

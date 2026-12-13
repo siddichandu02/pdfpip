@@ -1,3 +1,4 @@
+import type { I18n } from '../../i18n';
 import type { OrganizeSlot } from '../../lib/pdf/organize';
 import type { PdfPages } from '../drop/preview';
 import type { Accent } from '../ui/accent';
@@ -119,9 +120,17 @@ export interface DeckLook {
   color: Accent;
 }
 
-export const tileName = (tile: Tile, decks: Record<string, DeckLook>, showLetters: boolean) => {
-  if (tile.kind === 'blank') return 'blank page';
+/** How a tile is named in spoken updates, in the page's language. */
+export const tileName = (
+  tile: Tile,
+  decks: Record<string, DeckLook>,
+  showLetters: boolean,
+  t: I18n['t'],
+) => {
+  if (tile.kind === 'blank') return t('board.blankPage');
   const deck = decks[tile.file];
-  if (!deck) return `page ${tile.page}`;
-  return showLetters ? `${deck.name} page ${tile.page}` : `original page ${tile.page}`;
+  if (!deck) return t('board.page', { page: tile.page });
+  return showLetters
+    ? t('board.filePage', { file: deck.name, page: tile.page })
+    : t('board.original', { page: tile.page });
 };

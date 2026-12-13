@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useI18n } from '../../i18n';
 import { toDegrees } from '../../lib/pdf/page-edits';
 import { useStillMotion } from '../../useStillMotion';
 import { PageThumb } from '../pages/PageThumb';
@@ -60,6 +61,7 @@ export function PageBoard({
   focusId,
   onFocused,
 }: PageBoardProps) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const list = useRef<HTMLUListElement>(null);
   const latest = useRef(tiles);
@@ -240,7 +242,7 @@ export function PageBoard({
     <>
       <ul
         ref={list}
-        aria-label="Pages in the new PDF"
+        aria-label={t('board.list')}
         className="grid grid-cols-2 gap-x-4 gap-y-5 min-[420px]:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-5"
         style={{ '--board': `var(--${accent})` } as CSSProperties}
         data-testid="page-board"
@@ -265,7 +267,7 @@ export function PageBoard({
               onAction={(a) => act.current(a)}
             />
             <InsertButton
-              label={`Add a blank page after page ${i + 1}`}
+              label={t('board.insert', { page: i + 1 })}
               onClick={() => act.current({ type: 'blank', at: i })}
             />
           </motion.li>
@@ -279,7 +281,7 @@ export function PageBoard({
             <span className="relative grid h-14 w-11 place-items-center rounded-md border-2 border-current bg-canvas/40 transition-transform duration-200 group-hover/add:-rotate-3">
               <PlusIcon />
             </span>
-            Add a blank page
+            {t('board.addBlank')}
           </button>
         </motion.li>
       </ul>
@@ -334,9 +336,15 @@ function TileCard({
   const deck = tile.kind === 'page' ? decks[tile.file] : undefined;
   const color = deck ? `var(--${deck.color})` : 'var(--muted)';
   const angle = toDegrees(tile.turns);
-  const name = tileName(tile, decks, showLetters);
+  const { t } = useI18n();
+  const name = tileName(tile, decks, showLetters, t);
   const position = index + 1;
-  const label = `Page ${position} of ${count}: ${name}${angle ? `, turned ${angle} degrees` : ''}`;
+  const label = t(angle ? 'board.tileTurned' : 'board.tile', {
+    page: position,
+    count,
+    name,
+    angle,
+  });
 
   return (
     <div style={{ '--deck': color } as CSSProperties}>
@@ -397,10 +405,10 @@ function TileCard({
         </span>
         <span className="truncate text-xs text-muted" aria-hidden="true">
           {tile.kind === 'blank'
-            ? 'Blank'
+            ? t('board.blank')
             : showLetters
-              ? `${deck?.letter ?? ''} p.${tile.page}`
-              : `was ${tile.page}`}
+              ? t('board.short', { letter: deck?.letter ?? '', page: tile.page })
+              : t('board.was', { page: tile.page })}
         </span>
       </div>
       <div className="mt-1.5 hidden grid-cols-3 gap-1 pointer-coarse:grid">
@@ -421,24 +429,25 @@ function ToolButtons({
   onAction: (a: BoardAction) => void;
   touch?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <>
       <IconButton
-        label={`Turn page ${position}`}
+        label={t('board.turn', { page: position })}
         onClick={() => onAction({ type: 'turn', at: index, by: 1 })}
         touch={touch}
       >
         <TurnIcon dir={1} />
       </IconButton>
       <IconButton
-        label={`Copy page ${position}`}
+        label={t('board.copy', { page: position })}
         onClick={() => onAction({ type: 'duplicate', at: index })}
         touch={touch}
       >
         <CopyIcon />
       </IconButton>
       <IconButton
-        label={`Remove page ${position}`}
+        label={t('board.remove', { page: position })}
         onClick={() => onAction({ type: 'remove', at: index })}
         touch={touch}
         danger
