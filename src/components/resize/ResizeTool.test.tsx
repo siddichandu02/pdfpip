@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { cropBox, type CropView } from '../../lib/image/resize-names';
 import { getTool, type ToolInfo } from '../../tools';
 import type { ResizeJob } from '../../workers/useResizeJob';
@@ -266,5 +267,71 @@ describe('ResizeTool', () => {
     expect(screen.getByText(/Left out broken\.jpg/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Save b-400x400.png' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Download ZIP' })).toBeVisible();
+  });
+});
+
+describe('ResizeTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <ResizeTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('picks a size and names the cut in Spanish', async () => {
+    const user = await inLocale('es');
+    await user.upload(screen.getByTestId('file-input'), file('playa.jpg', 'image/jpeg'));
+    await screen.findByTestId('cropper-photo');
+    load(4000, 3000);
+    await waitFor(() =>
+      expect(screen.getByTestId('resize-summary')).toHaveTextContent(
+        'De 4000 × 3000 a 413 × 531, guardada como JPG. El original queda como está.',
+      ),
+    );
+    expect(screen.getByRole('radio', { name: /^Pasaporte 413/ })).toBeChecked();
+    expect(screen.getByText(/^Las normas oficiales cambian/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Recortar a 413 × 531' })).toBeEnabled();
+    await user.click(screen.getByRole('radio', { name: /A medida/ }));
+    expect(screen.getByText('Conservar la foto entera')).toBeInTheDocument();
+    expect(screen.getByLabelText('Ancho')).toHaveValue('4000');
+    expect(screen.getByRole('button', { name: 'Redimensionar a 4000 × 3000' })).toBeEnabled();
+  });
+
+  it('shows the finished photo in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob(['x'], { type: 'image/jpeg' }),
+      name: 'beach-400x400.jpg',
+      items: [
+        {
+          name: 'beach-400x400.jpg',
+          width: 400,
+          height: 400,
+          sourceWidth: 4000,
+          sourceHeight: 3000,
+          before: 4096,
+          after: 1024,
+        },
+      ],
+      skipped: [],
+    };
+    await inLocale('hi');
+    expect(
+      await screen.findByRole('heading', { name: 'आपकी फ़ोटो अब 400 × 400 है' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/कैमरे और जगह की जानकारी हटा दी गई।/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'दूसरा साइज़ आज़माएँ' })).toBeInTheDocument();
+    expect(screen.getByAltText('साइज़ बदली हुई आपकी फ़ोटो')).toBeInTheDocument();
   });
 });
