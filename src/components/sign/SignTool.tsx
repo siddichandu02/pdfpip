@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useI18n } from '../../i18n';
 import type { Placement } from '../../lib/pdf/signature-place';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -25,18 +26,9 @@ import { EMPTY_DRAFT, type Signature, type SignatureDraft } from './ink';
 import { SignaturePad } from './SignaturePad';
 import { SignaturePlacer } from './SignaturePlacer';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your PDF' },
-  { id: 'working', label: 'Signing the pages' },
-  { id: 'packing', label: 'Saving the signed copy' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 type Scope = 'one' | 'all';
-
-const SCOPES: readonly SegmentOption<Scope>[] = [
-  { id: 'one', label: 'This page' },
-  { id: 'all', label: 'Every page' },
-];
 
 /** Bottom right, where signatures usually go. */
 const START: Placement = { x: 0.56, y: 0.8, w: 0.34 };
@@ -51,9 +43,16 @@ const START_SPOT: Spot = { page: 0, place: START, scope: 'one' };
 
 /** Sign PDF: make a signature, place it on a page, stamp it in a worker. */
 export function SignTool({ tool }: { tool: ToolInfo }) {
+  const { t, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`sign.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useSignJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const item = queue.items[0];
@@ -119,8 +118,8 @@ export function SignTool({ tool }: { tool: ToolInfo }) {
         >
           {job.status === 'running' ? (
             <WaitStage
-              title={`Signing ${file?.name ?? 'your PDF'}`}
-              steps={STEPS}
+              title={file ? t('sign.title', { name: file.name }) : t('sign.titleAny')}
+              steps={steps}
               current={job.stage}
               progress={job.progress}
               accent={tool.accent}
@@ -131,26 +130,28 @@ export function SignTool({ tool }: { tool: ToolInfo }) {
           ) : job.status === 'done' ? (
             <DoneCard
               accent={tool.accent}
-              title="Your signed PDF is ready"
+              title={t('sign.ready')}
               fileName={job.name}
               blob={job.blob}
-              details={`${
-                job.signed === job.pages && job.pages > 1
-                  ? `Signed on all ${job.pages} pages`
-                  : job.signed === 1
-                    ? `Signed on page ${(last[0] ?? 0) + 1} of ${job.pages}`
-                    : `Signed on ${job.signed} of ${job.pages} pages`
-              }, ${formatBytes(job.blob.size)}.`}
-              downloadLabel="Download PDF"
+              details={t('sign.details', {
+                signed:
+                  job.signed === job.pages && job.pages > 1
+                    ? t('sign.signedAll', { count: job.pages })
+                    : job.signed === 1
+                      ? t('sign.signedOne', { page: (last[0] ?? 0) + 1, count: job.pages })
+                      : t('sign.signedSome', { signed: job.signed, count: job.pages }),
+                size: formatBytes(job.blob.size),
+              })}
+              downloadLabel={t('sign.download')}
               actions={[
-                { label: 'Sign another PDF', onClick: startOver },
-                { label: 'Move the signature', onClick: reset },
+                { label: t('sign.again'), onClick: startOver },
+                { label: t('sign.move'), onClick: reset },
               ]}
             />
           ) : (
             <ErrorCard
               reason={job.reason}
-              title="Your PDF was not signed"
+              title={t('sign.failed')}
               message={job.message}
               fileName={job.fileName}
               onRetry={() => run(last)}
@@ -186,6 +187,11 @@ function SignPanel({
   onSpotChange,
   onSign,
 }: SignPanelProps) {
+  const { t } = useI18n();
+  const scopes: readonly SegmentOption<Scope>[] = [
+    { id: 'one', label: t('sign.thisPage') },
+    { id: 'all', label: t('sign.everyPage') },
+  ];
   const doc = usePdfPages(file);
   const count = doc.status === 'ready' ? doc.pages.count : 0;
   const page = Math.min(spot.page, Math.max(0, count - 1));
@@ -200,11 +206,9 @@ function SignPanel({
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <section aria-labelledby="sign-make">
         <h2 id="sign-make" className="font-display text-xl font-bold tracking-tight">
-          Your signature
+          {t('sign.yours')}
         </h2>
-        <p className="mt-1 mb-5 text-sm text-muted">
-          Made right here in your browser. It is never saved or sent anywhere.
-        </p>
+        <p className="mt-1 mb-5 text-sm text-muted">{t('sign.madeHere')}</p>
         <SignaturePad
           accent={accent}
           draft={draft}
@@ -217,21 +221,21 @@ function SignPanel({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="sign-place" className="font-display text-xl font-bold tracking-tight">
-              Place it
+              {t('sign.place')}
             </h2>
             <p className="mt-1 text-sm text-muted">
               {doc.status !== 'ready'
-                ? 'Opening the pages...'
+                ? t('sign.opening')
                 : signature
-                  ? 'Drag it where it belongs.'
-                  : 'Sign above and it shows up on the page.'}
+                  ? t('sign.drag')
+                  : t('sign.signAbove')}
             </p>
           </div>
           {count > 1 ? (
             <Segmented
-              legend="Pages to sign"
+              legend={t('sign.pagesToSign')}
               hideLegend
-              options={SCOPES}
+              options={scopes}
               value={spot.scope}
               onChange={(scope) => onSpotChange({ ...spot, scope })}
               accent={accent}
@@ -258,16 +262,16 @@ function SignPanel({
               {count > 1 ? (
                 <div className="mt-3 flex items-center justify-center gap-1 text-sm text-muted">
                   <StepButton
-                    label="Previous page"
+                    label={t('sign.previous')}
                     back
                     disabled={page === 0}
                     onClick={() => go(page - 1)}
                   />
                   <span aria-live="polite" className="min-w-24 text-center tabular-nums">
-                    Page {page + 1} of {count}
+                    {t('sign.pageOf', { page: page + 1, count })}
                   </span>
                   <StepButton
-                    label="Next page"
+                    label={t('sign.next')}
                     disabled={page >= count - 1}
                     onClick={() => go(page + 1)}
                   />
@@ -285,10 +289,10 @@ function SignPanel({
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted">
           {!signature
-            ? 'Draw or type your signature to begin.'
+            ? t('sign.begin')
             : spot.scope === 'all' && count > 1
-              ? `Signs all ${count} pages in the same spot. ${file.name} stays as it is.`
-              : `Signs page ${page + 1}. ${file.name} stays as it is.`}
+              ? t('sign.signsAll', { count, name: file.name })
+              : t('sign.signsOne', { page: page + 1, name: file.name })}
         </p>
         <Button
           variant="accent"
@@ -306,7 +310,7 @@ function SignPanel({
           className="shrink-0"
           icon={<QuillIcon />}
         >
-          Sign PDF
+          {t('sign.button')}
         </Button>
       </div>
     </div>
@@ -330,6 +334,7 @@ function PlacedSignature({
  * flipping through pages shows which one will be signed.
  */
 function EmptySheet({ pages, page }: { pages: PdfPages; page: number }) {
+  const { t } = useI18n();
   const [shot, setShot] = useState<{ page: number; url: string | null } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -366,7 +371,7 @@ function EmptySheet({ pages, page }: { pages: PdfPages; page: number }) {
           />
         ) : null}
         <span className="relative rounded-full bg-canvas/80 px-3 py-1.5 backdrop-blur-sm">
-          Your signature lands here
+          {t('sign.landsHere')}
         </span>
       </div>
     </div>

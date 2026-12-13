@@ -10,6 +10,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
 import { Segmented, type SegmentOption } from '../ui/Segmented';
@@ -28,16 +29,6 @@ import {
   type Signature,
   type Stroke,
 } from './ink';
-
-const MODES: readonly SegmentOption<PadMode>[] = [
-  { id: 'draw', label: 'Draw', icon: <PenIcon /> },
-  { id: 'type', label: 'Type', icon: <TypeIcon /> },
-];
-
-const HAND_OPTIONS: readonly SegmentOption<HandId>[] = HANDS.map((h) => ({
-  id: h.id,
-  label: h.label,
-}));
 
 /** Pen width on the pad, in CSS pixels. */
 const PEN = 3;
@@ -58,6 +49,15 @@ export interface SignaturePadProps {
  */
 export function SignaturePad({ accent, draft, onDraftChange, onChange }: SignaturePadProps) {
   const { mode, ink, strokes, text, hand } = draft;
+  const { t } = useI18n();
+  const modes: readonly SegmentOption<PadMode>[] = [
+    { id: 'draw', label: t('signPad.draw'), icon: <PenIcon /> },
+    { id: 'type', label: t('signPad.type'), icon: <TypeIcon /> },
+  ];
+  const hands: readonly SegmentOption<HandId>[] = HANDS.map((h) => ({
+    id: h.id,
+    label: t(`signPad.${h.id}`),
+  }));
   const set = <K extends keyof SignatureDraft>(key: K, value: SignatureDraft[K]) =>
     onDraftChange({ ...draft, [key]: value });
   const setMode = (v: PadMode) => set('mode', v);
@@ -107,20 +107,20 @@ export function SignaturePad({ accent, draft, onDraftChange, onChange }: Signatu
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <Segmented
-          legend="How to sign"
+          legend={t('signPad.how')}
           hideLegend
-          options={MODES}
+          options={modes}
           value={mode}
           onChange={setMode}
           accent={accent}
           className="w-full min-[420px]:w-56"
         />
         <fieldset className="flex items-center gap-2">
-          <legend className="sr-only">Ink colour</legend>
+          <legend className="sr-only">{t('signPad.inkColour')}</legend>
           {INKS.map((i) => (
             <label
               key={i.id}
-              title={i.label}
+              title={t(`signPad.${i.id}Ink`)}
               className="relative grid size-9 cursor-pointer place-items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--pick)]"
               style={{ '--pick': `var(--${accent})` } as CSSProperties}
             >
@@ -129,7 +129,7 @@ export function SignaturePad({ accent, draft, onDraftChange, onChange }: Signatu
                 name={`${textId}-ink`}
                 checked={ink === i.id}
                 onChange={() => setInk(i.id)}
-                aria-label={i.label}
+                aria-label={t(`signPad.${i.id}Ink`)}
                 className="sr-only"
               />
               <span
@@ -181,7 +181,7 @@ export function SignaturePad({ accent, draft, onDraftChange, onChange }: Signatu
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               className="pointer-events-none absolute inset-x-0 top-[34%] text-center text-sm font-medium text-[#6b6590]"
             >
-              {mode === 'draw' ? 'Sign here with a mouse, finger or pen' : 'Your name appears here'}
+              {mode === 'draw' ? t('signPad.signHere') : t('signPad.nameHere')}
             </motion.p>
           ) : null}
         </AnimatePresence>
@@ -190,25 +190,25 @@ export function SignaturePad({ accent, draft, onDraftChange, onChange }: Signatu
       <div className="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-3">
         {mode === 'draw' ? (
           <>
-            <p className="text-xs text-muted">
-              No mouse or pen to hand? Switch to Type and use your keyboard.
-            </p>
+            <p className="text-xs text-muted">{t('signPad.noPen')}</p>
             <div className="flex gap-2 text-sm font-semibold">
               <PadButton
                 onClick={() => setStrokes(strokes.slice(0, -1))}
                 disabled={strokes.length === 0}
               >
-                Undo
+                {t('signPad.undo')}
               </PadButton>
               <PadButton onClick={() => setStrokes([])} disabled={strokes.length === 0}>
-                Clear
+                {t('signPad.clear')}
               </PadButton>
             </div>
           </>
         ) : (
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end">
             <label htmlFor={textId} className="flex-1">
-              <span className="mb-2 block text-sm font-semibold text-muted">Your name</span>
+              <span className="mb-2 block text-sm font-semibold text-muted">
+                {t('signPad.yourName')}
+              </span>
               <input
                 id={textId}
                 value={text}
@@ -220,8 +220,8 @@ export function SignaturePad({ accent, draft, onDraftChange, onChange }: Signatu
               />
             </label>
             <Segmented
-              legend="Handwriting"
-              options={HAND_OPTIONS}
+              legend={t('signPad.handwriting')}
+              options={hands}
               value={hand}
               onChange={setHand}
               accent={accent}
@@ -267,6 +267,7 @@ interface DrawSurfaceProps {
 }
 
 function DrawSurface({ strokes, color, onStrokesChange, onResize }: DrawSurfaceProps) {
+  const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef<Stroke | null>(null);
   const frame = useRef(0);
@@ -323,7 +324,7 @@ function DrawSurface({ strokes, color, onStrokesChange, onResize }: DrawSurfaceP
       ref={canvas}
       data-testid="signature-canvas"
       data-dock-avoid
-      aria-label="Signature drawing area"
+      aria-label={t('signPad.area')}
       role="img"
       className="absolute inset-0 size-full cursor-crosshair touch-none"
       onPointerDown={(e) => {
