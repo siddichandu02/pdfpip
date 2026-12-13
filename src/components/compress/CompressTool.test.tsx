@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { CompressJob } from '../../workers/useCompressJob';
 import { CompressTool } from './CompressTool';
@@ -123,5 +124,54 @@ describe('CompressTool', () => {
       screen.getByRole('heading', { name: 'Your PDF was not compressed' }),
     ).toBeInTheDocument();
     expect(screen.getByText('scan.pdf is password protected.')).toBeInTheDocument();
+  });
+});
+
+describe('CompressTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <CompressTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('offers the levels in Spanish', async () => {
+    const user = await inLocale('es');
+    const file = new File([new Uint8Array(2048)], 'folleto.pdf', { type: 'application/pdf' });
+    await user.upload(screen.getByTestId('file-input'), [file]);
+    expect(await screen.findByRole('button', { name: 'Comprimir PDF' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '¿Cuánto más pequeño?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Fuerte' }));
+    expect(screen.getByText(/El archivo más pequeño\./)).toBeInTheDocument();
+    expect(screen.getByText(/folleto\.pdf pesa 2 KB\./)).toBeInTheDocument();
+  });
+
+  it('shows the size drop in Hindi', async () => {
+    state.job = done();
+    await inLocale('hi');
+    expect(await screen.findByRole('heading', { name: 'आपकी PDF छोटी हो गई' })).toBeInTheDocument();
+    expect(screen.getByText('3 फ़ोटो दोबारा सेव हुईं।', { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole('figure', { name: 'पहले 4 MB, अब 1 MB, 75% छोटी' })).toBeInTheDocument();
+    expect(screen.getByText('पहले से छोटी')).toBeInTheDocument();
+  });
+
+  it('says a lean file stays the same in Spanish', async () => {
+    state.job = done({ smaller: false, after: 4 * 1024 * 1024 });
+    await inLocale('es');
+    expect(
+      await screen.findByRole('heading', { name: 'Este PDF ya es ligero' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Probar Fuerte' })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useI18n } from '../../i18n';
 import type { CompressLevel } from '../../lib/pdf/compress';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -19,30 +20,21 @@ import { SuitcaseScene } from '../wait/scenes/SuitcaseScene';
 import { WaitStage } from '../wait/WaitStage';
 import { SizeCompare } from './SizeCompare';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your PDF' },
-  { id: 'working', label: 'Squeezing the photos' },
-  { id: 'packing', label: 'Packing the smaller copy' },
-];
-
-const LEVEL_OPTIONS: readonly SegmentOption<CompressLevel>[] = [
-  { id: 'light', label: 'Light' },
-  { id: 'balanced', label: 'Balanced' },
-  { id: 'strong', label: 'Strong' },
-];
-
-/** One line per level saying what it does to the file. */
-const LEVEL_HINTS: Record<CompressLevel, string> = {
-  light: 'Tidies the file and drops hidden extras. Photos stay exactly as they are.',
-  balanced: 'Also re-saves large photos at print-friendly quality. Best for most files.',
-  strong: 'Smallest file. Photos get softer, fine for reading on screen.',
-};
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
+const LEVELS: readonly CompressLevel[] = ['light', 'balanced', 'strong'];
 
 /** Compress PDF: pick a level, shrink it in a worker, show old vs new size. */
 export function CompressTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`compress.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useCompressJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const file = queue.items[0]?.file;
@@ -95,8 +87,8 @@ export function CompressTool({ tool }: { tool: ToolInfo }) {
         >
           {job.status === 'running' ? (
             <WaitStage
-              title={`Shrinking ${file?.name ?? 'your PDF'}`}
-              steps={STEPS}
+              title={file ? t('compress.title', { name: file.name }) : t('compress.titleAny')}
+              steps={steps}
               current={job.stage}
               progress={job.progress}
               accent={tool.accent}
@@ -108,39 +100,37 @@ export function CompressTool({ tool }: { tool: ToolInfo }) {
             job.smaller ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your PDF is smaller"
+                title={t('compress.smaller')}
                 fileName={job.name}
                 blob={job.blob}
-                details={
-                  job.shrunk > 0
-                    ? `${job.shrunk} ${job.shrunk === 1 ? 'photo' : 'photos'} re-saved.`
-                    : 'Hidden extras removed.'
-                }
+                details={job.shrunk > 0 ? tn('compress.photos', job.shrunk) : t('compress.extras')}
                 extra={<SizeCompare before={job.before} after={job.after} accent={tool.accent} />}
-                downloadLabel="Download PDF"
+                downloadLabel={t('compress.download')}
                 actions={[
-                  { label: 'Compress another PDF', onClick: startOver },
-                  { label: 'Try another level', onClick: reset },
+                  { label: t('compress.again'), onClick: startOver },
+                  { label: t('compress.otherLevel'), onClick: reset },
                 ]}
               />
             ) : (
               <DoneCard
                 accent={tool.accent}
-                title="This PDF is already lean"
+                title={t('compress.lean')}
                 fileName={file?.name ?? job.name}
                 blob={job.blob}
-                details={`It could not get any smaller at this level, so here is your original, ${formatBytes(job.before)}.`}
-                downloadLabel="Download original"
+                details={t('compress.leanDetails', { size: formatBytes(job.before) })}
+                downloadLabel={t('compress.downloadOriginal')}
                 actions={[
-                  ...(level === 'strong' ? [] : [{ label: 'Try Strong', onClick: reset }]),
-                  { label: 'Compress another PDF', onClick: startOver },
+                  ...(level === 'strong'
+                    ? []
+                    : [{ label: t('compress.tryStrong'), onClick: reset }]),
+                  { label: t('compress.again'), onClick: startOver },
                 ]}
               />
             )
           ) : (
             <ErrorCard
               reason={job.reason}
-              title="Your PDF was not compressed"
+              title={t('compress.failed')}
               message={job.message}
               fileName={job.fileName}
               onRetry={run}
@@ -162,25 +152,27 @@ interface CompressPanelProps {
 }
 
 function CompressPanel({ file, accent, level, onLevelChange, onCompress }: CompressPanelProps) {
+  const { t } = useI18n();
+  const options: readonly SegmentOption<CompressLevel>[] = LEVELS.map((id) => ({
+    id,
+    label: t(`compress.${id}`),
+  }));
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
-      <h2 className="font-display text-xl font-bold tracking-tight">How small?</h2>
-      <p className="mt-1 mb-5 text-sm text-muted">
-        Squeezed right here in your browser. If it cannot get smaller you keep the original.
-      </p>
+      <h2 className="font-display text-xl font-bold tracking-tight">{t('compress.heading')}</h2>
+      <p className="mt-1 mb-5 text-sm text-muted">{t('compress.intro')}</p>
       <Segmented
-        legend="Compression level"
+        legend={t('compress.level')}
         hideLegend
-        options={LEVEL_OPTIONS}
+        options={options}
         value={level}
         onChange={onLevelChange}
         accent={accent}
-        hint={LEVEL_HINTS[level]}
+        hint={t(`compress.${level}Hint`)}
       />
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted">
-          {file.name} is {formatBytes(file.size)}. You get a smaller copy; the original is not
-          changed.
+          {t('compress.note', { name: file.name, size: formatBytes(file.size) })}
         </p>
         <Button
           variant="accent"
@@ -191,7 +183,7 @@ function CompressPanel({ file, accent, level, onLevelChange, onCompress }: Compr
           className="shrink-0"
           icon={<SqueezeIcon />}
         >
-          Compress PDF
+          {t('compress.button')}
         </Button>
       </div>
     </div>
