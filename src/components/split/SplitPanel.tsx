@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useI18n, type I18n } from '../../i18n';
 import { formatPages, pagesIn, parseRanges, type PageRange } from '../../lib/pdf/ranges';
 import {
   equalParts,
@@ -15,6 +16,7 @@ import {
 } from '../../lib/pdf/split-plan';
 import { useStillMotion } from '../../useStillMotion';
 import { PdfOpenProblem } from '../pages/PdfOpenProblem';
+import { rangeMessage } from '../pages/rangeMessage';
 import { usePdfPages } from '../pages/usePdfPages';
 import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
@@ -22,8 +24,6 @@ import { ModeCards } from './ModeCards';
 import { OutputPreview } from './OutputPreview';
 import { PagePicker, type PageMark } from './PagePicker';
 import { partColor } from './partColors';
-
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
 
 type PresetKind = 'single' | 'everyN' | 'equal' | 'custom';
 interface Preset {
@@ -65,6 +65,9 @@ export function SplitPanel({
   onModeChange,
   onSplit,
 }: SplitPanelProps) {
+  const i18n = useI18n();
+  const { t, tn } = i18n;
+  const pagesWord = (n: number) => tn('ranges.pages', n);
   const doc = usePdfPages(file);
   const inputId = useId();
   const hintId = useId();
@@ -83,7 +86,10 @@ export function SplitPanel({
   );
   const files = plan.files.length;
   // Only complain once there is something typed; an empty box is just a start.
-  const error = mode !== 'every' && text.trim() && parsed && !parsed.ok ? parsed.error : null;
+  const error =
+    mode !== 'every' && text.trim() && parsed && !parsed.ok
+      ? rangeMessage(parsed.problem, i18n)
+      : null;
   const lonePart = mode === 'parts' && files === 1;
   const ready = mode === 'extract' ? files === 1 : files > 1;
 
@@ -107,10 +113,13 @@ export function SplitPanel({
   };
 
   const mark = (page: number): PageMark | undefined => {
-    if (mode === 'every') return { color: partColor(page - 1, accent), tag: `PDF ${page}` };
+    if (mode === 'every')
+      return { color: partColor(page - 1, accent), tag: t('split.tag', { n: page }) };
     if (mode === 'parts') {
       const i = partOf(ranges, page);
-      return i === -1 ? undefined : { color: partColor(i, accent), tag: `PDF ${i + 1}` };
+      return i === -1
+        ? undefined
+        : { color: partColor(i, accent), tag: t('split.tag', { n: i + 1 }) };
     }
     return selected.has(page) ? { color: `var(--${accent})` } : undefined;
   };
@@ -130,17 +139,17 @@ export function SplitPanel({
   const all = Array.from({ length: count }, (_, i) => i + 1);
   const hint =
     doc.status !== 'ready'
-      ? 'Opening the pages...'
+      ? t('split.opening')
       : (error ??
         (mode === 'parts'
           ? files === 0
-            ? 'Type ranges like 1-3, 5-7 or tap pages below. Each range becomes a file.'
+            ? t('split.partsEmpty')
             : lonePart
               ? null
-              : `${files} parts. Shift-click a page to grow the part you touched last.`
+              : t('split.partsCount', { count: files })
           : files
-            ? `${pagesWord(selected.size)} of ${count} picked.`
-            : `Tap pages below or type them. This PDF has ${pagesWord(count)}.`));
+            ? t('split.picked', { pages: pagesWord(selected.size), count })
+            : t('split.tapPages', { pages: pagesWord(count) })));
   const swap = still
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
@@ -157,9 +166,7 @@ export function SplitPanel({
         <motion.div key={mode} {...swap} transition={{ duration: 0.18 }} className="mt-6">
           {mode === 'every' ? (
             <p className="text-muted">
-              {count
-                ? `Every page of ${file.name} becomes its own PDF. Nothing to pick.`
-                : 'Opening the pages...'}
+              {count ? t('split.everyNote', { name: file.name }) : t('split.opening')}
             </p>
           ) : (
             <>
@@ -167,7 +174,7 @@ export function SplitPanel({
                 <PresetRow accent={accent} preset={preset} count={count} onChange={applyPreset} />
               ) : null}
               <label htmlFor={inputId} className="font-display text-lg font-bold tracking-tight">
-                {mode === 'parts' ? 'Ranges, one file each' : 'Pages to keep'}
+                {mode === 'parts' ? t('split.rangesLabel') : t('split.keepLabel')}
               </label>
               <input
                 id={inputId}
@@ -177,15 +184,16 @@ export function SplitPanel({
                 spellCheck={false}
                 value={text}
                 onChange={(e) => typed(e.target.value)}
-                placeholder={
-                  mode === 'parts'
-                    ? count > 4
-                      ? `e.g. 1-${Math.floor(count / 2)}, ${Math.floor(count / 2) + 1}-${count}`
-                      : 'e.g. 1, 2'
-                    : count > 2
-                      ? `e.g. 1-2, ${count}`
-                      : 'e.g. 1'
-                }
+                placeholder={t('split.example', {
+                  pages:
+                    mode === 'parts'
+                      ? count > 4
+                        ? `1-${Math.floor(count / 2)}, ${Math.floor(count / 2) + 1}-${count}`
+                        : '1, 2'
+                      : count > 2
+                        ? `1-2, ${count}`
+                        : '1',
+                })}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={hintId}
                 disabled={doc.status !== 'ready'}
@@ -202,15 +210,15 @@ export function SplitPanel({
               </div>
               {mode === 'extract' && doc.status === 'ready' ? (
                 <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
-                  <QuickPick onClick={() => typed(formatPages(all))}>All</QuickPick>
+                  <QuickPick onClick={() => typed(formatPages(all))}>{t('split.all')}</QuickPick>
                   <QuickPick onClick={() => typed(formatPages(all.filter((p) => p % 2 === 1)))}>
-                    Odd
+                    {t('split.odd')}
                   </QuickPick>
                   <QuickPick onClick={() => typed(formatPages(all.filter((p) => p % 2 === 0)))}>
-                    Even
+                    {t('split.even')}
                   </QuickPick>
                   <QuickPick onClick={() => typed('')} disabled={!text}>
-                    Clear
+                    {t('split.clear')}
                   </QuickPick>
                 </div>
               ) : null}
@@ -254,13 +262,13 @@ export function SplitPanel({
         <p className="text-muted">
           {!ready
             ? mode === 'extract'
-              ? 'Pick at least one page.'
+              ? t('split.needPage')
               : mode === 'parts'
-                ? 'Set at least two parts.'
-                : 'Opening the pages...'
+                ? t('split.needParts')
+                : t('split.opening')
             : mode === 'extract'
-              ? `The picked pages go into one new PDF. ${file.name} stays as it is.`
-              : `${files} PDFs, packed in one zip. ${file.name} stays as it is.`}
+              ? t('split.footExtract', { name: file.name })
+              : t('split.footParts', { count: files, name: file.name })}
         </p>
         <Button
           variant="accent"
@@ -273,10 +281,10 @@ export function SplitPanel({
           icon={<KnifeIcon />}
         >
           {!ready
-            ? 'Split PDF'
+            ? t('split.button')
             : mode === 'extract'
-              ? `Extract ${pagesWord(selected.size)}`
-              : `Split into ${files} PDFs`}
+              ? tn('split.extractButton', selected.size)
+              : t('split.splitButton', { count: files })}
         </Button>
       </div>
     </div>
@@ -284,28 +292,29 @@ export function SplitPanel({
 }
 
 function LonePartHint({ onExtract }: { onExtract: () => void }) {
+  const { t } = useI18n();
   return (
     <p
       className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted"
       data-testid="lone-part-hint"
     >
-      <span>Add another range (e.g. 1-3, 5-7) to get separate files.</span>
+      <span>{t('split.lone')}</span>
       <button
         type="button"
         onClick={onExtract}
         className="tap font-semibold text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current"
       >
-        Or extract these pages
+        {t('split.loneExtract')}
       </button>
     </p>
   );
 }
 
-const PRESETS: { kind: PresetKind; label: (p: Preset) => string }[] = [
-  { kind: 'single', label: () => 'Every page' },
-  { kind: 'everyN', label: (p) => `Every ${p.every} pages` },
-  { kind: 'equal', label: (p) => `Into ${p.parts} equal parts` },
-  { kind: 'custom', label: () => 'Custom ranges' },
+const PRESETS: { kind: PresetKind; label: (p: Preset, t: I18n['t']) => string }[] = [
+  { kind: 'single', label: (_, t) => t('split.single') },
+  { kind: 'everyN', label: (p, t) => t('split.everyN', { count: p.every }) },
+  { kind: 'equal', label: (p, t) => t('split.equal', { count: p.parts }) },
+  { kind: 'custom', label: (_, t) => t('split.custom') },
 ];
 
 function PresetRow({
@@ -319,6 +328,7 @@ function PresetRow({
   count: number;
   onChange: (p: Preset) => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const layout = useId();
   const usable = (kind: PresetKind) => {
@@ -331,7 +341,7 @@ function PresetRow({
     <div className="mb-5">
       <div
         role="group"
-        aria-label="Quick splits"
+        aria-label={t('split.quick')}
         className="flex flex-wrap gap-2 text-sm font-semibold"
       >
         {PRESETS.filter((p) => usable(p.kind)).map((p) => {
@@ -356,14 +366,14 @@ function PresetRow({
                   transition={{ type: 'spring', stiffness: 500, damping: 34 }}
                 />
               ) : null}
-              <span className="relative">{p.label(preset)}</span>
+              <span className="relative">{p.label(preset, t)}</span>
             </button>
           );
         })}
       </div>
       {kind === 'everyN' || kind === 'equal' ? (
         <Stepper
-          label={kind === 'everyN' ? 'Pages in each part' : 'Number of parts'}
+          label={kind === 'everyN' ? t('split.perPart') : t('split.partCount')}
           value={kind === 'everyN' ? preset.every : preset.parts}
           {...presetLimits(kind, count)}
           onChange={(n) =>
@@ -388,6 +398,7 @@ function Stepper({
   max: number;
   onChange: (n: number) => void;
 }) {
+  const { t } = useI18n();
   const id = useId();
   const set = (n: number) => onChange(Math.min(max, Math.max(min, Math.round(n) || min)));
   return (
@@ -396,7 +407,7 @@ function Stepper({
         {label}
       </label>
       <div className="flex items-center rounded-full border border-line bg-canvas/60">
-        <StepButton label="Fewer" onClick={() => set(value - 1)} disabled={value <= min}>
+        <StepButton label={t('split.fewer')} onClick={() => set(value - 1)} disabled={value <= min}>
           <path d="M5 10h10" />
         </StepButton>
         <input
@@ -409,7 +420,7 @@ function Stepper({
           onChange={(e) => set(Number(e.target.value))}
           className="w-12 [appearance:textfield] bg-transparent text-center font-display text-lg font-bold tabular-nums [&::-webkit-inner-spin-button]:appearance-none"
         />
-        <StepButton label="More" onClick={() => set(value + 1)} disabled={value >= max}>
+        <StepButton label={t('split.more')} onClick={() => set(value + 1)} disabled={value >= max}>
           <path d="M5 10h10M10 5v10" />
         </StepButton>
       </div>

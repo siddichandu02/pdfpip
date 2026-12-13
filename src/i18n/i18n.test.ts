@@ -112,17 +112,15 @@ describe.each([
   });
 
   it('has no empty sentences and no leftover English', () => {
-    const englishOnly = new Set(['PDF']);
+    // Slots and the word PDF stay as they are, so a sentence made only of
+    // those (like "PDF {n}" or "{pages}, {size}.") may match English.
+    const hasWords = (text: string) => /[a-z]/i.test(text.replace(/\{\w+\}|\bPDF\b/g, ''));
     for (const key of target.keys()) {
       const text = lookup(messages as unknown as MessageTree, key);
       const flat = typeof text === 'string' ? text : Object.values(text ?? {}).join(' ');
       expect(flat.trim(), key).not.toBe('');
       const original = lookup(en as unknown as MessageTree, key);
-      if (
-        typeof original === 'string' &&
-        !englishOnly.has(original) &&
-        !original.startsWith('PDFPip')
-      )
+      if (typeof original === 'string' && hasWords(original) && !original.startsWith('PDFPip'))
         expect(text, key).not.toBe(original);
     }
   });

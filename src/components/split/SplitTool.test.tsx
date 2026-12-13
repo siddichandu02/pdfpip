@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { SplitJob } from '../../workers/useSplitJob';
 import { SplitTool } from './SplitTool';
@@ -260,5 +261,71 @@ describe('SplitTool', () => {
       files: [{ name: 'report-page-2.pdf', pages: [2], label: 'page 2' }],
       zipName: 'report-extract.zip',
     });
+  });
+});
+
+describe('SplitTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi', withFile = true) {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    const view = render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <SplitTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    if (withFile) {
+      await user.upload(screen.getByTestId('file-input'), [pdf('report.pdf')]);
+      await screen.findAllByTestId('page-tile');
+    }
+    return { user, ...view };
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('picks pages and explains typing mistakes in Spanish', async () => {
+    const { user } = await inLocale('es');
+    expect(screen.getByRole('group', { name: '¿Qué quieres hacer?' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Toca las páginas de abajo o escríbelas. Este PDF tiene 6 páginas.'),
+    ).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+    await user.click(screen.getByRole('button', { name: 'Página 3' }));
+    expect(screen.getByRole('button', { name: 'Extraer 2 páginas' })).toBeEnabled();
+    expect(screen.getByText('páginas 2-3')).toBeInTheDocument();
+
+    const box = screen.getByLabelText('Páginas que quieres');
+    await user.clear(box);
+    await user.type(box, '5-2');
+    expect(screen.getByText('"5-2" va al revés. Prueba 2-5.')).toBeVisible();
+    await user.clear(box);
+    await user.type(box, '9');
+    expect(
+      screen.getByText('La página 9 está después del final. Este PDF tiene 6 páginas.'),
+    ).toBeVisible();
+  });
+
+  it('builds parts with presets in Hindi', async () => {
+    const { user } = await inLocale('hi');
+    await user.click(screen.getByText('हिस्सों में बाँटें'));
+    await user.click(screen.getByRole('button', { name: 'हर 2 पेज' }));
+    expect(screen.getByRole('button', { name: '3 PDF में बाँटें' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'पेज 1, PDF 1' })).toBeInTheDocument();
+    expect(screen.getByLabelText('हर हिस्से में पेज')).toHaveValue(2);
+  });
+
+  it('shows the finished zip in Spanish', async () => {
+    state.job = { status: 'done', blob: new Blob(['zip']), name: 'r.zip', files: 2, pages: 3 };
+    await inLocale('es', false);
+    expect(
+      await screen.findByRole('heading', { name: 'Tus PDF están listos' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/2 PDF en un ZIP, 3 páginas en total/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Descargar ZIP' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Elegir otras páginas' })).toBeInTheDocument();
   });
 });

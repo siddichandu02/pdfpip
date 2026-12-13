@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useRef, type CSSProperties } from 'react';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { PdfPages } from '../drop/preview';
 import { PageThumb } from '../pages/PageThumb';
@@ -29,6 +30,7 @@ export interface PagePickerProps {
  * Without `onPick` the grid only shows where each page goes.
  */
 export function PagePicker({ pages, accent, mark, onPick }: PagePickerProps) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const anchor = useRef<number | null>(null);
   const marks = Array.from({ length: pages.count }, (_, i) => mark(i + 1));
@@ -42,7 +44,7 @@ export function PagePicker({ pages, accent, mark, onPick }: PagePickerProps) {
 
   return (
     <ul
-      aria-label="Pages"
+      aria-label={t('split.pagesGrid')}
       className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 sm:gap-x-4 md:grid-cols-5 lg:grid-cols-6"
       style={{ '--pick': `var(--${accent})` } as CSSProperties}
     >
@@ -108,7 +110,9 @@ export function PagePicker({ pages, accent, mark, onPick }: PagePickerProps) {
               <motion.button
                 type="button"
                 aria-pressed={on}
-                aria-label={m?.tag ? `Page ${page}, ${m.tag}` : `Page ${page}`}
+                aria-label={
+                  m?.tag ? t('split.pageIn', { page, tag: m.tag }) : t('split.page', { page })
+                }
                 data-testid="page-tile"
                 onClick={(e) => click(page, e.shiftKey)}
                 whileTap={still ? undefined : { scale: 0.95 }}
@@ -121,7 +125,9 @@ export function PagePicker({ pages, accent, mark, onPick }: PagePickerProps) {
             ) : (
               <motion.div
                 data-testid="page-tile"
-                aria-label={m?.tag ? `Page ${page}, ${m.tag}` : `Page ${page}`}
+                aria-label={
+                  m?.tag ? t('split.pageIn', { page, tag: m.tag }) : t('split.page', { page })
+                }
                 role="img"
                 {...motionProps}
                 className="block w-full"

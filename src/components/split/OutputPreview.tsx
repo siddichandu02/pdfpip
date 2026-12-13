@@ -1,16 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { CSSProperties } from 'react';
+import { useI18n } from '../../i18n';
 import type { PlannedFile } from '../../lib/pdf/split-plan';
 import { useStillMotion } from '../../useStillMotion';
 import type { PdfPages } from '../drop/preview';
 import { PageThumb } from '../pages/PageThumb';
+import { pagesLabel } from '../pages/rangeMessage';
 import type { Accent } from '../ui/accent';
 import { partColor } from './partColors';
 
 /** Cards drawn before the rest fold into a "+N more" card. */
 export const PREVIEW_MAX = 12;
-
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
 
 interface OutputPreviewProps {
   files: readonly PlannedFile[];
@@ -26,15 +26,17 @@ interface OutputPreviewProps {
  * page, name and page range. Updates as ranges are typed or picked.
  */
 export function OutputPreview({ files, pages, accent, zipName, colored }: OutputPreviewProps) {
+  const i18n = useI18n();
+  const { t, tn } = i18n;
   const still = useStillMotion();
   const shown = files.slice(0, PREVIEW_MAX);
   const more = files.length - shown.length;
   const summary =
     files.length === 0
-      ? 'Nothing yet. Pick pages to see the files.'
+      ? t('split.nothingYet')
       : files.length === 1
-        ? `1 PDF, ${pagesWord(files[0]?.pages.length ?? 0)}.`
-        : `${files.length} PDFs, packed in ${zipName}.`;
+        ? t('split.oneFile', { pages: tn('ranges.pages', files[0]?.pages.length ?? 0) })
+        : t('split.manyFiles', { count: files.length, zip: zipName });
 
   return (
     <section
@@ -43,13 +45,13 @@ export function OutputPreview({ files, pages, accent, zipName, colored }: Output
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h3 id="split-out-title" className="font-display text-lg font-bold tracking-tight">
-          You will get
+          {t('split.youGet')}
         </h3>
         <p className="text-sm text-muted" aria-live="polite" data-testid="split-out-summary">
           {summary}
         </p>
       </div>
-      <ul aria-label="Files you will get" className="mt-4 flex flex-wrap gap-x-4 gap-y-5">
+      <ul aria-label={t('split.youGetList')} className="mt-4 flex flex-wrap gap-x-4 gap-y-5">
         <AnimatePresence initial={false} mode="popLayout">
           {shown.length === 0 ? (
             <motion.li
@@ -81,7 +83,7 @@ export function OutputPreview({ files, pages, accent, zipName, colored }: Output
                 <p className="mt-2 line-clamp-2 text-xs font-semibold break-all" title={file.name}>
                   {file.name}
                 </p>
-                <p className="text-xs text-muted">{file.label}</p>
+                <p className="text-xs text-muted">{pagesLabel(file.pages, i18n)}</p>
               </motion.li>
             ))
           )}
@@ -96,7 +98,7 @@ export function OutputPreview({ files, pages, accent, zipName, colored }: Output
             >
               <span>
                 <span className="block font-display text-xl font-bold">+{more}</span>
-                <span className="text-xs text-muted">more files</span>
+                <span className="text-xs text-muted">{t('split.moreFiles')}</span>
               </span>
             </motion.li>
           ) : null}

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import type { SplitMode, SplitPlan } from '../../lib/pdf/split-plan';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -7,6 +8,7 @@ import { useSplitJob } from '../../workers/useSplitJob';
 import { ToolWorkbench } from '../drop/ToolWorkbench';
 import { useFileQueue } from '../drop/useFileQueue';
 import { formatBytes } from '../drop/validate';
+import { pagesLabel } from '../pages/rangeMessage';
 import { DoneCard } from '../result/DoneCard';
 import { ErrorCard } from '../result/ErrorCard';
 import { ZipContents } from '../result/ZipContents';
@@ -17,23 +19,24 @@ import { BreadScene } from '../wait/scenes/BreadScene';
 import { WaitStage } from '../wait/WaitStage';
 import { SplitPanel } from './SplitPanel';
 
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-const pdfsWord = (n: number) => (n === 1 ? '1 PDF' : `${n} PDFs`);
-
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your PDF' },
-  { id: 'working', label: 'Slicing out the pages' },
-  { id: 'packing', label: 'Saving the new files' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /**
  * Split PDF: extract pages into one file, split into parts, or split every
  * page. The panel plans the files; the worker makes them.
  */
 export function SplitTool({ tool }: { tool: ToolInfo }) {
+  const i18n = useI18n();
+  const { t, tn, locale } = i18n;
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`split.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useSplitJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const item = queue.items[0];
@@ -108,8 +111,10 @@ export function SplitTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={outputs > 1 ? `Splitting into ${outputs} PDFs` : 'Pulling out your pages'}
-                steps={STEPS}
+                title={
+                  outputs > 1 ? t('split.titleParts', { count: outputs }) : t('split.titleExtract')
+                }
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -120,33 +125,43 @@ export function SplitTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title={job.files > 1 ? 'Your PDFs are ready' : 'Your PDF is ready'}
+                title={job.files > 1 ? t('split.readyMany') : t('split.readyOne')}
                 fileName={job.name}
                 blob={job.blob}
                 details={
                   job.files > 1
-                    ? `${pdfsWord(job.files)} in one zip, ${pagesWord(job.pages)} in all, ${formatBytes(job.blob.size)}.`
-                    : `${pagesWord(job.pages)}, ${formatBytes(job.blob.size)}.`
+                    ? t('split.detailsZip', {
+                        files: tn('split.pdfs', job.files),
+                        pages: tn('ranges.pages', job.pages),
+                        size: formatBytes(job.blob.size),
+                      })
+                    : t('split.detailsOne', {
+                        pages: tn('ranges.pages', job.pages),
+                        size: formatBytes(job.blob.size),
+                      })
                 }
                 extra={
                   job.files > 1 && lastPlan ? (
                     <ZipContents
                       blob={job.blob}
                       accent={tool.accent}
-                      items={lastPlan.files.map((f) => ({ name: f.name, detail: f.label }))}
+                      items={lastPlan.files.map((f) => ({
+                        name: f.name,
+                        detail: pagesLabel(f.pages, i18n),
+                      }))}
                     />
                   ) : null
                 }
-                downloadLabel={job.files > 1 ? 'Download zip' : 'Download PDF'}
+                downloadLabel={job.files > 1 ? t('split.downloadZip') : t('split.download')}
                 actions={[
-                  { label: 'Split another PDF', onClick: startOver },
-                  { label: 'Pick other pages', onClick: reset },
+                  { label: t('split.again'), onClick: startOver },
+                  { label: t('split.pickOther'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="The split did not finish"
+                title={t('split.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={() => run(lastPlan)}

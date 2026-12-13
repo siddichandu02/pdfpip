@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useId, type CSSProperties } from 'react';
+import { useI18n, type I18n } from '../../i18n';
 import type { SplitMode } from '../../lib/pdf/split-plan';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
@@ -8,26 +9,20 @@ import { partColor } from './partColors';
 interface ModeInfo {
   id: SplitMode;
   title: string;
-  blurb: (pageCount: number) => string;
+  blurb: string;
 }
 
-const SPLIT_MODES: readonly ModeInfo[] = [
-  {
-    id: 'extract',
-    title: 'Extract pages',
-    blurb: () => 'Pick pages and get one new PDF with only those.',
-  },
-  {
-    id: 'parts',
-    title: 'Split into parts',
-    blurb: () => 'Each range becomes its own PDF, all in one zip.',
-  },
-  {
-    id: 'every',
-    title: 'Split every page',
-    blurb: (n) => (n > 1 ? `${n} PDFs, one for each page, in one zip.` : 'One PDF for each page.'),
-  },
-];
+function splitModes(pageCount: number, t: I18n['t']): readonly ModeInfo[] {
+  return [
+    { id: 'extract', title: t('split.extract'), blurb: t('split.extractBlurb') },
+    { id: 'parts', title: t('split.parts'), blurb: t('split.partsBlurb') },
+    {
+      id: 'every',
+      title: t('split.every'),
+      blurb: pageCount > 1 ? t('split.everyBlurb', { count: pageCount }) : t('split.everyAny'),
+    },
+  ];
+}
 
 interface ModeCardsProps {
   accent: Accent;
@@ -41,6 +36,7 @@ interface ModeCardsProps {
  * files coming out, so the difference shows before anything is read.
  */
 export function ModeCards({ accent, mode, pageCount, onChange }: ModeCardsProps) {
+  const { t } = useI18n();
   const name = useId();
   const still = useStillMotion();
   // One page can only ever make one file, so the splitting modes would
@@ -48,12 +44,10 @@ export function ModeCards({ accent, mode, pageCount, onChange }: ModeCardsProps)
   const single = pageCount === 1;
   return (
     <fieldset>
-      <legend className="font-display text-xl font-bold tracking-tight">What do you want?</legend>
-      {single ? (
-        <p className="mt-1 text-sm text-muted">This PDF has 1 page, so it can only be extracted.</p>
-      ) : null}
+      <legend className="font-display text-xl font-bold tracking-tight">{t('split.legend')}</legend>
+      {single ? <p className="mt-1 text-sm text-muted">{t('split.onlyExtract')}</p> : null}
       <div className="mt-3 grid gap-2 sm:grid-cols-3 sm:gap-3">
-        {SPLIT_MODES.map((m) => {
+        {splitModes(pageCount, t).map((m) => {
           const on = m.id === mode;
           const off = single && m.id !== 'extract';
           return (
@@ -89,7 +83,7 @@ export function ModeCards({ accent, mode, pageCount, onChange }: ModeCardsProps)
                   {m.title}
                 </span>
                 <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted sm:text-sm">
-                  {m.blurb(pageCount)}
+                  {m.blurb}
                 </span>
               </span>
               <span
