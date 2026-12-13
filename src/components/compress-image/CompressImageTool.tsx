@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useI18n, type I18n } from '../../i18n';
 import {
   DEFAULT_SETTINGS,
   ignoresQuality,
@@ -35,21 +36,19 @@ import { WaitStage } from '../wait/WaitStage';
 import { ZipContents } from '../result/ZipContents';
 import { shrunkNote } from '../../lib/image/canvas-limit';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your photos' },
-  { id: 'working', label: 'Squeezing every pixel' },
-  { id: 'packing', label: 'Packing them up' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
-const FORMATS: readonly SegmentOption<OutputFormat>[] = [
-  { id: 'same', label: 'Same type' },
+type Words = Pick<I18n, 't' | 'tn'>;
+
+const formats = (t: I18n['t']): readonly SegmentOption<OutputFormat>[] => [
+  { id: 'same', label: t('compressImage.same') },
   { id: 'jpeg', label: 'JPG' },
   { id: 'webp', label: 'WebP' },
 ];
 
 type EdgeId = 'full' | '2560' | '1920' | '1280';
-const EDGES: readonly SegmentOption<EdgeId>[] = [
-  { id: 'full', label: 'Full size' },
+const edges = (t: I18n['t']): readonly SegmentOption<EdgeId>[] => [
+  { id: 'full', label: t('compressImage.fullSize') },
   { id: '2560', label: '2560' },
   { id: '1920', label: '1920' },
   { id: '1280', label: '1280' },
@@ -57,35 +56,29 @@ const EDGES: readonly SegmentOption<EdgeId>[] = [
 const edgeOf = (id: EdgeId) => (id === 'full' ? null : Number(id));
 const edgeId = (edge: number | null): EdgeId => (edge ? (String(edge) as EdgeId) : 'full');
 
-const FORMAT_HINTS: Record<OutputFormat, string> = {
-  same: 'JPG stays JPG, PNG stays PNG, WebP stays WebP.',
-  jpeg: 'Works everywhere. See-through parts turn white.',
-  webp: 'Usually the smallest. Opens in every current browser.',
-};
-
 const isGif = (file: File) => /\.gif$/i.test(file.name) || file.type === 'image/gif';
 
 /** The "Save as" hint, with a word on HEIC and GIF photos when they are in the list. */
-function formatHint(format: OutputFormat, files: readonly File[]) {
-  const parts = [FORMAT_HINTS[format]];
+function formatHint(format: OutputFormat, files: readonly File[], t: I18n['t']) {
+  const parts = [t(`compressImage.${format}Hint`)];
   if (format === 'same' && files.some((f) => sourceType(f) === 'image/heic'))
-    parts.push('HEIC becomes JPG, so every app can open it.');
+    parts.push(t('compressImage.heicHint'));
   if (files.some(isGif))
-    parts.push(
-      format === 'same'
-        ? 'GIF becomes PNG and keeps only its first frame.'
-        : 'A moving GIF keeps only its first frame.',
-    );
+    parts.push(format === 'same' ? t('compressImage.gifSame') : t('compressImage.gifOther'));
   return parts.join(' ');
 }
 
 /** Plain word for how the quality will look. */
-function qualityWord(q: number) {
-  if (q >= 0.85) return 'Almost untouched';
-  if (q >= 0.65) return 'Sharp, much smaller';
-  if (q >= 0.45) return 'Fine on screens';
-  return 'Smallest, visibly softer';
+function qualityWord(q: number, t: I18n['t']) {
+  if (q >= 0.85) return t('compressImage.untouched');
+  if (q >= 0.65) return t('compressImage.sharp');
+  if (q >= 0.45) return t('compressImage.screens');
+  return t('compressImage.softer');
 }
+
+/** "Left out a.heic, b.heic: they could not be opened here." */
+const leftOut = (skipped: readonly { name: string }[], { tn }: Words) =>
+  tn('compressImage.leftOut', skipped.length, { names: skipped.map((s) => s.name).join(', ') });
 
 /**
  * The new copies came out bigger, which can happen when the type changes:
@@ -96,30 +89,32 @@ function biggerDetails(
   after: number,
   heic: boolean,
   skipped: readonly { name: string }[],
+  words: Words,
 ) {
+  const { t } = words;
   const parts = [
-    `${formatBytes(before)} became ${formatBytes(after)}.`,
-    heic
-      ? 'HEIC packs photos very tightly, so a JPG copy comes out a little bigger, but it opens in every app.'
-      : 'The new type holds this picture less tightly than the original did.',
-    'Try a lower quality or a smaller size to shrink it.',
+    t('compressImage.became', { before: formatBytes(before), after: formatBytes(after) }),
+    heic ? t('compressImage.heicBigger') : t('compressImage.typeBigger'),
+    t('compressImage.tryLower'),
   ];
-  if (skipped.length) {
-    parts.push(
-      `Left out ${skipped.map((s) => s.name).join(', ')}: ${skipped.length === 1 ? 'it' : 'they'} could not be opened here.`,
-    );
-  }
+  if (skipped.length) parts.push(leftOut(skipped, words));
   return parts.join(' ');
 }
 
-const photosWord = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
-
 /** Compress image: pick quality, type and size, compare live, shrink in a worker. */
 export function CompressImageTool({ tool }: { tool: ToolInfo }) {
+  const words = useI18n();
+  const { t, tn, locale } = words;
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`compressImage.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const files = queue.items.map((i) => i.file);
   const { job: work, clock, start, reset } = useImageCompressJob(undefined, files.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const [thumb] = useThumbnails(job.status === 'running' ? files : [], 1);
@@ -179,10 +174,14 @@ export function CompressImageTool({ tool }: { tool: ToolInfo }) {
             <WaitStage
               title={
                 many
-                  ? `Shrinking ${photosWord(files.length)}`
-                  : `Shrinking ${files[0]?.name ?? 'your photo'}`
+                  ? t('compressImage.titleMany', {
+                      photos: tn('compressImage.photos', files.length),
+                    })
+                  : files[0]
+                    ? t('compressImage.titleOne', { name: files[0].name })
+                    : t('compressImage.titleAny')
               }
-              steps={STEPS}
+              steps={steps}
               current={job.stage}
               progress={job.progress}
               accent={tool.accent}
@@ -194,7 +193,11 @@ export function CompressImageTool({ tool }: { tool: ToolInfo }) {
             job.after < job.before ? (
               <DoneCard
                 accent={tool.accent}
-                title={job.items.length > 1 ? 'Your photos are smaller' : 'Your photo is smaller'}
+                title={
+                  job.items.length > 1
+                    ? t('compressImage.smallerMany')
+                    : t('compressImage.smallerOne')
+                }
                 fileName={job.name}
                 blob={job.blob}
                 details={doneDetails(
@@ -202,6 +205,7 @@ export function CompressImageTool({ tool }: { tool: ToolInfo }) {
                   job.items.filter((i) => i.kept).length,
                   job.skipped,
                   job.items.filter((i) => i.shrunk).map((i) => i.name),
+                  words,
                 )}
                 extra={
                   <div className="grid gap-5">
@@ -212,25 +216,31 @@ export function CompressImageTool({ tool }: { tool: ToolInfo }) {
                         accent={tool.accent}
                         items={job.items.map((i) => ({
                           name: i.name,
-                          detail: i.kept ? 'kept as it was' : formatBytes(i.after),
+                          detail: i.kept ? t('compressImage.keptItem') : formatBytes(i.after),
                         }))}
                       />
                     ) : null}
                   </div>
                 }
-                downloadLabel={job.items.length > 1 ? 'Download ZIP' : 'Download photo'}
+                downloadLabel={
+                  job.items.length > 1
+                    ? t('compressImage.downloadZip')
+                    : t('compressImage.downloadPhoto')
+                }
                 actions={[
-                  { label: 'Compress other photos', onClick: startOver },
-                  { label: 'Change the settings', onClick: reset },
+                  { label: t('compressImage.again'), onClick: startOver },
+                  { label: t('compressImage.settings'), onClick: reset },
                 ]}
               />
             ) : !job.items.every((i) => i.kept) ? (
               <DoneCard
                 accent={tool.accent}
-                title={job.items.length > 1 ? 'Your photos are ready' : 'Your photo is ready'}
+                title={
+                  job.items.length > 1 ? t('compressImage.readyMany') : t('compressImage.readyOne')
+                }
                 fileName={job.name}
                 blob={job.blob}
-                details={biggerDetails(job.before, job.after, anyHeic, job.skipped)}
+                details={biggerDetails(job.before, job.after, anyHeic, job.skipped, words)}
                 extra={
                   job.items.length > 1 ? (
                     <ZipContents
@@ -238,38 +248,44 @@ export function CompressImageTool({ tool }: { tool: ToolInfo }) {
                       accent={tool.accent}
                       items={job.items.map((i) => ({
                         name: i.name,
-                        detail: i.kept ? 'kept as it was' : formatBytes(i.after),
+                        detail: i.kept ? t('compressImage.keptItem') : formatBytes(i.after),
                       }))}
                     />
                   ) : undefined
                 }
-                downloadLabel={job.items.length > 1 ? 'Download ZIP' : 'Download photo'}
+                downloadLabel={
+                  job.items.length > 1
+                    ? t('compressImage.downloadZip')
+                    : t('compressImage.downloadPhoto')
+                }
                 actions={[
-                  { label: 'Change the settings', onClick: reset },
-                  { label: 'Compress other photos', onClick: startOver },
+                  { label: t('compressImage.settings'), onClick: reset },
+                  { label: t('compressImage.again'), onClick: startOver },
                 ]}
               />
             ) : (
               <DoneCard
                 accent={tool.accent}
                 title={
-                  job.items.length > 1
-                    ? 'These photos are already lean'
-                    : 'This photo is already lean'
+                  job.items.length > 1 ? t('compressImage.leanMany') : t('compressImage.leanOne')
                 }
                 fileName={job.name}
                 blob={job.blob}
-                details={`They could not get any smaller with these settings, so you get the originals, ${formatBytes(job.before)}. Try a lower quality or a smaller size.`}
-                downloadLabel={job.items.length > 1 ? 'Download ZIP' : 'Download photo'}
+                details={t('compressImage.leanDetails', { size: formatBytes(job.before) })}
+                downloadLabel={
+                  job.items.length > 1
+                    ? t('compressImage.downloadZip')
+                    : t('compressImage.downloadPhoto')
+                }
                 actions={[
-                  { label: 'Change the settings', onClick: reset },
-                  { label: 'Compress other photos', onClick: startOver },
+                  { label: t('compressImage.settings'), onClick: reset },
+                  { label: t('compressImage.again'), onClick: startOver },
                 ]}
               />
             )
           ) : (
             <ErrorCard
-              title={many ? 'Your photos were not compressed' : 'Your photo was not compressed'}
+              title={many ? t('compressImage.failedMany') : t('compressImage.failedOne')}
               message={job.message}
               fileName={job.fileName}
               reason={job.reason}
@@ -287,21 +303,19 @@ function doneDetails(
   count: number,
   kept: number,
   skipped: readonly { name: string }[],
-  shrunkNames: readonly string[] = [],
+  shrunkNames: readonly string[],
+  words: Words,
 ) {
-  const parts = [`${photosWord(count)} compressed.`];
+  const { t, tn } = words;
+  const parts = [t('compressImage.compressed', { photos: tn('compressImage.photos', count) })];
   if (kept)
     parts.push(
-      `${kept === count ? 'Kept as it was' : `${kept} kept as they were`}, since a new copy was not smaller.`,
+      kept === count ? t('compressImage.keptAll') : t('compressImage.keptSome', { count: kept }),
     );
   const shrunk = shrunkNote(shrunkNames);
   if (shrunk) parts.push(shrunk);
-  if (skipped.length) {
-    parts.push(
-      `Left out ${skipped.map((s) => s.name).join(', ')}: ${skipped.length === 1 ? 'it' : 'they'} could not be opened here.`,
-    );
-  }
-  parts.push('Camera and location details removed.');
+  if (skipped.length) parts.push(leftOut(skipped, words));
+  parts.push(t('compressImage.cleaned'));
   return parts.join(' ');
 }
 
@@ -314,6 +328,8 @@ interface PanelProps {
 }
 
 function CompressImagePanel({ items, accent, settings, onChange, onCompress }: PanelProps) {
+  const { t, tn } = useI18n();
+  const photos = (n: number) => tn('compressImage.photos', n);
   const [shown, setShown] = useState(0);
   const at = Math.min(shown, items.length - 1);
   const item = items[at];
@@ -339,15 +355,16 @@ function CompressImagePanel({ items, accent, settings, onChange, onCompress }: P
           {failed ? (
             <div className="grid aspect-[4/3] place-items-center rounded-panel border-2 border-dashed border-line px-6 text-center text-muted">
               <p>
-                <span className="font-semibold text-fg">{file?.name}</span> cannot be shown in this
-                browser. It may be damaged, or saved in a way this browser cannot read.
+                <WithName text={t('compressImage.cannotShow', { name: NAME })} name={file?.name} />
               </p>
             </div>
           ) : (
             <CompareSlider
               before={original}
               after={preview?.url ?? null}
-              beforeAlt={`${file?.name ?? 'Your photo'}, original`}
+              beforeAlt={t('compressImage.original', {
+                name: file?.name ?? t('compressImage.yourPhoto'),
+              })}
               accent={accent}
               aspect={aspect ? Math.min(2, Math.max(0.75, aspect)) : 4 / 3}
               fit="contain"
@@ -364,29 +381,29 @@ function CompressImagePanel({ items, accent, settings, onChange, onCompress }: P
               {preview && file ? (
                 <>
                   <span className="text-muted tabular-nums">{formatBytes(file.size)}</span>
-                  <span className="text-muted">to</span>
+                  <span className="text-muted">{t('compressImage.to')}</span>
                   <span className="font-semibold text-fg tabular-nums">
                     {formatBytes(preview.bytes)}
                   </span>
                   <SavedBadge percent={saved ?? 0} accent={accent} />
                 </>
               ) : (
-                <span className="text-muted">{failed ? ' ' : 'Making a preview...'}</span>
+                <span className="text-muted">{failed ? ' ' : t('compressImage.previewing')}</span>
               )}
             </span>
             {items.length > 1 ? (
               <span className="flex items-center gap-1 text-muted">
                 <Step
-                  label="Show the previous photo"
+                  label={t('compressImage.previous')}
                   disabled={at === 0}
                   onClick={() => setShown(at - 1)}
                   back
                 />
                 <span className="min-w-24 text-center tabular-nums">
-                  Photo {at + 1} of {items.length}
+                  {t('compressImage.photoOf', { photo: at + 1, count: items.length })}
                 </span>
                 <Step
-                  label="Show the next photo"
+                  label={t('compressImage.next')}
                   disabled={at >= items.length - 1}
                   onClick={() => setShown(at + 1)}
                 />
@@ -397,10 +414,10 @@ function CompressImagePanel({ items, accent, settings, onChange, onCompress }: P
 
         <div className="flex min-w-0 flex-col gap-6">
           <div>
-            <h2 className="font-display text-xl font-bold tracking-tight">How small?</h2>
-            <p className="mt-1 text-sm text-muted">
-              Drag the line on the photo to compare. Everything is worked out on this device.
-            </p>
+            <h2 className="font-display text-xl font-bold tracking-tight">
+              {t('compress.heading')}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t('compressImage.intro')}</p>
           </div>
 
           <QualitySlider
@@ -408,33 +425,30 @@ function CompressImagePanel({ items, accent, settings, onChange, onCompress }: P
             accent={accent}
             disabled={lossless}
             onChange={(q) => onChange({ ...settings, quality: q / 100 })}
-            hint={
-              lossless
-                ? 'PNG is saved without loss, so quality does not change it. Pick JPG or WebP to make it much smaller.'
-                : qualityWord(settings.quality)
-            }
+            hint={lossless ? t('compressImage.pngHint') : qualityWord(settings.quality, t)}
           />
           <Segmented
-            legend="Save as"
-            options={FORMATS}
+            legend={t('compressImage.saveAs')}
+            options={formats(t)}
             value={settings.format}
             onChange={(format) => onChange({ ...settings, format })}
             accent={accent}
             hint={formatHint(
               settings.format,
               items.map((i) => i.file),
+              t,
             )}
           />
           <Segmented
-            legend="Longest side (pixels)"
-            options={EDGES}
+            legend={t('compressImage.longest')}
+            options={edges(t)}
             value={edgeId(settings.maxEdge)}
             onChange={(id) => onChange({ ...settings, maxEdge: edgeOf(id) })}
             accent={accent}
             hint={
               settings.maxEdge
-                ? `Bigger photos are scaled down to ${settings.maxEdge} px. Smaller ones stay as they are.`
-                : 'Keeps every pixel. Scaling down saves the most.'
+                ? t('compressImage.scaled', { px: String(settings.maxEdge) })
+                : t('compressImage.fullHint')
             }
           />
         </div>
@@ -443,8 +457,11 @@ function CompressImagePanel({ items, accent, settings, onChange, onCompress }: P
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted">
           {items.length > 1
-            ? `${photosWord(items.length)}, ${formatBytes(total)} in total. You get them back in one ZIP.`
-            : `${file?.name} is ${formatBytes(total)}. You get a smaller copy; the original is not changed.`}
+            ? t('compressImage.manyNote', {
+                photos: photos(items.length),
+                size: formatBytes(total),
+              })
+            : t('compressImage.oneNote', { name: file?.name ?? '', size: formatBytes(total) })}
         </p>
         <Button
           variant="accent"
@@ -455,7 +472,9 @@ function CompressImagePanel({ items, accent, settings, onChange, onCompress }: P
           className="shrink-0"
           icon={<SqueezeIcon />}
         >
-          {items.length > 1 ? `Compress ${photosWord(items.length)}` : 'Compress photo'}
+          {items.length > 1
+            ? t('compressImage.buttonMany', { photos: photos(items.length) })
+            : t('compressImage.button')}
         </Button>
       </div>
     </div>
@@ -477,17 +496,18 @@ function QualitySlider({
 }) {
   const min = 10;
   const max = 95;
+  const { t } = useI18n();
   const fill = ((value - min) / (max - min)) * 100;
   return (
     <div>
       <div className="flex items-baseline justify-between">
         <label htmlFor="photo-quality" className="text-sm font-semibold text-muted">
-          Quality
+          {t('compressImage.quality')}
         </label>
         <span
           className={`font-display text-2xl font-bold tabular-nums ${disabled ? 'text-muted' : accentText[accent]}`}
         >
-          {disabled ? 'Lossless' : `${value}%`}
+          {disabled ? t('compressImage.lossless') : `${value}%`}
         </span>
       </div>
       <input
@@ -505,8 +525,8 @@ function QualitySlider({
         style={{ '--fill': `${fill}%`, '--tone': `var(--${accent})` } as CSSProperties}
       />
       <div aria-hidden="true" className="-mt-1 flex justify-between text-xs text-muted">
-        <span>Smaller file</span>
-        <span>Sharper photo</span>
+        <span>{t('compressImage.smallerFile')}</span>
+        <span>{t('compressImage.sharper')}</span>
       </div>
       <p id="photo-quality-hint" className="mt-2 text-xs text-muted">
         {hint}
@@ -517,6 +537,7 @@ function QualitySlider({
 
 /** Pops each time the saving changes. */
 function SavedBadge({ percent, accent }: { percent: number; accent: Accent }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   return (
     <AnimatePresence mode="popLayout" initial={false}>
@@ -528,9 +549,24 @@ function SavedBadge({ percent, accent }: { percent: number; accent: Accent }) {
         exit={still ? { opacity: 0 } : { opacity: 0, y: -8 }}
         transition={{ type: 'spring', stiffness: 420, damping: 26 }}
       >
-        {percent > 0 ? `${percent}% smaller` : 'no smaller'}
+        {percent > 0 ? t('compressImage.saved', { percent }) : t('compressImage.noSmaller')}
       </motion.span>
     </AnimatePresence>
+  );
+}
+
+/** Stands in for a file name so the name can be set in bold inside a translated sentence. */
+const NAME = '\u0000';
+
+/** A sentence with the file name in bold, wherever the language puts it. */
+function WithName({ text, name }: { text: string; name: string | undefined }) {
+  const [before = '', after = ''] = text.split(NAME);
+  return (
+    <>
+      {before}
+      <span className="font-semibold text-fg">{name}</span>
+      {after}
+    </>
   );
 }
 

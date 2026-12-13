@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { ImageCompressJob } from '../../workers/useImageCompressJob';
 import type { ImagePreviewState } from '../../workers/useImagePreview';
@@ -220,5 +221,63 @@ describe('CompressImageTool', () => {
     });
     render(ui());
     expect(screen.getByRole('heading', { name: 'This photo is already lean' })).toBeVisible();
+  });
+});
+
+describe('CompressImageTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <CompressImageTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('sets quality, type and size in Spanish', async () => {
+    const user = await inLocale('es');
+    await user.upload(screen.getByTestId('file-input'), [jpg('a.jpg'), jpg('b.jpg')]);
+    expect(await screen.findByRole('button', { name: 'Comprimir 2 fotos' })).toBeInTheDocument();
+    expect(screen.getByText('Foto 1 de 2')).toBeInTheDocument();
+    expect(screen.getByLabelText('Calidad')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: '1920' }));
+    expect(
+      screen.getByText(
+        'Las fotos más grandes se reducen a 1920 px. Las más pequeñas quedan como están.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/2 fotos, 8 KB en total\. Te las devolvemos en un ZIP\./),
+    ).toBeInTheDocument();
+  });
+
+  it('says what happened in Hindi', async () => {
+    state.job = done({
+      name: 'photos.zip',
+      items: [
+        { name: 'a.jpg', type: 'image/jpeg', before: 4000, after: 1000, kept: false },
+        { name: 'b.jpg', type: 'image/jpeg', before: 4000, after: 4000, kept: true },
+      ],
+      skipped: [{ name: 'c.heic', reason: 'HEIC' }],
+      before: 8000,
+      after: 5000,
+    });
+    await inLocale('hi');
+    expect(
+      await screen.findByRole('heading', { name: 'आपकी फ़ोटो छोटी हो गईं' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/2 फ़ोटो छोटी की गईं।/)).toBeInTheDocument();
+    expect(screen.getByText(/c\.heic छोड़ दी गई: वह यहाँ खुल नहीं सकी।/)).toBeInTheDocument();
+    expect(screen.getByText(/कैमरा और लोकेशन की जानकारी हटा दी गई।/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'ZIP डाउनलोड करें' })).toBeInTheDocument();
   });
 });
