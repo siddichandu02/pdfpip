@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { OrganizeJob } from '../../workers/useOrganizeJob';
 import { OrganizeTool } from './OrganizeTool';
@@ -126,5 +127,73 @@ describe('OrganizeTool', () => {
     };
     render(ui());
     expect(screen.getByText(/^4 pages, 1 blank, /)).toBeInTheDocument();
+  });
+});
+
+describe('OrganizeTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <OrganizeTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('arranges pages in Spanish', async () => {
+    const user = await inLocale('es');
+    await user.upload(screen.getByTestId('file-input'), [pdf('a.pdf')]);
+    await screen.findAllByTestId('board-tile');
+    expect(screen.getByRole('heading', { name: 'Ordena tus páginas' })).toBeInTheDocument();
+    expect(screen.getByText('Mueve, copia o añade una página para empezar.')).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Página 1 de 2: página original 1' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Añadir una página en blanco' }));
+    expect(screen.getByText('Página en blanco añadida en la posición 3.')).toBeInTheDocument();
+    expect(
+      screen.getByText('El PDF nuevo tiene 3 páginas, 1 en blanco. Tus archivos no cambian.'),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getAllByRole('button', { name: 'Girar la página 1' })[0] as HTMLElement,
+    );
+    expect(
+      screen.getByRole('group', { name: 'Página 1 de 3: página original 1, girada 90 grados' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Deshacer' }));
+    expect(screen.getByText('Deshecho.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guardar PDF' })).toBeEnabled();
+  });
+
+  it('names files by letter in Hindi', async () => {
+    const user = await inLocale('hi');
+    await user.upload(screen.getByTestId('file-input'), [pdf('a.pdf'), pdf('b.pdf')]);
+    await screen.findAllByTestId('board-tile');
+    expect(screen.getByRole('list', { name: 'हर फ़ाइल से लिए गए पेज' })).toBeInTheDocument();
+    expect(screen.getAllByText('2 में से 2')[0]).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: '3 में से पेज 3: b.pdf का पेज 1' })).toBeInTheDocument();
+  });
+
+  it('shows the done card in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob([new Uint8Array(2048)], { type: 'application/pdf' }),
+      name: 'a-organized.pdf',
+      pages: 4,
+      blanks: 1,
+    };
+    await inLocale('hi');
+    expect(await screen.findByRole('heading', { name: 'आपकी PDF तैयार है' })).toBeInTheDocument();
+    expect(screen.getByText('4 पेज, 1 ख़ाली, 2 KB।', { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'दूसरी PDF व्यवस्थित करें' })).toBeInTheDocument();
   });
 });
