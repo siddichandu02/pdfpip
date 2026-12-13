@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { DEFAULT_OPTIONS } from '../../lib/pdf/images';
 import { getTool } from '../../tools';
 import type { ImagesJob } from '../../workers/useImagesJob';
@@ -124,5 +125,51 @@ describe('ImagesTool', () => {
     setup();
     expect(screen.getByRole('heading', { name: 'The PDF was not made' })).toBeInTheDocument();
     expect(screen.getByText(/b\.heic could not be read/)).toBeInTheDocument();
+  });
+});
+
+describe('ImagesTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <ImagesTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('lays out the pages in Spanish', async () => {
+    const user = await inLocale('es');
+    const a = img('a.png');
+    const b = img('b.png');
+    await user.upload(screen.getByTestId('file-input'), [a, b]);
+    expect(await screen.findByRole('heading', { name: 'Diseño de página' })).toBeInTheDocument();
+    expect(screen.getByText('Página 1 de 2')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Carta' }));
+    await user.click(screen.getByRole('radio', { name: 'Horizontal' }));
+    await user.click(screen.getByRole('radio', { name: 'Sin margen' }));
+    await user.click(screen.getByRole('button', { name: 'Crear un PDF de 2 páginas' }));
+    expect(state.start).toHaveBeenCalledWith([a, b], {
+      size: 'letter',
+      orientation: 'landscape',
+      margin: 'none',
+    });
+  });
+
+  it('shows the finished PDF in Hindi', async () => {
+    state.job = { status: 'done', blob: new Blob([new Uint8Array(2048)]), name: 'a.pdf', pages: 3 };
+    await inLocale('hi');
+    expect(await screen.findByRole('heading', { name: 'आपकी PDF तैयार है' })).toBeInTheDocument();
+    expect(screen.getByText(/3 पेज, 2 KB।/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'लेआउट बदलें' })).toBeInTheDocument();
   });
 });

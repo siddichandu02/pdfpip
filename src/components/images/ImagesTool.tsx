@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { useI18n } from '../../i18n';
 import {
   DEFAULT_OPTIONS,
   type ImagesOptions,
@@ -26,38 +27,20 @@ import { ScrapbookScene } from '../wait/scenes/ScrapbookScene';
 import { WaitStage } from '../wait/WaitStage';
 import { PagePreview } from './PagePreview';
 
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-const imagesWord = (n: number) => (n === 1 ? '1 image' : `${n} images`);
-
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your images' },
-  { id: 'working', label: 'Pinning them onto pages' },
-  { id: 'packing', label: 'Saving the PDF' },
-];
-
-const SIZES: readonly SegmentOption<PageSize>[] = [
-  { id: 'a4', label: 'A4' },
-  { id: 'letter', label: 'Letter' },
-  { id: 'fit', label: 'Fit image' },
-];
-
-const ORIENTATIONS: readonly SegmentOption<Orientation>[] = [
-  { id: 'auto', label: 'Auto' },
-  { id: 'portrait', label: 'Portrait', icon: <SheetIcon wide={false} /> },
-  { id: 'landscape', label: 'Landscape', icon: <SheetIcon wide /> },
-];
-
-const MARGINS: readonly SegmentOption<Margin>[] = [
-  { id: 'none', label: 'None' },
-  { id: 'small', label: 'Small' },
-  { id: 'large', label: 'Large' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Images to PDF: order photos, pick a page layout, build the PDF in a worker. */
 export function ImagesTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`images.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useImagesJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const photos = useThumbnails(job.status === 'running' ? queue.items.map((i) => i.file) : []);
   const still = useStillMotion();
@@ -117,8 +100,8 @@ export function ImagesTool({ tool }: { tool: ToolInfo }) {
         >
           {job.status === 'running' ? (
             <WaitStage
-              title={`Making a PDF of ${imagesWord(count)}`}
-              steps={STEPS}
+              title={tn('images.title', count)}
+              steps={steps}
               current={job.stage}
               progress={job.progress}
               accent={tool.accent}
@@ -131,20 +114,23 @@ export function ImagesTool({ tool }: { tool: ToolInfo }) {
           ) : job.status === 'done' ? (
             <DoneCard
               accent={tool.accent}
-              title="Your PDF is ready"
+              title={t('images.ready')}
               fileName={job.name}
               blob={job.blob}
-              details={`${pagesWord(job.pages)}, ${formatBytes(job.blob.size)}.`}
-              downloadLabel="Download PDF"
+              details={t('images.details', {
+                pages: tn('list.pages', job.pages),
+                size: formatBytes(job.blob.size),
+              })}
+              downloadLabel={t('images.download')}
               actions={[
-                { label: 'Use other images', onClick: startOver },
-                { label: 'Change the layout', onClick: reset },
+                { label: t('images.again'), onClick: startOver },
+                { label: t('images.layoutAgain'), onClick: reset },
               ]}
             />
           ) : (
             <ErrorCard
               reason={job.reason}
-              title="The PDF was not made"
+              title={t('images.failed')}
               message={job.message}
               fileName={job.fileName}
               onRetry={run}
@@ -166,6 +152,22 @@ interface LayoutPanelProps {
 }
 
 function LayoutPanel({ items, accent, options, onChange, onMake }: LayoutPanelProps) {
+  const { t } = useI18n();
+  const sizes: readonly SegmentOption<PageSize>[] = [
+    { id: 'a4', label: 'A4' },
+    { id: 'letter', label: t('images.letter') },
+    { id: 'fit', label: t('images.fit') },
+  ];
+  const orientations: readonly SegmentOption<Orientation>[] = [
+    { id: 'auto', label: t('images.auto') },
+    { id: 'portrait', label: t('images.portrait'), icon: <SheetIcon wide={false} /> },
+    { id: 'landscape', label: t('images.landscape'), icon: <SheetIcon wide /> },
+  ];
+  const margins: readonly SegmentOption<Margin>[] = [
+    { id: 'none', label: t('images.none') },
+    { id: 'small', label: t('images.small') },
+    { id: 'large', label: t('images.large') },
+  ];
   const [shown, setShown] = useState(0);
   const at = Math.min(shown, items.length - 1);
   const item = items[at];
@@ -189,16 +191,16 @@ function LayoutPanel({ items, accent, options, onChange, onMake }: LayoutPanelPr
           ) : null}
           <figcaption className="mt-2 flex items-center gap-1 text-sm text-muted">
             <PreviewStep
-              label="Show the previous page"
+              label={t('images.previous')}
               disabled={at === 0}
               onClick={() => setShown(at - 1)}
               back
             />
             <span aria-live="polite" className="min-w-24 text-center tabular-nums">
-              Page {at + 1} of {items.length}
+              {t('images.pageOf', { page: at + 1, count: items.length })}
             </span>
             <PreviewStep
-              label="Show the next page"
+              label={t('images.next')}
               disabled={at >= items.length - 1}
               onClick={() => setShown(at + 1)}
             />
@@ -206,32 +208,32 @@ function LayoutPanel({ items, accent, options, onChange, onMake }: LayoutPanelPr
         </figure>
 
         <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <h2 className="font-display text-xl font-bold tracking-tight">Page layout</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t('images.layout')}</h2>
           <Segmented
-            legend="Page size"
-            options={SIZES}
+            legend={t('images.size')}
+            options={sizes}
             value={options.size}
             onChange={(v) => set('size', v)}
             accent={accent}
           />
           <Segmented
-            legend="Orientation"
-            options={ORIENTATIONS}
+            legend={t('images.orientation')}
+            options={orientations}
             value={options.orientation}
             onChange={(v) => set('orientation', v)}
             accent={accent}
             disabled={fit}
             hint={
               fit
-                ? 'Each page takes the shape of its image.'
+                ? t('images.fitHint')
                 : options.orientation === 'auto'
-                  ? 'Wide images get landscape pages, tall ones portrait.'
+                  ? t('images.autoHint')
                   : undefined
             }
           />
           <Segmented
-            legend="Margin"
-            options={MARGINS}
+            legend={t('images.margin')}
+            options={margins}
             value={options.margin}
             onChange={(v) => set('margin', v)}
             accent={accent}
@@ -241,9 +243,7 @@ function LayoutPanel({ items, accent, options, onChange, onMake }: LayoutPanelPr
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p id={hintId} className="text-muted">
-          {items.length === 1
-            ? 'Your image goes on one page.'
-            : `Each image gets its own page, top of the list first.`}
+          {items.length === 1 ? t('images.oneNote') : t('images.manyNote')}
         </p>
         <Button
           variant="accent"
@@ -255,7 +255,9 @@ function LayoutPanel({ items, accent, options, onChange, onMake }: LayoutPanelPr
           className="shrink-0"
           icon={<AlbumIcon />}
         >
-          {items.length === 1 ? 'Make PDF' : `Make a ${items.length}-page PDF`}
+          {items.length === 1
+            ? t('images.button')
+            : t('images.buttonMany', { count: items.length })}
         </Button>
       </div>
     </div>
