@@ -219,6 +219,22 @@ export const hi: Translation<Messages> = {
     back: 'सभी टूल पर वापस',
     didYouMean: 'क्या आपका मतलब था',
   },
+  result: {
+    madeHere: 'इसी डिवाइस पर बना, कहीं भेजा नहीं गया।',
+    download: 'डाउनलोड करें',
+    sealing: '{name} पैक हो रही है',
+    inZip: {
+      one: 'ZIP में {count} फ़ाइल है।',
+      other: 'ZIP में {count} फ़ाइलें हैं। सिर्फ़ एक चाहिए? उसे अलग से सेव करें।',
+    },
+    save: '{name} सेव करें',
+    zipFailed: 'वह फ़ाइल ZIP से बाहर नहीं निकल सकी। ZIP ख़ुद ठीक है, उसे ही डाउनलोड करें।',
+  },
+  undo: {
+    removed: '{name} हटाई गई',
+    removedMany: { one: '{count} फ़ाइल हटाई गई', other: '{count} फ़ाइलें हटाई गईं' },
+    undo: 'वापस लाएँ',
+  },
   palette: {
     label: 'टूल और काम खोजें',
     placeholder: 'आप क्या करना चाहते हैं?',

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { uniqueNames } from '../../lib/image/compress-names';
 import { accentText, type Accent } from '../ui/accent';
 import { openZip, type ZipFiles } from './zip-files';
@@ -40,6 +41,7 @@ export function ZipContents({
   /** Injectable for tests. */
   open?: (blob: Blob) => Promise<ZipFiles>;
 }) {
+  const { t, tn } = useI18n();
   const names = uniqueNames(items.map((i) => i.name));
   const files = useRef<Promise<ZipFiles> | null>(null);
   const [rows, setRows] = useState<Record<number, RowState>>({});
@@ -75,9 +77,7 @@ export function ZipContents({
 
   return (
     <div className="mt-2 min-w-0 text-left" data-testid="zip-contents">
-      <p className="mb-2.5 text-center text-sm text-muted">
-        {items.length} files in the ZIP. Need just one? Save it on its own.
-      </p>
+      <p className="mb-2.5 text-center text-sm text-muted">{tn('result.inZip', items.length)}</p>
       <ul className="max-h-56 divide-y divide-line overflow-y-auto rounded-2xl border border-line bg-canvas/40 text-sm">
         {items.map((item, i) => {
           const state = rows[i] ?? 'idle';
@@ -94,7 +94,7 @@ export function ZipContents({
                 type="button"
                 onClick={() => void save(i)}
                 disabled={state === 'saving'}
-                aria-label={`Save ${name}`}
+                aria-label={t('result.save', { name })}
                 className={`grid size-9 shrink-0 place-items-center rounded-xl transition-[background-color,transform] hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-1 active:scale-90 disabled:opacity-60 ${
                   state === 'saved' ? accentText[accent] : 'text-muted hover:text-fg'
                 }`}
@@ -108,7 +108,7 @@ export function ZipContents({
       </ul>
       {failed ? (
         <p className="mt-2 text-sm text-coral" role="alert">
-          That file could not be taken out of the ZIP. The ZIP itself is fine; download it instead.
+          {t('result.zipFailed')}
         </p>
       ) : null}
     </div>

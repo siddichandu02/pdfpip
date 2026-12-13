@@ -229,6 +229,22 @@ export const es: Translation<Messages> = {
     back: 'Volver a todas las herramientas',
     didYouMean: '¿Querías decir…?',
   },
+  result: {
+    madeHere: 'Hecho en este dispositivo, nunca enviado a ninguna parte.',
+    download: 'Descargar',
+    sealing: 'Sellando {name}',
+    inZip: {
+      one: '{count} archivo en el ZIP.',
+      other: '{count} archivos en el ZIP. ¿Solo necesitas uno? Guárdalo por separado.',
+    },
+    save: 'Guardar {name}',
+    zipFailed: 'No se pudo sacar ese archivo del ZIP. El ZIP está bien; descárgalo completo.',
+  },
+  undo: {
+    removed: 'Quitado: {name}',
+    removedMany: { one: '{count} archivo quitado', other: '{count} archivos quitados' },
+    undo: 'Deshacer',
+  },
   palette: {
     label: 'Buscar herramientas y acciones',
     placeholder: '¿Qué quieres hacer?',

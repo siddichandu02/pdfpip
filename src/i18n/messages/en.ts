@@ -218,6 +218,23 @@ export const en = {
     back: 'Back to all tools',
     didYouMean: 'Did you mean',
   },
+  result: {
+    madeHere: 'Made on this device, never sent anywhere.',
+    download: 'Download',
+    sealing: 'Sealing {name}',
+    inZip: {
+      one: '{count} file in the ZIP.',
+      other: '{count} files in the ZIP. Need just one? Save it on its own.',
+    },
+    save: 'Save {name}',
+    zipFailed:
+      'That file could not be taken out of the ZIP. The ZIP itself is fine; download it instead.',
+  },
+  undo: {
+    removed: 'Removed {name}',
+    removedMany: { one: 'Removed {count} file', other: 'Removed {count} files' },
+    undo: 'Undo',
+  },
   palette: {
     label: 'Search tools and actions',
     placeholder: 'What do you want to do?',

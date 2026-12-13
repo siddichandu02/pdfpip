@@ -7,6 +7,7 @@ import { Pip } from '../pip/Pip';
 import { accentButtonGlow, accentFill, accentText, type Accent } from '../ui/accent';
 import { PaperConfetti } from './PaperConfetti';
 import { pipFor, resultPanel } from './panel';
+import { useI18n } from '../../i18n';
 import { useFocusOnMount } from './useFocusOnMount';
 import { useObjectUrl } from './useObjectUrl';
 
@@ -47,9 +48,10 @@ export function DoneCard({
   blob,
   details,
   extra,
-  downloadLabel = 'Download',
+  downloadLabel,
   actions = [],
 }: DoneCardProps) {
+  const { t } = useI18n();
   const id = useId();
   const still = useStillMotion();
   const url = useObjectUrl(blob);
@@ -103,7 +105,7 @@ export function DoneCard({
             <p className="mt-3 text-muted">
               <FileName name={fileName} className={`font-semibold ${accentText[accent]}`} />
               <br />
-              {details} Made on this device, never sent anywhere.
+              {details} {t('result.madeHere')}
             </p>
             {extra}
             <a
@@ -112,7 +114,7 @@ export function DoneCard({
               className={`mt-7 inline-flex h-14 items-center justify-center gap-2.5 rounded-[1.125rem] px-8 text-lg font-semibold shadow-soft transition-[box-shadow,translate,scale] duration-200 hover:-translate-y-0.5 active:scale-95 ${accentFill[accent]} ${accentButtonGlow[accent]}`}
             >
               <DownloadIcon />
-              {downloadLabel}
+              {downloadLabel ?? t('result.download')}
             </a>
             {actions.length > 0 ? (
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold">
@@ -141,6 +143,7 @@ export function DoneCard({
  * and a seal stamps on before the card turns over.
  */
 function SealedFace({ accent, fileName }: { accent: Accent; fileName: string }) {
+  const { t } = useI18n();
   const color = `var(--${accent})`;
   const light = `color-mix(in srgb, var(--${accent}) 55%, white)`;
   const shade = `color-mix(in srgb, var(--${accent}) 70%, #1b1033)`;
@@ -182,7 +185,7 @@ function SealedFace({ accent, fileName }: { accent: Accent; fileName: string }) 
         </motion.g>
       </svg>
       <p className="mt-6 max-w-full truncate px-4 font-display text-xl font-semibold tracking-tight">
-        Sealing {fileName}
+        {t('result.sealing', { name: fileName })}
       </p>
     </div>
   );

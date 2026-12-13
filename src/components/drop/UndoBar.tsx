@@ -7,15 +7,17 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { playSound } from '../../lib/sound';
 import { useStillMotion } from '../../useStillMotion';
 import { accentFill, accentText, type Accent } from '../ui/accent';
+import { useI18n, type I18n } from '../../i18n';
 import type { RemovedFiles } from './useFileQueue';
 
 /** How long the slip stays up, in ms. Paused while hovered or focused. */
 export const UNDO_MS = 7000;
 
-function label(removed: RemovedFiles) {
+function label(removed: RemovedFiles, { t, tn }: Pick<I18n, 't' | 'tn'>) {
   const { entries } = removed;
-  if (entries.length === 1) return `Removed ${entries[0]?.item.file.name ?? 'file'}`;
-  return `Removed ${entries.length} files`;
+  const first = entries[0];
+  if (entries.length === 1 && first) return t('undo.removed', { name: first.item.file.name });
+  return tn('undo.removedMany', entries.length);
 }
 
 /**
@@ -33,6 +35,7 @@ export function UndoBar({
   onUndo: () => void;
   onDone: () => void;
 }) {
+  const i18n = useI18n();
   const still = useStillMotion();
   const [held, setHeld] = useState(false);
   const left = useRef(UNDO_MS);
@@ -95,7 +98,7 @@ export function UndoBar({
               animate={{ opacity: 1, x: 0 }}
               className="min-w-0 truncate text-sm font-semibold"
             >
-              {label(removed)}
+              {label(removed, i18n)}
             </motion.p>
             <motion.button
               type="button"
@@ -105,7 +108,7 @@ export function UndoBar({
               aria-keyshortcuts="Control+Z"
             >
               <UndoIcon />
-              Undo
+              {i18n.t('undo.undo')}
             </motion.button>
             {/* The fuse: a thin line that shrinks while the slip is up. */}
             <span
