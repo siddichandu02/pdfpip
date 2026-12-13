@@ -29,7 +29,7 @@ describe('parseRanges', () => {
   });
 
   it('asks for something when empty', () => {
-    expect(parseRanges('  , ', 3)).toEqual({
+    expect(parseRanges('  , ', 3)).toMatchObject({
       ok: false,
       error: 'Type the pages you want, like 1-3, 5.',
     });

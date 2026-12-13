@@ -4,8 +4,20 @@ export interface PageRange {
   to: number;
 }
 
+/**
+ * Why a typed range could not be read, with the bits a translated message
+ * needs. `error` on the parse result is the same thing in English.
+ */
+export type RangeProblem =
+  | { code: 'empty' }
+  | { code: 'notPage' | 'noNumber'; part: string }
+  | { code: 'zero' }
+  | { code: 'pastEnd'; page: number; count: number }
+  | { code: 'backwards'; part: string; from: number; to: number };
+
 /** The result of reading a typed range like "1-3, 5": the ranges, or a message to show. */
-export type RangeParse = { ok: true; ranges: PageRange[] } | { ok: false; error: string };
+export type RangeParse =
+  { ok: true; ranges: PageRange[] } | { ok: false; error: string; problem: RangeProblem };
 
 const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
 
@@ -20,29 +32,51 @@ export function parseRanges(text: string, pageCount: number): RangeParse {
     .split(/[,;\n]/)
     .map((part) => part.trim())
     .filter(Boolean);
-  if (parts.length === 0) return { ok: false, error: 'Type the pages you want, like 1-3, 5.' };
+  if (parts.length === 0)
+    return {
+      ok: false,
+      error: 'Type the pages you want, like 1-3, 5.',
+      problem: { code: 'empty' },
+    };
 
   const ranges: PageRange[] = [];
   for (const part of parts) {
     const match = /^(\d*)\s*[-–]\s*(\d*)$/.exec(part) ?? /^(\d+)$/.exec(part);
-    if (!match) return { ok: false, error: `"${part}" is not a page or a range.` };
+    if (!match) {
+      return {
+        ok: false,
+        error: `"${part}" is not a page or a range.`,
+        problem: { code: 'notPage', part },
+      };
+    }
     const single = match.length === 2;
     const fromText = match[1] ?? '';
     const toText = single ? fromText : (match[2] ?? '');
     if (!single && fromText === '' && toText === '') {
-      return { ok: false, error: `"${part}" needs a page number on at least one side.` };
+      return {
+        ok: false,
+        error: `"${part}" needs a page number on at least one side.`,
+        problem: { code: 'noNumber', part },
+      };
     }
     const from = fromText === '' ? 1 : Number(fromText);
     const to = toText === '' ? pageCount : Number(toText);
-    if (from === 0 || to === 0) return { ok: false, error: 'Pages start at 1, not 0.' };
+    if (from === 0 || to === 0) {
+      return { ok: false, error: 'Pages start at 1, not 0.', problem: { code: 'zero' } };
+    }
     if (from > pageCount || to > pageCount) {
       return {
         ok: false,
         error: `Page ${Math.max(from, to)} is past the end. This PDF has ${pagesWord(pageCount)}.`,
+        problem: { code: 'pastEnd', page: Math.max(from, to), count: pageCount },
       };
     }
     if (from > to) {
-      return { ok: false, error: `"${part}" runs backwards. Try ${to}-${from}.` };
+      return {
+        ok: false,
+        error: `"${part}" runs backwards. Try ${to}-${from}.`,
+        problem: { code: 'backwards', part, from, to },
+      };
     }
     ranges.push({ from, to });
   }
