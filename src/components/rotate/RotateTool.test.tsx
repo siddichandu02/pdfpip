@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { RotateJob } from '../../workers/useRotateJob';
 import { RotateTool } from './RotateTool';
@@ -122,5 +123,59 @@ describe('RotateTool', () => {
     render(ui());
     expect(screen.getByText('2 pages, 1 turned, 1 removed, 2 KB.', { exact: false })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Keep editing' })).toBeVisible();
+  });
+});
+
+describe('RotateTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <RotateTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('turns and removes pages in Spanish', async () => {
+    const user = await inLocale('es');
+    const file = new File([new Uint8Array(64)], 'scan.pdf', { type: 'application/pdf' });
+    await user.upload(screen.getByTestId('file-input'), [file]);
+    await screen.findAllByTestId('turn-tile');
+    expect(screen.getByText('Gira o quita una página para empezar.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Girar la página 1 a la derecha' }));
+    expect(screen.getByText('Página 1 girada a 90 grados.')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Página 1, girada 90 grados' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quitar la página 3' }));
+    expect(screen.getByText('1 página girada, 1 página quitada de 3.')).toBeInTheDocument();
+    expect(
+      screen.getByText('El PDF nuevo tiene 2 páginas. scan.pdf queda como está.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guardar PDF' })).toBeEnabled();
+  });
+
+  it('shows what changed in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob([new Uint8Array(2048)], { type: 'application/pdf' }),
+      name: 'scan-rotated.pdf',
+      pages: 2,
+      rotated: 1,
+      removed: 2,
+    };
+    await inLocale('hi');
+    expect(await screen.findByRole('heading', { name: 'आपकी PDF तैयार है' })).toBeInTheDocument();
+    expect(
+      screen.getByText('2 पेज, 1 घुमाया गया, 2 हटाए गए, 2 KB।', { exact: false }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'बदलाव जारी रखें' })).toBeInTheDocument();
   });
 });

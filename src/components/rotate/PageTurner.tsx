@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { NO_EDIT, toDegrees, type PageEdit } from '../../lib/pdf/page-edits';
 import { useStillMotion } from '../../useStillMotion';
 import type { PdfPages } from '../drop/preview';
@@ -22,6 +23,7 @@ export interface PageTurnerProps {
  */
 export function PageTurner({ pages, accent, edits, onTurn, onToggleKeep }: PageTurnerProps) {
   const still = useStillMotion();
+  const { t } = useI18n();
   const color = `var(--${accent})`;
 
   const onKey = (index: number) => (e: KeyboardEvent) => {
@@ -37,7 +39,7 @@ export function PageTurner({ pages, accent, edits, onTurn, onToggleKeep }: PageT
 
   return (
     <ul
-      aria-label="Pages"
+      aria-label={t('turner.list')}
       className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 min-[420px]:pointer-fine:grid-cols-3"
       style={{ '--turn': color } as CSSProperties}
     >
@@ -46,7 +48,11 @@ export function PageTurner({ pages, accent, edits, onTurn, onToggleKeep }: PageT
         const edit = edits[i] ?? NO_EDIT;
         const angle = toDegrees(edit.turns);
         const removed = !edit.keep;
-        const label = `Page ${page}${removed ? ', removed' : angle ? `, turned ${angle} degrees` : ''}`;
+        const label = removed
+          ? t('turner.tileRemoved', { page })
+          : angle
+            ? t('turner.tileTurned', { page, angle })
+            : t('turner.tile', { page });
         return (
           <li key={page}>
             <div
@@ -105,7 +111,7 @@ export function PageTurner({ pages, accent, edits, onTurn, onToggleKeep }: PageT
                 {removed ? (
                   <span aria-hidden="true" className="absolute inset-0 grid place-items-center">
                     <span className="-rotate-12 rounded-lg border-2 border-coral bg-canvas/90 px-2 py-0.5 font-display text-sm font-extrabold tracking-tight text-coral">
-                      Removed
+                      {t('turner.stamp')}
                     </span>
                   </span>
                 ) : null}
@@ -115,7 +121,7 @@ export function PageTurner({ pages, accent, edits, onTurn, onToggleKeep }: PageT
                   finger-sized buttons fit in a two column grid. */}
               <div className="mt-2 flex items-center gap-1 pointer-coarse:max-sm:grid pointer-coarse:max-sm:grid-cols-3">
                 <TileButton
-                  label={`Turn page ${page} left`}
+                  label={t('turner.left', { page })}
                   onClick={() => onTurn(i, -1)}
                   disabled={removed}
                 >
@@ -128,14 +134,14 @@ export function PageTurner({ pages, accent, edits, onTurn, onToggleKeep }: PageT
                   {page}
                 </span>
                 <TileButton
-                  label={`Turn page ${page} right`}
+                  label={t('turner.right', { page })}
                   onClick={() => onTurn(i, 1)}
                   disabled={removed}
                 >
                   <TurnIcon dir={1} />
                 </TileButton>
                 <TileButton
-                  label={removed ? `Keep page ${page}` : `Remove page ${page}`}
+                  label={t(removed ? 'turner.keep' : 'turner.remove', { page })}
                   onClick={() => onToggleKeep(i)}
                   pressed={removed}
                   danger

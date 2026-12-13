@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { NO_EDIT, toDegrees, type PageEdit } from '../../lib/pdf/page-edits';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -20,13 +21,7 @@ import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { PageTurner, TurnIcon, UndoIcon } from './PageTurner';
 
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your PDF' },
-  { id: 'working', label: 'Spinning the pages' },
-  { id: 'packing', label: 'Saving the new file' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 type Edits = (PageEdit | undefined)[];
 
@@ -44,9 +39,16 @@ function tally(edits: Edits, count: number) {
 
 /** Rotate pages: turn and drop pages on a thumbnail grid, then save in a worker. */
 export function RotateTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`rotate.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useRotateJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const item = queue.items[0];
@@ -117,8 +119,8 @@ export function RotateTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={onlyRemoving ? 'Removing your pages' : 'Turning your pages'}
-                steps={STEPS}
+                title={onlyRemoving ? t('rotate.titleRemove') : t('rotate.titleTurn')}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -129,28 +131,29 @@ export function RotateTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your PDF is ready"
+                title={t('rotate.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={[
-                  pagesWord(job.pages),
-                  job.rotated ? `${job.rotated} turned` : null,
-                  job.removed ? `${job.removed} removed` : null,
-                  formatBytes(job.blob.size),
-                ]
-                  .filter(Boolean)
-                  .join(', ')
-                  .concat('.')}
-                downloadLabel="Download PDF"
+                details={t('rotate.sentence', {
+                  text: [
+                    tn('rotate.pages', job.pages),
+                    job.rotated ? tn('rotate.turned', job.rotated) : null,
+                    job.removed ? tn('rotate.removed', job.removed) : null,
+                    formatBytes(job.blob.size),
+                  ]
+                    .filter(Boolean)
+                    .join(', '),
+                })}
+                downloadLabel={t('rotate.download')}
                 actions={[
-                  { label: 'Rotate another PDF', onClick: startOver },
-                  { label: 'Keep editing', onClick: reset },
+                  { label: t('rotate.again'), onClick: startOver },
+                  { label: t('rotate.keepEditing'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your pages were not saved"
+                title={t('rotate.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={() => run(last)}
@@ -173,6 +176,8 @@ interface RotatePanelProps {
 }
 
 function RotatePanel({ file, accent, edits, onEditsChange, onSave }: RotatePanelProps) {
+  const { t, tn } = useI18n();
+  const pagesWord = (n: number) => tn('rotate.pages', n);
   const doc = usePdfPages(file);
   const count = doc.status === 'ready' ? doc.pages.count : 0;
   const [said, setSaid] = useState('');
@@ -188,14 +193,18 @@ function RotatePanel({ file, accent, edits, onEditsChange, onSave }: RotatePanel
     next[i] = { ...e, turns: e.turns + by };
     onEditsChange(next);
     const angle = toDegrees(e.turns + by);
-    setSaid(angle ? `Page ${i + 1} turned to ${angle} degrees.` : `Page ${i + 1} is upright.`);
+    setSaid(
+      angle
+        ? t('rotate.saidTurned', { page: i + 1, angle })
+        : t('rotate.saidUpright', { page: i + 1 }),
+    );
   };
   const toggleKeep = (i: number) => {
     const e = at(i);
     const next = [...edits];
     next[i] = { ...e, keep: !e.keep };
     onEditsChange(next);
-    setSaid(e.keep ? `Page ${i + 1} removed.` : `Page ${i + 1} kept.`);
+    setSaid(t(e.keep ? 'rotate.saidRemoved' : 'rotate.saidKept', { page: i + 1 }));
   };
   const turnAll = (by: 1 | -1) => {
     onEditsChange(
@@ -204,17 +213,17 @@ function RotatePanel({ file, accent, edits, onEditsChange, onSave }: RotatePanel
         return e.keep ? { ...e, turns: e.turns + by } : e;
       }),
     );
-    setSaid(`Every page turned ${by === 1 ? 'right' : 'left'}.`);
+    setSaid(by === 1 ? t('rotate.saidAllRight') : t('rotate.saidAllLeft'));
   };
   const undoAll = () => {
     // Snap back by the shortest way, so pages spin home rather than unwinding.
     onEditsChange(
       Array.from({ length: count }, (_, i) => {
-        const t = at(i).turns;
-        return { turns: Math.round(t / 4) * 4, keep: true };
+        const turns = at(i).turns;
+        return { turns: Math.round(turns / 4) * 4, keep: true };
       }),
     );
-    setSaid('All changes undone.');
+    setSaid(t('rotate.saidUndone'));
   };
 
   if (doc.status === 'error') {
@@ -225,32 +234,35 @@ function RotatePanel({ file, accent, edits, onEditsChange, onSave }: RotatePanel
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight">Turn or remove pages</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t('rotate.heading')}</h2>
           <p className="mt-1 text-sm text-muted">
             {doc.status !== 'ready'
-              ? 'Opening the pages...'
+              ? t('rotate.opening')
               : changed
-                ? [
-                    turned ? `${pagesWord(turned)} turned` : null,
-                    removed ? `${pagesWord(removed)} removed` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(', ') + ` of ${count}.`
-                : `${pagesWord(count)}. Focus a page and press R to turn it, Delete to remove it.`}
+                ? t('rotate.summary', {
+                    parts: [
+                      turned ? tn('rotate.pagesTurned', turned) : null,
+                      removed ? tn('rotate.pagesRemoved', removed) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(', '),
+                    count,
+                  })
+                : t('rotate.hint', { pages: pagesWord(count) })}
           </p>
         </div>
         <div className="grid w-full grid-cols-3 gap-1.5 text-sm font-semibold sm:flex sm:w-auto sm:flex-wrap sm:gap-2">
           <Chip onClick={() => turnAll(-1)} disabled={!count || kept === 0}>
             <TurnIcon dir={-1} />
-            All left
+            {t('rotate.allLeft')}
           </Chip>
           <Chip onClick={() => turnAll(1)} disabled={!count || kept === 0}>
             <TurnIcon dir={1} />
-            All right
+            {t('rotate.allRight')}
           </Chip>
           <Chip onClick={undoAll} disabled={!changed}>
             <UndoIcon />
-            Undo all
+            {t('rotate.undoAll')}
           </Chip>
         </div>
       </div>
@@ -282,10 +294,10 @@ function RotatePanel({ file, accent, edits, onEditsChange, onSave }: RotatePanel
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className={changed && kept === 0 ? 'font-semibold text-coral' : 'text-muted'}>
           {!changed
-            ? 'Turn or remove a page to begin.'
+            ? t('rotate.begin')
             : kept === 0
-              ? 'Keep at least one page. A PDF cannot be empty.'
-              : `The new PDF has ${pagesWord(kept)}. ${file.name} stays as it is.`}
+              ? t('rotate.keepOne')
+              : t('rotate.newPdf', { pages: pagesWord(kept), name: file.name })}
         </p>
         <Button
           variant="accent"
@@ -297,7 +309,7 @@ function RotatePanel({ file, accent, edits, onEditsChange, onSave }: RotatePanel
           className="shrink-0"
           icon={<TurnIcon dir={1} />}
         >
-          Save PDF
+          {t('rotate.save')}
         </Button>
       </div>
     </div>
