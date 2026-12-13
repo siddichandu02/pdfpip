@@ -119,4 +119,26 @@ test.describe('with a Spanish browser', () => {
     await expect(page.getByText(/2 PDF en un ZIP, 4 páginas en total/)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Descargar ZIP' })).toBeVisible();
   });
+
+  test('signs every page of a PDF in Spanish', async ({ page }) => {
+    await page.goto('./#/tools/sign');
+    await page.getByTestId('file-input').setInputFiles({
+      name: 'contrato.pdf',
+      mimeType: 'application/pdf',
+      buffer: makePdf(2, 'contrato.pdf'),
+    });
+    await expect(page.getByText('Página 1 de 2')).toBeVisible();
+    await page.getByText('Escribir', { exact: true }).click();
+    await page.getByLabel('Tu nombre').fill('Alex Morgan');
+    await expect(page.getByRole('group', { name: 'Tu firma en la página 1' })).toBeVisible();
+    await page.getByText('Todas', { exact: true }).click();
+    await expect(
+      page.getByText('Firma las 2 páginas en el mismo sitio. contrato.pdf queda como está.'),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Firmar PDF' }).click();
+    await expect(page.getByRole('heading', { name: 'Tu PDF firmado está listo' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/Firmado en las 2 páginas/)).toBeVisible();
+  });
 });
