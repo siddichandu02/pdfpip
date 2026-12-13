@@ -145,7 +145,7 @@ export function ToolWorkbench({
               items={items}
               accent={tool.accent}
               ordered={input.ordered}
-              noun={input.kind === 'pdf' ? 'PDFs' : 'images'}
+              kind={input.kind}
               onReorder={queue.setItems}
               onMove={queue.move}
               onRemove={(id) => {

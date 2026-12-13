@@ -1,8 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DropZone } from '../components/drop/DropZone';
+import { FileList } from '../components/drop/FileList';
 import { UndoBar } from '../components/drop/UndoBar';
+import { IMAGE_RULES, PDF_RULES, rulesFor } from '../components/drop/validate';
 import { DoneCard } from '../components/result/DoneCard';
 import { ZipContents } from '../components/result/ZipContents';
 import { I18nProvider } from './I18nProvider';
@@ -76,5 +79,57 @@ describe('shared result pieces in another language', () => {
       </I18nProvider>,
     );
     expect(await screen.findByText('2 archivos quitados')).toBeInTheDocument();
+  });
+});
+
+describe('the drop sheet and file list in another language', () => {
+  it('asks for files and turns the wrong ones away in Spanish', async () => {
+    const onFiles = vi.fn();
+    await inLocale('es', <DropZone rules={PDF_RULES} accent="violet" onFiles={onFiles} />);
+    const sheet = screen.getByRole('button', { name: 'Suelta tus PDF aquí o elígelos' });
+    expect(screen.getByText(/Hasta 50 archivos, 200 MB cada uno/)).toBeInTheDocument();
+    fireEvent.drop(sheet, {
+      dataTransfer: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] },
+    });
+    expect(
+      await screen.findByText('notes.txt no es un PDF que esta herramienta pueda abrir.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();
+    expect(onFiles).not.toHaveBeenCalled();
+  });
+
+  it('offers a single photo in Hindi', async () => {
+    await inLocale(
+      'hi',
+      <DropZone
+        rules={rulesFor({ kind: 'image', multiple: false })}
+        accent="sky"
+        onFiles={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'इमेज यहाँ छोड़ें या एक इमेज चुनें' })).toBeInTheDocument();
+    expect(IMAGE_RULES.kind).toBe('image');
+  });
+
+  it('labels the slips and the fold in Hindi', async () => {
+    const items = Array.from({ length: 10 }, (_, i) => ({
+      id: `f${i}`,
+      file: file(`p${i + 1}.pdf`),
+    }));
+    await inLocale(
+      'hi',
+      <FileList
+        kind="pdf"
+        items={items}
+        accent="violet"
+        onReorder={vi.fn()}
+        onMove={vi.fn()}
+        onRemove={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('list', { name: 'चुनी गई फ़ाइलें' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'p1.pdf हटाएँ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /5 और PDF/ })).toBeInTheDocument();
+    expect(await screen.findByText(/सूची में 10 PDF हैं।/)).toBeInTheDocument();
   });
 });

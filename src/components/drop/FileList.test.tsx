@@ -35,7 +35,7 @@ function Harness() {
         add many
       </button>
       <FileList
-        noun="PDFs"
+        kind="pdf"
         items={q.items}
         accent="violet"
         onReorder={q.setItems}
@@ -53,8 +53,8 @@ const names = () =>
 
 describe('addedMessage', () => {
   it('names one file and counts several', () => {
-    expect(addedMessage(['a.pdf'], 1, 'PDFs')).toBe('a.pdf added. 1 PDF in the list.');
-    expect(addedMessage(['a.pdf', 'b.pdf'], 5, 'PDFs')).toBe('2 PDFs added. 5 PDFs in the list.');
+    expect(addedMessage(['a.pdf'], 1, 'pdf')).toBe('a.pdf added. 1 PDF in the list.');
+    expect(addedMessage(['a.pdf', 'b.pdf'], 5, 'pdf')).toBe('2 PDFs added. 5 PDFs in the list.');
     expect(addedMessage([], 2)).toBe('');
   });
 });
@@ -82,7 +82,7 @@ describe('FileList', () => {
     const photo = new File([new Uint8Array(2048)], 'beach.jpg', { type: 'image/jpeg' });
     const { container } = render(
       <FileList
-        noun="images"
+        kind="image"
         items={[{ id: 'a', file: photo }]}
         accent="mint"
         onReorder={() => {}}

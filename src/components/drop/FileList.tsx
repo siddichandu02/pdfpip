@@ -29,7 +29,8 @@ import { isPdf, makePreview, type FilePreview } from './preview';
 import type { QueuedFile } from './useFileQueue';
 import { formatBytes } from './validate';
 import { playSound } from '../../lib/sound';
-import { addedMessage } from './announce';
+import { useI18n } from '../../i18n';
+import { addedMessage, type ListKind } from './announce';
 import { focusSoon } from './focusSoon';
 import { swipeRemoves, SWIPE_ARM } from './swipe';
 
@@ -43,8 +44,8 @@ export interface FileListProps {
   onRemove: (id: string) => void;
   /** Show order numbers and reorder controls (off for tools where order does not matter). */
   ordered?: boolean;
-  /** Plain name for the files, used on the fold ("images", "PDFs"). */
-  noun?: string;
+  /** What kind of files they are, for the fold and what screen readers hear. */
+  kind?: ListKind;
 }
 
 /** Lists longer than this fold up, so the tool's settings stay in reach on a phone. */
@@ -85,8 +86,10 @@ export function FileList({
   onMove,
   onRemove,
   ordered = true,
-  noun = 'files',
+  kind = 'file',
 }: FileListProps) {
+  const i18n = useI18n();
+  const { t } = i18n;
   const [announcement, setAnnouncement] = useState('');
   const [open, setOpen] = useState(false);
   const folds = items.length > FOLD_AFTER;
@@ -108,10 +111,13 @@ export function FileList({
         addedMessage(
           added.map((i) => i.file.name),
           items.length,
-          noun,
+          kind,
+          i18n,
         ),
       );
-  }, [items, noun]);
+    // Only new files are announced; a language switch alone says nothing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, kind]);
 
   const move = (item: QueuedFile, index: number, by: number) => {
     const to = index + by;
@@ -120,7 +126,9 @@ export function FileList({
     if (folded && to >= FOLD_PEEK) setOpen(true);
     onMove(item.id, by);
     setBump((b) => ({ id: item.id, n: (b?.n ?? 0) + 1 }));
-    setAnnouncement(`${item.file.name} moved to position ${to + 1} of ${items.length}.`);
+    setAnnouncement(
+      t('list.moved', { name: item.file.name, position: to + 1, count: items.length }),
+    );
   };
 
   const remove = (item: QueuedFile) => {
@@ -133,7 +141,7 @@ export function FileList({
       if (next) focusSoon(document, `[data-file-id="${next.id}"] [data-remove]`);
     }
     onRemove(item.id);
-    setAnnouncement(`${item.file.name} removed.`);
+    setAnnouncement(t('list.removed', { name: item.file.name }));
   };
 
   return (
@@ -145,7 +153,7 @@ export function FileList({
         // While folded only the top slips can be dragged; the rest keep their order.
         onReorder={(next) => onReorder([...next, ...items.slice(next.length)])}
         className="space-y-2.5"
-        aria-label="Selected files"
+        aria-label={t('list.label')}
       >
         <AnimatePresence initial={false}>
           {shown.map((item, index) => (
@@ -167,7 +175,7 @@ export function FileList({
         <FoldToggle
           open={open}
           hidden={hidden}
-          noun={noun}
+          kind={kind}
           accent={accent}
           onToggle={() => setOpen((o) => !o)}
         />
@@ -187,17 +195,18 @@ export function FileList({
 function FoldToggle({
   open,
   hidden,
-  noun,
+  kind,
   accent,
   onToggle,
 }: {
   open: boolean;
   hidden: number;
-  noun: string;
+  kind: ListKind;
   accent: Accent;
   onToggle: () => void;
 }) {
   const still = useStillMotion();
+  const { t, tn } = useI18n();
   // One sheet edge per few hidden slips, three at most, so the stack looks as thick as it is.
   const sheets = Math.min(3, Math.ceil(hidden / 4));
   return (
@@ -244,18 +253,16 @@ function FoldToggle({
         )}
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">
-            {open ? 'Show fewer' : `${hidden} more ${noun}`}
+            {open ? t('list.showFewer') : tn(`list.more.${kind}`, hidden)}
           </span>
           {open ? null : (
-            <span className="mt-0.5 block text-sm text-muted">
-              Folded to keep the settings close
-            </span>
+            <span className="mt-0.5 block text-sm text-muted">{t('list.folded')}</span>
           )}
         </span>
         <span
           className={`flex shrink-0 items-center gap-1 text-sm font-semibold ${accentText[accent]}`}
         >
-          {open ? null : 'Show all'}
+          {open ? null : t('list.showAll')}
           <svg
             viewBox="0 0 20 20"
             className={`size-5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
@@ -288,6 +295,7 @@ interface FileRowProps {
 
 function FileRow({ item, index, count, accent, ordered, bump, onMove, onRemove }: FileRowProps) {
   const still = useStillMotion();
+  const { t, tn } = useI18n();
   const controls = useDragControls();
   const preview = usePreview(item.file);
   const name = item.file.name;
@@ -433,7 +441,7 @@ function FileRow({ item, index, count, accent, ordered, bump, onMove, onRemove }
         {ordered ? (
           <button
             type="button"
-            aria-label={`Reorder ${name}, position ${index + 1} of ${count}. Use the arrow keys.`}
+            aria-label={t('list.reorder', { name, position: index + 1, count })}
             onPointerDown={(e) => controls.start(e)}
             onKeyDown={onGripKey}
             className="tap flex h-12 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-strong hover:text-fg active:cursor-grabbing"
@@ -461,18 +469,22 @@ function FileRow({ item, index, count, accent, ordered, bump, onMove, onRemove }
           </p>
           <p className="mt-0.5 text-sm text-muted">
             {formatBytes(item.file.size)}
-            {pages !== null ? `, ${pages} ${pages === 1 ? 'page' : 'pages'}` : null}
+            {pages !== null ? `, ${tn('list.pages', pages)}` : null}
             {pixels ? `, ${pixels.width} × ${pixels.height}` : null}
           </p>
         </div>
 
         {ordered ? (
           <div className="hidden shrink-0 sm:flex">
-            <IconButton label={`Move ${name} up`} disabled={index === 0} onClick={() => onMove(-1)}>
+            <IconButton
+              label={t('list.moveUp', { name })}
+              disabled={index === 0}
+              onClick={() => onMove(-1)}
+            >
               <path d="M5 12.5 10 7.5l5 5" />
             </IconButton>
             <IconButton
-              label={`Move ${name} down`}
+              label={t('list.moveDown', { name })}
               disabled={index === count - 1}
               onClick={() => onMove(1)}
             >
@@ -480,7 +492,7 @@ function FileRow({ item, index, count, accent, ordered, bump, onMove, onRemove }
             </IconButton>
           </div>
         ) : null}
-        <IconButton label={`Remove ${name}`} onClick={onRemove} danger remove>
+        <IconButton label={t('list.remove', { name })} onClick={onRemove} danger remove>
           <path d="M6 6l8 8M14 6l-8 8" />
         </IconButton>
       </motion.div>
