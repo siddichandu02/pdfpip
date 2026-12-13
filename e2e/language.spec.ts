@@ -96,4 +96,27 @@ test.describe('with a Spanish browser', () => {
     const merged = await PDFDocument.load(await readFile(await download.path()));
     expect(merged.getPageCount()).toBe(3);
   });
+
+  test('splits a PDF into parts in Spanish', async ({ page }) => {
+    await page.goto('./#/tools/split');
+    await page.getByTestId('file-input').setInputFiles({
+      name: 'informe.pdf',
+      mimeType: 'application/pdf',
+      buffer: makePdf(4, 'informe.pdf'),
+    });
+    await page.getByText('Dividir en partes', { exact: true }).click();
+    const box = page.getByLabel('Rangos, un archivo por cada uno');
+    await box.fill('3-1');
+    await expect(page.getByText('"3-1" va al revés. Prueba 1-3.')).toBeVisible();
+    await box.fill('1-2, 3-4');
+    await expect(page.getByTestId('split-out-summary')).toHaveText(
+      '2 PDF, guardados en informe-parts.zip.',
+    );
+    await page.getByRole('button', { name: 'Dividir en 2 PDF' }).click();
+    await expect(page.getByRole('heading', { name: 'Tus PDF están listos' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/2 PDF en un ZIP, 4 páginas en total/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Descargar ZIP' })).toBeVisible();
+  });
 });
