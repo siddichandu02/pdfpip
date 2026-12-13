@@ -141,4 +141,24 @@ test.describe('with a Spanish browser', () => {
     });
     await expect(page.getByText(/Firmado en las 2 páginas/)).toBeVisible();
   });
+
+  test('organizes the pages of a PDF in Spanish', async ({ page }) => {
+    await page.goto('./#/tools/organize');
+    await page.getByTestId('file-input').setInputFiles({
+      name: 'informe.pdf',
+      mimeType: 'application/pdf',
+      buffer: makePdf(2, 'informe.pdf'),
+    });
+    await expect(page.getByRole('heading', { name: 'Ordena tus páginas' })).toBeVisible();
+    await expect(page.getByText('Mueve, copia o añade una página para empezar.')).toBeVisible();
+    await page.getByRole('button', { name: 'Añadir una página en blanco', exact: true }).click();
+    await expect(
+      page.getByText('El PDF nuevo tiene 3 páginas, 1 en blanco. Tus archivos no cambian.'),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Guardar PDF' }).click();
+    await expect(page.getByRole('heading', { name: 'Tu PDF está listo' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/3 páginas, 1 en blanco/)).toBeVisible();
+  });
 });
