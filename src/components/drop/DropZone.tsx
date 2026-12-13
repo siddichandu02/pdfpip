@@ -13,6 +13,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
 } from 'react';
+import { useI18n } from '../../i18n';
 import { TOUCH_QUERY, useMedia } from '../../useMedia';
 import { useStillMotion } from '../../useStillMotion';
 import { Pip } from '../pip/Pip';
@@ -21,7 +22,7 @@ import {
   acceptAttr,
   formatBytes,
   validateFiles,
-  zoneNoun,
+  zoneForm,
   type DropRules,
   type Rejection,
 } from './validate';
@@ -101,10 +102,11 @@ export function DropZone({
   const setRejected = onRejectedChange ?? setOwnRejected;
   const hintId = useId();
   const errorId = useId();
+  const { t } = useI18n();
 
   const take = (files: File[]) => {
     if (files.length === 0) return;
-    const result = validateFiles(files, rules, existingCount);
+    const result = validateFiles(files, rules, existingCount, t);
     setRejected(result.rejected);
     if (result.rejected.length > 0) setShake((n) => n + 1);
     if (result.accepted.length > 0) onFiles(result.accepted);
@@ -171,34 +173,30 @@ export function DropZone({
   };
 
   const single = rules.maxFiles === 1;
-  const noun = zoneNoun(rules);
+  const form = zoneForm(rules);
   const limits = single
     ? rules.maxSize
-      ? `Up to ${formatBytes(rules.maxSize)}`
+      ? t('drop.upTo', { size: formatBytes(rules.maxSize) })
       : ''
     : [
-        rules.maxFiles ? `Up to ${rules.maxFiles} files` : null,
-        rules.maxSize ? `${formatBytes(rules.maxSize)} each` : null,
+        rules.maxFiles ? t('drop.upToFiles', { count: rules.maxFiles }) : null,
+        rules.maxSize ? t('drop.each', { size: formatBytes(rules.maxSize) }) : null,
       ]
         .filter(Boolean)
         .join(', ');
+  const choose = t(`drop.choose.${form}`);
+  const addMore = t(`drop.addMore.${rules.kind}`);
 
   const touch = useMedia(TOUCH_QUERY);
   // The spoken name starts with the words on screen (WCAG 2.5.3), which
   // differ between mouse and touch.
-  const name = compact
-    ? `Add more ${rules.kindLabel}`
-    : touch
-      ? `Choose ${noun}`
-      : `Drop ${noun} here or choose ${noun}`;
+  const name = compact ? addMore : touch ? choose : t(`drop.dropOrChoose.${form}`);
 
   const title = over
-    ? single
-      ? 'Let go to add it'
-      : 'Let go to add them'
+    ? t(single ? 'drop.letGoOne' : 'drop.letGoMany')
     : compact
-      ? `Add more ${rules.kindLabel}`
-      : `Drop ${noun} here`;
+      ? addMore
+      : t(`drop.dropHere.${form}`);
 
   return (
     <div className="relative">
@@ -271,7 +269,8 @@ export function DropZone({
             <div className="min-w-0">
               <p className="font-display text-lg font-bold tracking-tight">{title}</p>
               <p id={hintId} className="text-sm text-muted">
-                Drop, paste or click. {limits}.
+                {t('drop.compactHint')}
+                {limits ? ` ${limits}.` : null}
               </p>
             </div>
           </div>
@@ -292,22 +291,20 @@ export function DropZone({
                 <>
                   {/* Phones cannot drag files in, so they get a tap prompt. */}
                   <span className="pointer-coarse:hidden">{title}</span>
-                  <span className="hidden pointer-coarse:inline">Choose {noun}</span>
+                  <span className="hidden pointer-coarse:inline">{choose}</span>
                 </>
               )}
             </p>
             <p id={hintId} className="mt-3 max-w-md text-base leading-relaxed text-muted">
-              {single ? 'Or paste it, or pick it' : 'Or paste them, or pick them'} from your device.{' '}
-              {limits ? `${limits}. ` : null}
-              {single ? 'It is' : 'They are'} opened right here in your browser and never sent to a
-              server.
+              {t(single ? 'drop.pickOne' : 'drop.pickMany')} {limits ? `${limits}. ` : null}
+              {t(single ? 'drop.staysOne' : 'drop.staysMany')}
             </p>
             <span
               aria-hidden="true"
               className={`mt-7 inline-flex h-11 items-center gap-2 rounded-control px-5 font-semibold shadow-soft transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none ${accentFill[accent]}`}
             >
               <PlusIcon />
-              Choose files
+              {t('drop.chooseFiles')}
             </span>
           </div>
         )}
@@ -340,6 +337,7 @@ export function RejectionNotice({
   rejected: readonly Rejection[];
   onDismiss: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div id={id} aria-live="polite">
       {rejected.length > 0 ? (
@@ -356,7 +354,7 @@ export function RejectionNotice({
             onClick={onDismiss}
             className={`shrink-0 rounded-lg px-1.5 font-semibold ${accentText.coral} hover:underline`}
           >
-            Dismiss
+            {t('drop.dismiss')}
           </button>
         </div>
       ) : null}

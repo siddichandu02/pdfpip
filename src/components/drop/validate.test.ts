@@ -7,7 +7,7 @@ import {
   PDF_RULES,
   rulesFor,
   validateFiles,
-  zoneNoun,
+  zoneForm,
   type DropRules,
 } from './validate';
 
@@ -42,7 +42,7 @@ describe('validateFiles', () => {
     mimeTypes: ['application/pdf'],
     maxSize: 100,
     maxFiles: 3,
-    kindLabel: 'PDFs',
+    kind: 'pdf',
   };
 
   it('accepts by extension or mime type', () => {
@@ -70,7 +70,7 @@ describe('validateFiles', () => {
   });
 
   it('has no count limit when maxFiles is unset', () => {
-    const open: DropRules = { extensions: ['.pdf'], kindLabel: 'PDFs' };
+    const open: DropRules = { extensions: ['.pdf'], kind: 'pdf' };
     const many = Array.from({ length: 80 }, (_, i) => file(`${i}.pdf`));
     expect(validateFiles(many, open).accepted).toHaveLength(80);
   });
@@ -88,8 +88,8 @@ describe('single file rules', () => {
 
   it('limits to one file and names it in the singular', () => {
     expect(single.maxFiles).toBe(1);
-    expect(zoneNoun(single)).toBe('a PDF');
-    expect(zoneNoun(rulesFor({ kind: 'image', multiple: true }))).toBe('images');
+    expect(zoneForm(single)).toBe('pdfOne');
+    expect(zoneForm(rulesFor({ kind: 'image', multiple: true }))).toBe('imageMany');
   });
 
   it('says why extra files were left out', () => {

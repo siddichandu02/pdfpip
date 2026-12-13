@@ -5,6 +5,7 @@
  */
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
 import { prefetchPip3D } from '../wait/scenes/pilots/usePip3D';
@@ -68,6 +69,7 @@ export function ToolWorkbench({
   /** The tool's main action, shown under the list once there are files. */
   footer?: ReactNode;
 }) {
+  const { t, tn } = useI18n();
   const still = useStillMotion();
   const own = useFileQueue();
   const queue = outside ?? own;
@@ -109,18 +111,17 @@ export function ToolWorkbench({
       };
 
   return (
-    <section ref={root} aria-label="Your files" className="mt-12 sm:mt-16">
+    <section ref={root} aria-label={t('files.label')} className="mt-12 sm:mt-16">
       <AnimatePresence mode="wait" initial={false}>
         {hasFiles ? (
           <motion.div key="list" {...swap} transition={{ duration: 0.22 }}>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
               <p className="font-display text-2xl font-bold tracking-tight">
-                {items.length === 1
-                  ? `1 ${input.kind === 'pdf' ? 'PDF' : 'image'}`
-                  : `${items.length} ${rules.kindLabel}`}
+                {tn(input.kind === 'pdf' ? 'hero.pdfs' : 'hero.images', items.length)}
                 <span className="ml-3 font-sans text-base font-medium text-muted">
-                  {formatBytes(total)}
-                  {items.length > 1 ? ' in total' : null}
+                  {items.length > 1
+                    ? t('files.inTotal', { size: formatBytes(total) })
+                    : formatBytes(total)}
                 </span>
               </p>
               <button
@@ -133,14 +134,12 @@ export function ToolWorkbench({
                 }}
                 className="tap rounded-lg text-sm font-semibold text-muted transition-colors hover:text-coral"
               >
-                {items.length === 1 ? 'Remove' : 'Remove all'}
+                {t(items.length === 1 ? 'files.remove' : 'files.removeAll')}
               </button>
             </div>
             <SizeHeadsUp files={items.map((item) => item.file)} kind={input.kind} />
             {input.ordered && items.length > 1 ? (
-              <p className="mb-4 text-sm text-muted">
-                Files are used top to bottom. Drag the grip or use the arrows to change the order.
-              </p>
+              <p className="mb-4 text-sm text-muted">{t('files.order')}</p>
             ) : null}
             <FileList
               items={items}

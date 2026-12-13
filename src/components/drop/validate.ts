@@ -1,3 +1,8 @@
+import { makeTranslator, type I18n } from '../../i18n/context';
+import { en } from '../../i18n/messages/en';
+
+const english = makeTranslator('en', en).t;
+
 /** What a drop zone accepts. */
 export interface DropRules {
   /** File extensions with the dot, lowercase, e.g. ['.pdf']. */
@@ -8,10 +13,8 @@ export interface DropRules {
   maxSize?: number;
   /** Most files the list can hold in total. */
   maxFiles?: number;
-  /** Plain name for the accepted kind, used in messages ("PDFs", "images"). */
-  kindLabel: string;
-  /** The same for one file ("a PDF"), used when maxFiles is 1. */
-  singleLabel?: string;
+  /** Which kind of file it takes; picks the wording of its prompts and messages. */
+  kind: 'pdf' | 'image';
 }
 
 export type RejectReason = 'type' | 'size' | 'count' | 'empty';
@@ -65,6 +68,7 @@ export function validateFiles(
   incoming: readonly File[],
   rules: DropRules,
   existing = 0,
+  t: I18n['t'] = english,
 ): ValidationResult {
   const accepted: File[] = [];
   const rejected: Rejection[] = [];
@@ -76,15 +80,19 @@ export function validateFiles(
       rejected.push({
         name,
         reason: 'type',
-        message: `${name} is not one of the ${rules.kindLabel} this tool takes.`,
+        message: t(`drop.notTaken.${rules.kind}`, { name }),
       });
     } else if (file.size === 0) {
-      rejected.push({ name, reason: 'empty', message: `${name} is empty.` });
+      rejected.push({ name, reason: 'empty', message: t('drop.empty', { name }) });
     } else if (rules.maxSize !== undefined && file.size > rules.maxSize) {
       rejected.push({
         name,
         reason: 'size',
-        message: `${name} is ${formatBytes(file.size)}. The limit is ${formatBytes(rules.maxSize)}.`,
+        message: t('drop.tooBig', {
+          name,
+          size: formatBytes(file.size),
+          limit: formatBytes(rules.maxSize),
+        }),
       });
     } else if (accepted.length >= room) {
       rejected.push({
@@ -92,8 +100,8 @@ export function validateFiles(
         reason: 'count',
         message:
           rules.maxFiles === 1
-            ? `${name} was left out. This tool works on one file at a time.`
-            : `${name} was left out. You can add up to ${rules.maxFiles} files.`,
+            ? t('drop.oneAtATime', { name })
+            : t('drop.upToMany', { name, count: rules.maxFiles ?? 0 }),
       });
     } else {
       accepted.push(file);
@@ -107,8 +115,7 @@ export const PDF_RULES: DropRules = {
   mimeTypes: ['application/pdf'],
   maxSize: 200 * 1024 * 1024,
   maxFiles: 50,
-  kindLabel: 'PDFs',
-  singleLabel: 'a PDF',
+  kind: 'pdf',
 };
 
 export const IMAGE_RULES: DropRules = {
@@ -116,13 +123,12 @@ export const IMAGE_RULES: DropRules = {
   mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/gif'],
   maxSize: 50 * 1024 * 1024,
   maxFiles: 100,
-  kindLabel: 'images',
-  singleLabel: 'an image',
+  kind: 'image',
 };
 
-/** "PDFs", or "a PDF" when the zone takes a single file. */
-export function zoneNoun(rules: DropRules): string {
-  return rules.maxFiles === 1 && rules.singleLabel ? rules.singleLabel : rules.kindLabel;
+/** Which wording a zone uses: its kind, for one file or several. */
+export function zoneForm(rules: DropRules) {
+  return `${rules.kind}${rules.maxFiles === 1 ? 'One' : 'Many'}` as const;
 }
 
 /** Rules for a tool's input: its file kind, limited to one file if it works on one. */
