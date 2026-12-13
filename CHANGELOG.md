@@ -13,7 +13,9 @@ All notable changes to PDFPip are listed here. The format follows
   your choice on this device. The home page (drop card, file story, install
   card), the tool list, tool names, page titles, the search sheet, crash and
   load error screens, big file heads-ups, the lost page and the footer are
-  translated so far, and the tool screens follow.
+  translated, along with the parts every tool shares: the drop area and its
+  messages, the file list, the undo slip, the wait screen and the done card.
+  Merge PDF is fully translated; the other tool screens follow.
   Search still finds a tool by its English name. Spanish and Hindi sit in
   their own small files, so the page loads only the language you use, and all
   three work offline.
