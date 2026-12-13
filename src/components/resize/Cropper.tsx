@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useI18n } from '../../i18n';
 import { clampView, cropBox, type CropView } from '../../lib/image/resize-names';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
@@ -59,6 +60,7 @@ export function Cropper({
   onLoad,
   onError,
 }: CropperProps) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const [stageW, stageRef] = useWidth();
   const [dragging, setDragging] = useState(false);
@@ -186,9 +188,7 @@ export function Cropper({
         role="group"
         tabIndex={movable ? 0 : -1}
         aria-label={
-          movable
-            ? `Crop frame, ${label}. Drag the photo or use the arrow keys to choose what stays; plus and minus zoom.`
-            : `Whole photo, resized to ${label}.`
+          movable ? t('resize.cropFrame', { size: label }) : t('resize.cropWhole', { size: label })
         }
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

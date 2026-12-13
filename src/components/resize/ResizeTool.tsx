@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useId, useState, type CSSProperties } from 'react';
+import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { useI18n, type I18n } from '../../i18n';
+import type { Messages } from '../../i18n/messages/en';
 import type { ResizedImage, ResizeSettings } from '../../lib/image/resize';
 import {
   CENTERED,
@@ -40,16 +42,15 @@ import { WaitStage } from '../wait/WaitStage';
 import { Cropper } from './Cropper';
 import { usePhotoSource, type PhotoSource } from './usePhotoSource';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Laying out your photos' },
-  { id: 'working', label: 'Cutting along the pattern' },
-  { id: 'packing', label: 'Sewing on the size tag' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
+type PresetId = keyof Messages['resizePreset'];
+type Words = Pick<I18n, 't' | 'tn'>;
+/** Stands in for the size inside a sentence, so the size can be drawn in bold. */
+const MARK = '\u0000';
 
 const RESIZE_QUALITY = 0.92;
 
 const times = (w: number, h: number) => `${w} × ${h}`;
-const photosWord = (n: number) => (n === 1 ? '1 photo' : `${n} photos`);
 
 /** What the person has asked for, worked out against the photo's real size. */
 interface Plan {
@@ -69,13 +70,21 @@ interface CustomSize {
 
 /** Resize and crop: pick a size, choose what stays, cut in a worker. */
 export function ResizeTool({ tool }: { tool: ToolInfo }) {
+  const i18n = useI18n();
+  const { t, tn, locale } = i18n;
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`resize.${id}`) })),
+    // t changes with the locale; the steps only need rebuilding then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const [picked, setPicked] = useState(0);
   const index = Math.min(picked, Math.max(0, queue.items.length - 1));
   const item = queue.items[index] ?? null;
   const photo = usePhotoSource(item?.file ?? null);
   const { job: work, clock, start, reset } = useResizeJob(undefined, Boolean(item));
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const [last, setLast] = useState<CutInfo | null>(null);
@@ -95,7 +104,9 @@ export function ResizeTool({ tool }: { tool: ToolInfo }) {
         exit: { opacity: 0, y: -10, scale: 0.98 },
       };
   const transition = { duration: 0.22 };
-  const name = many ? photosWord(queue.items.length) : (item?.file.name ?? 'your photo');
+  const name = many
+    ? tn('resize.photos', queue.items.length)
+    : (item?.file.name ?? t('resize.yourPhoto'));
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -133,8 +144,11 @@ export function ResizeTool({ tool }: { tool: ToolInfo }) {
         >
           {job.status === 'running' ? (
             <WaitStage
-              title={`${last?.cut === false ? 'Resizing' : 'Cutting'} ${name} to ${last?.label ?? 'size'}`}
-              steps={STEPS}
+              title={t(last?.cut === false ? 'resize.titleResize' : 'resize.titleCut', {
+                name,
+                size: last?.label ?? '',
+              })}
+              steps={steps}
               current={job.stage}
               progress={job.progress}
               accent={tool.accent}
@@ -153,10 +167,10 @@ export function ResizeTool({ tool }: { tool: ToolInfo }) {
           ) : job.status === 'done' ? (
             <DoneCard
               accent={tool.accent}
-              title={doneTitle(job.items, last)}
+              title={doneTitle(job.items, last, i18n)}
               fileName={job.name}
               blob={job.blob}
-              details={doneDetails(job.items, job.skipped)}
+              details={doneDetails(job.items, job.skipped, i18n)}
               extra={
                 job.items.length > 1 ? (
                   <ZipContents
@@ -168,18 +182,18 @@ export function ResizeTool({ tool }: { tool: ToolInfo }) {
                   <ResultPreview blob={job.blob} accent={tool.accent} />
                 )
               }
-              downloadLabel={job.items.length > 1 ? 'Download ZIP' : 'Download photo'}
+              downloadLabel={job.items.length > 1 ? t('resize.downloadZip') : t('resize.download')}
               actions={[
                 {
-                  label: many ? 'Resize other photos' : 'Resize another photo',
+                  label: many ? t('resize.againMany') : t('resize.againOne'),
                   onClick: startOver,
                 },
-                { label: 'Try another size', onClick: reset },
+                { label: t('resize.otherSize'), onClick: reset },
               ]}
             />
           ) : (
             <ErrorCard
-              title={many ? 'Your photos were not resized' : 'Your photo was not resized'}
+              title={many ? t('resize.failedMany') : t('resize.failedOne')}
               message={job.message}
               fileName={job.fileName}
               reason={job.reason}
@@ -199,36 +213,56 @@ interface CutInfo {
   cut: boolean;
 }
 
-function doneTitle(items: readonly ResizedImage[], last: CutInfo | null): string {
+function doneTitle(items: readonly ResizedImage[], last: CutInfo | null, { t, tn }: Words): string {
   const first = items[0];
-  if (items.length === 1 && first) return `Your photo is ${times(first.width, first.height)}`;
+  if (items.length === 1 && first)
+    return t('resize.readyOne', { size: times(first.width, first.height) });
+  const photos = tn('resize.photos', items.length);
+  const size = last?.label ?? '';
   return last?.cut === false
-    ? `${photosWord(items.length)} now fit inside ${last.label}`
-    : `${photosWord(items.length)} are now ${last?.label ?? 'resized'}`;
+    ? t('resize.readyFit', { photos, size })
+    : t('resize.readyCut', { photos, size });
 }
 
-function doneDetails(items: readonly ResizedImage[], skipped: readonly { name: string }[]) {
+function doneDetails(
+  items: readonly ResizedImage[],
+  skipped: readonly { name: string }[],
+  { t, tn }: Words,
+) {
   const before = items.reduce((n, i) => n + i.before, 0);
   const after = items.reduce((n, i) => n + i.after, 0);
-  const parts = [`${formatBytes(before)} to ${formatBytes(after)}.`];
+  const parts = [t('resize.details', { before: formatBytes(before), after: formatBytes(after) })];
   if (skipped.length) {
     parts.push(
-      `Left out ${skipped.map((s) => s.name).join(', ')}: ${skipped.length === 1 ? 'it' : 'they'} could not be opened.`,
+      tn('resize.skipped', skipped.length, { names: skipped.map((s) => s.name).join(', ') }),
     );
   }
-  parts.push('Camera and location details removed.');
+  parts.push(t('resize.stripped'));
   return parts.join(' ');
+}
+
+/** A sentence with the size in bold where MARK sits. */
+function WithSize({ text, size }: { text: string; size: string }) {
+  const [before = '', after = ''] = text.split(MARK);
+  return (
+    <>
+      {before}
+      <span className="font-semibold text-fg">{size}</span>
+      {after}
+    </>
+  );
 }
 
 /** The finished photo, small, so people see what they are downloading. */
 function ResultPreview({ blob, accent }: { blob: Blob; accent: Accent }) {
+  const { t } = useI18n();
   const url = useObjectUrl(blob);
   if (!url) return null;
   return (
     <div className="grid place-items-center rounded-2xl bg-canvas/50 p-4">
       <img
         src={url}
-        alt="Your resized photo"
+        alt={t('resize.preview')}
         className="max-h-56 max-w-full rounded-md shadow-soft"
         style={{ outline: `2px solid var(--${accent})`, outlineOffset: 3 }}
         data-testid="resize-result"
@@ -249,12 +283,12 @@ interface PanelProps {
 
 const EMPTY_FILE = new File([], 'photo');
 
-function buttonLabel(plan: Plan, label: string, count: number): string {
-  if (!plan.valid) return 'Pick a size';
-  if (count === 1) return `${plan.aspect ? 'Cut' : 'Resize'} to ${label}`;
-  return plan.aspect
-    ? `Cut ${photosWord(count)} to ${label}`
-    : `Fit ${photosWord(count)} inside ${label}`;
+function buttonLabel(plan: Plan, label: string, count: number, { t, tn }: Words): string {
+  if (!plan.valid) return t('resize.pick');
+  if (count === 1)
+    return t(plan.aspect ? 'resize.buttonCut' : 'resize.buttonResize', { size: label });
+  const photos = tn('resize.photos', count);
+  return t(plan.aspect ? 'resize.buttonCutMany' : 'resize.buttonFitMany', { photos, size: label });
 }
 
 function planFor(presetId: string, custom: CustomSize): Plan {
@@ -274,6 +308,8 @@ function planFor(presetId: string, custom: CustomSize): Plan {
 }
 
 function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps) {
+  const i18n = useI18n();
+  const { t, tn } = i18n;
   const [presetId, setPresetId] = useState<string>(PRESETS[0]?.id ?? CUSTOM);
   /** Framing per photo; photos not in here are centred. */
   const [views, setViews] = useState<Record<string, CropView>>({});
@@ -293,7 +329,7 @@ function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps)
     whole: true,
   };
   const plan = planFor(presetId, customNow);
-  const label = plan.valid ? times(plan.width, plan.height) : 'pick a size';
+  const label = plan.valid ? times(plan.width, plan.height) : t('resize.pickLower');
   const box = size && plan.aspect ? cropBox(size.width, size.height, plan.aspect, view) : null;
   // A whole photo in a batch fits inside the box, so its own size may be smaller.
   const out =
@@ -344,22 +380,22 @@ function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps)
   const notes: string[] = [];
   if (grow > 1.05)
     notes.push(
-      `${many ? `In ${file.name}, this` : 'This'} part of the photo is ${grow.toFixed(1)}× smaller than ${times(out.width, out.height)}, so it gets stretched and will look softer.`,
+      t(many ? 'resize.softerIn' : 'resize.softer', {
+        name: file.name,
+        times: grow.toFixed(1),
+        size: times(out.width, out.height),
+      }),
     );
   if (many && plan.valid && plan.aspect)
     notes.push(
       moved
-        ? `Every photo is cut to the same size. You moved the frame on ${photosWord(moved)}; the rest are centred.`
-        : 'Every photo is cut to the same size, centred. Pick a photo above to move its frame.',
+        ? t('resize.sameSizeMoved', { photos: tn('resize.photos', moved) })
+        : t('resize.sameSize'),
     );
   if (items.some((i) => /\.gif$/i.test(i.file.name) || i.file.type === 'image/gif'))
-    notes.push('GIFs are saved as PNG, and a moving GIF keeps only its first frame.');
-  if (presetId === 'passport' || presetId === 'us-passport')
-    notes.push(
-      'Official rules vary: most ask for a plain light background, your face centred and no glasses. Check yours before printing.',
-    );
-  if (presetId === 'linkedin-banner')
-    notes.push('Your profile photo covers the lower left of the banner, so keep that part plain.');
+    notes.push(t('resize.noteGif'));
+  if (presetId === 'passport' || presetId === 'us-passport') notes.push(t('resize.notePassport'));
+  if (presetId === 'linkedin-banner') notes.push(t('resize.noteBanner'));
 
   const cut = () => {
     if (!ready) return;
@@ -381,7 +417,9 @@ function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps)
 
   return (
     <div className="rounded-panel border border-line bg-surface p-4 shadow-soft backdrop-blur-xl sm:p-7">
-      <h2 className="sr-only">Choose a size for {many ? photosWord(items.length) : file.name}</h2>
+      <h2 className="sr-only">
+        {t('resize.heading', { name: many ? tn('resize.photos', items.length) : file.name })}
+      </h2>
       <div className="grid min-w-0 gap-7">
         <div className="min-w-0">
           {many ? (
@@ -396,11 +434,8 @@ function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps)
           ) : null}
           {photo.failed ? (
             <p className="rounded-2xl border border-coral/40 bg-coral/10 p-5 text-fg" role="alert">
-              {file.name} could not be opened. It may be damaged, or use a format this browser
-              cannot show.{' '}
-              {many
-                ? 'It will be left out; the other photos still get resized.'
-                : 'Try another photo.'}
+              {t('resize.cannotOpen', { name: file.name })}{' '}
+              {many ? t('resize.leftOut') : t('resize.tryAnother')}
             </p>
           ) : (
             <Cropper
@@ -415,9 +450,7 @@ function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps)
               onError={photo.onError}
             />
           )}
-          {photo.decoding ? (
-            <p className="mt-3 text-sm text-muted">Opening your HEIC photo on this device…</p>
-          ) : null}
+          {photo.decoding ? <p className="mt-3 text-sm text-muted">{t('resize.heic')}</p> : null}
           <ZoomBar
             view={view}
             accent={accent}
@@ -425,12 +458,12 @@ function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps)
             onChange={setView}
             hint={
               box
-                ? 'Drag the photo to choose what stays.'
+                ? t('resize.hintDrag')
                 : plan.valid
                   ? many
-                    ? `Each whole photo is kept and fits inside ${label}, nothing is cut off.`
-                    : 'The whole photo is kept, nothing is cut off.'
-                  : 'Enter a width and height.'
+                    ? t('resize.hintWholeMany', { size: label })
+                    : t('resize.hintWhole')
+                  : t('resize.hintEnter')
             }
           />
         </div>
@@ -459,21 +492,24 @@ function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps)
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted" data-testid="resize-summary">
           {many ? (
-            <>
-              {photosWord(items.length)} to{' '}
-              <span className="font-semibold text-fg">
-                {plan.valid && !plan.aspect ? `fit inside ${label}` : label}
-              </span>
-              , each saved in its own format. The originals stay as they are.
-            </>
+            <WithSize
+              text={t('resize.summaryMany', {
+                photos: tn('resize.photos', items.length),
+                size: MARK,
+              })}
+              size={plan.valid && !plan.aspect ? t('resize.fitInside', { size: label }) : label}
+            />
           ) : size ? (
-            <>
-              {times(size.width, size.height)} to{' '}
-              <span className="font-semibold text-fg">{label}</span>, saved as {typeLabel}. The
-              original stays as it is.
-            </>
+            <WithSize
+              text={t('resize.summaryOne', {
+                from: times(size.width, size.height),
+                size: MARK,
+                type: typeLabel,
+              })}
+              size={label}
+            />
           ) : (
-            `${file.name} is ${formatBytes(file.size)}.`
+            t('resize.summaryFile', { name: file.name, size: formatBytes(file.size) })
           )}
         </p>
         <Button
@@ -486,7 +522,7 @@ function ResizePanel({ items, index, onPick, photo, accent, onCut }: PanelProps)
           className="shrink-0"
           icon={<ShearsIcon />}
         >
-          {buttonLabel(plan, label, items.length)}
+          {buttonLabel(plan, label, items.length, i18n)}
         </Button>
       </div>
     </div>
@@ -506,12 +542,13 @@ function ZoomBar({
   onChange: (view: CropView) => void;
   hint: string;
 }) {
+  const { t } = useI18n();
   const id = useId();
   const fill = ((view.zoom - 1) / (MAX_ZOOM - 1)) * 100;
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
       <label htmlFor={id} className="text-sm font-semibold text-muted">
-        Zoom
+        {t('zoom.bar')}
       </label>
       <input
         id={id}
@@ -532,7 +569,7 @@ function ZoomBar({
         disabled={disabled || (view.zoom === 1 && view.x === 0.5 && view.y === 0.5)}
         className="tap rounded-lg text-sm font-semibold text-muted transition-colors hover:text-fg disabled:opacity-40 disabled:hover:text-muted"
       >
-        Re-centre
+        {t('resize.recentre')}
       </button>
       <p className="w-full text-xs text-muted">{hint}</p>
     </div>
@@ -571,14 +608,25 @@ function PresetPicker({
   accent: Accent;
   onChange: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const name = useId();
   const options: (SizePreset | { id: typeof CUSTOM; label: string; hint: string })[] = [
-    ...PRESETS,
-    { id: CUSTOM, label: 'Custom', hint: `Any size up to ${MAX_SIDE} px` },
+    ...PRESETS.map((p) => ({
+      ...p,
+      label: t(`resizePreset.${p.id as PresetId}.name`),
+      hint: t(`resizePreset.${p.id as PresetId}.hint`),
+    })),
+    {
+      id: CUSTOM,
+      label: t('resize.custom'),
+      hint: t('resize.customHint', { max: String(MAX_SIDE) }),
+    },
   ];
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-3 font-display text-xl font-bold tracking-tight">Size</legend>
+      <legend className="mb-3 font-display text-xl font-bold tracking-tight">
+        {t('resize.sizeLegend')}
+      </legend>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {options.map((o) => {
           const on = o.id === value;
@@ -623,7 +671,7 @@ function PresetPicker({
               <span className="flex min-w-0 flex-col leading-tight">
                 <span className="text-sm font-bold text-balance break-words">{o.label}</span>{' '}
                 <span className="truncate text-xs text-muted tabular-nums">
-                  {preset ? `${times(preset.width, preset.height)}` : 'Your numbers'}
+                  {preset ? `${times(preset.width, preset.height)}` : t('resize.yourNumbers')}
                   {preset ? (
                     <span className="sr-only">
                       , {ratioLabel(preset.width, preset.height)}, {o.hint}
@@ -651,6 +699,7 @@ function CustomFields({
   /** Several photos: keeping them whole fits each inside both numbers. */
   many: boolean;
 }) {
+  const { t } = useI18n();
   const id = useId();
   const w = parseSide(value.width);
   const h = parseSide(value.height);
@@ -683,11 +732,11 @@ function CustomFields({
   return (
     <div className="min-w-0" data-testid="custom-size">
       <div className="flex items-end gap-3">
-        {field('width', 'Width', w)}
+        {field('width', t('resize.width'), w)}
         <span aria-hidden="true" className="pb-3 font-display text-xl text-muted">
           ×
         </span>
-        {field('height', 'Height', h)}
+        {field('height', t('resize.height'), h)}
       </div>
       <label className="mt-3 flex cursor-pointer items-center gap-3 text-sm">
         <input
@@ -708,22 +757,22 @@ function CustomFields({
           />
         </span>
         <span>
-          <span className="font-semibold text-fg">Keep the whole photo</span>
+          <span className="font-semibold text-fg">{t('resize.whole')}</span>
           <span className="block text-xs text-muted">
             {value.whole
               ? many
-                ? 'Each photo fits inside these numbers and keeps its shape.'
-                : 'Height follows width, so nothing is cut off.'
-              : 'Cut to exactly these numbers. Drag the photo to choose what stays.'}
+                ? t('resize.wholeMany')
+                : t('resize.wholeOne')
+              : t('resize.cutExact')}
           </span>
         </span>
       </label>
       <p id={`${id}-help`} className="sr-only">
-        Whole pixels from 1 to {MAX_SIDE}.
+        {t('resize.pixelsHelp', { max: String(MAX_SIDE) })}
       </p>
       {bad(value.width, w) || bad(value.height, h) ? (
         <p className="mt-2 text-sm text-coral" role="alert">
-          Use whole pixels from 1 to {MAX_SIDE}.
+          {t('resize.pixelsBad', { max: String(MAX_SIDE) })}
         </p>
       ) : null}
     </div>
@@ -751,11 +800,12 @@ function FrameStrip({
   views: Record<string, CropView>;
   accent: Accent;
 }) {
+  const { t } = useI18n();
   return (
     <div
       className="-mx-1 mb-4 flex items-end gap-2.5 overflow-x-auto px-1 pt-2 pb-2"
       role="group"
-      aria-label="Pick a photo to frame"
+      aria-label={t('resize.strip')}
     >
       {items.map((item, i) => (
         <FrameThumb
@@ -789,6 +839,7 @@ function FrameThumb({
   accent: Accent;
   onPick: () => void;
 }) {
+  const { t } = useI18n();
   const photo = usePhotoSource(file);
   const size = photo.size;
   // Whole photos show in their own shape; cut ones in the frame's.
@@ -803,7 +854,7 @@ function FrameThumb({
       type="button"
       onClick={onPick}
       aria-pressed={on}
-      aria-label={`${file.name}${moved ? ', frame moved' : ''}`}
+      aria-label={moved ? t('resize.thumbMoved', { name: file.name }) : file.name}
       className={`relative shrink-0 rounded-[10px] border-2 p-0.5 transition-[border-color,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 ${
         on
           ? `border-current ${accentText[accent]} -translate-y-1`
