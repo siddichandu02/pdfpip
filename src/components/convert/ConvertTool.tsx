@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react';
+import { useI18n, type I18n } from '../../i18n';
 import {
   DEFAULT_CONVERT,
   formatLabel,
@@ -29,31 +30,26 @@ import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { shrunkNote } from '../../lib/image/canvas-limit';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your photos' },
-  { id: 'working', label: 'Giving them a good wash' },
-  { id: 'packing', label: 'Hanging them out to dry' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
-interface TargetInfo {
-  id: ConvertTarget;
-  blurb: string;
-}
+const TARGETS: readonly ConvertTarget[] = ['jpeg', 'png', 'webp'];
 
-const TARGETS: readonly TargetInfo[] = [
-  { id: 'jpeg', blurb: 'Opens anywhere. The usual pick for photos.' },
-  { id: 'png', blurb: 'No quality loss and keeps see-through parts. Bigger files.' },
-  { id: 'webp', blurb: 'Small and sharp. Opens in every current browser.' },
-];
-
-const photosWord = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
+type Words = Pick<I18n, 't' | 'tn'>;
 
 /** Convert image: pick JPG, PNG or WebP and convert in a worker. HEIC is decoded first. */
 export function ConvertTool({ tool }: { tool: ToolInfo }) {
+  const words = useI18n();
+  const { t, tn, locale } = words;
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`convert.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const files = queue.items.map((i) => i.file);
   const { job: work, clock, start, reset } = useConvertJob(undefined, files.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const [thumb] = useThumbnails(job.status === 'running' ? files : [], 1);
@@ -115,10 +111,12 @@ export function ConvertTool({ tool }: { tool: ToolInfo }) {
             <WaitStage
               title={
                 many
-                  ? `Converting ${photosWord(files.length)} to ${to}`
-                  : `Converting ${files[0]?.name ?? 'your photo'} to ${to}`
+                  ? t('convert.titleMany', { photos: tn('convert.photos', files.length), to })
+                  : files[0]
+                    ? t('convert.titleOne', { name: files[0].name, to })
+                    : t('convert.titleAny', { to })
               }
-              steps={STEPS}
+              steps={steps}
               current={job.stage}
               progress={job.progress}
               accent={tool.accent}
@@ -136,14 +134,12 @@ export function ConvertTool({ tool }: { tool: ToolInfo }) {
           ) : job.status === 'done' ? (
             <DoneCard
               accent={tool.accent}
-              title={
-                job.items.length > 1
-                  ? `Your photos are now ${targetLabel(targetOf(job.items[0]?.type, settings.to))}`
-                  : `Your photo is now ${targetLabel(targetOf(job.items[0]?.type, settings.to))}`
-              }
+              title={t(job.items.length > 1 ? 'convert.nowMany' : 'convert.nowOne', {
+                to: targetLabel(targetOf(job.items[0]?.type, settings.to)),
+              })}
               fileName={job.name}
               blob={job.blob}
-              details={doneDetails(job.items, job.skipped, job.fellBack, to)}
+              details={doneDetails(job.items, job.skipped, job.fellBack, to, words)}
               extra={
                 job.items.length > 1 ? (
                   <ZipContents
@@ -151,22 +147,27 @@ export function ConvertTool({ tool }: { tool: ToolInfo }) {
                     accent={tool.accent}
                     items={job.items.map((i) => ({
                       name: i.name,
-                      detail: `${formatBytes(i.before)} to ${formatBytes(i.after)}`,
+                      detail: t('convert.sizeTo', {
+                        before: formatBytes(i.before),
+                        after: formatBytes(i.after),
+                      }),
                     }))}
                   />
                 ) : (
                   <ConvertedList items={job.items} accent={tool.accent} />
                 )
               }
-              downloadLabel={job.items.length > 1 ? 'Download ZIP' : 'Download photo'}
+              downloadLabel={
+                job.items.length > 1 ? t('convert.downloadZip') : t('convert.downloadPhoto')
+              }
               actions={[
-                { label: 'Convert other photos', onClick: startOver },
-                { label: 'Pick another format', onClick: reset },
+                { label: t('convert.again'), onClick: startOver },
+                { label: t('convert.another'), onClick: reset },
               ]}
             />
           ) : (
             <ErrorCard
-              title={many ? 'Your photos were not converted' : 'Your photo was not converted'}
+              title={many ? t('convert.failedMany') : t('convert.failedOne')}
               message={job.message}
               fileName={job.fileName}
               reason={job.reason}
@@ -193,17 +194,17 @@ function doneDetails(
   skipped: readonly { name: string }[],
   fellBack: boolean,
   asked: string,
+  { t, tn }: Words,
 ) {
-  const parts = [`${photosWord(items.length)} converted.`];
-  if (fellBack) parts.push(`This browser cannot save ${asked}, so you get PNG instead.`);
+  const parts = [t('convert.converted', { photos: tn('convert.photos', items.length) })];
+  if (fellBack) parts.push(t('convert.fellBack', { format: asked }));
   const shrunk = shrunkNote(items.filter((i) => i.shrunk).map((i) => i.name));
   if (shrunk) parts.push(shrunk);
-  if (skipped.length) {
+  if (skipped.length)
     parts.push(
-      `Left out ${skipped.map((s) => s.name).join(', ')}: ${skipped.length === 1 ? 'it' : 'they'} could not be opened.`,
+      tn('convert.leftOut', skipped.length, { names: skipped.map((s) => s.name).join(', ') }),
     );
-  }
-  parts.push('Camera and location details removed.');
+  parts.push(t('convert.cleaned'));
   return parts.join(' ');
 }
 
@@ -215,6 +216,7 @@ function ConvertedList({
   items: readonly { name: string; from: string; before: number; after: number }[];
   accent: Accent;
 }) {
+  const { t } = useI18n();
   return (
     <ul className="mt-1 space-y-1.5 text-sm" data-testid="converted-list">
       {items.map((item, i) => (
@@ -222,7 +224,7 @@ function ConvertedList({
           <span className="truncate font-medium text-fg">{item.name}</span>
           <span className="shrink-0 text-muted tabular-nums">
             {formatBytes(item.before)}
-            {' to '}
+            {` ${t('convert.to')} `}
             <span className={`font-semibold ${accentText[accent]}`}>{formatBytes(item.after)}</span>
           </span>
         </li>
@@ -240,10 +242,11 @@ interface PanelProps {
 }
 
 function ConvertPanel({ items, accent, settings, onChange, onConvert }: PanelProps) {
+  const { t, tn } = useI18n();
   const files = items.map((i) => i.file);
   const total = files.reduce((n, f) => n + f.size, 0);
   const lossless = settings.to === 'png';
-  const notes = panelNotes(files, settings.to);
+  const notes = panelNotes(files, settings.to, t);
   const to = targetLabel(settings.to);
 
   return (
@@ -282,8 +285,11 @@ function ConvertPanel({ items, accent, settings, onChange, onConvert }: PanelPro
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted">
           {items.length > 1
-            ? `${photosWord(items.length)}, ${formatBytes(total)} in total. You get them back in one ZIP.`
-            : `${files[0]?.name} is ${formatBytes(total)}. The original stays as it is.`}
+            ? t('convert.manyNote', {
+                photos: tn('convert.photos', items.length),
+                size: formatBytes(total),
+              })
+            : t('convert.oneNote', { name: files[0]?.name ?? '', size: formatBytes(total) })}
         </p>
         <Button
           variant="accent"
@@ -294,7 +300,9 @@ function ConvertPanel({ items, accent, settings, onChange, onConvert }: PanelPro
           className="shrink-0"
           icon={<SwapIcon />}
         >
-          {items.length > 1 ? `Convert ${photosWord(items.length)} to ${to}` : `Convert to ${to}`}
+          {items.length > 1
+            ? t('convert.buttonMany', { photos: tn('convert.photos', items.length), to })
+            : t('convert.button', { to })}
         </Button>
       </div>
     </div>
@@ -302,16 +310,14 @@ function ConvertPanel({ items, accent, settings, onChange, onConvert }: PanelPro
 }
 
 /** Plain heads-ups that depend on what is in the pile and the chosen format. */
-function panelNotes(files: readonly File[], to: ConvertTarget): string[] {
+function panelNotes(files: readonly File[], to: ConvertTarget, t: I18n['t']): string[] {
   const labels = new Set(files.map(formatLabel));
   const notes: string[] = [];
-  if (labels.has('HEIC'))
-    notes.push('HEIC photos are opened on this device first, which takes a moment.');
+  if (labels.has('HEIC')) notes.push(t('convert.heicNote'));
   if (to === 'jpeg' && (labels.has('PNG') || labels.has('WebP') || labels.has('GIF')))
-    notes.push('JPG has no see-through parts, so they turn white.');
-  if (labels.has('GIF')) notes.push('Only the first frame of a moving GIF is kept.');
-  if (to === 'png' && (labels.has('JPG') || labels.has('HEIC')))
-    notes.push('PNG copies of photos are often several times bigger than the original.');
+    notes.push(t('convert.jpegNote'));
+  if (labels.has('GIF')) notes.push(t('convert.gifNote'));
+  if (to === 'png' && (labels.has('JPG') || labels.has('HEIC'))) notes.push(t('convert.pngNote'));
   return notes;
 }
 
@@ -321,12 +327,11 @@ function panelNotes(files: readonly File[], to: ConvertTarget): string[] {
  */
 function Relabel({ files, to, accent }: { files: readonly File[]; to: string; accent: Accent }) {
   const still = useStillMotion();
+  const { t } = useI18n();
   const groups = formatMix(files).split(', ');
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="relabel">
-      <h2 className="sr-only">
-        Convert {formatMix(files)} to {to}
-      </h2>
+      <h2 className="sr-only">{t('convert.heading', { mix: formatMix(files), to })}</h2>
       <div aria-hidden="true" className="flex flex-wrap items-center gap-2">
         {groups.map((g) => (
           <span
@@ -380,15 +385,18 @@ function TargetPicker({
 }) {
   const name = useId();
   const still = useStillMotion();
+  const { t } = useI18n();
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-3 font-display text-xl font-bold tracking-tight">Convert to</legend>
+      <legend className="mb-3 font-display text-xl font-bold tracking-tight">
+        {t('convert.convertTo')}
+      </legend>
       <div className="grid gap-3 sm:grid-cols-3">
-        {TARGETS.map((t) => {
-          const on = t.id === value;
+        {TARGETS.map((id) => {
+          const on = id === value;
           return (
             <label
-              key={t.id}
+              key={id}
               className={`group relative flex cursor-pointer flex-col gap-1.5 rounded-2xl border-2 p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--pick)] ${
                 on
                   ? `border-current ${accentText[accent]} bg-canvas/40`
@@ -400,9 +408,9 @@ function TargetPicker({
               <input
                 type="radio"
                 name={name}
-                value={t.id}
+                value={id}
                 checked={on}
-                onChange={() => onChange(t.id)}
+                onChange={() => onChange(id)}
                 className="sr-only"
               />
               <span className="flex items-start justify-between gap-3">
@@ -411,7 +419,7 @@ function TargetPicker({
                   animate={on && !still ? { scale: [1, 1.12, 1] } : { scale: 1 }}
                   transition={{ duration: 0.3 }}
                 >
-                  {targetLabel(t.id)}
+                  {targetLabel(id)}
                 </motion.span>
                 <span
                   aria-hidden="true"
@@ -433,7 +441,7 @@ function TargetPicker({
                   ) : null}
                 </span>
               </span>
-              <span className="text-sm text-muted">{t.blurb}</span>
+              <span className="text-sm text-muted">{t(`convert.${id}Blurb`)}</span>
             </label>
           );
         })}
@@ -455,24 +463,25 @@ function QualitySlider({
 }) {
   const min = 50;
   const max = 100;
+  const { t } = useI18n();
   const fill = ((value - min) / (max - min)) * 100;
   const hint = disabled
-    ? 'PNG is saved without any loss, so there is nothing to set.'
+    ? t('convert.pngHint')
     : value >= 90
-      ? 'Looks the same as the original.'
+      ? t('convert.sameLook')
       : value >= 75
-        ? 'Hard to tell apart, noticeably smaller.'
-        : 'Smaller, a little softer up close.';
+        ? t('convert.hardToTell')
+        : t('convert.softer');
   return (
     <div className={disabled ? 'opacity-60' : undefined}>
       <div className="flex items-baseline justify-between">
         <label htmlFor="convert-quality" className="text-sm font-semibold text-muted">
-          Quality
+          {t('convert.quality')}
         </label>
         <span
           className={`font-display text-2xl font-bold tabular-nums ${disabled ? 'text-muted' : accentText[accent]}`}
         >
-          {disabled ? 'Lossless' : `${value}%`}
+          {disabled ? t('convert.lossless') : `${value}%`}
         </span>
       </div>
       <input
