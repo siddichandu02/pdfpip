@@ -323,6 +323,16 @@ export const es: Translation<Messages> = {
     moveDown: 'Bajar {name}',
     remove: 'Quitar {name}',
   },
+  wait: {
+    skip: 'Saltar',
+    skipMore: 'la animación y mostrar el resultado en cuanto esté listo',
+    steps: 'Pasos',
+    done: '(hecho)',
+    now: '(en curso)',
+    reading: 'Leyendo tus archivos',
+    working: 'Haciendo el trabajo',
+    packing: 'Empaquetando',
+  },
   palette: {
     label: 'Buscar herramientas y acciones',
     placeholder: '¿Qué quieres hacer?',

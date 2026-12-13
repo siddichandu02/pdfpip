@@ -8,6 +8,7 @@ import { UndoBar } from '../components/drop/UndoBar';
 import { IMAGE_RULES, PDF_RULES, rulesFor } from '../components/drop/validate';
 import { DoneCard } from '../components/result/DoneCard';
 import { ZipContents } from '../components/result/ZipContents';
+import { WaitStage } from '../components/wait/WaitStage';
 import { I18nProvider } from './I18nProvider';
 import { loadMessages } from './load';
 import type { Locale } from './locales';
@@ -131,5 +132,35 @@ describe('the drop sheet and file list in another language', () => {
     expect(screen.getByRole('button', { name: 'p1.pdf हटाएँ' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /5 और PDF/ })).toBeInTheDocument();
     expect(await screen.findByText(/सूची में 10 PDF हैं।/)).toBeInTheDocument();
+  });
+});
+
+describe('the wait screen in another language', () => {
+  it('names the shared steps and the skip link in Spanish', async () => {
+    await inLocale(
+      'es',
+      <WaitStage title="Uniendo 2 PDF" current="working" progress={0.5} onSkip={vi.fn()} canSkip />,
+    );
+    const steps = screen.getByRole('list', { name: 'Pasos' });
+    expect(steps).toHaveTextContent('Leyendo tus archivos');
+    expect(steps).toHaveTextContent('Haciendo el trabajo(en curso)');
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuetext',
+      expect.stringMatching(/^Haciendo el trabajo, \d+%$/),
+    );
+    expect(screen.getByRole('button', { name: /^Saltar la animación/ })).toBeInTheDocument();
+  });
+
+  it("keeps a tool's own step words as they are", async () => {
+    await inLocale(
+      'hi',
+      <WaitStage
+        title="Merging"
+        steps={[{ id: 'reading', label: 'Reading your PDFs' }]}
+        current="reading"
+        progress={0}
+      />,
+    );
+    expect(screen.getByRole('list', { name: 'चरण' })).toHaveTextContent('Reading your PDFs');
   });
 });

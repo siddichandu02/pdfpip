@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { ReactNode } from 'react';
 import { Pip } from '../pip/Pip';
@@ -38,7 +39,11 @@ export function WaitStage({
   canSkip = false,
   className = '',
 }: WaitStageProps) {
+  const { t } = useI18n();
   const reduced = useStillMotion();
+  // The shared steps follow the page language; a tool's own steps bring their own words.
+  const label = (s: WaitStep) =>
+    DEFAULT_STEPS.includes(s) ? t(`wait.${s.id as 'reading' | 'working' | 'packing'}`) : s.label;
   const value = overallProgress(steps, current, progress);
   const pct = Math.round(value * 100);
   const index = Math.max(
@@ -63,8 +68,7 @@ export function WaitStage({
             transition={{ duration: 0.4 }}
             className="absolute top-3 right-4 z-10 rounded-full px-3 py-1.5 text-sm text-muted underline-offset-4 transition-colors hover:text-fg hover:underline sm:top-4 sm:right-5"
           >
-            Skip
-            <span className="sr-only"> the animation and show the result when it is ready</span>
+            {t('wait.skip')} <span className="sr-only">{t('wait.skipMore')}</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -98,7 +102,7 @@ export function WaitStage({
               transition={{ type: 'spring', stiffness: 320, damping: 30 }}
               className="truncate font-semibold"
             >
-              {step?.label}
+              {step ? label(step) : null}
             </motion.p>
           </AnimatePresence>
         </div>
@@ -116,7 +120,7 @@ export function WaitStage({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        aria-valuetext={`${step?.label ?? ''}, ${pct}%`}
+        aria-valuetext={`${step ? label(step) : ''}, ${pct}%`}
         className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-surface-strong fc-track"
       >
         <motion.div
@@ -127,7 +131,7 @@ export function WaitStage({
         />
       </div>
 
-      <ol className="mt-5 grid gap-2 sm:grid-cols-3" aria-label="Steps">
+      <ol className="mt-5 grid gap-2 sm:grid-cols-3" aria-label={t('wait.steps')}>
         {steps.map((s, i) => {
           const state = i < index ? 'done' : i === index ? 'current' : 'next';
           return (
@@ -160,9 +164,9 @@ export function WaitStage({
                   i + 1
                 )}
               </span>
-              <span>{s.label}</span>
+              <span>{label(s)}</span>
               <span className="sr-only">
-                {state === 'done' ? '(done)' : state === 'current' ? '(in progress)' : ''}
+                {state === 'done' ? t('wait.done') : state === 'current' ? t('wait.now') : ''}
               </span>
             </li>
           );
@@ -170,7 +174,7 @@ export function WaitStage({
       </ol>
 
       <p className="sr-only" aria-live="polite" data-testid="step-announcer">
-        {step?.label}
+        {step ? label(step) : null}
       </p>
     </section>
   );

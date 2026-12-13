@@ -312,6 +312,16 @@ export const hi: Translation<Messages> = {
     moveDown: '{name} नीचे करें',
     remove: '{name} हटाएँ',
   },
+  wait: {
+    skip: 'छोड़ें',
+    skipMore: 'एनिमेशन, और नतीजा तैयार होते ही दिखाएँ',
+    steps: 'चरण',
+    done: '(पूरा)',
+    now: '(चल रहा है)',
+    reading: 'आपकी फ़ाइलें पढ़ी जा रही हैं',
+    working: 'काम हो रहा है',
+    packing: 'पैक हो रहा है',
+  },
   palette: {
     label: 'टूल और काम खोजें',
     placeholder: 'आप क्या करना चाहते हैं?',

@@ -312,6 +312,16 @@ export const en = {
     moveDown: 'Move {name} down',
     remove: 'Remove {name}',
   },
+  wait: {
+    skip: 'Skip',
+    skipMore: 'the animation and show the result when it is ready',
+    steps: 'Steps',
+    done: '(done)',
+    now: '(in progress)',
+    reading: 'Reading your files',
+    working: 'Doing the work',
+    packing: 'Packing it up',
+  },
   palette: {
     label: 'Search tools and actions',
     placeholder: 'What do you want to do?',
