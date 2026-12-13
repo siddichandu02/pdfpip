@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
+import { useI18n } from '../../i18n';
 import { mergedName } from '../../lib/pdf/file-names';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -17,20 +18,20 @@ import { useThumbnails } from '../wait/useThumbnails';
 import { JarScene } from '../wait/scenes/JarScene';
 import { WaitStage } from '../wait/WaitStage';
 
-const pageCount = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-
-/** Past this, phones and older laptops can run out of memory mid merge. */
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your PDFs' },
-  { id: 'working', label: 'Joining the pages' },
-  { id: 'packing', label: 'Saving the new file' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Merge PDF: gather files, join them in a worker, hand back one download. */
 export function MergeTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`merge.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useMergeJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const thumbs = useThumbnails(job.status === 'running' ? queue.items.map((i) => i.file) : []);
   const still = useStillMotion();
@@ -71,8 +72,8 @@ export function MergeTool({ tool }: { tool: ToolInfo }) {
         >
           {job.status === 'running' ? (
             <WaitStage
-              title={`Merging ${count} PDFs`}
-              steps={STEPS}
+              title={tn('merge.title', count)}
+              steps={steps}
               current={job.stage}
               progress={job.progress}
               accent={tool.accent}
@@ -83,20 +84,24 @@ export function MergeTool({ tool }: { tool: ToolInfo }) {
           ) : job.status === 'done' ? (
             <DoneCard
               accent={tool.accent}
-              title="Your PDF is ready"
+              title={t('merge.ready')}
               fileName={name}
               blob={job.blob}
-              details={`${count} files joined, ${pageCount(job.pages)}, ${formatBytes(job.blob.size)}.`}
-              downloadLabel="Download PDF"
+              details={t('merge.details', {
+                files: tn('merge.joined', count),
+                pages: tn('list.pages', job.pages),
+                size: formatBytes(job.blob.size),
+              })}
+              downloadLabel={t('merge.download')}
               actions={[
-                { label: 'Merge other PDFs', onClick: startOver },
-                { label: 'Change the order', onClick: reset },
+                { label: t('merge.again'), onClick: startOver },
+                { label: t('merge.order'), onClick: reset },
               ]}
             />
           ) : (
             <ErrorCard
               reason={job.reason}
-              title="The merge did not finish"
+              title={t('merge.failed')}
               message={job.message}
               fileName={job.fileName}
               onRetry={run}
@@ -118,16 +123,13 @@ function MergeAction({
   accent: Accent;
   onMerge: () => void;
 }) {
+  const { t } = useI18n();
   const hintId = useId();
   const ready = count >= 2;
   return (
     <div className="flex flex-col gap-4 rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div id={hintId} className="text-muted">
-        <p>
-          {ready
-            ? `The pages of all ${count} files go into one PDF, top file first.`
-            : 'Add at least one more PDF to merge.'}
-        </p>
+        <p>{ready ? t('merge.hint', { count }) : t('merge.needMore')}</p>
       </div>
       <Button
         variant="accent"
@@ -140,7 +142,7 @@ function MergeAction({
         className="shrink-0"
         icon={<StackIcon />}
       >
-        {ready ? `Merge ${count} PDFs` : 'Merge PDFs'}
+        {ready ? t('merge.button', { count }) : t('merge.buttonIdle')}
       </Button>
     </div>
   );

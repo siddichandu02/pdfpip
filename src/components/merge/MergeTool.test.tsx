@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { TOOLS } from '../../tools';
 import type { MergeJob } from '../../workers/useMergeJob';
 import { MergeTool } from './MergeTool';
@@ -123,5 +124,49 @@ describe('MergeTool', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('b.pdf could not be read.');
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(state.start).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('MergeTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <MergeTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('asks for files and names the button in Spanish', async () => {
+    const user = await inLocale('es');
+    await user.upload(screen.getByTestId('file-input'), [pdf('a.pdf'), pdf('b.pdf')]);
+    const button = await screen.findByRole('button', { name: 'Unir 2 PDF' });
+    expect(button).toHaveAccessibleDescription(
+      'Las páginas de los 2 archivos van a un solo PDF, empezando por el de arriba.',
+    );
+    expect(screen.getByText('2 PDF')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Quitar todos' })).toBeInTheDocument();
+  });
+
+  it('shows the finished file in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob([new Uint8Array(2048)], { type: 'application/pdf' }),
+      pages: 5,
+    } as MergeJob;
+    await inLocale('hi');
+    expect(await screen.findByRole('heading', { name: 'आपकी PDF तैयार है' })).toBeInTheDocument();
+    expect(screen.getByText(/जोड़ी गई.*, 5 पेज, 2 KB।/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'PDF डाउनलोड करें' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'क्रम बदलें' })).toBeInTheDocument();
   });
 });
