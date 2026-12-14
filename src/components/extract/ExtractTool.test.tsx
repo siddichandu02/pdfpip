@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import type { FoundImage } from '../../lib/pdf/picture-names';
 import { getTool, type ToolInfo } from '../../tools';
 import type { PicturesJob, ScanJob } from '../../workers/usePicturesJob';
@@ -118,5 +119,63 @@ describe('ExtractTool', () => {
     expect(screen.getByText('2 pictures in one zip, 4 KB.', { exact: false })).toBeVisible();
     expect(screen.getByText('trip-page-3-1.png')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Pick other pictures' })).toBeVisible();
+  });
+});
+
+describe('ExtractTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MemoryRouter>
+          <MotionConfig reducedMotion="always">
+            <ExtractTool tool={tool} />
+          </MotionConfig>
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+    await user.upload(
+      screen.getByTestId('file-input'),
+      new File([new Uint8Array(64)], 'trip.pdf', { type: 'application/pdf' }),
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('lists and picks the pictures in Spanish', async () => {
+    const user = await inLocale('es');
+    expect(
+      screen.getByText('Hay 3 imágenes en 3 páginas. Toca una para dejarla fuera.'),
+    ).toBeVisible();
+    expect(screen.getByRole('switch', { name: 'Saltar imágenes diminutas' })).toBeChecked();
+    expect(screen.getByText(/1 imagen mide menos de 48 píxeles/)).toHaveTextContent(
+      'Están ocultas y no se guardan.',
+    );
+    expect(screen.getByText(/Hay 1 imagen más guardada/)).toBeVisible();
+    await user.click(
+      screen.getByRole('button', { name: 'Imagen JPG, 1200 por 800 píxeles, en página 1' }),
+    );
+    expect(
+      screen.getByRole('button', {
+        name: 'Imagen JPG, 1200 por 800 píxeles, en página 1, se deja fuera',
+      }),
+    ).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(/Obtienes/)).toHaveTextContent(
+      'Obtienes una imagen. Se guardan como PNG a tamaño completo.',
+    );
+    expect(screen.getByRole('button', { name: 'Guardar la imagen' })).toBeEnabled();
+  });
+
+  it('points to PDF to images in Hindi when there are no pictures', async () => {
+    state.scan = { status: 'done', pages: 2, skipped: 0, images: [] };
+    await inLocale('hi');
+    expect(screen.getByRole('heading', { name: 'इस PDF में कोई तस्वीर नहीं' })).toBeVisible();
+    expect(screen.getByText(/हमने सभी 2 पेज देख लिए/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'PDF से फ़ोटो' })).toBeVisible();
   });
 });
