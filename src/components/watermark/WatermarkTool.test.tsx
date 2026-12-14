@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { DEFAULT_MARK_OPTIONS } from '../../lib/pdf/watermark-layout';
 import { getTool, type ToolInfo } from '../../tools';
 import type { WatermarkJob } from '../../workers/useWatermarkJob';
@@ -177,5 +179,82 @@ describe('dialAngle', () => {
     expect(dialAngle(10, 5)).toBe(-27);
     expect(dialAngle(-3, -5)).toBe(90);
     expect(dialAngle(-3, 5)).toBe(-90);
+  });
+});
+
+describe('WatermarkTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi', withFile = true) {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MemoryRouter>{ui()}</MemoryRouter>
+      </I18nProvider>,
+    );
+    if (withFile) {
+      await user.upload(
+        screen.getByTestId('file-input'),
+        new File([new Uint8Array(64)], 'trato.pdf', { type: 'application/pdf' }),
+      );
+      await screen.findByTestId('mark-preview');
+    }
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('starts with Spanish words and sends them', async () => {
+    const user = await inLocale('es');
+    expect(screen.getByText('Las 3 páginas llevan la misma marca de agua.')).toBeVisible();
+    const field = screen.getByRole('textbox', { name: 'Palabras' });
+    expect(field).toHaveValue('CONFIDENCIAL');
+    expect(layer()?.querySelector('text')).toHaveTextContent('CONFIDENCIAL');
+    await user.click(screen.getByRole('button', { name: 'BORRADOR' }));
+    expect(field).toHaveValue('BORRADOR');
+    await user.click(screen.getByRole('radio', { name: 'Azul' }));
+    expect(screen.getByText('(Azul)')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Vertical' }));
+    expect(screen.getByRole('slider', { name: 'Ángulo' })).toHaveAttribute(
+      'aria-valuetext',
+      '90 grados',
+    );
+    await user.click(screen.getByText('En mosaico'));
+    expect(screen.getByText('30% del ancho de la página')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+    await user.click(screen.getByRole('button', { name: 'Añadir marca de agua' }));
+    expect(state.start.mock.calls.at(-1)?.[0].options).toMatchObject({
+      text: 'BORRADOR',
+      color: 'blue',
+      angle: 90,
+      layout: 'tiled',
+    });
+  });
+
+  it('explains letters the built-in font cannot write in Hindi', async () => {
+    const user = await inLocale('hi');
+    const field = screen.getByRole('textbox', { name: 'शब्द' });
+    // Hindi keeps the English quick words: the PDF's own font has no Devanagari.
+    expect(field).toHaveValue('CONFIDENTIAL');
+    await user.clear(field);
+    await user.type(field, 'गोपनीय');
+    expect(screen.getByText(/PDF का अपना फ़ॉन्ट .* नहीं लिख सकता/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'वॉटरमार्क लगाएं' })).toBeDisabled();
+  });
+
+  it('shows the done card in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob(['x'], { type: 'application/pdf' }),
+      name: 'trato-watermarked.pdf',
+      pages: 3,
+      perPage: 4,
+    };
+    await inLocale('hi', false);
+    expect(screen.getByRole('heading', { name: 'आपका वॉटरमार्क लग गया' })).toBeVisible();
+    expect(screen.getByText(/3 पेज, हर पेज पर 4 निशान/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'दूसरी PDF पर वॉटरमार्क लगाएं' })).toBeVisible();
   });
 });
