@@ -1457,7 +1457,7 @@ export const hi: Translation<Messages> = {
     floating: 'तैरता हुआ',
     shape: 'तस्वीर का आकार',
     shapeName: { auto: 'फ़िट', square: 'चौकोर', portrait: 'खड़ी', wide: 'चौड़ी' },
-    snug: 'सटा हुआ',
+    snug: 'सटा',
     fitSnug: 'स्क्रीनशॉट के चारों ओर सटा हुआ',
     size: 'साइज़',
     actual: 'असली साइज़',
