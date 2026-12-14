@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider, loadMessages } from '../../i18n';
-import { DEFAULT_NUMBER_OPTIONS } from '../../lib/pdf/number-format';
+import { DEFAULT_NUMBER_OPTIONS, stampWords } from '../../lib/pdf/number-format';
 import { getTool, type ToolInfo } from '../../tools';
 import type { NumbersJob } from '../../workers/useNumbersJob';
 import { NumbersTool } from './NumbersTool';
@@ -98,7 +98,12 @@ describe('NumbersTool', () => {
     await user.click(save());
     expect(state.start).toHaveBeenCalledWith({
       file,
-      options: { ...DEFAULT_NUMBER_OPTIONS, size: 'large', style: 'roman' },
+      options: {
+        ...DEFAULT_NUMBER_OPTIONS,
+        size: 'large',
+        style: 'roman',
+        words: stampWords('en'),
+      },
     });
   });
 
@@ -151,6 +156,10 @@ describe('NumbersTool in another language', () => {
       'numeran del 1 al 3',
     );
     expect(screen.getByRole('button', { name: 'Página 1, sin número' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Página 1 de 3' }));
+    expect(
+      screen.getByRole('button', { name: 'Página 2, muestra Página 1 de 3' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Añadir números de página' })).toBeEnabled();
   });
 

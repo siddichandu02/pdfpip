@@ -1,7 +1,7 @@
 import { inflateSync } from 'node:zlib';
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, degrees, type PDFObject } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_NUMBER_OPTIONS, type NumberOptions } from './number-format';
+import { DEFAULT_NUMBER_OPTIONS, stampWords, type NumberOptions } from './number-format';
 import { NumberError, numberPdf, type NumberProgress } from './page-numbers';
 
 async function makePdf(pages: number, rotation = 0): Promise<Uint8Array> {
@@ -67,6 +67,18 @@ describe('numberPdf', () => {
       2 / 3,
       1,
     ]);
+  });
+
+  it('stamps Spanish words with their accents', async () => {
+    const result = await numberPdf(
+      {
+        name: 'tesis.pdf',
+        bytes: await makePdf(2),
+        options: opts({ style: 'page', words: stampWords('es') }),
+      },
+      () => {},
+    );
+    expect(result).toMatchObject({ first: 'Página 1', last: 'Página 2' });
   });
 
   it('skips the cover', async () => {

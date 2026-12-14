@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_NUMBER_OPTIONS,
   clampStart,
+  DEFAULT_NUMBER_OPTIONS,
   edgeGap,
   numberedName,
+  type NumberOptions,
   pageLabels,
   placeLabel,
+  stampWords,
   toPageSpace,
   toRoman,
-  type NumberOptions,
 } from './number-format';
 
 const opts = (o: Partial<NumberOptions>): NumberOptions => ({ ...DEFAULT_NUMBER_OPTIONS, ...o });
@@ -45,6 +46,16 @@ describe('pageLabels', () => {
       'Page 4 of 4',
     ]);
     expect(pageLabels(3, opts({ style: 'roman' }))).toEqual(['i', 'ii', 'iii']);
+  });
+
+  it('writes the words in Spanish, and keeps English where the font has no letters for it', () => {
+    const es = opts({ style: 'page-of', words: stampWords('es') });
+    expect(pageLabels(2, es)).toEqual(['Página 1 de 2', 'Página 2 de 2']);
+    expect(pageLabels(2, opts({ style: 'of', words: stampWords('es') }))).toEqual([
+      '1 de 2',
+      '2 de 2',
+    ]);
+    expect(stampWords('hi')).toEqual(stampWords('en'));
   });
 
   it('leaves the cover blank and counts only numbered pages', () => {

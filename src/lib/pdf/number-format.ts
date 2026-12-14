@@ -20,7 +20,34 @@ export interface NumberOptions {
   start: number;
   /** Leave the first page (a cover) without a number. */
   skipFirst: boolean;
+  /** The words around the number, in the visitor's language. English when left out. */
+  words?: StampWords;
 }
+
+/** How "Page 3", "3 of 9" and "Page 3 of 9" read; {n} is the number, {total} the last. */
+export interface StampWords {
+  page: string;
+  of: string;
+  pageOf: string;
+}
+
+const ENGLISH_WORDS: StampWords = {
+  page: 'Page {n}',
+  of: '{n} of {total}',
+  pageOf: 'Page {n} of {total}',
+};
+
+/**
+ * Words stamped on the page are drawn with the built-in Helvetica, which only
+ * has Latin letters. Spanish fits; Hindi would need a Devanagari font inside
+ * the PDF, so it keeps the English words for now.
+ */
+const STAMP_WORDS: Record<string, StampWords> = {
+  en: ENGLISH_WORDS,
+  es: { page: 'Página {n}', of: '{n} de {total}', pageOf: 'Página {n} de {total}' },
+};
+
+export const stampWords = (locale: string): StampWords => STAMP_WORDS[locale] ?? ENGLISH_WORDS;
 
 export const DEFAULT_NUMBER_OPTIONS: NumberOptions = {
   position: 'bottom-center',
@@ -89,16 +116,19 @@ export function pageLabels(count: number, options: NumberOptions): (string | nul
   const start = clampStart(options.start);
   const skip = options.skipFirst && count > 1 ? 1 : 0;
   const last = start + count - skip - 1;
+  const words = options.words ?? ENGLISH_WORDS;
+  const say = (text: string, n: number) =>
+    text.replace('{n}', String(n)).replace('{total}', String(last));
   return Array.from({ length: count }, (_, i) => {
     if (i < skip) return null;
     const n = start + i - skip;
     switch (options.style) {
       case 'page':
-        return `Page ${n}`;
+        return say(words.page, n);
       case 'of':
-        return `${n} of ${last}`;
+        return say(words.of, n);
       case 'page-of':
-        return `Page ${n} of ${last}`;
+        return say(words.pageOf, n);
       case 'roman':
         return toRoman(n);
       default:

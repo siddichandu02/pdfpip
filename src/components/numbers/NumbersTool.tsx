@@ -1,7 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
-import { DEFAULT_NUMBER_OPTIONS, type NumberOptions } from '../../lib/pdf/number-format';
+import {
+  DEFAULT_NUMBER_OPTIONS,
+  stampWords,
+  type NumberOptions,
+} from '../../lib/pdf/number-format';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
 import { useNumbersJob } from '../../workers/useNumbersJob';
@@ -39,7 +43,9 @@ export function NumbersTool({ tool }: { tool: ToolInfo }) {
   const file = queue.items[0]?.file;
   const [thumb] = useThumbnails(job.status === 'running' && file ? [file] : [], 1);
   // Options are a preference, so they stay when the file changes.
-  const [options, setOptions] = useState<NumberOptions>(DEFAULT_NUMBER_OPTIONS);
+  const [picked, setOptions] = useState<NumberOptions>(DEFAULT_NUMBER_OPTIONS);
+  // "Page 3 of 9" is stamped in the language of the page.
+  const options = useMemo(() => ({ ...picked, words: stampWords(locale) }), [picked, locale]);
   const [last, setLast] = useState<{ options: NumberOptions; labels: (string | null)[] }>({
     options: DEFAULT_NUMBER_OPTIONS,
     labels: [],
