@@ -158,10 +158,8 @@ export function contrast(a: string, b: string): number {
 }
 
 /** Why these colours would be hard to scan, or null when they are fine. */
-export function colorProblem({ ink, paper }: QrLook): string | null {
-  if (contrast(ink, paper) < 3)
-    return 'These two colours are too close. Pick a darker code or a lighter background.';
-  if (luminance(ink) > luminance(paper))
-    return 'A light code on a dark background confuses some phones. Swap the colours to be safe.';
+export function colorProblem({ ink, paper }: QrLook): 'tooClose' | 'lightOnDark' | null {
+  if (contrast(ink, paper) < 3) return 'tooClose';
+  if (luminance(ink) > luminance(paper)) return 'lightOnDark';
   return null;
 }

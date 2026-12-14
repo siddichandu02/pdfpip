@@ -40,19 +40,21 @@ export function payloadOf(content: QrContent): string {
   }${hidden ? 'H:true;' : ''};`;
 }
 
-/** What still has to be fixed before the code is any use, in plain words. */
-export function contentProblem(content: QrContent): string | null {
+/** What still has to be fixed before the code is any use; the panel puts it into words. */
+export type ContentProblem = 'spaces' | 'notFull' | 'notLink' | 'needPassword' | 'shortPassword';
+
+export function contentProblem(content: QrContent): ContentProblem | null {
   if (content.kind === 'link') {
     const link = fullLink(content.link);
     if (!link) return null;
-    if (/\s/.test(link)) return 'A link can’t have spaces in it. Use Text for a sentence.';
+    if (/\s/.test(link)) return 'spaces';
     if (/^https?:/i.test(link)) {
       try {
         const { hostname } = new URL(link);
         if (!hostname.includes('.') && hostname !== 'localhost' && !hostname.includes(':'))
-          return 'This does not look like a full link yet. Add the ending, like .com.';
+          return 'notFull';
       } catch {
-        return 'This does not look like a link. Check for typing mistakes.';
+        return 'notLink';
       }
     }
     return null;
@@ -60,9 +62,8 @@ export function contentProblem(content: QrContent): string | null {
   if (content.kind === 'wifi' && content.wifi.name) {
     const { password, security } = content.wifi;
     if (security === 'nopass') return null;
-    if (!password) return 'Add the Wi-Fi password, or pick No password.';
-    if (security === 'WPA' && password.length < 8)
-      return 'Wi-Fi passwords of this kind have at least 8 characters.';
+    if (!password) return 'needPassword';
+    if (security === 'WPA' && password.length < 8) return 'shortPassword';
   }
   return null;
 }

@@ -67,11 +67,11 @@ describe('QR content', () => {
   it('says what is wrong', () => {
     expect(contentProblem(link('example.com'))).toBeNull();
     expect(contentProblem(link(''))).toBeNull();
-    expect(contentProblem(link('hello there'))).toMatch(/spaces/);
-    expect(contentProblem(link('example'))).toMatch(/full link/);
-    expect(contentProblem(link('http://'))).toMatch(/does not look like a link/);
-    expect(contentProblem(wifi({ name: 'Home' }))).toMatch(/Add the Wi-Fi password/);
-    expect(contentProblem(wifi({ name: 'Home', password: 'short' }))).toMatch(/8 characters/);
+    expect(contentProblem(link('hello there'))).toBe('spaces');
+    expect(contentProblem(link('example'))).toBe('notFull');
+    expect(contentProblem(link('http://'))).toBe('notLink');
+    expect(contentProblem(wifi({ name: 'Home' }))).toBe('needPassword');
+    expect(contentProblem(wifi({ name: 'Home', password: 'short' }))).toBe('shortPassword');
     expect(contentProblem(wifi({ name: 'Home', security: 'nopass' }))).toBeNull();
   });
 
@@ -152,7 +152,7 @@ describe('QR picture', () => {
   it('warns about colours phones struggle with', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21);
     expect(colorProblem(look)).toBeNull();
-    expect(colorProblem({ ...look, ink: '#dddddd' })).toMatch(/too close/);
-    expect(colorProblem({ ...look, ink: '#ffffff', paper: '#000000' })).toMatch(/Swap/);
+    expect(colorProblem({ ...look, ink: '#dddddd' })).toBe('tooClose');
+    expect(colorProblem({ ...look, ink: '#ffffff', paper: '#000000' })).toBe('lightOnDark');
   });
 });
