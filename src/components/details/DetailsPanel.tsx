@@ -12,6 +12,7 @@ import {
   type DetailEdits,
   type PdfDetails,
 } from '../../lib/pdf/doc-details';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { ReadDetailsJob } from '../../workers/useDetailsJob';
 import { PdfOpenProblem } from '../pages/PdfOpenProblem';
@@ -33,7 +34,8 @@ export interface DetailsPanelProps {
   onSave: (edits: DetailEdits) => void;
 }
 
-const detailsWord = (n: number) => (n === 1 ? '1 detail' : `${n} details`);
+/** Stands in for the bold part of a sentence, which is split around it. */
+const MARK = '\u0000';
 
 const field =
   'w-full rounded-xl border border-line bg-canvas/60 px-4 py-2.5 transition-colors outline-none focus-visible:border-[var(--pick)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)]';
@@ -49,6 +51,7 @@ export function DetailsPanel({
   onClear,
   onSave,
 }: DetailsPanelProps) {
+  const { t, tn } = useI18n();
   const pick = { '--pick': `var(--${accent})` } as CSSProperties;
 
   if (read.status === 'error') {
@@ -58,11 +61,11 @@ export function DetailsPanel({
     return (
       <ErrorCard
         reason={read.reason}
-        title="The details could not be read"
+        title={t('details.cannotRead')}
         message={read.message}
         onRetry={onReread}
         onBack={onClear}
-        backLabel="Choose another PDF"
+        backLabel={t('details.otherPdf')}
       />
     );
   }
@@ -70,9 +73,9 @@ export function DetailsPanel({
   if (read.status !== 'done' || !edits) {
     return (
       <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
-        <h2 className="font-display text-xl font-bold tracking-tight">Details inside this PDF</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t('details.heading')}</h2>
         <p className="mt-1 text-sm text-muted" aria-live="polite">
-          Reading the file...
+          {t('details.readingFile')}
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
@@ -99,11 +102,11 @@ export function DetailsPanel({
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight">Details inside this PDF</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t('details.heading')}</h2>
           <p className="mt-1 text-sm text-muted" aria-live="polite">
             {found === 0
-              ? 'This PDF carries no details yet. Add a title or keywords below.'
-              : `Found ${detailsWord(found)} that travel with this file. Change them or remove them.`}
+              ? t('details.none')
+              : t('details.found', { details: tn('details.count', found) })}
           </p>
         </div>
         <div className="flex gap-2">
@@ -113,7 +116,7 @@ export function DetailsPanel({
             onClick={() => onEditsChange(original)}
             disabled={!touched}
           >
-            Undo changes
+            {t('details.undo')}
           </Button>
           <Button
             variant="ghost"
@@ -122,7 +125,7 @@ export function DetailsPanel({
             disabled={wipe}
             icon={<EraserIcon />}
           >
-            Remove all
+            {t('details.removeAll')}
           </Button>
         </div>
       </div>
@@ -131,26 +134,26 @@ export function DetailsPanel({
         <div className="grid grid-cols-1 gap-8 @2xl:grid-cols-[minmax(0,1fr)_16.5rem] @2xl:gap-8 @5xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="grid min-w-0 grid-cols-1 content-start gap-5">
             <TextField
-              label="Title"
+              label={t('details.fieldTitle')}
               value={edits.title}
               max={LIMITS.title}
-              placeholder="Shown in the browser tab and in search results"
+              placeholder={t('details.titleHint')}
               onChange={(title) => set({ title })}
               large
             />
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 @2xl:grid-cols-1 @5xl:grid-cols-2">
               <TextField
-                label="Author"
+                label={t('details.author')}
                 value={edits.author}
                 max={LIMITS.author}
-                placeholder="Your name, or leave it empty"
+                placeholder={t('details.authorHint')}
                 onChange={(author) => set({ author })}
               />
               <TextField
-                label="Subject"
+                label={t('details.subject')}
                 value={edits.subject}
                 max={LIMITS.subject}
-                placeholder="What it is about"
+                placeholder={t('details.subjectHint')}
                 onChange={(subject) => set({ subject })}
               />
             </div>
@@ -168,17 +171,18 @@ export function DetailsPanel({
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted" aria-live="polite">
           {unchanged ? (
-            'Change a detail, or remove them, to save a new copy.'
+            t('details.fillFirst')
           ) : wipe ? (
-            <>
-              The new copy carries <span className="font-semibold text-fg">no details at all</span>.
-            </>
+            <Bold text={t('details.carriesNone', { none: MARK })} bold={t('details.noneAtAll')} />
           ) : (
-            <>
-              The new copy carries{' '}
-              <span className="font-semibold text-fg">{detailsWord(kept)}</span>
-              {found > 0 ? ` (this one has ${found})` : ''}. Pages are not touched.
-            </>
+            <Bold
+              text={
+                found > 0
+                  ? t('details.carriesOf', { details: MARK, found })
+                  : t('details.carries', { details: MARK })
+              }
+              bold={tn('details.count', kept)}
+            />
           )}
         </p>
         <Button
@@ -191,7 +195,7 @@ export function DetailsPanel({
           className="shrink-0"
           icon={<LabelIcon />}
         >
-          {wipe ? 'Save a clean copy' : 'Save the PDF'}
+          {wipe ? t('details.saveClean') : t('details.save')}
         </Button>
       </div>
     </div>
@@ -241,6 +245,7 @@ function KeywordField({
   value: string[];
   onChange: (keywords: string[]) => void;
 }) {
+  const { t } = useI18n();
   const id = useId();
   const hintId = useId();
   const still = useStillMotion();
@@ -264,12 +269,12 @@ function KeywordField({
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-muted">
-        Keywords
+        {t('details.keywords')}
       </label>
       <div
         className={`${field} flex min-h-12 flex-wrap items-center gap-1.5 py-2 focus-within:border-[var(--pick)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--pick)]`}
       >
-        <ul className="contents" aria-label="Keywords added">
+        <ul className="contents" aria-label={t('details.keywordsAdded')}>
           <AnimatePresence initial={false}>
             {value.map((k) => (
               <motion.li
@@ -285,7 +290,7 @@ function KeywordField({
                 <button
                   type="button"
                   onClick={() => onChange(value.filter((v) => v !== k))}
-                  aria-label={`Remove keyword ${k}`}
+                  aria-label={t('details.removeKeyword', { keyword: k })}
                   className="grid size-6 place-items-center rounded-md text-muted hover:bg-line hover:text-fg focus-visible:outline-2 focus-visible:outline-[var(--pick)] pointer-coarse:size-8"
                 >
                   <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
@@ -309,7 +314,7 @@ function KeywordField({
           maxLength={LIMITS.keyword * 4}
           autoComplete="off"
           aria-describedby={hintId}
-          placeholder={value.length ? '' : 'travel, invoice, 2024'}
+          placeholder={value.length ? '' : t('details.keywordsExample')}
           onChange={(e) => {
             const text = e.target.value;
             if (/[,;\n]/.test(text)) add(text);
@@ -321,9 +326,7 @@ function KeywordField({
         />
       </div>
       <p id={hintId} className="mt-1 text-xs text-muted">
-        {full
-          ? `That's the most keywords a file can take here (${LIMITS.keywords}).`
-          : 'Press Enter or type a comma after each one. Search tools use them to find the file.'}
+        {full ? t('details.keywordsFull', { max: LIMITS.keywords }) : t('details.keywordsHint')}
       </p>
     </div>
   );
@@ -341,10 +344,11 @@ function AlsoInside({
   onChange: (patch: Partial<DetailEdits>) => void;
   accent: Accent;
 }) {
+  const { t, tn } = useI18n();
   const apps = [details.creator, details.producer].filter(Boolean);
   const dates = [
-    details.created ? `Created ${longDate(details.created)}` : '',
-    details.modified ? `Changed ${longDate(details.modified)}` : '',
+    details.created ? t('details.created', { date: longDate(details.created) }) : '',
+    details.modified ? t('details.changed', { date: longDate(details.modified) }) : '',
   ].filter(Boolean);
   const rows: {
     id: string;
@@ -356,7 +360,7 @@ function AlsoInside({
   if (apps.length)
     rows.push({
       id: 'apps',
-      name: 'Apps that made it',
+      name: t('details.apps'),
       values: apps,
       keep: edits.keepApps,
       set: (keepApps) => onChange({ keepApps }),
@@ -364,7 +368,7 @@ function AlsoInside({
   if (dates.length)
     rows.push({
       id: 'dates',
-      name: 'Dates',
+      name: t('details.dates'),
       values: dates,
       keep: edits.keepDates,
       set: (keepDates) => onChange({ keepDates }),
@@ -372,8 +376,7 @@ function AlsoInside({
   if (details.custom.length)
     rows.push({
       id: 'custom',
-      name:
-        details.custom.length === 1 ? 'One more entry' : `${details.custom.length} more entries`,
+      name: tn('details.entries', details.custom.length),
       values: details.custom.map((c) => `${c.key}: ${c.value}`),
       keep: edits.keepCustom,
       set: (keepCustom) => onChange({ keepCustom }),
@@ -383,7 +386,7 @@ function AlsoInside({
   return (
     <section aria-labelledby="also-inside" className="mt-1">
       <h3 id="also-inside" className="text-sm font-semibold text-muted">
-        Also inside the file
+        {t('details.alsoInside')}
       </h3>
       <ul className="mt-2 divide-y divide-line rounded-xl border border-line bg-canvas/40">
         {rows.map((r) => (
@@ -398,7 +401,9 @@ function AlsoInside({
                     {v}
                   </li>
                 ))}
-                {r.values.length > 4 ? <li>and {r.values.length - 4} more</li> : null}
+                {r.values.length > 4 ? (
+                  <li>{t('details.andMore', { count: r.values.length - 4 })}</li>
+                ) : null}
               </ul>
             </div>
             <KeepSwitch label={r.name} on={r.keep} accent={accent} onChange={r.set} />
@@ -406,8 +411,7 @@ function AlsoInside({
         ))}
         {details.hasXmp ? (
           <li className="px-4 py-3 text-sm text-muted" data-testid="xmp-note">
-            <span className="font-semibold text-fg">A hidden second copy</span> of these details
-            (XMP) is removed too, so the new details are the only ones.
+            <Bold text={t('details.xmp', { copy: MARK })} bold={t('details.xmpCopy')} />
           </li>
         ) : null}
       </ul>
@@ -426,18 +430,19 @@ function KeepSwitch({
   accent: Accent;
   onChange: (on: boolean) => void;
 }): ReactNode {
+  const { t, locale } = useI18n();
   const still = useStillMotion();
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
-      aria-label={`Keep ${label.toLowerCase()}`}
+      aria-label={t('details.keepLabel', { name: label.toLocaleLowerCase(locale) })}
       onClick={() => onChange(!on)}
       className="flex shrink-0 items-center gap-2 rounded-full text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)]"
     >
       <span className="w-14 text-right text-muted" aria-hidden="true">
-        {on ? 'Keep' : 'Remove'}
+        {on ? t('details.keep') : t('details.remove')}
       </span>
       <span
         className={`relative inline-flex h-7 w-12 items-center rounded-full border p-0.5 transition-colors ${
@@ -452,6 +457,18 @@ function KeepSwitch({
         />
       </span>
     </button>
+  );
+}
+
+/** A sentence with one bold piece put where MARK sits. */
+function Bold({ text, bold }: { text: string; bold: string }) {
+  const [before = '', after = ''] = text.split(MARK);
+  return (
+    <>
+      {before}
+      <span className="font-semibold text-fg">{bold}</span>
+      {after}
+    </>
   );
 }
 

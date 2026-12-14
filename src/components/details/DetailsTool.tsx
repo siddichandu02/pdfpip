@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { cleanEdits, editsFrom, isWipe, type DetailEdits } from '../../lib/pdf/doc-details';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -16,19 +17,22 @@ import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { DetailsPanel } from './DetailsPanel';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your PDF' },
-  { id: 'working', label: 'Writing the new label' },
-  { id: 'packing', label: 'Putting it back together' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Edit PDF metadata: change or remove what a PDF says about itself. */
 export function DetailsTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`details.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const file = queue.items[0]?.file;
   const { details: read, reread } = useReadDetails(file);
   const { job: work, clock, start, reset } = useDetailsJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const [thumb] = useThumbnails(job.status === 'running' && file ? [file] : [], 1);
@@ -107,8 +111,8 @@ export function DetailsTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={wiped ? 'Wiping the label clean' : 'Relabelling your PDF'}
-                steps={STEPS}
+                title={wiped ? t('details.titleWipe') : t('details.titleEdit')}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -127,24 +131,27 @@ export function DetailsTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title={job.wiped ? 'Your clean copy is ready' : 'Your new details are on'}
+                title={job.wiped ? t('details.readyClean') : t('details.readyEdit')}
                 fileName={job.name}
                 blob={job.blob}
                 details={
                   job.wiped
-                    ? `No title, author, apps or dates left inside. ${formatBytes(job.blob.size)}.`
-                    : `${job.kept === 1 ? '1 detail' : `${job.kept} details`} inside, pages untouched. ${formatBytes(job.blob.size)}.`
+                    ? t('details.doneClean', { size: formatBytes(job.blob.size) })
+                    : t('details.doneKept', {
+                        details: tn('details.count', job.kept),
+                        size: formatBytes(job.blob.size),
+                      })
                 }
-                downloadLabel="Download PDF"
+                downloadLabel={t('details.download')}
                 actions={[
-                  { label: 'Edit another PDF', onClick: startOver },
-                  { label: 'Change the details', onClick: reset },
+                  { label: t('details.again'), onClick: startOver },
+                  { label: t('details.change'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your PDF was not saved"
+                title={t('details.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={() => last && run(last)}

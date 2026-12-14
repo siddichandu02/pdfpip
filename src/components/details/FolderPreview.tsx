@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { cleanEdits, isWipe, type DetailEdits, type PdfDetails } from '../../lib/pdf/doc-details';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { shortDate } from './dates';
 
@@ -22,6 +23,7 @@ const INK_SOFT = '#5d5470';
  * front. After "Remove all" the front is bare and carries a "No details" stamp.
  */
 export function FolderPreview({ details, edits, fileName }: FolderPreviewProps) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const e = cleanEdits(edits);
   const wiped = isWipe(e);
@@ -40,7 +42,7 @@ export function FolderPreview({ details, edits, fileName }: FolderPreviewProps) 
   return (
     <figure
       className="relative mx-auto w-full max-w-[26rem] select-none"
-      aria-label="How the saved PDF describes itself"
+      aria-label={t('details.folderLabel')}
       data-testid="folder-preview"
       data-wiped={wiped}
     >
@@ -77,7 +79,7 @@ export function FolderPreview({ details, edits, fileName }: FolderPreviewProps) 
               className="truncate rounded-[0.35rem] bg-[#fffdf7] px-2.5 py-1 font-display text-[0.95rem] leading-snug font-bold shadow-[0_1px_0_rgba(43,36,64,0.12),0_3px_8px_-4px_rgba(43,36,64,0.4)]"
               style={{ color: e.title ? INK : INK_SOFT }}
             >
-              {e.title || 'No title'}
+              {e.title || t('details.noTitle')}
             </motion.p>
           </AnimatePresence>
         </div>
@@ -91,11 +93,11 @@ export function FolderPreview({ details, edits, fileName }: FolderPreviewProps) 
             {fileName}
           </p>
           <dl className="mt-3 space-y-2 text-sm">
-            <Line term="By" value={e.author} />
-            <Line term="About" value={e.subject} clamp />
+            <Line term={t('details.by')} value={e.author} />
+            <Line term={t('details.about')} value={e.subject} clamp />
           </dl>
           {e.keywords.length > 0 ? (
-            <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Keywords on the folder">
+            <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={t('details.folderKeywords')}>
               {e.keywords.slice(0, 8).map((k, i) => (
                 <li
                   key={k}
@@ -118,9 +120,9 @@ export function FolderPreview({ details, edits, fileName }: FolderPreviewProps) 
               className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-dashed pt-3 text-xs"
               style={{ borderColor: 'rgba(43,36,64,0.25)', color: INK_SOFT }}
             >
-              {apps.length ? <span>Made with {apps.join(', ')}</span> : null}
-              {created ? <span>Created {shortDate(created)}</span> : null}
-              {modified ? <span>Changed {shortDate(modified)}</span> : null}
+              {apps.length ? <span>{t('details.madeWith', { apps: apps.join(', ') })}</span> : null}
+              {created ? <span>{t('details.created', { date: shortDate(created) })}</span> : null}
+              {modified ? <span>{t('details.changed', { date: shortDate(modified) })}</span> : null}
               {custom.slice(0, 3).map((c) => (
                 <span key={c.key}>
                   {c.key}: {c.value}
@@ -140,7 +142,7 @@ export function FolderPreview({ details, edits, fileName }: FolderPreviewProps) 
                 transition={{ type: 'spring', stiffness: 520, damping: 18 }}
                 className="pointer-events-none absolute right-5 bottom-5 rounded-lg border-[3px] border-[#c2304f] px-3 py-1 font-display text-lg font-extrabold text-[#c2304f] opacity-90"
               >
-                No details
+                {t('details.stamp')}
               </motion.div>
             ) : null}
           </AnimatePresence>

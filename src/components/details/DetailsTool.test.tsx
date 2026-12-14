@@ -2,7 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { EMPTY_DETAILS, WIPED_EDITS } from '../../lib/pdf/doc-details';
 import { getTool, type ToolInfo } from '../../tools';
 import type { DetailsJob, ReadDetailsJob } from '../../workers/useDetailsJob';
@@ -133,5 +134,58 @@ describe('DetailsTool', () => {
     expect(screen.getByText('Your clean copy is ready')).toBeVisible();
     expect(screen.getByText(/No title, author, apps or dates left inside/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Change the details' })).toBeVisible();
+  });
+});
+
+describe('DetailsTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MemoryRouter>
+          <MotionConfig reducedMotion="always">
+            <DetailsTool tool={tool} />
+          </MotionConfig>
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('edits and wipes the details in Spanish', async () => {
+    const user = await inLocale('es');
+    const file = new File([new Uint8Array(64)], 'plan.pdf', { type: 'application/pdf' });
+    await user.upload(screen.getByTestId('file-input'), [file]);
+    expect(screen.getByText(/Hay 6 datos que viajan con este archivo/)).toBeVisible();
+    expect(screen.getByLabelText('Título')).toHaveValue('Secret plan');
+    expect(screen.getByLabelText('Autor')).toHaveValue('Dana Reyes');
+    expect(screen.getByRole('switch', { name: 'Conservar fechas' })).toBeChecked();
+    expect(screen.getByText('Una entrada más')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Quitar la palabra clave budget' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Quitar todo' }));
+    expect(screen.getByText(/La copia nueva no lleva/)).toHaveTextContent(
+      'La copia nueva no lleva ningún dato.',
+    );
+    expect(screen.getByText('Sin datos')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Guardar una copia limpia' })).toBeEnabled();
+  });
+
+  it('says what the saved copy carries in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      name: 'plan.pdf',
+      blob: new Blob(['x'.repeat(2048)]),
+      wiped: false,
+      kept: 3,
+    } as DetailsJob;
+    await inLocale('hi');
+    expect(screen.getByRole('heading', { name: 'आपकी नई जानकारी लग गई' })).toBeInTheDocument();
+    expect(screen.getByText(/अंदर 3 जानकारियाँ, पेज जैसे थे वैसे।/)).toBeInTheDocument();
   });
 });
