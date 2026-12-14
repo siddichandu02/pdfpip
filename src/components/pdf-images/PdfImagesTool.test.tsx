@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { DEFAULT_IMAGE_OPTIONS } from '../../lib/pdf/page-images';
 import { getTool, type ToolInfo } from '../../tools';
 import type { PageImagesJob } from '../../workers/usePageImagesJob';
@@ -106,5 +107,68 @@ describe('PdfImagesTool', () => {
     expect(screen.getByText('2 pictures (PNG) in one zip, 4 KB.', { exact: false })).toBeVisible();
     expect(screen.getByText('report-page-2.png')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Change the settings' })).toBeVisible();
+  });
+});
+
+describe('PdfImagesTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <PdfImagesTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('picks type, sharpness and pages in Spanish', async () => {
+    const user = await inLocale('es');
+    const file = new File([new Uint8Array(64)], 'report.pdf', { type: 'application/pdf' });
+    await user.upload(screen.getByTestId('file-input'), [file]);
+    await screen.findByRole('list', { name: 'Páginas' });
+    expect(screen.getByText('4 páginas. Cada una que elijas será su propia imagen.')).toBeVisible();
+    expect(screen.getByText('4 imágenes en un ZIP')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Guardar 4 imágenes' })).toBeEnabled();
+
+    await user.click(screen.getByRole('radio', { name: /JPG/ }));
+    expect(screen.getByRole('slider', { name: 'Calidad JPG' })).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: /Impresión/ }));
+    expect(screen.getByText(/Imprimir y ampliar. Los tamaños en píxeles/)).toBeVisible();
+
+    await user.click(screen.getByRole('radio', { name: 'Elegir páginas' }));
+    const box = screen.getByRole('textbox', { name: 'Páginas que guardar' });
+    await user.type(box, '9');
+    expect(screen.getByText(/La página 9 está después del final/)).toBeVisible();
+    await user.clear(box);
+    await user.type(box, '2');
+    expect(screen.getByRole('button', { name: 'Guardar como imagen' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'Página 2, se guarda como report-page-2.jpg' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Página 1, se deja fuera' })).toBeInTheDocument();
+  });
+
+  it('says what was made in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob([new Uint8Array(4096)], { type: 'application/zip' }),
+      name: 'report-images.zip',
+      files: [
+        { name: 'report-page-1.png', size: 2048, width: 1275, height: 1650 },
+        { name: 'report-page-2.png', size: 2048, width: 1275, height: 1650 },
+      ],
+    };
+    await inLocale('hi');
+    expect(screen.getByRole('heading', { name: 'आपकी तस्वीरें तैयार हैं' })).toBeInTheDocument();
+    expect(screen.getByText(/एक ZIP में 2 तस्वीरें \(PNG\)/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'सेटिंग बदलें' })).toBeVisible();
   });
 });
