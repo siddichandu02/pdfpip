@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { BeautifySettings } from '../../workers/beautify-protocol';
 import type { BeautifyJob } from '../../workers/useBeautifyJob';
@@ -140,5 +142,81 @@ describe('ShotTool', () => {
     expect(screen.getByRole('heading', { name: 'Your screenshot is framed' })).toBeVisible();
     expect(screen.getByText(/1920 × 1200 pixels/)).toBeVisible();
     expect(screen.getByRole('img', { name: 'The framed screenshot' })).toBeVisible();
+  });
+});
+
+describe('ShotTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi', file?: File) {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MemoryRouter>
+          <MotionConfig reducedMotion="always">
+            <ShotTool tool={tool} />
+          </MotionConfig>
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+    if (file) await user.upload(screen.getByTestId('file-input'), file);
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('frames a screenshot in Spanish', async () => {
+    const user = await inLocale('es', png('pantalla.png'));
+    await screen.findByRole('heading', { name: 'Tu captura enmarcada' });
+    expect(screen.getByRole('radio', { name: 'Ventana de navegador clara' })).toBeChecked();
+    expect(
+      screen.getByRole('img', {
+        name: 'Vista previa: la captura en una ventana de navegador clara sobre un fondo atardecer',
+      }),
+    ).toBeVisible();
+    expect(screen.getByLabelText(/Barra de direcciones/)).toHaveAttribute(
+      'placeholder',
+      'tusitio.com',
+    );
+    await user.click(screen.getByRole('radio', { name: 'Laguna' }));
+    expect(screen.getByText('(Laguna)')).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Panorámica 16:9' }));
+    expect(
+      screen.getByRole('radio', { name: 'Ajustada justo alrededor de la captura' }),
+    ).not.toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'JPG' }));
+    await user.click(screen.getByRole('radio', { name: 'Transparente' }));
+    expect(screen.getByText('Un fondo transparente necesita PNG.')).toBeVisible();
+    expect(screen.getByText(/× .* píxeles/)).toHaveTextContent(/^\d+ × \d+ píxeles$/);
+    await user.click(screen.getByRole('button', { name: 'Guardar captura enmarcada' }));
+    expect(sent()[1]).toMatchObject({
+      type: 'image/png',
+      look: { ground: { kind: 'clear' }, shape: 'wide' },
+    });
+  });
+
+  it('says a broken screenshot could not be opened in Hindi', async () => {
+    await inLocale('hi', png('bad.png'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('bad.png नहीं खुल सका।');
+  });
+
+  it('shows the framed picture in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob(['x'], { type: 'image/png' }),
+      name: 'a-framed.png',
+      width: 1920,
+      height: 1200,
+      shrunk: true,
+    };
+    await inLocale('hi');
+    expect(screen.getByRole('heading', { name: 'आपका स्क्रीनशॉट फ़्रेम हो गया' })).toBeVisible();
+    expect(screen.getByText(/1920 × 1200 पिक्सेल/)).toHaveTextContent(
+      'यह सबसे बड़ी तस्वीर है जो यह ब्राउज़र बना सकता है।',
+    );
+    expect(screen.getByRole('img', { name: 'फ़्रेम किया हुआ स्क्रीनशॉट' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'दूसरा स्क्रीनशॉट फ़्रेम करें' })).toBeVisible();
   });
 });
