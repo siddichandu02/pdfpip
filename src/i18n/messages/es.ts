@@ -1620,7 +1620,7 @@ export const es: Translation<Messages> = {
     network: 'Nombre de la red',
     networkHint: 'Tal como aparece en tu móvil, con mayúsculas incluidas.',
     security: 'Seguridad',
-    noPassword: 'Sin contraseña',
+    noPassword: 'Sin clave',
     wpaHint: 'WPA incluye WPA2 y WPA3, que usan casi todos los routers.',
     password: 'Contraseña',
     passwordHint: 'Quien escanee el código podrá conectarse, así que compártelo con cuidado.',
@@ -1629,7 +1629,7 @@ export const es: Translation<Messages> = {
       spaces: 'Un enlace no puede tener espacios. Usa Texto para una frase.',
       notFull: 'Esto aún no parece un enlace completo. Añade el final, como .com.',
       notLink: 'Esto no parece un enlace. Revisa si hay errores al escribir.',
-      needPassword: 'Añade la contraseña del wifi o elige Sin contraseña.',
+      needPassword: 'Añade la contraseña del wifi o elige Sin clave.',
       shortPassword: 'Las contraseñas de wifi de este tipo tienen al menos 8 caracteres.',
       tooClose:
         'Estos dos colores se parecen demasiado. Elige un código más oscuro o un fondo más claro.',

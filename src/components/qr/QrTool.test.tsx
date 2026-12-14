@@ -109,7 +109,7 @@ describe('QrTool in another language', () => {
     expect(screen.getByText(/al menos 8 caracteres/)).toBeVisible();
     const make = screen.getByRole('button', { name: 'Crear código QR' });
     expect(make).toBeDisabled();
-    await user.click(screen.getByRole('radio', { name: 'Sin contraseña' }));
+    await user.click(screen.getByRole('radio', { name: 'Sin clave' }));
     expect(screen.getByRole('img', { name: 'Código QR de tu wifi' })).toBeInTheDocument();
     expect(make).toBeEnabled();
     await user.click(screen.getByRole('radio', { name: 'Puntos' }));
