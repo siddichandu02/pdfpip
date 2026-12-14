@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../../i18n';
 import { layoutShot, paintShot, type ShotLook } from '../../lib/image/beautify';
 import { useStillMotion } from '../../useStillMotion';
 import { describeLook } from './shotLook';
@@ -19,6 +20,7 @@ const makeCtx = (w: number, h: number) => {
 export function ShotStage({ shot, look }: { shot: OpenedShot; look: ShotLook }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const still = useStillMotion();
+  const i18n = useI18n();
   const layout = layoutShot(shot.width, shot.height, look);
   const k = PREVIEW / Math.max(layout.width, layout.height);
   const width = Math.max(1, Math.round(layout.width * k));
@@ -49,7 +51,7 @@ export function ShotStage({ shot, look }: { shot: OpenedShot; look: ShotLook }) 
         width={width}
         height={height}
         role="img"
-        aria-label={`Preview: ${describeLook(look)}`}
+        aria-label={describeLook(look, i18n)}
         initial={still ? false : { scale: 0.97, opacity: 0.6 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 26 }}

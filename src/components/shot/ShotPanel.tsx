@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useI18n } from '../../i18n';
 import { layoutShot, shotPixels, type ShotLook } from '../../lib/image/beautify';
 import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
@@ -38,23 +39,22 @@ export function ShotPanel({
   onReset: () => void;
   onRun: () => void;
 }) {
+  const { t } = useI18n();
   const blurUrl = useMemo(() => tinyCopy(shot), [shot]);
   const pixels = shotPixels(layoutShot(shot.width, shot.height, look), save.scale);
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="font-display text-xl font-bold tracking-tight">Your framed screenshot</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t('shot.heading')}</h2>
         <button
           type="button"
           onClick={onReset}
           className="text-sm font-semibold text-muted underline decoration-dotted underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         >
-          Back to the first look
+          {t('shot.firstLook')}
         </button>
       </div>
-      <p className="mt-1 text-sm text-muted">
-        Pick a frame and a background. The preview is drawn the same way as the saved picture.
-      </p>
+      <p className="mt-1 text-sm text-muted">{t('shot.intro')}</p>
 
       <div className="mt-6 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
         {/* On phones the preview stays in view while the settings scroll under it. */}
@@ -78,7 +78,7 @@ export function ShotPanel({
       </div>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted">Made from the full-size screenshot, on this device.</p>
+        <p className="text-muted">{t('shot.madeHere')}</p>
         <Button
           variant="accent"
           accent={accent}
@@ -87,7 +87,7 @@ export function ShotPanel({
           onClick={onRun}
           className="shrink-0"
         >
-          Save framed screenshot
+          {t('shot.button')}
         </Button>
       </div>
     </div>

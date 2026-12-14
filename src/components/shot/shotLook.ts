@@ -1,4 +1,5 @@
-import { MESHES, type FrameKind, type ShotLook } from '../../lib/image/beautify';
+import type { I18n } from '../../i18n';
+import type { FrameKind, ShotLook } from '../../lib/image/beautify';
 import type { BeautifyType } from '../../workers/beautify-protocol';
 
 export interface ShotSave {
@@ -16,30 +17,25 @@ export const FIRST_LOOK: ShotLook = {
   shape: 'auto',
 };
 
-export const FRAME_NAMES: Record<FrameKind, string> = {
-  none: 'No frame',
-  browser: 'Light browser window',
-  'browser-dark': 'Dark browser window',
-  phone: 'Phone',
-};
-
 /** Tall screenshots are almost always from a phone. */
 export const frameFor = (width: number, height: number): FrameKind =>
   height / width > 1.6 ? 'phone' : 'browser';
 
-export function groundName(look: Pick<ShotLook, 'ground'>) {
+type Words = Pick<I18n, 't'>;
+
+/** The background's name in the page language (a picked colour is its hex code). */
+export function groundName(look: Pick<ShotLook, 'ground'>, { t }: Words) {
   const g = look.ground;
-  if (g.kind === 'mesh') return MESHES[g.id].label;
-  if (g.kind === 'blur') return 'Blurred screenshot';
-  if (g.kind === 'clear') return 'See-through';
+  if (g.kind === 'mesh') return t(`shot.mesh.${g.id}`);
+  if (g.kind === 'blur') return t('shot.blur');
+  if (g.kind === 'clear') return t('shot.clear');
   return g.color;
 }
 
 /** One line for screen readers, saying what the preview shows. */
-export function describeLook(look: ShotLook) {
-  const frame =
-    look.frame === 'none'
-      ? 'the screenshot'
-      : `the screenshot in a ${FRAME_NAMES[look.frame].toLowerCase()}`;
-  return `${frame} on a ${groundName(look).toLowerCase()} background`;
+export function describeLook(look: ShotLook, words: Words) {
+  const ground = groundName(look, words);
+  return words.t(`shot.preview.${look.frame}`, {
+    ground: look.ground.kind === 'solid' ? ground : ground.toLowerCase(),
+  });
 }

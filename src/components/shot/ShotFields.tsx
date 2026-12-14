@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import {
   MAX_PADDING,
   MAX_RADIUS,
@@ -15,19 +16,15 @@ import type { BeautifyType } from '../../workers/beautify-protocol';
 import type { Accent } from '../ui/accent';
 import { Segmented, type SegmentOption } from '../ui/Segmented';
 import { ToneSlider } from '../watermark/ToneSlider';
-import { FRAME_NAMES, groundName, type ShotSave } from './shotLook';
+import { groundName, type ShotSave } from './shotLook';
 
 const FRAMES: readonly FrameKind[] = ['none', 'browser', 'browser-dark', 'phone'];
 const SOLIDS = [
-  { name: 'White', color: '#ffffff' },
-  { name: 'Paper', color: '#f3f0ff' },
-  { name: 'Ink', color: '#0b0b1a' },
-  { name: 'Violet', color: '#7c5cff' },
-];
-const SCALES: readonly SegmentOption<'1' | '2'>[] = [
-  { id: '1', label: 'Actual size' },
-  { id: '2', label: 'Double' },
-];
+  { id: 'white', color: '#ffffff' },
+  { id: 'paper', color: '#f3f0ff' },
+  { id: 'ink', color: '#0b0b1a' },
+  { id: 'violet', color: '#7c5cff' },
+] as const;
 const TYPES: readonly SegmentOption<BeautifyType>[] = [
   { id: 'image/png', label: 'PNG' },
   { id: 'image/jpeg', label: 'JPG' },
@@ -108,16 +105,17 @@ export function FramePicker({
   onChange: (frame: FrameKind) => void;
 }) {
   const name = useId();
+  const { t } = useI18n();
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-muted">Frame</legend>
+      <legend className="mb-2 text-sm font-semibold text-muted">{t('shot.frame')}</legend>
       <div className="grid grid-cols-4 gap-1.5">
         {FRAMES.map((kind) => {
           const on = kind === value;
           return (
             <label
               key={kind}
-              title={FRAME_NAMES[kind]}
+              title={t(`shot.frameName.${kind}`)}
               className={`${pickCell} flex min-w-0 flex-col items-center justify-end gap-1.5 rounded-xl border px-1 pt-2.5 pb-1.5 text-xs transition-colors ${
                 on
                   ? 'border-[var(--pick)] bg-[color-mix(in_srgb,var(--pick)_14%,transparent)] text-fg'
@@ -130,19 +128,13 @@ export function FramePicker({
                 checked={on}
                 onChange={() => onChange(kind)}
                 className="sr-only"
-                aria-label={FRAME_NAMES[kind]}
+                aria-label={t(`shot.frameName.${kind}`)}
               />
               <span className="grid h-12 place-items-center">
                 <FrameDrawing kind={kind} aspect={aspect} />
               </span>
               <span aria-hidden="true" className="font-semibold">
-                {kind === 'none'
-                  ? 'None'
-                  : kind === 'browser'
-                    ? 'Light'
-                    : kind === 'phone'
-                      ? 'Phone'
-                      : 'Dark'}
+                {t(`shot.frameShort.${kind}`)}
               </span>
             </label>
           );
@@ -172,14 +164,16 @@ export function GroundPicker({
 }) {
   const name = useId();
   const still = useStillMotion();
+  const i18n = useI18n();
+  const { t } = i18n;
   const options: { name: string; ground: ShotGround; swatch: ReactNode }[] = [
     ...(Object.keys(MESHES) as MeshId[]).map((id) => ({
-      name: MESHES[id].label,
+      name: t(`shot.mesh.${id}`),
       ground: { kind: 'mesh', id } as ShotGround,
       swatch: <span className="absolute inset-1 rounded-lg" style={{ background: meshCss(id) }} />,
     })),
     {
-      name: 'Blurred screenshot',
+      name: t('shot.blur'),
       ground: { kind: 'blur' },
       swatch: (
         <span className="absolute inset-1 overflow-hidden rounded-lg bg-line-strong">
@@ -190,7 +184,7 @@ export function GroundPicker({
       ),
     },
     ...SOLIDS.map((s) => ({
-      name: s.name,
+      name: t(`shot.solid.${s.id}`),
       ground: { kind: 'solid', color: s.color } as ShotGround,
       swatch: (
         <span
@@ -200,7 +194,7 @@ export function GroundPicker({
       ),
     })),
     {
-      name: 'See-through',
+      name: t('shot.clear'),
       ground: { kind: 'clear' },
       swatch: (
         <span className="shot-checker absolute inset-1 rounded-lg ring-1 ring-line-strong ring-inset" />
@@ -219,8 +213,8 @@ export function GroundPicker({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-sm font-semibold text-muted">
-        Background{' '}
-        <span className="font-normal">({picked?.name ?? groundName({ ground: value })})</span>
+        {t('shot.background')}{' '}
+        <span className="font-normal">({picked?.name ?? groundName({ ground: value }, i18n)})</span>
       </legend>
       <div className="grid grid-cols-6 gap-1">
         {options.map((o) => (
@@ -237,13 +231,13 @@ export function GroundPicker({
             {o === picked ? ring : null}
           </label>
         ))}
-        <label title="Your own colour" className={`${pickCell} aspect-square rounded-xl`}>
+        <label title={t('shot.ownColour')} className={`${pickCell} aspect-square rounded-xl`}>
           <input
             type="color"
             value={custom}
             onChange={(e) => onChange({ kind: 'solid', color: e.target.value })}
             className="sr-only"
-            aria-label="Your own colour"
+            aria-label={t('shot.ownColour')}
           />
           <span
             className="absolute inset-1 grid place-items-center rounded-lg"
@@ -270,14 +264,17 @@ function ShapePicker({
   onChange: (shape: ShotLook['shape']) => void;
 }) {
   const name = useId();
+  const { t } = useI18n();
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-muted">Picture shape</legend>
+      <legend className="mb-2 text-sm font-semibold text-muted">{t('shot.shape')}</legend>
       <div className="grid grid-cols-4 gap-1.5">
         {SHOT_SHAPES.map((s) => {
           const on = s.id === value;
           const h = s.aspect >= 1 ? 22 / s.aspect : 22;
           const w = s.aspect ? h * s.aspect : 22;
+          const label = t(`shot.shapeName.${s.id}`);
+          const note = s.aspect ? s.note : t('shot.snug');
           return (
             <label
               key={s.id}
@@ -293,7 +290,7 @@ function ShapePicker({
                 checked={on}
                 onChange={() => onChange(s.id)}
                 className="sr-only"
-                aria-label={s.aspect ? `${s.label} ${s.note}` : 'Fit snugly around the screenshot'}
+                aria-label={s.aspect ? `${label} ${note}` : t('shot.fitSnug')}
               />
               <span aria-hidden="true" className="grid h-7 place-items-center">
                 <span
@@ -302,9 +299,9 @@ function ShapePicker({
                 />
               </span>
               <span aria-hidden="true" className="mt-1 font-semibold">
-                {s.label}
+                {label}
               </span>
-              <span aria-hidden="true">{s.note}</span>
+              <span aria-hidden="true">{note}</span>
             </label>
           );
         })}
@@ -334,6 +331,11 @@ export function ShotFields({
   onSave: (patch: Partial<ShotSave>) => void;
 }) {
   const addressId = useId();
+  const { t } = useI18n();
+  const scales: readonly SegmentOption<'1' | '2'>[] = [
+    { id: '1', label: t('shot.actual') },
+    { id: '2', label: t('shot.double') },
+  ];
   const clear = look.ground.kind === 'clear';
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   return (
@@ -342,7 +344,7 @@ export function ShotFields({
       {look.frame === 'browser' || look.frame === 'browser-dark' ? (
         <div>
           <label htmlFor={addressId} className="mb-1.5 block text-sm font-semibold text-muted">
-            Address bar <span className="font-normal">(optional)</span>
+            {t('shot.address')} <span className="font-normal">{t('shot.optional')}</span>
           </label>
           <input
             id={addressId}
@@ -350,7 +352,7 @@ export function ShotFields({
             value={look.address}
             maxLength={120}
             spellCheck={false}
-            placeholder="yoursite.com"
+            placeholder={t('shot.addressHint')}
             onChange={(e) => onLook({ address: e.target.value })}
             className="w-full rounded-xl border border-line-strong bg-canvas/60 px-3.5 py-2.5 text-fg placeholder:text-muted/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)]"
           />
@@ -363,58 +365,60 @@ export function ShotFields({
       />
       <ToneSlider
         id="shot-padding"
-        label="Padding"
+        label={t('shot.padding')}
         value={Math.round(look.padding * 100)}
         min={0}
         max={MAX_PADDING * 100}
         step={1}
         accent={accent}
-        shown={look.padding ? pct(look.padding) : 'None'}
-        ends={['Edge to edge', 'Lots of room']}
+        shown={look.padding ? pct(look.padding) : t('shot.none')}
+        ends={[t('shot.edgeToEdge'), t('shot.lotsOfRoom')]}
         onChange={(v) => onLook({ padding: v / 100 })}
       />
       <ToneSlider
         id="shot-radius"
-        label="Corners"
+        label={t('shot.corners')}
         value={Math.round(look.radius * 1000)}
         min={0}
         max={MAX_RADIUS * 1000}
         step={5}
         accent={accent}
-        shown={look.radius ? `${(look.radius * 100).toFixed(1).replace(/\.0$/, '')}%` : 'Square'}
-        ends={['Square', 'Round']}
+        shown={
+          look.radius ? `${(look.radius * 100).toFixed(1).replace(/\.0$/, '')}%` : t('shot.square')
+        }
+        ends={[t('shot.square'), t('shot.round')]}
         onChange={(v) => onLook({ radius: v / 1000 })}
       />
       <ToneSlider
         id="shot-shadow"
-        label="Shadow"
+        label={t('shot.shadow')}
         value={Math.round(look.shadow * 100)}
         min={0}
         max={100}
         step={5}
         accent={accent}
-        shown={look.shadow ? pct(look.shadow) : 'None'}
-        ends={['Flat', 'Floating']}
+        shown={look.shadow ? pct(look.shadow) : t('shot.none')}
+        ends={[t('shot.flat'), t('shot.floating')]}
         onChange={(v) => onLook({ shadow: v / 100 })}
       />
       <ShapePicker value={look.shape} onChange={(shape) => onLook({ shape })} />
       <div className="grid gap-4 border-t border-line pt-6">
         <Segmented
-          legend="Size"
-          options={SCALES}
+          legend={t('shot.size')}
+          options={scales}
           value={String(save.scale) as '1' | '2'}
           onChange={(v) => onSave({ scale: v === '2' ? 2 : 1 })}
           accent={accent}
-          hint={`${pixels.width} × ${pixels.height} pixels`}
+          hint={t('shot.pixels', { width: String(pixels.width), height: String(pixels.height) })}
         />
         <Segmented
-          legend="Save as"
+          legend={t('shot.saveAs')}
           options={TYPES}
           value={clear ? 'image/png' : save.type}
           onChange={(type) => onSave({ type })}
           accent={accent}
           disabled={clear}
-          hint={clear ? 'A see-through background needs PNG.' : undefined}
+          hint={clear ? t('shot.clearNeedsPng') : undefined}
         />
       </div>
     </div>

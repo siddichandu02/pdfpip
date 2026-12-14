@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { isHeic } from '../../lib/image/convert-names';
 import { prefetchHeic } from '../../lib/image/heic';
 import { framedName, type ShotLook } from '../../lib/image/beautify';
@@ -21,21 +22,24 @@ import { FIRST_LOOK, frameFor, type ShotSave } from './shotLook';
 import { ShotPanel } from './ShotPanel';
 import { useShot } from './useShot';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Measuring your screenshot' },
-  { id: 'working', label: 'Fitting the frame' },
-  { id: 'packing', label: 'Hanging it up' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 const FIRST_SAVE: ShotSave = { scale: 1, type: 'image/png' };
 
 /** Screenshot beautifier: frame a screenshot on a background, live, then save it full size. */
 export function ShotTool({ tool }: { tool: ToolInfo }) {
+  const { t, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`shot.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const file = queue.items[0]?.file;
   const opened = useShot(file);
   const { job: work, clock, start, reset } = useBeautifyJob(undefined, Boolean(file));
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const thumbs = useThumbnails(job.status === 'running' && file ? [file] : [], 1);
@@ -107,12 +111,11 @@ export function ShotTool({ tool }: { tool: ToolInfo }) {
                   />
                 ) : opened.status === 'failed' ? (
                   <p role="alert" className="font-semibold">
-                    {opened.file.name} could not be opened. It may be damaged or not really an
-                    image. Try another screenshot.
+                    {t('shot.cantOpen', { name: opened.file.name })}
                   </p>
                 ) : opened.status === 'opening' ? (
                   <p role="status" className="text-muted">
-                    Opening your screenshot…
+                    {t('shot.opening')}
                   </p>
                 ) : null
               }
@@ -127,8 +130,8 @@ export function ShotTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={`Framing ${file?.name ?? 'your screenshot'}`}
-                steps={STEPS}
+                title={t('shot.title', { name: file?.name ?? '' })}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -141,22 +144,24 @@ export function ShotTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your screenshot is framed"
+                title={t('shot.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={`${job.width} × ${job.height} pixels, ${formatBytes(job.blob.size)}.${
-                  job.shrunk ? ' That is the biggest picture this browser can draw.' : ''
-                }`}
+                details={`${t('shot.details', {
+                  width: String(job.width),
+                  height: String(job.height),
+                  size: formatBytes(job.blob.size),
+                })}${job.shrunk ? ` ${t('shot.biggest')}` : ''}`}
                 extra={<Result blob={job.blob} width={job.width} height={job.height} />}
-                downloadLabel="Download picture"
+                downloadLabel={t('shot.download')}
                 actions={[
-                  { label: 'Change the frame', onClick: reset },
-                  { label: 'Frame another screenshot', onClick: startOver },
+                  { label: t('shot.change'), onClick: reset },
+                  { label: t('shot.again'), onClick: startOver },
                 ]}
               />
             ) : (
               <ErrorCard
-                title="Your screenshot was not framed"
+                title={t('shot.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 reason={job.reason}
@@ -173,10 +178,11 @@ export function ShotTool({ tool }: { tool: ToolInfo }) {
 
 function Result({ blob, width, height }: { blob: Blob; width: number; height: number }) {
   const url = useObjectUrl(blob);
+  const { t } = useI18n();
   return url ? (
     <img
       src={url}
-      alt="The framed screenshot"
+      alt={t('shot.resultAlt')}
       width={width}
       height={height}
       className="shot-checker mx-auto mt-6 h-auto max-h-80 w-auto max-w-full rounded-sm"
