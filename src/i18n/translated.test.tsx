@@ -55,7 +55,9 @@ describe('tools in another language', () => {
 
   it('searches the command palette in Spanish, English words included', async () => {
     const user = userEvent.setup();
-    await loadMessages('es');
+    // Load the palette's own chunk first: on a busy machine compiling it can
+    // take longer than the wait below.
+    await Promise.all([loadMessages('es'), import('../components/palette/CommandPalette')]);
     renderApp('/', 'es');
     await screen.findByRole('heading', { level: 1 });
     await user.keyboard('{Control>}k{/Control}');
