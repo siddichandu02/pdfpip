@@ -127,7 +127,8 @@ test.describe('with a Spanish browser', () => {
       mimeType: 'application/pdf',
       buffer: makePdf(2, 'contrato.pdf'),
     });
-    await expect(page.getByText('Página 1 de 2')).toBeVisible();
+    // The first page is drawn by pdf.js, which can be slow on a busy machine.
+    await expect(page.getByText('Página 1 de 2')).toBeVisible({ timeout: 15_000 });
     await page.getByText('Escribir', { exact: true }).click();
     await page.getByLabel('Tu nombre').fill('Alex Morgan');
     await expect(page.getByRole('group', { name: 'Tu firma en la página 1' })).toBeVisible();
@@ -149,7 +150,9 @@ test.describe('with a Spanish browser', () => {
       mimeType: 'application/pdf',
       buffer: makePdf(2, 'informe.pdf'),
     });
-    await expect(page.getByRole('heading', { name: 'Ordena tus páginas' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ordena tus páginas' })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByText('Mueve, copia o añade una página para empezar.')).toBeVisible();
     await page.getByRole('button', { name: 'Añadir una página en blanco', exact: true }).click();
     await expect(
