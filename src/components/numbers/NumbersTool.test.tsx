@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { DEFAULT_NUMBER_OPTIONS } from '../../lib/pdf/number-format';
 import { getTool, type ToolInfo } from '../../tools';
 import type { NumbersJob } from '../../workers/useNumbersJob';
@@ -114,5 +115,57 @@ describe('NumbersTool', () => {
     render(ui());
     expect(screen.getByText('4 pages, numbered 1 to 3, 2 KB.', { exact: false })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Change the numbers' })).toBeVisible();
+  });
+});
+
+describe('NumbersTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <NumbersTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('picks the corner, size and cover page in Spanish', async () => {
+    const user = await inLocale('es');
+    const file = new File([new Uint8Array(64)], 'thesis.pdf', { type: 'application/pdf' });
+    await user.upload(screen.getByTestId('file-input'), [file]);
+    await screen.findByTestId('number-preview');
+    expect(screen.getByText('4 páginas, numeradas del 1 al 4.')).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Arriba a la derecha' }));
+    expect(screen.getByText('Arriba a la derecha', { selector: 'p' })).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Grande' }));
+    await user.click(screen.getByRole('switch', { name: 'Dejar limpia la primera página' }));
+    expect(screen.getByText(/La primera página queda limpia/)).toHaveTextContent(
+      'numeran del 1 al 3',
+    );
+    expect(screen.getByRole('button', { name: 'Página 1, sin número' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Añadir números de página' })).toBeEnabled();
+  });
+
+  it('says what got numbered in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      name: 'thesis-numbered.pdf',
+      blob: new Blob(['x'.repeat(2048)]),
+      pages: 4,
+      numbered: 3,
+      first: '1',
+      last: '3',
+    } as NumbersJob;
+    await inLocale('hi');
+    expect(screen.getByRole('heading', { name: 'आपके पेजों पर नंबर लग गए' })).toBeInTheDocument();
+    expect(screen.getByText(/4 पेज, नंबर 1 से 3 तक/)).toBeInTheDocument();
   });
 });

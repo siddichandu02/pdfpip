@@ -8,6 +8,7 @@ import {
   type NumberOptions,
   type NumberPosition,
 } from '../../lib/pdf/number-format';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
 
@@ -55,6 +56,7 @@ export function NumberPreview({
   options: NumberOptions;
   accent: Accent;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const size = usePageSize(pages, page);
   const url = usePageImage(pages, page, 520);
@@ -111,7 +113,7 @@ export function NumberPreview({
           {face(true)}
           {label ? null : (
             <span className="absolute inset-x-0 bottom-[6%] mx-auto w-fit rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">
-              No number on this page
+              {t('numbers.noNumber')}
             </span>
           )}
         </div>

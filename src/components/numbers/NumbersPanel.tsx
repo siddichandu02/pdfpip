@@ -10,34 +10,32 @@ import {
   type NumberSize,
   type NumberStyle,
 } from '../../lib/pdf/number-format';
+import { useI18n, type Key } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { PdfOpenProblem } from '../pages/PdfOpenProblem';
 import { PageThumb } from '../pages/PageThumb';
 import { usePdfPages } from '../pages/usePdfPages';
 import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
-import { Segmented, type SegmentOption } from '../ui/Segmented';
+import { Segmented } from '../ui/Segmented';
 import { Switch } from '../ui/Switch';
 import { NumberPreview } from './NumberPreview';
 
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-
-const POSITION_NAMES: Record<NumberPosition, string> = {
-  'top-left': 'Top left',
-  'top-center': 'Top middle',
-  'top-right': 'Top right',
-  'bottom-left': 'Bottom left',
-  'bottom-center': 'Bottom middle',
-  'bottom-right': 'Bottom right',
+const POSITION_KEYS: Record<NumberPosition, Key> = {
+  'top-left': 'numbers.topLeft',
+  'top-center': 'numbers.topCenter',
+  'top-right': 'numbers.topRight',
+  'bottom-left': 'numbers.bottomLeft',
+  'bottom-center': 'numbers.bottomCenter',
+  'bottom-right': 'numbers.bottomRight',
 };
+
+/** Stands in for the bold number inside a sentence, which is split around it. */
+const MARK = '\u0000';
 
 const STYLES: readonly NumberStyle[] = ['plain', 'page', 'of', 'page-of', 'roman'];
 
-const SIZES: readonly SegmentOption<NumberSize>[] = [
-  { id: 'small', label: 'Small' },
-  { id: 'medium', label: 'Medium' },
-  { id: 'large', label: 'Large' },
-];
+const SIZES: readonly NumberSize[] = ['small', 'medium', 'large'];
 
 /** How many pages the strip under the preview shows. */
 const STRIP = 6;
@@ -58,6 +56,7 @@ export function NumbersPanel({
   onOptionsChange,
   onSave,
 }: NumbersPanelProps) {
+  const { t, tn } = useI18n();
   const doc = usePdfPages(file);
   const count = doc.status === 'ready' ? doc.pages.count : 0;
   const labels = pageLabels(count, options);
@@ -79,13 +78,15 @@ export function NumbersPanel({
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight">Number your pages</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t('numbers.heading')}</h2>
         <p className="mt-1 text-sm text-muted">
           {doc.status !== 'ready'
-            ? 'Opening the pages...'
-            : numbered === count
-              ? `${pagesWord(count)}, numbered ${firstLabel} to ${lastLabel}.`
-              : `${pagesWord(count)}. The first page stays clean, the rest are numbered ${firstLabel} to ${lastLabel}.`}
+            ? t('numbers.opening')
+            : t(numbered === count ? 'numbers.allNumbered' : 'numbers.firstClean', {
+                pages: tn('numbers.pages', count),
+                first: firstLabel ?? '',
+                last: lastLabel ?? '',
+              })}
         </p>
       </div>
 
@@ -131,7 +132,7 @@ export function NumbersPanel({
           />
 
           <fieldset className="min-w-0">
-            <legend className="mb-2 text-sm font-semibold text-muted">Style</legend>
+            <legend className="mb-2 text-sm font-semibold text-muted">{t('numbers.style')}</legend>
             <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
               {STYLES.map((style) => (
                 <StyleCard
@@ -148,8 +149,8 @@ export function NumbersPanel({
           </fieldset>
 
           <Segmented
-            legend="Size"
-            options={SIZES}
+            legend={t('numbers.size')}
+            options={SIZES.map((id) => ({ id, label: t(`numbers.${id}`) }))}
             value={options.size}
             onChange={(size) => set({ size })}
             accent={accent}
@@ -162,18 +163,14 @@ export function NumbersPanel({
             disabled={count === 1}
             accent={accent}
             onChange={(skipFirst) => set({ skipFirst })}
-            label="Leave the first page clean"
-            hint={
-              count === 1
-                ? 'There is only one page, so it gets a number.'
-                : 'For a cover or title page. Numbering starts on page 2.'
-            }
+            label={t('numbers.skipFirst')}
+            hint={count === 1 ? t('numbers.onlyOne') : t('numbers.skipHint')}
           />
         </div>
       </div>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted">You get a numbered copy; the original is not changed.</p>
+        <p className="text-muted">{t('numbers.copyNote')}</p>
         <Button
           variant="accent"
           accent={accent}
@@ -184,7 +181,7 @@ export function NumbersPanel({
           className="shrink-0"
           icon={<StampIcon />}
         >
-          Add page numbers
+          {t('numbers.button')}
         </Button>
       </div>
     </div>
@@ -201,11 +198,12 @@ function PositionPicker({
   accent: Accent;
   onChange: (p: NumberPosition) => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const name = useId();
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-muted">Where</legend>
+      <legend className="mb-2 text-sm font-semibold text-muted">{t('numbers.where')}</legend>
       <div className="flex items-center gap-4">
         <div
           className="relative aspect-[3/4] w-28 shrink-0 rounded-lg border border-line-strong bg-white shadow-soft sm:w-32"
@@ -223,7 +221,7 @@ function PositionPicker({
             return (
               <label
                 key={p}
-                title={POSITION_NAMES[p]}
+                title={t(POSITION_KEYS[p])}
                 className={`absolute grid size-9 cursor-pointer place-items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-[var(--pick)] pointer-coarse:size-10 ${
                   row === 'top' ? 'top-0.5' : 'bottom-0.5'
                 } ${col === 'left' ? 'left-0.5' : col === 'right' ? 'right-0.5' : 'left-1/2 -translate-x-1/2'}`}
@@ -235,7 +233,7 @@ function PositionPicker({
                   checked={on}
                   onChange={() => onChange(p)}
                   className="sr-only"
-                  aria-label={POSITION_NAMES[p]}
+                  aria-label={t(POSITION_KEYS[p])}
                 />
                 {on ? (
                   <motion.span
@@ -254,7 +252,7 @@ function PositionPicker({
           })}
         </div>
         <p className="text-sm text-muted" aria-live="polite">
-          {POSITION_NAMES[value]}
+          {t(POSITION_KEYS[value])}
         </p>
       </div>
     </fieldset>
@@ -303,16 +301,17 @@ function StartAt({
   onChange: (n: number) => void;
   sample: string;
 }) {
+  const { t } = useI18n();
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-sm font-semibold text-muted">
-        Start at
+        {t('numbers.startAt')}
       </label>
       <div className="flex items-center gap-3">
         <div className="flex items-center rounded-full border border-line bg-canvas/60">
           <StepButton
-            label="One less"
+            label={t('numbers.oneLess')}
             onClick={() => onChange(clampStart(value - 1))}
             disabled={value <= 0}
           >
@@ -329,7 +328,7 @@ function StartAt({
             className="w-16 [appearance:textfield] bg-transparent text-center font-display text-lg font-bold tabular-nums [&::-webkit-inner-spin-button]:appearance-none"
           />
           <StepButton
-            label="One more"
+            label={t('numbers.oneMore')}
             onClick={() => onChange(clampStart(value + 1))}
             disabled={value >= MAX_START}
           >
@@ -337,7 +336,9 @@ function StartAt({
           </StepButton>
         </div>
         <p className="text-sm text-muted">
-          First number: <span className="font-semibold text-fg">{sample}</span>
+          {t('numbers.firstNumber', { sample: MARK }).split(MARK)[0]}
+          <span className="font-semibold text-fg">{sample}</span>
+          {t('numbers.firstNumber', { sample: MARK }).split(MARK)[1]}
         </p>
       </div>
     </div>
@@ -394,13 +395,14 @@ function PageStrip({
   onPick: (n: number) => void;
   pages: Parameters<typeof PageThumb>[0]['pages'];
 }) {
+  const { t } = useI18n();
   const labelId = useId();
   const shown = Array.from({ length: Math.min(count, STRIP) }, (_, i) => i + 1);
   if (count > STRIP && !shown.includes(count)) shown[STRIP - 1] = count;
   return (
     <div className="mt-4">
       <p className="sr-only" id={labelId}>
-        Preview another page
+        {t('numbers.previewOther')}
       </p>
       <ul className="flex flex-wrap justify-center gap-1 sm:gap-2" aria-labelledby={labelId}>
         {shown.map((n, i) => {
@@ -417,7 +419,11 @@ function PageStrip({
                 type="button"
                 onClick={() => onPick(n)}
                 aria-pressed={on}
-                aria-label={`Page ${n}${labels[n - 1] ? `, shows ${labels[n - 1]}` : ', no number'}`}
+                aria-label={
+                  labels[n - 1]
+                    ? t('numbers.pageShows', { page: n, label: labels[n - 1] ?? '' })
+                    : t('numbers.pageBare', { page: n })
+                }
                 className={`group flex w-12 flex-col items-center gap-1 rounded-lg p-1 transition-colors sm:w-14 ${on ? '' : 'hover:bg-line/50'}`}
                 style={
                   on

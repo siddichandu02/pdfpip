@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { DEFAULT_NUMBER_OPTIONS, type NumberOptions } from '../../lib/pdf/number-format';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -16,22 +17,23 @@ import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { NumbersPanel } from './NumbersPanel';
 
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your PDF' },
-  { id: 'working', label: 'Stamping the numbers' },
-  { id: 'packing', label: 'Saving the new file' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Pages Pip stamps in the story; the real labels for the first few. */
 const SCENE_PAGES = 5;
 
 /** Add page numbers: pick a corner, style and start, see it live, save in a worker. */
 export function NumbersTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`numbers.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useNumbersJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const file = queue.items[0]?.file;
@@ -102,8 +104,8 @@ export function NumbersTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title="Numbering your pages"
-                steps={STEPS}
+                title={t('numbers.title')}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -123,28 +125,25 @@ export function NumbersTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your pages are numbered"
+                title={t('numbers.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={[
-                  pagesWord(job.pages),
-                  job.numbered === 1
-                    ? `numbered ${job.first}`
-                    : `numbered ${job.first} to ${job.last}`,
-                  formatBytes(job.blob.size),
-                ]
-                  .join(', ')
-                  .concat('.')}
-                downloadLabel="Download PDF"
+                details={t(job.numbered === 1 ? 'numbers.doneOne' : 'numbers.doneRange', {
+                  pages: tn('numbers.pages', job.pages),
+                  first: job.first,
+                  last: job.last,
+                  size: formatBytes(job.blob.size),
+                })}
+                downloadLabel={t('numbers.download')}
                 actions={[
-                  { label: 'Number another PDF', onClick: startOver },
-                  { label: 'Change the numbers', onClick: reset },
+                  { label: t('numbers.again'), onClick: startOver },
+                  { label: t('numbers.change'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your pages were not numbered"
+                title={t('numbers.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={() => run(last.options, last.labels)}
