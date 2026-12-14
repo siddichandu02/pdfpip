@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useI18n, useLocalTool } from '../../i18n';
 import type { Turn } from '../../lib/ocr/preparePhoto';
 import { toolPath } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -9,6 +10,9 @@ import { useObjectUrl } from '../result/useObjectUrl';
 import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
 import { LanguagePicker } from './LanguagePicker';
+
+/** Stands in for the tool link inside the tip, which is split around it. */
+const TOOL = '\u0000';
 
 export interface OcrPanelProps {
   items: readonly QueuedFile[];
@@ -30,13 +34,16 @@ export function OcrPanel({
   onLangsChange,
   onRead,
 }: OcrPanelProps) {
+  const { t, tn } = useI18n();
+  const localTool = useLocalTool();
   const one = items.length === 1;
+  const [tipStart = '', tipEnd = ''] = t('ocr.tips', { tool: TOOL }).split(TOOL);
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div className={`grid gap-7 ${one ? 'sm:grid-cols-[13rem_1fr] sm:gap-9' : ''}`}>
         <section aria-labelledby="ocr-upright" className="min-w-0">
           <h2 id="ocr-upright" className="font-display text-lg font-bold tracking-tight">
-            {one ? 'Is it the right way up?' : 'Are they the right way up?'}
+            {one ? t('ocr.uprightOne') : t('ocr.uprightMany')}
           </h2>
           <ul
             className={`mt-3 grid gap-3 ${one ? 'max-w-56' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'}`}
@@ -55,24 +62,20 @@ export function OcrPanel({
         <div className="flex min-w-0 flex-col gap-6">
           <LanguagePicker langs={langs} accent={accent} onChange={onLangsChange} />
           <p className="max-w-prose text-sm text-muted">
-            Works best on printed words that are sharp and evenly lit. Handwriting may come out in
-            pieces. For a scanned PDF, turn its pages into pictures with{' '}
+            {tipStart}
             <Link
               to={toolPath('pdf-to-images')}
               className="font-semibold text-fg underline underline-offset-4"
             >
-              PDF to images
-            </Link>{' '}
-            first.
+              {localTool('pdf-to-images')?.name}
+            </Link>
+            {tipEnd}
           </p>
         </div>
       </div>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted">
-          You get text you can copy, fix and save. {one ? 'The photo stays' : 'The photos stay'} as{' '}
-          {one ? 'it is' : 'they are'}.
-        </p>
+        <p className="text-muted">{one ? t('ocr.keepOne') : t('ocr.keepMany')}</p>
         <Button
           variant="accent"
           accent={accent}
@@ -82,7 +85,7 @@ export function OcrPanel({
           className="shrink-0"
           icon={<ReadIcon />}
         >
-          {one ? 'Read the text' : `Read ${items.length} photos`}
+          {one ? t('ocr.readOne') : t('ocr.readMany', { photos: tn('ocr.photos', items.length) })}
         </Button>
       </div>
     </div>
@@ -100,6 +103,7 @@ function PhotoTile({
   accent: Accent;
   onTurn: () => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const url = useObjectUrl(useDrawableFile(file));
   return (
@@ -107,7 +111,7 @@ function PhotoTile({
       <button
         type="button"
         onClick={onTurn}
-        aria-label={`Turn ${file.name} right`}
+        aria-label={t('ocr.turn', { name: file.name })}
         className="group relative grid aspect-square w-full place-items-center overflow-hidden rounded-2xl border border-line bg-canvas/60 transition-colors hover:border-line-strong"
       >
         {url ? (

@@ -1,7 +1,14 @@
 import { motion } from 'framer-motion';
 import { useEffect, useId, useState, type CSSProperties } from 'react';
 import { loadLang } from '../../lib/ocr/langData';
-import { languageName, LANGUAGES, MAX_LANGUAGES, toggleLanguage } from '../../lib/ocr/languages';
+import { useI18n } from '../../i18n';
+import {
+  languageList,
+  languageNameIn,
+  LANGUAGES,
+  MAX_LANGUAGES,
+  toggleLanguage,
+} from '../../lib/ocr/languages';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
 
@@ -41,13 +48,13 @@ export function LanguagePicker({
   accent: Accent;
   onChange: (langs: string[]) => void;
 }) {
+  const { t, tn, locale } = useI18n();
   const still = useStillMotion();
   const hint = useId();
   const states = usePackStates(langs);
   const full = langs.length >= MAX_LANGUAGES;
   const failed = langs.filter((c) => states[c] === 'failed');
   const loading = langs.filter((c) => states[c] !== 'failed' && states[c] !== 'ready');
-  const list = (codes: string[]) => codes.map(languageName).join(' and ');
   return (
     <fieldset
       aria-describedby={hint}
@@ -55,13 +62,14 @@ export function LanguagePicker({
       style={{ '--pick': `var(--${accent})` } as CSSProperties}
     >
       <legend className="font-display text-lg font-bold tracking-tight">
-        What language is the writing in?
+        {t('ocr.langLegend')}
       </legend>
       <div className="mt-3 flex flex-wrap gap-2">
         {LANGUAGES.map((l) => {
           const on = langs.includes(l.code);
           const off = !on && full;
           const state = states[l.code];
+          const name = languageNameIn(l.code, locale);
           const share = state === 'ready' ? 1 : typeof state === 'number' ? state : 0;
           return (
             <label
@@ -91,7 +99,7 @@ export function LanguagePicker({
                 className="sr-only"
                 checked={on}
                 disabled={off}
-                aria-label={l.name === l.native ? l.name : `${l.name}, ${l.native}`}
+                aria-label={name === l.native ? name : `${name}, ${l.native}`}
                 onChange={() => onChange(toggleLanguage(langs, l.code))}
               />
               <span lang={l.tag} className="relative">
@@ -103,12 +111,12 @@ export function LanguagePicker({
       </div>
       <p id={hint} className="mt-3 text-sm text-muted" aria-live="polite">
         {failed.length
-          ? `${list(failed)} could not be downloaded. Check your connection; pressing Read tries again.`
+          ? tn('ocr.langFailed', failed.length, { langs: languageList(failed, locale) })
           : loading.length
-            ? `Getting ${list(loading)} ready. It downloads to this device once.`
+            ? tn('ocr.langLoading', loading.length, { langs: languageList(loading, locale) })
             : full
-              ? 'Three is the most it can look for at once.'
-              : 'Mixed writing? Pick up to three. Fewer is faster and more accurate.'}
+              ? t('ocr.langFull')
+              : t('ocr.langHint')}
       </p>
     </fieldset>
   );

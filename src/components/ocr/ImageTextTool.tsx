@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { hasHeic, prefetchHeic } from '../../lib/image/heic';
 import { firstLanguages } from '../../lib/ocr/languages';
 import { turnRight, type Turn } from '../../lib/ocr/preparePhoto';
@@ -17,19 +18,22 @@ import { WaitStage } from '../wait/WaitStage';
 import { OcrPanel } from './OcrPanel';
 import { ReadingDesk } from './ReadingDesk';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Polishing the glass' },
-  { id: 'working', label: 'Reading every word' },
-  { id: 'packing', label: 'Writing it down' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Image to text: photos in, words out, all read on this device. */
 export function ImageTextTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`ocr.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const files = queue.items.map((i) => i.file);
   const some = files.length > 0;
   const { job: work, clock, start, reset, pictures, unopened } = useOcrJob(undefined, some);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const [thumb] = useThumbnails(job.status === 'running' ? files : [], 1);
@@ -86,7 +90,9 @@ export function ImageTextTool({ tool }: { tool: ToolInfo }) {
                     items={queue.items}
                     accent={tool.accent}
                     turns={turns}
-                    onTurn={(id) => setTurns((t) => ({ ...t, [id]: turnRight(t[id] ?? 0) }))}
+                    onTurn={(id) =>
+                      setTurns((held) => ({ ...held, [id]: turnRight(held[id] ?? 0) }))
+                    }
                     langs={langs}
                     onLangsChange={setLangs}
                     onRead={run}
@@ -106,10 +112,10 @@ export function ImageTextTool({ tool }: { tool: ToolInfo }) {
               <WaitStage
                 title={
                   many
-                    ? `Reading ${files.length} photos`
-                    : `Reading ${files[0]?.name ?? 'your photo'}`
+                    ? t('ocr.titleMany', { photos: tn('ocr.photos', files.length) })
+                    : t('ocr.titleOne', { name: files[0]?.name ?? t('ocr.yourPhoto') })
                 }
-                steps={STEPS}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -129,7 +135,7 @@ export function ImageTextTool({ tool }: { tool: ToolInfo }) {
               />
             ) : (
               <ErrorCard
-                title={many ? 'Your photos were not read' : 'Your photo was not read'}
+                title={many ? t('ocr.failedMany') : t('ocr.failedOne')}
                 message={job.message}
                 fileName={job.fileName}
                 reason={job.reason}

@@ -2,7 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import type { OcrPicture } from '../../lib/ocr/engine';
 import type { OcrWord } from '../../lib/ocr/text';
 import { getTool, type ToolInfo } from '../../tools';
@@ -198,5 +199,72 @@ describe('the reading desk', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(state.reset).toHaveBeenCalled());
+  });
+});
+
+describe('in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    return (
+      <I18nProvider initial={locale}>
+        <MemoryRouter>
+          <MotionConfig reducedMotion="always">
+            <ImageTextTool tool={tool} />
+          </MotionConfig>
+        </MemoryRouter>
+      </I18nProvider>
+    );
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('asks about the photos and languages in Spanish', async () => {
+    const user = userEvent.setup();
+    render(await inLocale('es'));
+    await user.upload(screen.getByTestId('file-input'), [photo('a.png'), photo('b.png')]);
+    expect(await screen.findByRole('button', { name: 'Leer 2 fotos' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '¿Están derechas?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Girar b.png a la derecha' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'PDF a imágenes' })).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: 'hindi, हिन्दी' }));
+    await user.click(screen.getByRole('checkbox', { name: /^francés/ }));
+    expect(await screen.findByText(/Tres es el máximo/)).toBeInTheDocument();
+  });
+
+  it('shows the finished text in Hindi', async () => {
+    state.pictures = [picture('a.png'), picture('b.png')];
+    state.unopened = ['c.png'];
+    state.job = {
+      status: 'done',
+      unreadable: [],
+      pages: [
+        { name: 'a.png', picture: 0, paragraphs: [[[word('Hello'), word('wrld', 40)]]] },
+        { name: 'b.png', picture: 1, paragraphs: [[[word('Bye')]]] },
+      ],
+    };
+    render(await inLocale('hi'));
+    expect(screen.getByRole('heading', { name: 'आपका टेक्स्ट तैयार है' })).toBeInTheDocument();
+    expect(
+      screen.getByText('2 फ़ोटो से 3 शब्द इसी डिवाइस पर पढ़े गए, कहीं भेजे नहीं गए।'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('c.png छोड़ दी गई: यह खुल नहीं सकी।')).toBeInTheDocument();
+    expect(screen.getByText('1 संदिग्ध शब्द, पीले रंग में।')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'सब कॉपी करें' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '“wrld” देखें' })).toBeInTheDocument();
+  });
+
+  it('says what it looked for in Spanish when nothing was found', async () => {
+    state.pictures = [picture('a.png')];
+    state.job = {
+      status: 'done',
+      unreadable: [],
+      pages: [{ name: 'a.png', picture: 0, paragraphs: [] }],
+    };
+    render(await inLocale('es'));
+    expect(screen.getByRole('heading', { name: 'No se encontraron palabras' })).toBeInTheDocument();
+    expect(screen.getByText(/^Buscamos inglés en esta foto/)).toBeInTheDocument();
   });
 });

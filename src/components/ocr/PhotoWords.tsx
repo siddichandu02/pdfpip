@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
+import { useI18n } from '../../i18n';
 import { isUnsure, wordsOf, type OcrLine, type OcrPage } from '../../lib/ocr/text';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
@@ -39,6 +40,7 @@ export function PhotoWords({
   picked: number;
   onPick: (index: number) => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const lines = page.paragraphs.flat();
   const words = wordsOf(page);
@@ -62,7 +64,7 @@ export function PhotoWords({
       data-testid="photo-words"
       tabIndex={0}
       role="group"
-      aria-label={`${name} with the words that were found`}
+      aria-label={t('ocr.foundWords', { name })}
     >
       <div className="relative w-full" style={{ aspectRatio: `${width} / ${height}` }}>
         <img src={url} alt="" draggable={false} className="block size-full" />
@@ -101,7 +103,7 @@ export function PhotoWords({
               tabIndex={-1}
               data-word={w.text}
               data-unsure={doubt || undefined}
-              aria-label={doubt ? `Check “${w.text}”` : `Find “${w.text}”`}
+              aria-label={t(doubt ? 'ocr.checkWord' : 'ocr.findWord', { word: w.text })}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => onPick(i)}
               className={`absolute cursor-pointer rounded-[3px] transition-shadow duration-150 ${

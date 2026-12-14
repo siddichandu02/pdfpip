@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { OcrPicture } from '../../lib/ocr/engine';
-import { languageName } from '../../lib/ocr/languages';
+import { useI18n } from '../../i18n';
+import { languageList } from '../../lib/ocr/languages';
 import {
   findSpan,
   isUnsure,
@@ -36,11 +37,6 @@ export interface ReadingDeskProps {
   onStartOver: () => void;
 }
 
-const LAYOUTS = [
-  { id: 'photo', label: 'As in the photo' },
-  { id: 'flow', label: 'Paragraphs' },
-] as const;
-
 const COPIED_MS = 2200;
 
 /** What was read, or what to try when nothing was. */
@@ -51,6 +47,11 @@ export function ReadingDesk(props: ReadingDeskProps) {
 
 /** The photo and its words side by side: check, fix, copy, save. */
 function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: ReadingDeskProps) {
+  const { t, tn } = useI18n();
+  const layouts = [
+    { id: 'photo', label: t('ocr.asPhoto') },
+    { id: 'flow', label: t('ocr.paragraphs') },
+  ] as const;
   const still = useStillMotion();
   const heading = useFocusOnMount<HTMLHeadingElement>(true);
   const id = useId();
@@ -126,12 +127,15 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
             tabIndex={-1}
             className="font-display text-3xl font-bold tracking-tight text-balance outline-none sm:text-4xl"
           >
-            Your text is ready
+            {t('ocr.ready')}
           </h2>
           <p className="mt-2 text-muted">
-            {total} {total === 1 ? 'word' : 'words'} read
-            {pages.length > 1 ? ` from ${pages.length} photos` : ''} on this device, never sent
-            anywhere.
+            {pages.length > 1
+              ? t('ocr.readFrom', {
+                  words: tn('ocr.words', total),
+                  photos: tn('ocr.photos', pages.length),
+                })
+              : t('ocr.readHere', { words: tn('ocr.words', total) })}
           </p>
         </div>
         <Pip pose="celebrate" accent={pipFor(accent)} className="-mb-5 h-24 shrink-0 sm:h-32" />
@@ -139,12 +143,16 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
 
       {skipped.length ? (
         <p className="mt-6 rounded-2xl border border-sunshine/40 bg-sunshine/10 px-4 py-3 text-sm">
-          Left out {skipped.join(', ')}: {skipped.length === 1 ? 'it' : 'they'} could not be opened.
+          {tn('ocr.leftOut', skipped.length, { names: skipped.join(', ') })}
         </p>
       ) : null}
 
       {pages.length > 1 ? (
-        <div role="group" aria-label="Photos" className="-mx-1 mt-5 flex gap-2 overflow-x-auto p-1">
+        <div
+          role="group"
+          aria-label={t('ocr.photosGroup')}
+          className="-mx-1 mt-5 flex gap-2 overflow-x-auto p-1"
+        >
           {pages.map((p, i) => (
             <button
               key={i}
@@ -181,9 +189,7 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
               onPick={pick}
             />
           ) : null}
-          <p className="mt-3 text-sm text-muted">
-            Click a word on the photo to find it in the text.
-          </p>
+          <p className="mt-3 text-sm text-muted">{t('ocr.clickWord')}</p>
         </div>
 
         <motion.div
@@ -196,7 +202,7 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
           style={{ transformPerspective: 1200, transformOrigin: '0% 50%' }}
         >
           <label htmlFor={`${id}-text`} className="sr-only">
-            Text from {page.name}
+            {t('ocr.textFrom', { name: page.name })}
           </label>
           {/* A sheet of paper in both themes, like the page it came from. */}
           <textarea
@@ -205,7 +211,7 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
             value={text}
             spellCheck={false}
             autoComplete="off"
-            placeholder="No words found in this photo."
+            placeholder={t('ocr.noneHere')}
             onChange={(e) => {
               const value = e.target.value;
               setEdits((held) => ({ ...held, [`${at}:${layout}`]: value }));
@@ -221,11 +227,7 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
             <p className="text-muted">
-              {unsure.length === 0
-                ? 'Nothing looked doubtful.'
-                : unsure.length === 1
-                  ? '1 doubtful word, marked in yellow.'
-                  : `${unsure.length} doubtful words, marked in yellow.`}
+              {unsure.length === 0 ? t('ocr.sure') : tn('ocr.doubtful', unsure.length)}
             </p>
             {unsure.length ? (
               <button
@@ -233,7 +235,7 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
                 onClick={nextUnsure}
                 className="rounded-lg py-1 font-semibold underline underline-offset-4 pointer-coarse:py-3"
               >
-                Check the next one
+                {t('ocr.nextDoubt')}
               </button>
             ) : null}
           </div>
@@ -242,8 +244,8 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
 
       <div className="mt-6 grid gap-5 border-t border-line pt-6 @2xl:grid-cols-[minmax(0,1fr)_auto] @2xl:items-end">
         <Segmented
-          legend="Line breaks"
-          options={LAYOUTS}
+          legend={t('ocr.lineBreaks')}
+          options={layouts}
           value={layout}
           accent={accent}
           onChange={(next) => {
@@ -260,34 +262,35 @@ function Desk({ accent, pages, pictures, skipped, onBack, onStartOver }: Reading
             onClick={() => void copy()}
             icon={<CopyIcon done={copied === 'yes'} />}
           >
-            {copied === 'yes' ? 'Copied' : pages.length > 1 ? 'Copy all' : 'Copy text'}
+            {copied === 'yes'
+              ? t('ocr.copied')
+              : pages.length > 1
+                ? t('ocr.copyAll')
+                : t('ocr.copyText')}
           </Button>
           <a
             href={href ?? undefined}
             download={textFileName(pages.map((p) => p.name))}
             className={`inline-flex h-14 items-center justify-center rounded-[1.125rem] border border-line-strong bg-surface px-7 text-lg font-semibold whitespace-nowrap shadow-soft transition-[box-shadow,translate,scale] duration-200 hover:-translate-y-0.5 active:scale-95 ${accentButtonGlow[accent]}`}
           >
-            Save as .txt
+            {t('ocr.saveTxt')}
           </a>
         </div>
       </div>
       <p aria-live="polite" className="mt-2 min-h-5 text-sm text-muted @2xl:text-right">
-        {copied === 'no'
-          ? 'This browser blocked copying. The text is selected: press Ctrl+C, or Cmd+C on a Mac.'
-          : copied === 'yes'
-            ? 'It is on your clipboard.'
-            : ''}
+        {copied === 'no' ? t('ocr.copyBlocked') : copied === 'yes' ? t('ocr.onClipboard') : ''}
       </p>
 
       <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-        <QuietButton onClick={onStartOver}>Read other photos</QuietButton>
-        <QuietButton onClick={onBack}>Turn it or change the language</QuietButton>
+        <QuietButton onClick={onStartOver}>{t('ocr.again')}</QuietButton>
+        <QuietButton onClick={onBack}>{t('ocr.back')}</QuietButton>
       </div>
     </section>
   );
 }
 
 function NoWords({ accent, pages, langs, onBack, onStartOver }: ReadingDeskProps) {
+  const { t, locale } = useI18n();
   const heading = useFocusOnMount<HTMLHeadingElement>(true);
   return (
     <section className="grid max-w-2xl gap-5 rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:grid-cols-[auto_1fr] sm:gap-7 sm:p-7">
@@ -298,22 +301,23 @@ function NoWords({ accent, pages, langs, onBack, onStartOver }: ReadingDeskProps
           tabIndex={-1}
           className="font-display text-2xl font-bold tracking-tight outline-none"
         >
-          No words found
+          {t('ocr.none')}
         </h2>
         <p className="mt-2 text-muted">
-          We looked for {langs.map(languageName).join(' and ')} in{' '}
-          {pages.length > 1 ? 'every photo' : 'this photo'}. These usually help:
+          {t(pages.length > 1 ? 'ocr.lookedMany' : 'ocr.lookedOne', {
+            langs: languageList(langs, locale),
+          })}
         </p>
         <ul className="mt-3 list-disc space-y-1 pl-5">
-          <li>Turn the photo the right way up.</li>
-          <li>Pick the language the writing is in.</li>
-          <li>Crop close to the words, or take a sharper photo in even light.</li>
+          <li>{t('ocr.helpTurn')}</li>
+          <li>{t('ocr.helpLang')}</li>
+          <li>{t('ocr.helpCrop')}</li>
         </ul>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-semibold">
           <Button variant="accent" accent={accent} onClick={onBack}>
-            Try again
+            {t('ocr.tryAgain')}
           </Button>
-          <QuietButton onClick={onStartOver}>Read other photos</QuietButton>
+          <QuietButton onClick={onStartOver}>{t('ocr.again')}</QuietButton>
         </div>
       </div>
     </section>
