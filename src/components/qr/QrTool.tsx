@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { EMPTY_CONTENT, payloadOf, qrName, type QrContent } from '../../lib/qr/content';
 import type { QrLook } from '../../lib/qr/picture';
 import type { ToolInfo } from '../../tools';
@@ -18,11 +19,7 @@ import type { PngSize, QrDesign } from './drawQr';
 import { loadLogo, type QrLogo } from './logo';
 import { QrPanel } from './QrPanel';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your words' },
-  { id: 'working', label: 'Laying the blocks' },
-  { id: 'packing', label: 'Test scanning it' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 const FIRST_LOOK: QrLook = { shape: 'soft', ink: '#16142b', paper: '#ffffff' };
 
@@ -34,6 +31,13 @@ export function QrTool({
   tool: ToolInfo;
   readLogo?: typeof loadLogo;
 }) {
+  const { t, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`qr.${id}`) })),
+    // `t` changes with the language, which `locale` already tracks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const [content, setContent] = useState<QrContent>(EMPTY_CONTENT);
   const [look, setLook] = useState<QrLook>(FIRST_LOOK);
   const [logo, setLogo] = useState<QrLogo | null>(null);
@@ -43,7 +47,7 @@ export function QrTool({
 
   const hasWords = payloadOf(content) !== '';
   const { job: work, clock, start, reset } = useQrJob(undefined, hasWords);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   // Fetch the 3D story's chunk once there is something to make, so it is ready when it plays.
@@ -61,8 +65,7 @@ export function QrTool({
       setLogo(next);
       setLogoProblem(null);
     } catch {
-      if (picks.current === mine)
-        setLogoProblem(`${file.name} could not be opened as a picture. Try a PNG or JPG.`);
+      if (picks.current === mine) setLogoProblem(t('qr.logoFailed', { name: file.name }));
     }
   };
   const removeLogo = () => {
@@ -134,8 +137,8 @@ export function QrTool({
           >
             {job.status === 'running' ? (
               <WaitStage
-                title="Building your QR code"
-                steps={STEPS}
+                title={t('qr.title')}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -155,29 +158,29 @@ export function QrTool({
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your QR code is ready"
+                title={t('qr.ready')}
                 fileName={job.name}
                 blob={job.blob}
                 details={
                   job.scans
-                    ? `${size} by ${size} pixels, ${formatBytes(job.blob.size)}. Our test scan read it back word for word.`
-                    : 'Our test scan could not read this one. Try it with your phone before you print it.'
+                    ? t('qr.details', { px: size, size: formatBytes(job.blob.size) })
+                    : t('qr.noScan')
                 }
-                downloadLabel="Download PNG"
+                downloadLabel={t('qr.download')}
                 extra={<Result png={job.blob} svg={job.svg} svgName={job.svgName} />}
                 actions={[
-                  { label: 'Make another', onClick: startOver },
-                  { label: 'Change this one', onClick: reset },
+                  { label: t('qr.again'), onClick: startOver },
+                  { label: t('qr.change'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your QR code was not made"
+                title={t('qr.failed')}
                 message={job.message}
                 onRetry={() => made && void start(made.design, size, made.name)}
                 onBack={reset}
-                backLabel="Back to your code"
+                backLabel={t('qr.back')}
               />
             )}
           </motion.div>
@@ -189,6 +192,7 @@ export function QrTool({
 
 /** The finished code, big enough to scan off the screen, and its print version. */
 function Result({ png, svg, svgName }: { png: Blob; svg: Blob; svgName: string }) {
+  const { t } = useI18n();
   const picture = useObjectUrl(png);
   const vector = useObjectUrl(svg);
   return (
@@ -196,7 +200,7 @@ function Result({ png, svg, svgName }: { png: Blob; svg: Blob; svgName: string }
       {picture ? (
         <img
           src={picture}
-          alt="Your QR code"
+          alt={t('qr.yourCode')}
           className="size-44 rounded-xl shadow-soft ring-1 ring-line"
         />
       ) : null}
@@ -205,7 +209,7 @@ function Result({ png, svg, svgName }: { png: Blob; svg: Blob; svgName: string }
         download={svgName}
         className="tap rounded-lg text-sm font-semibold underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-current"
       >
-        Download SVG for print
+        {t('qr.svg')}
       </a>
     </div>
   );

@@ -1,19 +1,14 @@
-import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
+import {
+  useId,
+  useMemo,
+  type CSSProperties,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from 'react';
+import { useI18n } from '../../i18n';
 import { fullLink, type QrContent, type QrKind, type WifiSecurity } from '../../lib/qr/content';
 import type { Accent } from '../ui/accent';
 import { Segmented, type SegmentOption } from '../ui/Segmented';
-
-const KINDS: readonly SegmentOption<QrKind>[] = [
-  { id: 'link', label: 'Link' },
-  { id: 'text', label: 'Text' },
-  { id: 'wifi', label: 'Wi-Fi' },
-];
-
-const SECURITY: readonly SegmentOption<WifiSecurity>[] = [
-  { id: 'WPA', label: 'WPA' },
-  { id: 'WEP', label: 'WEP' },
-  { id: 'nopass', label: 'No password' },
-];
 
 const field =
   'w-full rounded-xl border border-line bg-canvas/60 px-4 py-3 text-base transition-colors outline-none placeholder:text-muted focus-visible:border-[var(--pick)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)] aria-[invalid]:border-coral';
@@ -70,6 +65,25 @@ export function ContentFields({
   problem: string | null;
   accent: Accent;
 }) {
+  const { t, locale } = useI18n();
+  const [kinds, securities] = useMemo(
+    (): [readonly SegmentOption<QrKind>[], readonly SegmentOption<WifiSecurity>[]] => [
+      [
+        { id: 'link', label: t('qr.link') },
+        { id: 'text', label: t('qr.text') },
+        // The name is the same in every language here.
+        { id: 'wifi', label: 'Wi-Fi' },
+      ],
+      [
+        { id: 'WPA', label: 'WPA' },
+        { id: 'WEP', label: 'WEP' },
+        { id: 'nopass', label: t('qr.noPassword') },
+      ],
+    ],
+    // t changes with the language; the options only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const textId = useId();
   const textHint = useId();
   const { kind, link, text, wifi } = content;
@@ -83,8 +97,8 @@ export function ContentFields({
       style={{ '--pick': `var(--${accent})` } as CSSProperties}
     >
       <Segmented
-        legend="What should it open?"
-        options={KINDS}
+        legend={t('qr.opens')}
+        options={kinds}
         value={kind}
         onChange={(k) => set({ kind: k })}
         accent={accent}
@@ -92,7 +106,7 @@ export function ContentFields({
 
       {kind === 'link' ? (
         <Field
-          label="Link"
+          label={t('qr.link')}
           value={link}
           onChange={(e) => set({ link: e.target.value })}
           inputMode="url"
@@ -100,22 +114,20 @@ export function ContentFields({
           bad={!!problem}
           hint={
             problem ??
-            (full && full !== link.trim()
-              ? `Opens ${full}`
-              : 'The link itself goes in the code, so it never expires and nobody counts the scans.')
+            (full && full !== link.trim() ? t('qr.linkOpens', { link: full }) : t('qr.linkHint'))
           }
         />
       ) : kind === 'text' ? (
         <div>
           <label htmlFor={textId} className="mb-2 block text-sm font-semibold text-muted">
-            Text
+            {t('qr.text')}
           </label>
           <textarea
             id={textId}
             value={text}
             rows={4}
             onChange={(e) => set({ text: e.target.value })}
-            placeholder="A note, a phone number, a serial number"
+            placeholder={t('qr.textPlaceholder')}
             aria-invalid={problem ? true : undefined}
             aria-describedby={textHint}
             className={`${field} resize-y leading-relaxed`}
@@ -123,38 +135,34 @@ export function ContentFields({
             spellCheck={false}
           />
           <p id={textHint} className={`mt-1.5 text-sm ${problem ? 'text-coral' : 'text-muted'}`}>
-            {problem ?? 'Shorter text makes a simpler code that scans faster.'}
+            {problem ?? t('qr.textHint')}
           </p>
         </div>
       ) : (
         <>
           <Field
-            label="Network name"
+            label={t('qr.network')}
             value={wifi.name}
             maxLength={32}
             onChange={(e) => setWifi({ name: e.target.value })}
-            hint="Exactly as it appears on your phone, capitals included."
+            hint={t('qr.networkHint')}
           />
           <Segmented
-            legend="Security"
-            options={SECURITY}
+            legend={t('qr.security')}
+            options={securities}
             value={wifi.security}
             onChange={(security) => setWifi({ security })}
             accent={accent}
-            hint={
-              wifi.security === 'WPA'
-                ? 'WPA covers WPA2 and WPA3, which most routers use.'
-                : undefined
-            }
+            hint={wifi.security === 'WPA' ? t('qr.wpaHint') : undefined}
           />
           {wifi.security === 'nopass' ? null : (
             <Field
-              label="Password"
+              label={t('qr.password')}
               value={wifi.password}
               maxLength={64}
               onChange={(e) => setWifi({ password: e.target.value })}
               bad={!!problem}
-              hint={problem ?? 'Anyone who scans the code can join, so share it with care.'}
+              hint={problem ?? t('qr.passwordHint')}
             />
           )}
           <label className="tap flex w-fit cursor-pointer items-center gap-3 text-sm font-semibold">
@@ -164,7 +172,7 @@ export function ContentFields({
               onChange={(e) => setWifi({ hidden: e.target.checked })}
               className="size-5 accent-[var(--pick)]"
             />
-            The network is hidden
+            {t('qr.hidden')}
           </label>
         </>
       )}

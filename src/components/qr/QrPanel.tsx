@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { makeGrid, printCm } from '../../lib/qr/code';
 import { contentProblem, payloadOf, type QrContent } from '../../lib/qr/content';
 import type { QrLook } from '../../lib/qr/picture';
@@ -14,8 +15,6 @@ import type { PngSize, QrDesign } from './drawQr';
 import { LookFields } from './LookFields';
 import type { QrLogo } from './logo';
 import { QrPreview } from './QrPreview';
-
-const KIND_WORD = { link: 'link', text: 'text', wifi: 'Wi-Fi' } as const;
 
 /** Shown faintly until there is something to encode. */
 const sampleGrid = makeGrid('https://example.com', 'M');
@@ -56,6 +55,7 @@ export function QrPanel({
   onSizeChange,
   onMake,
 }: QrPanelProps) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const text = payloadOf(content);
@@ -66,13 +66,12 @@ export function QrPanel({
     [text, grid, look, logo],
   );
   const tooLong = !!text && !design;
-  const problem =
-    contentProblem(content) ??
-    (tooLong
-      ? logo
-        ? 'This is more than a code with a logo can hold. Shorten it or remove the logo.'
-        : 'This is more than a QR code can hold. Shorten it a little.'
-      : null);
+  const code = contentProblem(content);
+  const problem = code
+    ? t(`qr.problem.${code}`)
+    : tooLong
+      ? t(logo ? 'qr.tooLongLogo' : 'qr.tooLong')
+      : null;
   const scan = useScanCheck(problem ? null : design);
 
   const started = !!text;
@@ -83,7 +82,7 @@ export function QrPanel({
   return (
     <section
       ref={setRoot}
-      aria-label="Your QR code"
+      aria-label={t('qr.yourCode')}
       className="mt-12 rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:mt-16 sm:p-7"
     >
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,18.5rem)]">
@@ -98,7 +97,7 @@ export function QrPanel({
           <div className="mx-auto max-w-xs md:sticky md:top-24">
             <Sticker paper={design ? look.paper : '#ffffff'} accent={accent} empty={!design}>
               {design ? (
-                <QrPreview design={design} label={`QR code for your ${KIND_WORD[content.kind]}`} />
+                <QrPreview design={design} label={t(`qr.preview.${content.kind}`)} />
               ) : SAMPLE ? (
                 <Ghost design={SAMPLE} />
               ) : null}
@@ -106,7 +105,7 @@ export function QrPanel({
             <ScanLine state={!design || problem ? 'unknown' : scan} accent={accent} />
             {design && !problem ? (
               <p className="mt-1 text-center text-sm text-muted">
-                Print it at least {printCm(design.grid.size)} cm wide.
+                {t('qr.printAt', { cm: printCm(design.grid.size) })}
               </p>
             ) : null}
           </div>
@@ -127,13 +126,7 @@ export function QrPanel({
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted">
-          {problem
-            ? 'One thing to fix above first.'
-            : design
-              ? 'You get a PNG and an SVG.'
-              : content.kind === 'wifi'
-                ? 'Type the network name to start.'
-                : `Type your ${KIND_WORD[content.kind]} to start.`}
+          {problem ? t('qr.fixFirst') : design ? t('qr.youGet') : t(`qr.start.${content.kind}`)}
         </p>
         <Button
           variant="accent"
@@ -144,7 +137,7 @@ export function QrPanel({
           onClick={() => design && onMake(design)}
           className="shrink-0"
         >
-          Make QR code
+          {t('qr.button')}
         </Button>
       </div>
       <ActionDock root={root} accent={accent} />
@@ -205,26 +198,27 @@ function Sticker({
 
 /** A faint sample, so the empty sticker shows what is coming. */
 function Ghost({ design }: { design: QrDesign }) {
+  const { t } = useI18n();
   return (
     <div className="relative">
       <div className="opacity-[0.12]">
         <QrPreview design={design} />
       </div>
       <p className="absolute inset-0 grid place-items-center px-10 text-center font-display text-lg leading-snug font-bold text-balance text-[#16142b]">
-        Your code builds itself here as you type
+        {t('qr.ghost')}
       </p>
     </div>
   );
 }
 
-const SCAN_WORDS: Record<ScanState, string> = {
-  waiting: 'Test scanning',
-  scans: 'Test scan passed',
-  fails: 'Our test scan could not read this. Try darker colours, another shape or no logo.',
-  unknown: '',
-};
+const SCAN_WORDS = {
+  waiting: 'qr.scanWaiting',
+  scans: 'qr.scanPassed',
+  fails: 'qr.scanFails',
+} as const;
 
 function ScanLine({ state, accent }: { state: ScanState; accent: Accent }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   return (
     <div
@@ -256,7 +250,7 @@ function ScanLine({ state, accent }: { state: ScanState; accent: Accent }) {
         aria-hidden={state === 'waiting'}
         className={state === 'fails' ? 'text-coral' : state === 'waiting' ? 'text-muted' : ''}
       >
-        {SCAN_WORDS[state]}
+        {state === 'unknown' ? '' : t(SCAN_WORDS[state])}
       </span>
     </div>
   );

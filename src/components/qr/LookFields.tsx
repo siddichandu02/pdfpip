@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { useId, useRef, type CSSProperties } from 'react';
+import { useId, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { colorProblem, type QrLook, type QrShape } from '../../lib/qr/picture';
 import { useStillMotion } from '../../useStillMotion';
 import { Button } from '../ui';
@@ -16,18 +17,16 @@ const glyph = (path: string) => (
 
 const dot = (x: number, y: number) => `M${x} ${y + 1.7}a1.7 1.7 0 1 1 3.4 0a1.7 1.7 0 1 1-3.4 0z`;
 
-const SHAPES: readonly SegmentOption<QrShape>[] = [
-  { id: 'blocks', label: 'Blocks', icon: glyph('M0 0h4v4h4v4h4v4H8V8H4V4H0z') },
+const SHAPE_ICONS: readonly { id: QrShape; icon: ReactNode }[] = [
+  { id: 'blocks', icon: glyph('M0 0h4v4h4v4h4v4H8V8H4V4H0z') },
   {
     id: 'soft',
-    label: 'Soft',
     icon: glyph(
       'M2 0h2a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v4a2 2 0 0 1-4 0V8H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z',
     ),
   },
   {
     id: 'dots',
-    label: 'Dots',
     icon: glyph(
       dot(0, 0) + dot(4.3, 0) + dot(4.3, 4.3) + dot(8.6, 4.3) + dot(0, 8.6) + dot(8.6, 8.6),
     ),
@@ -45,20 +44,20 @@ interface Swatch {
   value: string;
 }
 
-const INKS: readonly Swatch[] = [
-  { name: 'Ink', value: '#16142b' },
-  { name: 'Violet', value: '#5330d6' },
-  { name: 'Berry', value: '#b3234a' },
-  { name: 'Forest', value: '#0b6b47' },
-  { name: 'Ocean', value: '#0b5a86' },
-];
-const PAPERS: readonly Swatch[] = [
-  { name: 'White', value: '#ffffff' },
-  { name: 'Butter', value: '#fff3cf' },
-  { name: 'Lilac', value: '#ece6ff' },
-  { name: 'Mint', value: '#dcf8ea' },
-  { name: 'Blush', value: '#ffe4ea' },
-];
+const INKS = [
+  ['ink', '#16142b'],
+  ['violet', '#5330d6'],
+  ['berry', '#b3234a'],
+  ['forest', '#0b6b47'],
+  ['ocean', '#0b5a86'],
+] as const;
+const PAPERS = [
+  ['white', '#ffffff'],
+  ['butter', '#fff3cf'],
+  ['lilac', '#ece6ff'],
+  ['mint', '#dcf8ea'],
+  ['blush', '#ffe4ea'],
+] as const;
 
 function Swatches({
   legend,
@@ -71,6 +70,7 @@ function Swatches({
   value: string;
   onChange: (color: string) => void;
 }) {
+  const { t } = useI18n();
   const name = useId();
   const still = useStillMotion();
   const picked = list.find((s) => s.value === value);
@@ -106,14 +106,14 @@ function Swatches({
             />
           </label>
         ))}
-        <label title="Your own colour" className={cell}>
+        <label title={t('qr.ownColour')} className={cell}>
           {picked ? null : ring}
           <input
             type="color"
             value={value}
             onChange={(e) => onChange(e.target.value)}
             className="sr-only"
-            aria-label={`${legend}: your own colour`}
+            aria-label={t('qr.ownColourOf', { legend })}
           />
           <span
             className="grid size-7 place-items-center rounded-full ring-1 ring-line-strong"
@@ -153,6 +153,20 @@ export function LookFields({
   onSizeChange: (size: PngSize) => void;
   accent: Accent;
 }) {
+  const { t, locale } = useI18n();
+  const { shapes, inks, papers } = useMemo(
+    () => ({
+      shapes: SHAPE_ICONS.map((s): SegmentOption<QrShape> => ({
+        ...s,
+        label: t(`qr.shapes.${s.id}`),
+      })),
+      inks: INKS.map(([key, value]): Swatch => ({ name: t(`qr.inks.${key}`), value })),
+      papers: PAPERS.map(([key, value]): Swatch => ({ name: t(`qr.papers.${key}`), value })),
+    }),
+    // t changes with the language; the names only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const input = useRef<HTMLInputElement>(null);
   const choose = useRef<HTMLButtonElement>(null);
   const hintId = useId();
@@ -165,8 +179,8 @@ export function LookFields({
       style={{ '--pick': `var(--${accent})` } as CSSProperties}
     >
       <Segmented
-        legend="Shape"
-        options={SHAPES}
+        legend={t('qr.shape')}
+        options={shapes}
         value={look.shape}
         onChange={(shape) => set({ shape })}
         accent={accent}
@@ -174,27 +188,27 @@ export function LookFields({
 
       <div className="flex flex-col gap-4">
         <Swatches
-          legend="Code colour"
-          list={INKS}
+          legend={t('qr.codeColour')}
+          list={inks}
           value={look.ink}
           onChange={(ink) => set({ ink })}
         />
         <Swatches
-          legend="Background"
-          list={PAPERS}
+          legend={t('qr.background')}
+          list={papers}
           value={look.paper}
           onChange={(paper) => set({ paper })}
         />
         <div role="status" className="empty:-mt-4">
           {warning ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-              <p className="min-w-0 flex-1 basis-52 text-coral">{warning}</p>
+              <p className="min-w-0 flex-1 basis-52 text-coral">{t(`qr.problem.${warning}`)}</p>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => set({ ink: look.paper, paper: look.ink })}
               >
-                Swap colours
+                {t('qr.swap')}
               </Button>
             </div>
           ) : null}
@@ -202,7 +216,7 @@ export function LookFields({
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-muted">Logo in the middle</p>
+        <p className="mb-2 text-sm font-semibold text-muted">{t('qr.logo')}</p>
         <div className="flex min-w-0 items-center gap-4">
           <div
             className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-line-strong bg-[repeating-conic-gradient(var(--line)_0_25%,transparent_0_50%)] bg-[length:14px_14px]"
@@ -230,7 +244,7 @@ export function LookFields({
                 onClick={() => input.current?.click()}
                 aria-describedby={hintId}
               >
-                {logo ? 'Change logo' : 'Add a logo'}
+                {logo ? t('qr.changeLogo') : t('qr.addLogo')}
               </Button>
               {logo ? (
                 <Button
@@ -241,7 +255,7 @@ export function LookFields({
                     choose.current?.focus();
                   }}
                 >
-                  Remove logo
+                  {t('qr.removeLogo')}
                 </Button>
               ) : null}
             </div>
@@ -251,7 +265,7 @@ export function LookFields({
               className={`mt-1.5 text-sm ${logoProblem ? 'break-words text-coral' : 'truncate text-muted'}`}
               title={logo?.name}
             >
-              {logoProblem ?? logo?.name ?? 'PNG, JPG or WebP'}
+              {logoProblem ?? logo?.name ?? t('qr.logoTypes')}
             </p>
           </div>
         </div>
@@ -272,12 +286,12 @@ export function LookFields({
       </div>
 
       <Segmented
-        legend="PNG size"
+        legend={t('qr.pngSize')}
         options={SIZES}
         value={`${size}`}
         onChange={(s) => onSizeChange(Number(s) as PngSize)}
         accent={accent}
-        hint="You also get an SVG, which stays sharp at any size."
+        hint={t('qr.sizeHint')}
       />
     </div>
   );
