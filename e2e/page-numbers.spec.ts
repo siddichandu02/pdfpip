@@ -113,3 +113,27 @@ test('roman numbers with the keyboard only', async ({ page }) => {
   const saved = await readFile((await download.path()) ?? '');
   expect(await numbersIn(saved)).toEqual(['i', 'ii', 'iii']);
 });
+
+test.describe('with a Spanish browser', () => {
+  test.use({ locale: 'es-ES' });
+
+  test('stamps the numbers in Spanish words', async ({ page }) => {
+    await page.goto('./#/tools/page-numbers');
+    await page.getByTestId('file-input').setInputFiles([pdf('tesis.pdf', 3)]);
+    await expect(page.getByText('3 páginas, numeradas del 1 al 3.')).toBeVisible({
+      timeout: 15_000,
+    });
+    await pick(page, 'Página 1 de 3');
+    await expect(page.getByTestId('preview-label')).toHaveText('Página 1 de 3');
+    await page.getByRole('button', { name: 'Añadir números de página' }).click();
+    await expect(page.getByRole('heading', { name: 'Tus páginas están numeradas' })).toBeVisible({
+      timeout: 20_000,
+    });
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: 'Descargar PDF' }).click(),
+    ]);
+    const saved = await readFile((await download.path()) ?? '');
+    expect(await numbersIn(saved)).toEqual(['Página 1 de 3', 'Página 2 de 3', 'Página 3 de 3']);
+  });
+});
