@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import type { FoundImage } from '../../lib/pdf/picture-names';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -18,21 +19,22 @@ import { WaitStage } from '../wait/WaitStage';
 import { ExtractPanel } from './ExtractPanel';
 import { usePreviewUrls } from './usePreviewUrls';
 
-const picturesWord = (n: number) => (n === 1 ? '1 picture' : `${n} pictures`);
-
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your PDF' },
-  { id: 'working', label: 'Fishing out the pictures' },
-  { id: 'packing', label: 'Packing them up' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Extract images: every picture inside a PDF, at the quality it was stored. */
 export function ExtractTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`extract.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const file = queue.items[0]?.file;
   const { scan, rescan } = usePictureScan(file);
   const { job: work, clock, start, reset } = usePicturesJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const [thumb] = useThumbnails(job.status === 'running' && file ? [file] : [], 1);
@@ -119,12 +121,8 @@ export function ExtractTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={
-                  last.length === 1
-                    ? 'Fishing out a picture'
-                    : `Fishing out ${picturesWord(last.length)}`
-                }
-                steps={STEPS}
+                title={tn('extract.title', last.length)}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -143,13 +141,20 @@ export function ExtractTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title={job.files.length > 1 ? 'Your pictures are out' : 'Your picture is out'}
+                title={t(job.files.length > 1 ? 'extract.readyMany' : 'extract.readyOne')}
                 fileName={job.name}
                 blob={job.blob}
                 details={
                   job.files.length > 1
-                    ? `${picturesWord(job.files.length)} in one zip, ${formatBytes(job.blob.size)}.`
-                    : `${job.files[0]?.width ?? 0} × ${job.files[0]?.height ?? 0} pixels, ${formatBytes(job.blob.size)}.`
+                    ? t('extract.doneMany', {
+                        pictures: tn('extract.pictures', job.files.length),
+                        size: formatBytes(job.blob.size),
+                      })
+                    : t('extract.doneOne', {
+                        width: String(job.files[0]?.width ?? 0),
+                        height: String(job.files[0]?.height ?? 0),
+                        size: formatBytes(job.blob.size),
+                      })
                 }
                 extra={
                   job.files.length > 1 ? (
@@ -163,16 +168,16 @@ export function ExtractTool({ tool }: { tool: ToolInfo }) {
                     />
                   ) : null
                 }
-                downloadLabel={job.files.length > 1 ? 'Download zip' : 'Download picture'}
+                downloadLabel={t(job.files.length > 1 ? 'extract.downloadZip' : 'extract.download')}
                 actions={[
-                  { label: 'Open another PDF', onClick: startOver },
-                  { label: 'Pick other pictures', onClick: reset },
+                  { label: t('extract.again'), onClick: startOver },
+                  { label: t('extract.change'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your pictures were not saved"
+                title={t('extract.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={() => run(last)}

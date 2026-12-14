@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useId, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { useI18n, useLocalTool } from '../../i18n';
 import { isTiny, KIND_LABEL, picturesToSave, type FoundImage } from '../../lib/pdf/picture-names';
 import { toolPath } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -13,7 +14,8 @@ import { pipFor } from '../result/panel';
 import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
 
-const picturesWord = (n: number) => (n === 1 ? '1 picture' : `${n} pictures`);
+/** Stands in for a bold part or a link inside a translated sentence. */
+const MARK = '\u0000';
 
 /** How many pictures the light table shows before folding the rest away. */
 const SHOWN = 60;
@@ -49,6 +51,7 @@ export function ExtractPanel({
   onHideTinyChange,
   onSave,
 }: ExtractPanelProps) {
+  const { t, tn } = useI18n();
   const result = scan.status === 'done' ? scan : null;
   const images = result?.images ?? [];
   const tiny = images.filter(isTiny).length;
@@ -62,11 +65,11 @@ export function ExtractPanel({
     return (
       <ErrorCard
         reason={scan.reason}
-        title="The pictures could not be listed"
+        title={t('extract.listFailed')}
         message={scan.message}
         onRetry={onRescan}
         onBack={onClear}
-        backLabel="Choose another PDF"
+        backLabel={t('extract.another')}
       />
     );
   }
@@ -88,11 +91,14 @@ export function ExtractPanel({
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-tight">Pictures in this PDF</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t('extract.heading')}</h2>
           <p className="mt-1 text-sm text-muted" aria-live="polite">
             {result
-              ? `Found ${picturesWord(images.length)} on ${pageSpan === 1 ? '1 page' : `${pageSpan} pages`}. Tap one to leave it out.`
-              : 'Looking through the pages...'}
+              ? t('extract.found', {
+                  pictures: tn('extract.pictures', images.length),
+                  pages: tn('extract.pages', pageSpan),
+                })
+              : t('extract.looking')}
           </p>
         </div>
         {result && images.length > 1 ? (
@@ -103,7 +109,7 @@ export function ExtractPanel({
               onClick={() => onLeftChange(new Set())}
               disabled={left.size === 0}
             >
-              Keep all
+              {t('extract.keepAll')}
             </Button>
             <Button
               variant="ghost"
@@ -111,7 +117,7 @@ export function ExtractPanel({
               onClick={() => onLeftChange(new Set(images.map((i) => i.key)))}
               disabled={chosen.length === 0}
             >
-              Leave all out
+              {t('extract.leaveAll')}
             </Button>
           </div>
         ) : null}
@@ -130,7 +136,7 @@ export function ExtractPanel({
       )}
       {visible.length > SHOWN ? (
         <p className="mt-3 text-center text-sm text-muted">
-          +{visible.length - SHOWN} more pictures, all saved unless you leave them out above.
+          {t('extract.more', { count: visible.length - SHOWN })}
         </p>
       ) : null}
 
@@ -140,11 +146,7 @@ export function ExtractPanel({
         </div>
       ) : null}
       {result && result.skipped > 0 ? (
-        <p className="mt-3 text-xs text-muted">
-          {result.skipped === 1
-            ? '1 more picture is stored in a way we can’t read yet (like a fax scan).'
-            : `${result.skipped} more pictures are stored in a way we can’t read yet (like fax scans).`}
-        </p>
+        <p className="mt-3 text-xs text-muted">{tn('extract.unreadable', result.skipped)}</p>
       ) : null}
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -159,7 +161,9 @@ export function ExtractPanel({
           className="shrink-0"
           icon={<HookIcon />}
         >
-          {chosen.length > 1 ? `Save ${chosen.length} pictures` : 'Save the picture'}
+          {chosen.length > 1
+            ? t('extract.saveMany', { count: chosen.length })
+            : t('extract.saveOne')}
         </Button>
       </div>
     </div>
@@ -168,11 +172,12 @@ export function ExtractPanel({
 
 /** A thin progress line and ghost tiles while the scan runs. */
 function ScanWait({ progress, accent }: { progress: number; accent: Accent }) {
+  const { t } = useI18n();
   return (
     <div className="mt-6">
       <div
         role="progressbar"
-        aria-label="Looking for pictures"
+        aria-label={t('extract.scanning')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
@@ -213,10 +218,11 @@ function LightTable({
   accent: Accent;
   onToggle: (key: string) => void;
 }) {
+  const { t, tn } = useI18n();
   const still = useStillMotion();
   return (
     <ul
-      aria-label="Pictures"
+      aria-label={t('extract.list')}
       className="mt-6 flex flex-wrap gap-3 rounded-[1.25rem] border border-line bg-canvas/60 p-3 [--row:5.25rem] sm:gap-4 sm:p-4 sm:[--row:7rem]"
       style={{
         backgroundImage: `radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--${accent}) 14%, transparent), transparent 70%)`,
@@ -226,14 +232,21 @@ function LightTable({
         const on = !left.has(img.key);
         // Keep the shape, but don't let a long thin rule take a whole row.
         const ratio = Math.min(2.4, Math.max(0.9, img.width / Math.max(1, img.height)));
-        const where =
-          img.pages.length > 1 ? `pages ${img.pages.join(', ')}` : `page ${img.pages[0] ?? 1}`;
+        const where = tn('extract.onPage', img.pages.length, {
+          list: img.pages.length > 0 ? img.pages.join(', ') : '1',
+        });
+        const label = {
+          kind: KIND_LABEL[img.kind],
+          width: String(img.width),
+          height: String(img.height),
+          where,
+        };
         return (
           <li key={img.key} className="grow-0" style={{ width: `calc(var(--row) * ${ratio})` }}>
             <button
               type="button"
               aria-pressed={on}
-              aria-label={`${KIND_LABEL[img.kind]} picture, ${img.width} by ${img.height} pixels, on ${where}${on ? '' : ', left out'}`}
+              aria-label={t(on ? 'extract.picture' : 'extract.pictureOut', label)}
               onClick={() => onToggle(img.key)}
               className="group block w-full rounded-xl p-1 text-left transition-[scale] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)] active:scale-[0.97] motion-reduce:active:scale-100"
               style={{ '--pick': `var(--${accent})` } as CSSProperties}
@@ -293,6 +306,7 @@ function TinySwitch({
   count: number;
   onChange: (on: boolean) => void;
 }) {
+  const { t, tn } = useI18n();
   const still = useStillMotion();
   const hintId = useId();
   return (
@@ -305,7 +319,7 @@ function TinySwitch({
         onClick={() => onChange(!on)}
         className="flex w-full items-center justify-between gap-4 rounded-xl text-left font-semibold"
       >
-        Skip tiny pictures
+        {t('extract.skipTiny')}
         <span
           className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors ${
             on ? 'justify-end border-transparent' : 'justify-start border-line bg-canvas/60'
@@ -320,32 +334,34 @@ function TinySwitch({
         </span>
       </button>
       <p id={hintId} className="mt-1 text-xs text-muted">
-        {count === 1
-          ? '1 picture is smaller than 48 pixels, like an icon or a line.'
-          : `${count} pictures are smaller than 48 pixels, like icons and lines.`}
-        {on ? ' They are hidden and not saved.' : ''}
+        {tn('extract.tiny', count)}
+        {on ? ` ${t('extract.tinyHidden')}` : ''}
       </p>
     </div>
   );
 }
 
 function Summary({ chosen, ready }: { chosen: FoundImage[]; ready: boolean }) {
-  if (!ready) return <p className="text-muted">You get the pictures; the PDF is not changed.</p>;
-  if (chosen.length === 0) return <p className="text-muted">Pick at least one picture.</p>;
+  const { t, tn } = useI18n();
+  if (!ready) return <p className="text-muted">{t('extract.noChange')}</p>;
+  if (chosen.length === 0) return <p className="text-muted">{t('extract.pickOne')}</p>;
   const jpgs = chosen.filter((c) => c.kind !== 'png');
   const known = jpgs.reduce((s, c) => s + (c.size ?? 0), 0);
+  const [before, after] = t('extract.youGet', { what: MARK }).split(MARK);
   return (
     <p className="text-muted" aria-live="polite">
-      You get{' '}
+      {before}
       <span className="font-semibold text-fg">
-        {chosen.length === 1 ? 'one picture' : `${picturesWord(chosen.length)} in a ZIP`}
+        {chosen.length === 1
+          ? t('extract.onePicture')
+          : t('extract.inZip', { pictures: tn('extract.pictures', chosen.length) })}
       </span>
-      .{' '}
+      {after}{' '}
       {jpgs.length === chosen.length
-        ? `Exactly as stored in the PDF, ${formatBytes(known)}.`
+        ? t('extract.asStored', { size: formatBytes(known) })
         : jpgs.length > 0
-          ? 'Photos come out exactly as stored; the rest are saved as PNG.'
-          : 'Saved as PNG at full size.'}
+          ? t('extract.mixed')
+          : t('extract.allPng')}
     </p>
   );
 }
@@ -359,6 +375,9 @@ function NoPictures({
   skipped: number;
   pages: number;
 }) {
+  const { t, tn } = useI18n();
+  const localTool = useLocalTool();
+  const [toolStart, toolEnd] = t('extract.wholePages', { tool: MARK }).split(MARK);
   return (
     <section className="grid gap-5 rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:grid-cols-[auto_1fr] sm:items-center sm:gap-7 sm:p-7">
       <div className="mx-auto w-24 sm:mx-0 sm:w-28">
@@ -366,22 +385,24 @@ function NoPictures({
       </div>
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight">
-          {skipped > 0 ? 'No pictures we can read' : 'No pictures in this PDF'}
+          {skipped > 0 ? t('extract.noneReadable') : t('extract.none')}
         </h2>
         <p className="mt-2 text-muted">
           {skipped > 0
-            ? `The ${pages === 1 ? 'page holds' : `${pages} pages hold`} ${picturesWord(skipped)} stored in a way we can’t read yet, like fax scans.`
-            : `We looked through ${pages === 1 ? 'the page' : `all ${pages} pages`}. Text and charts drawn with lines are not pictures, so there is nothing to pull out.`}
+            ? tn('extract.noneReadableText', pages, {
+                pictures: tn('extract.pictures', skipped),
+              })
+            : tn('extract.noneText', pages)}
         </p>
         <p className="mt-3 text-sm">
-          To save whole pages as pictures instead, use{' '}
+          {toolStart}
           <Link
             to={toolPath('pdf-to-images')}
             className="font-semibold underline underline-offset-4"
           >
-            PDF to images
+            {localTool('pdf-to-images')?.name}
           </Link>
-          .
+          {toolEnd}
         </p>
       </div>
     </section>
