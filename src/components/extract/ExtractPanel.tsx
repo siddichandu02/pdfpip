@@ -102,7 +102,7 @@ export function ExtractPanel({
           </p>
         </div>
         {result && images.length > 1 ? (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="ghost"
               size="sm"
