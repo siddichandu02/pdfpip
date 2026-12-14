@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isLangReady, LangPackError, loadLang } from './langData';
 import { LANG_URLS } from './langFiles';
-import { firstLanguages, LANGUAGES, toggleLanguage } from './languages';
+import {
+  firstLanguages,
+  languageList,
+  languageNameIn,
+  LANGUAGES,
+  toggleLanguage,
+} from './languages';
 import { readingSize, turnRight } from './preparePhoto';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -96,5 +102,15 @@ describe('reading size', () => {
   it('turns in quarters and comes back round', () => {
     expect(turnRight(0)).toBe(1);
     expect(turnRight(3)).toBe(0);
+  });
+});
+
+describe('language names', () => {
+  it('names the languages in the language of the page', () => {
+    expect(languageNameIn('spa', 'en')).toBe('Spanish');
+    expect(languageNameIn('eng', 'es')).toBe('inglés');
+    expect(languageList(['eng', 'spa'], 'en')).toBe('English and Spanish');
+    expect(languageList(['eng', 'fra'], 'es')).toBe('inglés y francés');
+    expect(languageList(['eng', 'hin'], 'hi')).toMatch(/ और /);
   });
 });

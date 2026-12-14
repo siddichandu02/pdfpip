@@ -42,3 +42,25 @@ export function toggleLanguage(picked: readonly string[], code: string): string[
 }
 
 export const languageName = (code: string) => LANGUAGES.find((l) => l.code === code)?.name ?? code;
+
+/** A language's name in the visitor's own language ("inglés", "अंग्रेज़ी"), English when unknown. */
+export function languageNameIn(code: string, locale: string): string {
+  const lang = LANGUAGES.find((l) => l.code === code);
+  if (!lang) return code;
+  if (locale === 'en') return lang.name;
+  try {
+    return new Intl.DisplayNames([locale], { type: 'language' }).of(lang.tag) ?? lang.name;
+  } catch {
+    return lang.name;
+  }
+}
+
+/** Several language names joined the way the visitor's language joins a list. */
+export function languageList(codes: readonly string[], locale: string): string {
+  const names = codes.map((c) => languageNameIn(c, locale));
+  try {
+    return new Intl.ListFormat(locale, { type: 'conjunction' }).format(names);
+  } catch {
+    return names.join(', ');
+  }
+}
