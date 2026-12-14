@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import type { RedactBox } from '../../lib/pdf/redact-boxes';
 import { getTool, type ToolInfo } from '../../tools';
 import type { RedactJob } from '../../workers/useRedactJob';
@@ -157,5 +158,72 @@ describe('RedactTool', () => {
     expect(
       await screen.findByText(/2 boxes on 1 page. What was underneath is deleted/),
     ).toBeInTheDocument();
+  });
+});
+
+describe('RedactTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MemoryRouter>
+          <MotionConfig reducedMotion="always">
+            <RedactTool tool={getTool('redact') as ToolInfo} />
+          </MotionConfig>
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  beforeEach(() => {
+    state.job = { status: 'idle' };
+    state.start.mockClear();
+  });
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('finds, covers and sums up in Spanish', async () => {
+    const user = await inLocale('es');
+    await user.upload(
+      screen.getByTestId('file-input'),
+      new File(['%PDF'], 'lease.pdf', { type: 'application/pdf' }),
+    );
+    await screen.findByTestId('redact-page');
+    expect(screen.getByRole('heading', { name: 'Tacha la página' })).toBeInTheDocument();
+    expect(screen.getByTestId('redact-summary')).toHaveTextContent(
+      'Dibuja un recuadro para empezar.',
+    );
+    await user.type(screen.getByLabelText('Tapar una palabra en todo el PDF'), 'ANA{Enter}');
+    expect(await screen.findByText(/en 4 sitios de 2 páginas/)).toBeInTheDocument();
+    expect(screen.getByTestId('redact-summary')).toHaveTextContent('4 recuadros en 2 páginas.');
+    expect(screen.getByText('Página 1 de 2')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ir a la página 2, 2 recuadros' }));
+    expect(
+      screen.getByRole('button', { name: 'Recuadro negro 1 en la página 2' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Quitar todos los recuadros' }));
+    await user.click(screen.getByRole('button', { name: 'Añadir un recuadro' }));
+    expect(screen.getByTestId('redact-summary')).toHaveTextContent(
+      '1 recuadro en 1 página. El resto (1 página) se verá igual que antes.',
+    );
+    expect(screen.getByRole('button', { name: 'Tachar para siempre' })).toBeEnabled();
+  });
+
+  it('says what was covered in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob(['x']),
+      name: 'lease-redacted.pdf',
+      pages: [1, 2],
+      boxes: 3,
+    };
+    await inLocale('hi');
+    expect(screen.getByRole('heading', { name: 'आपकी छिपाई हुई PDF तैयार है' })).toBeInTheDocument();
+    expect(screen.getByText(/2 पेज पर 3 बॉक्स। नीचे जो था वह मिटा दिया गया है/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'बॉक्स बदलें' })).toBeInTheDocument();
   });
 });
