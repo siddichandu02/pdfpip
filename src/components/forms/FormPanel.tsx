@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useI18n, useLocalTool } from '../../i18n';
 import {
   badChars,
   changedValues,
@@ -41,11 +42,13 @@ export interface FormPanelProps {
 }
 
 const panel = 'rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7';
-const fieldsWord = (n: number) => (n === 1 ? '1 field' : `${n} fields`);
+/** Stands in for a link or bold part inside a sentence, which is split around it. */
+const MARK = '\u0000';
 
 /** Fill in a PDF's form on the page itself or as a list, then save it. */
 export function FormPanel(props: FormPanelProps) {
   const { file, accent, scan, values } = props;
+  const { t } = useI18n();
   if (scan.status === 'error') {
     const locked = /password/i.test(scan.message);
     if (locked || /could not be read/i.test(scan.message))
@@ -53,20 +56,20 @@ export function FormPanel(props: FormPanelProps) {
     return (
       <ErrorCard
         reason={scan.reason}
-        title="The form could not be read"
+        title={t('forms.cannotRead')}
         message={scan.message}
         onRetry={props.onRescan}
         onBack={props.onClear}
-        backLabel="Choose another PDF"
+        backLabel={t('forms.otherPdf')}
       />
     );
   }
   if (scan.status !== 'done' || !values) {
     return (
       <div className={panel}>
-        <h2 className="font-display text-xl font-bold tracking-tight">Fill in the form</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t('forms.heading')}</h2>
         <p className="mt-1 text-sm text-muted" aria-live="polite">
-          Looking for fields...
+          {t('forms.looking')}
         </p>
         <div className="mx-auto mt-6 aspect-[1/1.2] w-full max-w-xl animate-pulse rounded-md bg-line" />
       </div>
@@ -86,6 +89,7 @@ function ReadyPanel({
   onFlattenChange,
   onSave,
 }: FormPanelProps & { scan: FormScan; values: FormValues }) {
+  const { t, tn } = useI18n();
   const doc = usePdfPages(file, true);
   const narrow = useMedia('(max-width: 639px)');
   const [picked, setPicked] = useState<'page' | 'list' | null>(null);
@@ -130,11 +134,14 @@ function ReadyPanel({
     <div ref={root} className={panel} style={{ '--pick': `var(--${accent})` } as CSSProperties}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h2 className="font-display text-xl font-bold tracking-tight">Fill in the form</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t('forms.heading')}</h2>
           <p className="mt-1 text-sm text-muted" aria-live="polite" data-testid="form-status">
             {empty.length === 0
-              ? `All ${fieldsWord(fillable.length)} filled in.`
-              : `${fillable.length - empty.length} of ${fieldsWord(fillable.length)} filled in.`}
+              ? t('forms.allFilled', { fields: tn('forms.fields', fillable.length) })
+              : t('forms.someFilled', {
+                  filled: fillable.length - empty.length,
+                  fields: tn('forms.fields', fillable.length),
+                })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -144,7 +151,7 @@ function ReadyPanel({
             onClick={() => onValuesChange(valuesFrom(scan.fields))}
             disabled={changed === 0}
           >
-            Undo changes
+            {t('forms.undo')}
           </Button>
           <Button
             variant="ghost"
@@ -161,7 +168,7 @@ function ReadyPanel({
             }
             disabled={!answered}
           >
-            Clear the form
+            {t('forms.clear')}
           </Button>
         </div>
       </div>
@@ -178,11 +185,11 @@ function ReadyPanel({
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <Segmented
-          legend="Where to fill it in"
+          legend={t('forms.where')}
           hideLegend
           options={[
-            { id: 'page', label: 'On the page' },
-            { id: 'list', label: 'As a list' },
+            { id: 'page', label: t('forms.onPage') },
+            { id: 'list', label: t('forms.asList') },
           ]}
           value={view}
           onChange={setPicked}
@@ -195,7 +202,7 @@ function ReadyPanel({
           disabled={!next}
           icon={<DownIcon />}
         >
-          Next empty field
+          {t('forms.nextEmpty')}
         </Button>
       </div>
 
@@ -229,7 +236,7 @@ function ReadyPanel({
             </div>
           ) : doc.status === 'error' ? (
             <p className="py-10 text-center text-muted">
-              This page can’t be drawn here. Switch to “As a list” to fill in the form.
+              {t('forms.cantDraw', { list: t('forms.asList') })}
             </p>
           ) : (
             <div className="mx-auto aspect-[1/1.414] w-full animate-pulse rounded-md bg-line" />
@@ -248,21 +255,21 @@ function ReadyPanel({
       )}
 
       <fieldset className="mt-8 min-w-0">
-        <legend className="mb-2 text-sm font-semibold text-muted">When you save</legend>
+        <legend className="mb-2 text-sm font-semibold text-muted">{t('forms.whenSave')}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           <SaveCard
             on={flatten}
             onPick={() => onFlattenChange(true)}
             art={<FlatArt accent={accent} />}
-            name="Lock the answers in"
-            hint="The answers become part of the page and print the same everywhere. Also called flattening."
+            name={t('forms.lockName')}
+            hint={t('forms.lockHint')}
           />
           <SaveCard
             on={!flatten}
             onPick={() => onFlattenChange(false)}
             art={<OpenArt accent={accent} />}
-            name="Keep it fillable"
-            hint="The boxes stay, so you or someone else can change the answers later."
+            name={t('forms.keepName')}
+            hint={t('forms.keepHint')}
           />
         </div>
       </fieldset>
@@ -271,29 +278,28 @@ function ReadyPanel({
         <p className="min-w-0 text-muted" aria-live="polite" data-testid="form-summary">
           {bad ? (
             <span className="font-semibold text-coral">
-              “{bad.label}” has letters this form’s font can’t write:{' '}
-              {badChars(changes[bad.name]).slice(0, 4).join(' ')}.{' '}
+              {t('forms.badChars', {
+                label: bad.label,
+                chars: badChars(changes[bad.name]).slice(0, 4).join(' '),
+              })}{' '}
               <button
                 type="button"
                 className="underline underline-offset-4"
                 onClick={() => goTo(bad.name)}
               >
-                Go to it
+                {t('forms.goTo')}
               </button>
             </span>
           ) : unchanged ? (
-            'Fill in a field to save a new copy.'
+            t('forms.fillFirst')
           ) : missing > 0 ? (
-            `${missing === 1 ? '1 required field is' : `${missing} required fields are`} still empty. You can save anyway.`
+            tn('forms.missing', missing)
           ) : changed === 0 ? (
-            'The form is saved as it is, with its fields turned into plain page.'
+            t('forms.flatAsIs')
           ) : (
-            <>
-              <span className="font-semibold text-fg">
-                {changed === 1 ? '1 answer' : `${changed} answers`}
-              </span>{' '}
-              {changed === 1 ? 'goes' : 'go'} into a new copy. The original is not changed.
-            </>
+            <Around text={tn('forms.intoCopy', changed, { answers: MARK })}>
+              <span className="font-semibold text-fg">{tn('forms.answers', changed)}</span>
+            </Around>
           )}
         </p>
         <Button
@@ -306,7 +312,7 @@ function ReadyPanel({
           className="shrink-0"
           icon={<PencilIcon />}
         >
-          {changed === 0 && flatten ? 'Flatten the form' : 'Save the form'}
+          {changed === 0 && flatten ? t('forms.flatten') : t('forms.save')}
         </Button>
       </div>
     </div>
@@ -326,33 +332,36 @@ function Pager({
   hasFields: boolean;
   onPage: (page: number) => void;
 }) {
+  const { t, tn } = useI18n();
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
       <Button
         variant="ghost"
         size="sm"
         disabled={page <= 1}
-        aria-label="Previous page"
+        aria-label={t('forms.previousPage')}
         onClick={() => onPage(page - 1)}
       >
-        Previous
+        {t('forms.previous')}
       </Button>
       <p className="text-center text-sm" aria-live="polite">
-        <span className="font-semibold">
-          Page {page} of {pages}
-        </span>
+        <span className="font-semibold">{t('forms.pageOf', { page, pages })}</span>
         <span className="block text-muted">
-          {!hasFields ? 'No fields here' : left === 0 ? 'All filled in' : `${left} still empty`}
+          {!hasFields
+            ? t('forms.noFieldsHere')
+            : left === 0
+              ? t('forms.allHere')
+              : tn('forms.leftHere', left)}
         </span>
       </p>
       <Button
         variant="ghost"
         size="sm"
         disabled={page >= pages}
-        aria-label="Next page"
+        aria-label={t('forms.nextPage')}
         onClick={() => onPage(page + 1)}
       >
-        Next
+        {t('forms.next')}
       </Button>
     </div>
   );
@@ -360,32 +369,32 @@ function Pager({
 
 /** Things worth knowing about this particular form. */
 function Notes({ scan }: { scan: FormScan }) {
+  const { t } = useI18n();
+  const localTool = useLocalTool();
   const notes: { id: string; text: ReactNode }[] = [];
   if (scan.signed)
     notes.push({
       id: 'signed',
-      text: 'This PDF is digitally signed. A changed copy no longer counts as signed.',
+      text: t('forms.signed'),
     });
   else if (scan.signatures > 0)
     notes.push({
       id: 'sign',
       text: (
-        <>
-          It also has a place for a signature. After saving, add yours with{' '}
+        <Around text={t('forms.signAfter', { tool: MARK })}>
           <Link
             to={toolPath('sign')}
             className="font-semibold text-fg underline underline-offset-4"
           >
-            Sign PDF
+            {localTool('sign')?.name}
           </Link>
-          .
-        </>
+        </Around>
       ),
     });
   if (scan.calculates)
     notes.push({
       id: 'sums',
-      text: 'This form works out some totals by itself in Adobe Reader. Here, type the totals yourself.',
+      text: t('forms.sums'),
     });
   if (notes.length === 0) return null;
   return (
@@ -514,6 +523,8 @@ function OpenArt({ accent }: { accent: Accent }) {
 }
 
 function NoFields({ accent, scan }: { accent: Accent; scan: FormScan }) {
+  const { t } = useI18n();
+  const localTool = useLocalTool();
   return (
     <section className="grid gap-5 rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:grid-cols-[auto_1fr] sm:items-center sm:gap-7 sm:p-7">
       <div className="mx-auto w-24 sm:mx-0 sm:w-28">
@@ -521,24 +532,36 @@ function NoFields({ accent, scan }: { accent: Accent; scan: FormScan }) {
       </div>
       <div>
         <h2 className="font-display text-xl font-bold tracking-tight">
-          {scan.xfa ? 'This form only works in Adobe Reader' : 'No fields to fill in'}
+          {scan.xfa ? t('forms.xfaTitle') : t('forms.noneTitle')}
         </h2>
         <p className="mt-2 text-muted">
           {scan.xfa
-            ? 'It uses an Adobe-only format (XFA) with no regular fields inside. Open it in Adobe Reader, or print it to a PDF there.'
+            ? t('forms.xfaBody')
             : scan.signatures > 0
-              ? 'The only field here is a place for a digital signature.'
-              : 'This PDF has no boxes to type in. It may be a scan, or a form drawn with plain lines.'}
+              ? t('forms.onlySignature')
+              : t('forms.noBoxes')}
         </p>
         <p className="mt-3 text-sm">
-          To put your name or signature on it, use{' '}
-          <Link to={toolPath('sign')} className="font-semibold underline underline-offset-4">
-            Sign PDF
-          </Link>
-          .
+          <Around text={t('forms.useSign', { tool: MARK })}>
+            <Link to={toolPath('sign')} className="font-semibold underline underline-offset-4">
+              {localTool('sign')?.name}
+            </Link>
+          </Around>
         </p>
       </div>
     </section>
+  );
+}
+
+/** A sentence with one piece (a link, a bold part) put where MARK sits. */
+function Around({ text, children }: { text: string; children: ReactNode }) {
+  const [before = '', after = ''] = text.split(MARK);
+  return (
+    <>
+      {before}
+      {children}
+      {after}
+    </>
   );
 }
 

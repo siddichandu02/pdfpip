@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import {
   badChars,
   type FieldValue,
@@ -24,16 +25,17 @@ export function FieldList({
   onChange: (name: string, value: FieldValue) => void;
   onFocus: (name: string) => void;
 }) {
+  const { t } = useI18n();
   const groups = Array.from({ length: pages }, (_, i) => i + 1)
     .map((page) => ({ page, list: fields.filter((f) => f.boxes[0]?.page === page) }))
     .filter((g) => g.list.length > 0);
   return (
     <div className="mx-auto grid max-w-2xl gap-8" data-testid="field-list">
       {groups.map(({ page, list }) => (
-        <section key={page} aria-label={`Page ${page}`}>
+        <section key={page} aria-label={t('forms.page', { page })}>
           {pages > 1 ? (
             <h3 className="mb-4 border-b border-line pb-2 font-display text-lg font-bold">
-              Page {page}
+              {t('forms.page', { page })}
             </h3>
           ) : null}
           <div className="grid gap-5">
@@ -64,14 +66,15 @@ function Question({
   onChange: (value: FieldValue) => void;
   onFocus: () => void;
 }) {
+  const { t } = useI18n();
   const id = useId();
   const text = typeof value === 'string' ? value : '';
   const bad = badChars(value);
   const label: ReactNode = (
     <>
       {field.label}
-      {field.required ? <span className="font-normal"> (required)</span> : null}
-      {field.readOnly ? <span className="font-normal"> (set by the form)</span> : null}
+      {field.required ? <span className="font-normal"> {t('forms.required')}</span> : null}
+      {field.readOnly ? <span className="font-normal"> {t('forms.setByForm')}</span> : null}
     </>
   );
   const common = {
@@ -124,7 +127,7 @@ function Question({
           onChange={(e) => onChange(e.target.value)}
           className={`${box} [&>option]:bg-canvas-raised`}
         >
-          <option value="">Choose one</option>
+          <option value="">{t('forms.chooseOne')}</option>
           {text && !field.options.includes(text) ? <option value={text}>{text}</option> : null}
           {field.options.map((o) => (
             <option key={o} value={o}>
@@ -164,12 +167,12 @@ function Question({
       )}
       {field.maxLength && typeof value === 'string' && !bad.length ? (
         <p className="mt-1 text-xs text-muted">
-          {text.length} of {field.maxLength} characters
+          {t('forms.characters', { count: text.length, max: field.maxLength })}
         </p>
       ) : null}
       {bad.length ? (
         <p id={`${id}-bad`} className="mt-1 text-sm font-semibold text-coral">
-          This form’s font can’t write {bad.slice(0, 4).join(' ')}. Use plain letters here.
+          {t('forms.fontCant', { chars: bad.slice(0, 4).join(' ') })}
         </p>
       ) : null}
     </div>

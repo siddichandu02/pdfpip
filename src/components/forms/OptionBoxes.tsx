@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useI18n } from '../../i18n';
 import type { FieldValue, FormField } from '../../lib/pdf/form-fields';
 
 /** Every option of a list or a set of radio buttons, each with its own box. */
@@ -18,6 +19,7 @@ export function OptionBoxes({
   /** Small and plain, for use on the page itself. */
   compact?: boolean;
 }) {
+  const { t } = useI18n();
   const group = useId();
   const many = field.kind === 'list' && field.multi;
   const on = Array.isArray(value) ? value : typeof value === 'string' && value ? [value] : [];
@@ -57,7 +59,7 @@ export function OptionBoxes({
               }}
               className="size-[1em] shrink-0 accent-[var(--pick,var(--rim))] outline-none"
             />
-            {/^\d+$/.test(option) && !compact ? `Choice ${option}` : option}
+            {/^\d+$/.test(option) && !compact ? t('forms.choice', { option }) : option}
           </label>
         );
       })}

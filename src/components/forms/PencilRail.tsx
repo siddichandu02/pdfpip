@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useId } from 'react';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
 
@@ -16,6 +17,7 @@ export function PencilRail({
   total: number;
   accent: Accent;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const wave = `wave-${useId().replace(/:/g, '')}`;
   const share = total > 0 ? filled / total : 0;
@@ -23,11 +25,11 @@ export function PencilRail({
   return (
     <div
       role="progressbar"
-      aria-label="Fields filled in"
+      aria-label={t('forms.filledLabel')}
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={filled}
-      aria-valuetext={`${filled} of ${total}`}
+      aria-valuetext={t('forms.filledOf', { filled, total })}
       className="relative h-11"
       data-testid="pencil-rail"
     >

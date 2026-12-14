@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { valuesFrom, type FormValues } from '../../lib/pdf/form-fields';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -16,19 +17,22 @@ import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { FormPanel } from './FormPanel';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your form' },
-  { id: 'working', label: 'Writing your answers' },
-  { id: 'packing', label: 'Putting it back together' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Fill PDF form: type into a form's fields, then lock them in or keep them fillable. */
 export function FormTool({ tool }: { tool: ToolInfo }) {
+  const { t, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`forms.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const file = queue.items[0]?.file;
   const { scan, rescan } = useScanForm(file);
   const { job: work, clock, start, reset } = useFormsJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const [thumb] = useThumbnails(job.status === 'running' && file ? [file] : [], 1);
@@ -107,8 +111,8 @@ export function FormTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title="Filling in your form"
-                steps={STEPS}
+                title={t('forms.title')}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -126,24 +130,22 @@ export function FormTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title={job.changed > 0 ? 'Your filled form is ready' : 'Your flat form is ready'}
+                title={job.changed > 0 ? t('forms.readyFilled') : t('forms.readyFlat')}
                 fileName={job.name}
                 blob={job.blob}
-                details={`${
-                  job.flattened
-                    ? 'The answers are now part of the page.'
-                    : 'The boxes are still there, so it can be changed later.'
-                } ${formatBytes(job.blob.size)}.`}
-                downloadLabel="Download PDF"
+                details={t(job.flattened ? 'forms.detailsFlat' : 'forms.detailsOpen', {
+                  size: formatBytes(job.blob.size),
+                })}
+                downloadLabel={t('forms.download')}
                 actions={[
-                  { label: 'Fill another form', onClick: startOver },
-                  { label: 'Change the answers', onClick: reset },
+                  { label: t('forms.again'), onClick: startOver },
+                  { label: t('forms.change'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your form was not saved"
+                title={t('forms.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={() => last && run(last.changes, last.flatten)}

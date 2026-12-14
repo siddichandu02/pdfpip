@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useId, type CSSProperties } from 'react';
+import { useI18n } from '../../i18n';
 import type { PdfPages } from '../drop/preview';
 import { usePageImage, usePageSize } from '../pages/pageView';
 import {
@@ -43,6 +44,7 @@ export function FormPage({
   onChange,
   onFocus,
 }: FormPageProps) {
+  const { t } = useI18n();
   const size = usePageSize(pages, page);
   const url = usePageImage(pages, page, PAGE_WIDTH);
   return (
@@ -64,7 +66,7 @@ export function FormPage({
       {url ? (
         <img
           src={url}
-          alt={`Page ${page}`}
+          alt={t('forms.page', { page })}
           className="absolute inset-0 size-full"
           draggable={false}
         />

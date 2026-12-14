@@ -2,7 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import type { FormField } from '../../lib/pdf/form-fields';
 import { getTool, type ToolInfo } from '../../tools';
 import type { FormJob, ScanFormJob } from '../../workers/useFormsJob';
@@ -233,5 +234,80 @@ describe('FormTool', () => {
     render(ui());
     expect(screen.getByText('Your filled form is ready')).toBeVisible();
     expect(screen.getByText(/now part of the page/)).toBeVisible();
+  });
+});
+
+describe('FormTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MemoryRouter>
+          <MotionConfig reducedMotion="always">
+            <FormTool tool={tool} />
+          </MotionConfig>
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+    return user;
+  }
+  const lease = () => new File([new Uint8Array(64)], 'lease.pdf', { type: 'application/pdf' });
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('fills in as a list in Spanish', async () => {
+    state.scan = ready({ signatures: 1 });
+    const user = await inLocale('es');
+    await user.upload(screen.getByTestId('file-input'), [lease()]);
+    expect(await screen.findByTestId('form-status')).toHaveTextContent('1 de 5 campos rellenados.');
+    expect(screen.getByRole('link', { name: 'Firmar PDF' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Como lista' }));
+    expect(screen.getByRole('region', { name: 'Página 2' })).toBeInTheDocument();
+    expect(screen.getByText('(obligatorio)')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Elige una opción' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Aplanar el formulario' })).toBeEnabled();
+    await user.click(screen.getByRole('radio', { name: 'Dejarlo rellenable' }));
+    expect(screen.getByTestId('form-summary')).toHaveTextContent(
+      'Rellena un campo para guardar una copia nueva.',
+    );
+    await user.click(screen.getByLabelText(/^Agree/));
+    expect(screen.getByTestId('form-summary')).toHaveTextContent(
+      '1 respuesta va a una copia nueva.',
+    );
+    expect(screen.getByRole('button', { name: 'Guardar el formulario' })).toBeEnabled();
+  });
+
+  it('says when there is nothing to fill in, in Hindi', async () => {
+    state.scan = ready({ fields: [] });
+    const user = await inLocale('hi');
+    await user.upload(screen.getByTestId('file-input'), [lease()]);
+    expect(
+      await screen.findByRole('heading', { name: 'भरने के लिए कोई फ़ील्ड नहीं' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'PDF पर साइन' })).toBeInTheDocument();
+  });
+
+  it('hands back the filled form in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      name: 'lease-filled.pdf',
+      blob: new Blob(['x'.repeat(2048)]),
+      changed: 2,
+      flattened: true,
+    } as FormJob;
+    render(
+      <I18nProvider initial="hi">
+        <MemoryRouter>
+          <FormTool tool={tool} />
+        </MemoryRouter>
+      </I18nProvider>,
+    );
+    expect(screen.getByRole('heading', { name: 'आपका भरा हुआ फ़ॉर्म तैयार है' })).toBeInTheDocument();
+    expect(screen.getByText(/जवाब अब पेज का हिस्सा हैं।/)).toBeInTheDocument();
   });
 });
