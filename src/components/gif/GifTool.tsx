@@ -165,7 +165,7 @@ export function GifTool({ tool }: { tool: ToolInfo }) {
                 blob={job.blob}
                 details={t('gif.details', {
                   frames: tn('gif.frames', job.frames),
-                  pass: secondsText(job.duration),
+                  pass: secondsText(job.duration, locale),
                   w: job.width,
                   h: job.height,
                   size: formatBytes(job.blob.size),

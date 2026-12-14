@@ -47,7 +47,7 @@ export function FlipPreview({
   size: { width: number; height: number };
   accent: Accent;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const still = useStillMotion();
   const [playing, setPlaying] = useState(!still);
   const [step, setStep] = useState(0);
@@ -128,7 +128,7 @@ export function FlipPreview({
         <p className="min-w-0 text-sm text-muted tabular-nums">
           {t('gif.frameOf', { n: at + 1, total: order.length })}
           <span className="max-sm:hidden">
-            {t('gif.passTakes', { pass: secondsText(playTime(delays)) })}
+            {t('gif.passTakes', { pass: secondsText(playTime(delays), locale) })}
           </span>
         </p>
       </div>

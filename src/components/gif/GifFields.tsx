@@ -81,12 +81,14 @@ export function GifFields({
           max={SPEEDS.length - 1}
           step={1}
           accent={accent}
-          shown={t('gif.perFrame', { time: secondsText(look.delay) })}
+          shown={t('gif.perFrame', { time: secondsText(look.delay, locale) })}
           ends={[t('gif.fast'), t('gif.slow')]}
           onChange={(i) => onChange({ delay: SPEEDS[i] ?? look.delay })}
         />
         <p className="mt-1 text-xs text-muted">
-          {fps === null ? t('gif.every', { time: secondsText(look.delay) }) : tn('gif.fps', fps)}
+          {fps === null
+            ? t('gif.every', { time: secondsText(look.delay, locale) })
+            : tn('gif.fps', fps)}
         </p>
       </div>
       <Segmented

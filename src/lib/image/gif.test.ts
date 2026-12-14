@@ -84,6 +84,7 @@ describe('words', () => {
     expect(secondsText(250)).toBe('0.25 s');
     expect(secondsText(1000)).toBe('1 s');
     expect(secondsText(1500)).toBe('1.5 s');
+    expect(secondsText(1500, 'es')).toBe('1,5 s');
     expect(framesPerSecond(250)).toBe(4);
     expect(framesPerSecond(400)).toBe(2.5);
     expect(framesPerSecond(1000)).toBe(1);

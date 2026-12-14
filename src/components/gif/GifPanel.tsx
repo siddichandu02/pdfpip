@@ -32,7 +32,7 @@ export function GifPanel({
   onLook: (patch: Partial<GifLook>) => void;
   onSave: () => void;
 }) {
-  const { t, tn } = useI18n();
+  const { t, tn, locale } = useI18n();
   const enough = photos.length > 1;
   const order = frameOrder(photos.length, look.bounce);
   const length = playTime(frameDelays(order, look.delay, look.holdLast));
@@ -80,7 +80,7 @@ export function GifPanel({
           {enough
             ? t('gif.summary', {
                 frames: tn('gif.frames', order.length),
-                pass: secondsText(length),
+                pass: secondsText(length, locale),
               })
             : t('gif.twoEnough')}
         </p>

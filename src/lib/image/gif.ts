@@ -103,9 +103,9 @@ export function paintFrame(
 /** Total play time of one pass, in ms. */
 export const playTime = (delays: readonly number[]) => delays.reduce((a, b) => a + b, 0);
 
-/** "0.25 s", "1 s", "1.5 s". */
-export function secondsText(ms: number) {
-  return `${parseFloat((ms / 1000).toFixed(2))} s`;
+/** "0.25 s", "1 s", "1.5 s"; "0,25 s" for a language that writes a decimal comma. */
+export function secondsText(ms: number, locale = 'en') {
+  return `${parseFloat((ms / 1000).toFixed(2)).toLocaleString(locale)} s`;
 }
 
 /**
