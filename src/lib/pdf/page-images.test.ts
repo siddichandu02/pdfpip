@@ -71,11 +71,17 @@ describe('chosenPages', () => {
     ranges,
   });
   it('takes every page, or the typed ones in page order', () => {
-    expect(chosenPages(opts('all'), 3)).toEqual({ pages: [1, 2, 3], error: null });
-    expect(chosenPages(opts('some', '5, 1-2'), 6)).toEqual({ pages: [1, 2, 5], error: null });
-    expect(chosenPages(opts('some', ''), 6)).toEqual({ pages: [], error: null });
+    expect(chosenPages(opts('all'), 3)).toEqual({ pages: [1, 2, 3], error: null, problem: null });
+    expect(chosenPages(opts('some', '5, 1-2'), 6)).toEqual({
+      pages: [1, 2, 5],
+      error: null,
+      problem: null,
+    });
+    expect(chosenPages(opts('some', ''), 6)).toEqual({ pages: [], error: null, problem: null });
   });
   it('passes on range mistakes', () => {
-    expect(chosenPages(opts('some', '9'), 3).error).toMatch(/past the end/);
+    const got = chosenPages(opts('some', '9'), 3);
+    expect(got.error).toMatch(/past the end/);
+    expect(got.problem).toEqual({ code: 'pastEnd', page: 9, count: 3 });
   });
 });

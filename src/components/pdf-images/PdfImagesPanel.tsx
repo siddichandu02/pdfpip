@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useId, useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import {
   chosenPages,
   DPIS,
@@ -14,6 +15,7 @@ import { formatPages } from '../../lib/pdf/ranges';
 import { useStillMotion } from '../../useStillMotion';
 import { formatBytes } from '../drop/validate';
 import type { PdfPages } from '../drop/preview';
+import { rangeMessage } from '../pages/rangeMessage';
 import { usePageSize } from '../pages/pageView';
 import { PageThumb } from '../pages/PageThumb';
 import { PdfOpenProblem } from '../pages/PdfOpenProblem';
@@ -22,23 +24,20 @@ import { Button } from '../ui';
 import { accentText, type Accent } from '../ui/accent';
 import { Segmented, type SegmentOption } from '../ui/Segmented';
 
-const picturesWord = (n: number) => (n === 1 ? '1 picture' : `${n} pictures`);
+/** Message keys for each sharpness: its name and what it suits. */
+const DPI_NAMES = {
+  72: 'screen',
+  150: 'standard',
+  300: 'print',
+} as const satisfies Record<ImageDpi, string>;
 
-const DPI_NAMES: Record<ImageDpi, { name: string; use: string }> = {
-  72: { name: 'Screen', use: 'Quick looks and chat' },
-  150: { name: 'Standard', use: 'Slides, docs and web' },
-  300: { name: 'Print', use: 'Printing and zooming in' },
-};
-
-const FORMATS: { id: ImageFormat; name: string; note: string }[] = [
-  { id: 'png', name: 'PNG', note: 'Crisp text and lines, larger files' },
-  { id: 'jpg', name: 'JPG', note: 'Smaller files, best for photos' },
+const FORMATS: { id: ImageFormat; name: string }[] = [
+  { id: 'png', name: 'PNG' },
+  { id: 'jpg', name: 'JPG' },
 ];
 
-const WHICH: readonly SegmentOption<'all' | 'some'>[] = [
-  { id: 'all', label: 'Every page' },
-  { id: 'some', label: 'Choose pages' },
-];
+/** Stands in for the bold part inside a translated sentence. */
+const MARK = '\u0000';
 
 /** How many frames the contact sheet shows before folding the rest away. */
 const SHEET = 24;
@@ -59,10 +58,23 @@ export function PdfImagesPanel({
   onOptionsChange,
   onSave,
 }: PdfImagesPanelProps) {
+  const i18n = useI18n();
+  const { t, locale } = i18n;
   const doc = usePdfPages(file);
   const ready = doc.status === 'ready';
   const count = ready ? doc.pages.count : 0;
-  const { pages, error } = chosenPages(options, count);
+  const chosen = chosenPages(options, count);
+  const { pages } = chosen;
+  const error = chosen.problem ? rangeMessage(chosen.problem, i18n) : null;
+  const which: readonly SegmentOption<'all' | 'some'>[] = useMemo(
+    () => [
+      { id: 'all', label: t('pdfImages.everyPage') },
+      { id: 'some', label: t('pdfImages.choosePages') },
+    ],
+    // t changes with the language; the labels only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const set = (patch: Partial<PageImageOptions>) => onOptionsChange({ ...options, ...patch });
   const inputId = useId();
   const hintId = useId();
@@ -87,13 +99,13 @@ export function PdfImagesPanel({
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight">Turn pages into pictures</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t('pdfImages.heading')}</h2>
         <p className="mt-1 text-sm text-muted">
           {ready
             ? count === 1
-              ? 'One page, saved as one picture.'
-              : `${count} pages. Each one you pick becomes its own picture.`
-            : 'Opening the pages...'}
+              ? t('pdfImages.onePage')
+              : t('pdfImages.manyPages', { count })
+            : t('pdfImages.opening')}
         </p>
       </div>
 
@@ -122,7 +134,7 @@ export function PdfImagesPanel({
         {/* Options */}
         <div className="flex min-w-0 flex-col gap-6">
           <fieldset className="min-w-0">
-            <legend className="mb-2 text-sm font-semibold text-muted">Picture type</legend>
+            <legend className="mb-2 text-sm font-semibold text-muted">{t('pdfImages.type')}</legend>
             <div className="grid grid-cols-2 gap-2">
               {FORMATS.map((f) => (
                 <ChoiceCard
@@ -132,7 +144,7 @@ export function PdfImagesPanel({
                   accent={accent}
                   onPick={() => set({ format: f.id })}
                   title={f.name}
-                  note={f.note}
+                  note={t(`pdfImages.${f.id}Note`)}
                 />
               ))}
             </div>
@@ -158,8 +170,8 @@ export function PdfImagesPanel({
 
           <div>
             <Segmented
-              legend="Pages"
-              options={WHICH}
+              legend={t('pdfImages.pages')}
+              options={which}
               value={options.which}
               onChange={(which) => set({ which })}
               accent={accent}
@@ -168,7 +180,7 @@ export function PdfImagesPanel({
             {options.which === 'some' && count > 1 ? (
               <div className="mt-3">
                 <label htmlFor={inputId} className="sr-only">
-                  Pages to save
+                  {t('pdfImages.pagesToSave')}
                 </label>
                 <input
                   id={inputId}
@@ -178,7 +190,9 @@ export function PdfImagesPanel({
                   spellCheck={false}
                   value={options.ranges}
                   onChange={(e) => set({ ranges: e.target.value })}
-                  placeholder={count > 3 ? `e.g. 1-3, ${count}` : 'e.g. 1'}
+                  placeholder={t('pdfImages.example', {
+                    example: count > 3 ? `1-3, ${count}` : '1',
+                  })}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={hintId}
                   className={`h-12 w-full rounded-2xl border-2 bg-canvas/60 px-4 font-display text-xl font-semibold tracking-tight transition-colors placeholder:text-muted/60 ${
@@ -190,7 +204,7 @@ export function PdfImagesPanel({
                   aria-live="polite"
                   className={`mt-2 min-h-5 text-sm ${error ? 'font-semibold text-coral' : 'text-muted'}`}
                 >
-                  {error ?? 'Type pages like 1-3, 5 or tap them on the sheet.'}
+                  {error ?? t('pdfImages.rangeHint')}
                 </p>
               </div>
             ) : null}
@@ -216,7 +230,9 @@ export function PdfImagesPanel({
           className="shrink-0"
           icon={<CameraIcon />}
         >
-          {pages.length > 1 ? `Save ${pages.length} pictures` : 'Save as a picture'}
+          {pages.length > 1
+            ? t('pdfImages.saveMany', { count: pages.length })
+            : t('pdfImages.saveOne')}
         </Button>
       </div>
     </div>
@@ -241,6 +257,7 @@ function ContactSheet({
   pages: PdfPages;
   onToggle: (page: number) => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const shown = Math.min(count, SHEET);
   return (
@@ -252,7 +269,7 @@ function ContactSheet({
     >
       <ul
         className="grid grid-cols-3 gap-3 min-[520px]:grid-cols-4 lg:grid-cols-3"
-        aria-label="Pages"
+        aria-label={t('pdfImages.pages')}
       >
         {Array.from({ length: shown }, (_, i) => i + 1).map((n) => {
           const on = picked.has(n);
@@ -262,7 +279,11 @@ function ContactSheet({
               <button
                 type="button"
                 aria-pressed={on}
-                aria-label={`Page ${n}${on ? `, saved as ${name}` : ', left out'}`}
+                aria-label={
+                  on
+                    ? t('pdfImages.pageSaved', { page: n, name })
+                    : t('pdfImages.pageOut', { page: n })
+                }
                 onClick={() => onToggle(n)}
                 disabled={count === 1}
                 className="group block w-full rounded-xl p-1 text-left transition-[scale] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)] active:scale-[0.97] motion-reduce:active:scale-100"
@@ -309,7 +330,7 @@ function ContactSheet({
       </ul>
       {count > SHEET ? (
         <p className="mt-3 text-center text-sm text-muted">
-          +{count - SHEET} more pages. Type them in the page box to choose.
+          {t('pdfImages.more', { count: count - SHEET })}
         </p>
       ) : null}
     </div>
@@ -329,10 +350,11 @@ function Sharpness({
   accent: Accent;
   onChange: (dpi: ImageDpi) => void;
 }) {
+  const { t } = useI18n();
   const size = usePageSize(pages, first);
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-muted">Sharpness</legend>
+      <legend className="mb-2 text-sm font-semibold text-muted">{t('pdfImages.sharpness')}</legend>
       <div className="grid grid-cols-3 gap-2">
         {DPIS.map((dpi) => {
           const px = pixelSize(size.width, size.height, dpi);
@@ -343,7 +365,7 @@ function Sharpness({
               on={value === dpi}
               accent={accent}
               onPick={() => onChange(dpi)}
-              title={DPI_NAMES[dpi].name}
+              title={t(`pdfImages.${DPI_NAMES[dpi]}`)}
               note={`${dpi} dpi`}
               foot={
                 <span className="tabular-nums" data-testid={`px-${dpi}`}>
@@ -355,7 +377,7 @@ function Sharpness({
         })}
       </div>
       <p className="mt-2 text-xs text-muted" aria-live="polite">
-        {DPI_NAMES[value].use}. Pixel sizes are for page {first}.
+        {t('pdfImages.sizesFor', { use: t(`pdfImages.${DPI_NAMES[value]}Use`), page: first })}
       </p>
     </fieldset>
   );
@@ -409,21 +431,22 @@ function QualitySlider({
   accent: Accent;
   onChange: (value: number) => void;
 }) {
+  const { t } = useI18n();
   const id = useId();
   const min = 50;
   const max = 100;
   const fill = ((value - min) / (max - min)) * 100;
   const hint =
     value >= 90
-      ? 'Looks the same as the page.'
+      ? t('pdfImages.qualityHigh')
       : value >= 75
-        ? 'Hard to tell apart, noticeably smaller.'
-        : 'Smallest, a little soft around text.';
+        ? t('pdfImages.qualityMid')
+        : t('pdfImages.qualityLow');
   return (
     <div>
       <div className="flex items-baseline justify-between">
         <label htmlFor={id} className="text-sm font-semibold text-muted">
-          JPG quality
+          {t('pdfImages.quality')}
         </label>
         <span className={`font-display text-2xl font-bold tabular-nums ${accentText[accent]}`}>
           {value}%
@@ -463,12 +486,9 @@ function Summary({
   picked: number[];
   options: PageImageOptions;
 }) {
+  const { t } = useI18n();
   if (!pages || picked.length === 0) {
-    return (
-      <p className="text-muted">
-        {pages ? 'Pick at least one page.' : 'You get pictures; the PDF is not changed.'}
-      </p>
-    );
+    return <p className="text-muted">{pages ? t('pdfImages.pickOne') : t('pdfImages.noChange')}</p>;
   }
   return <SummaryLine pages={pages} file={file} count={count} picked={picked} options={options} />;
 }
@@ -486,6 +506,7 @@ function SummaryLine({
   picked: number[];
   options: PageImageOptions;
 }) {
+  const { t, tn } = useI18n();
   const size = usePageSize(pages, picked[0] ?? 1);
   const each = useMemo(() => {
     const px = pixelSize(size.width, size.height, options.dpi);
@@ -495,11 +516,17 @@ function SummaryLine({
   const packed =
     picked.length === 1
       ? pageImageName(file.name, picked[0] ?? 1, count, options.format)
-      : `${picturesWord(picked.length)} in a ZIP`;
+      : t('pdfImages.inZip', { pictures: tn('pdfImages.pictures', picked.length) });
+  const [before, after] = t('pdfImages.youGet', {
+    packed: MARK,
+    kind,
+    size: formatBytes(each * picked.length),
+  }).split(MARK);
   return (
     <p className="text-muted" aria-live="polite">
-      You get <span className="font-semibold text-fg">{packed}</span>
-      {` (${kind})`}, about {formatBytes(each * picked.length)}. The PDF is not changed.
+      {before}
+      <span className="font-semibold text-fg">{packed}</span>
+      {after}
     </p>
   );
 }

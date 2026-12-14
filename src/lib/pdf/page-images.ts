@@ -122,13 +122,13 @@ export function estimateBytes(pixels: number, format: ImageFormat, quality: numb
 
 /** The pages that will be saved for these options, or an error to show. */
 export function chosenPages(options: PageImageOptions, count: number) {
-  if (count === 0) return { pages: [] as number[], error: null };
+  if (count === 0) return { pages: [] as number[], error: null, problem: null };
   if (options.which === 'all') {
-    return { pages: Array.from({ length: count }, (_, i) => i + 1), error: null };
+    return { pages: Array.from({ length: count }, (_, i) => i + 1), error: null, problem: null };
   }
-  if (!options.ranges.trim()) return { pages: [], error: null };
+  if (!options.ranges.trim()) return { pages: [], error: null, problem: null };
   const parsed = parseRanges(options.ranges, count);
   return parsed.ok
-    ? { pages: pagesIn(parsed.ranges).sort((a, b) => a - b), error: null }
-    : { pages: [], error: parsed.error };
+    ? { pages: pagesIn(parsed.ranges).sort((a, b) => a - b), error: null, problem: null }
+    : { pages: [], error: parsed.error, problem: parsed.problem };
 }
