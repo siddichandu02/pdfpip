@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool } from '../../tools';
 import type { QrLogo } from './logo';
 import { QrTool } from './QrTool';
@@ -75,5 +76,55 @@ describe('QrTool', () => {
     expect(add).toHaveFocus();
     await user.upload(input, new File(['x'], 'bad.png', { type: 'image/png' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('bad.png'));
+  });
+});
+
+describe('QrTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi') {
+    if (!tool) throw new Error('no tool');
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <QrTool tool={tool} />
+      </I18nProvider>,
+    );
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('builds a Wi-Fi code in Spanish and explains a short password', async () => {
+    const user = await inLocale('es');
+    expect(screen.getByText('Tu código se dibuja aquí mientras escribes')).toBeInTheDocument();
+    expect(screen.getByText('Escribe tu enlace para empezar.')).toBeVisible();
+    await user.type(screen.getByRole('textbox', { name: 'Enlace' }), 'ejemplo');
+    expect(screen.getByText(/aún no parece un enlace completo/)).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Wi-Fi' }));
+    await user.type(screen.getByRole('textbox', { name: 'Nombre de la red' }), 'Casa');
+    await user.type(screen.getByRole('textbox', { name: 'Contraseña' }), 'corta');
+    expect(screen.getByText(/al menos 8 caracteres/)).toBeVisible();
+    const make = screen.getByRole('button', { name: 'Crear código QR' });
+    expect(make).toBeDisabled();
+    await user.click(screen.getByRole('radio', { name: 'Sin contraseña' }));
+    expect(screen.getByRole('img', { name: 'Código QR de tu wifi' })).toBeInTheDocument();
+    expect(make).toBeEnabled();
+    await user.click(screen.getByRole('radio', { name: 'Puntos' }));
+    await user.click(screen.getByRole('radio', { name: 'Bosque' }));
+    expect(screen.getByText('(Bosque)')).toBeVisible();
+  });
+
+  it('warns about colours too close together in Hindi', async () => {
+    const user = await inLocale('hi');
+    expect(screen.getByRole('button', { name: 'लोगो जोड़ें' })).toBeVisible();
+    expect(screen.getByText('PNG, JPG या WebP')).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'सफ़ेद' }));
+    const ink = screen.getByLabelText('कोड का रंग: अपना रंग');
+    fireEvent.input(ink, { target: { value: '#ffffff' } });
+    expect(screen.getByText(/रंग बहुत मिलते-जुलते/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'रंग बदलें' })).toBeVisible();
   });
 });
