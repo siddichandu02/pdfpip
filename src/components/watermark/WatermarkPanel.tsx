@@ -10,6 +10,7 @@ import {
   type MarkLayout,
   type MarkOptions,
 } from '../../lib/pdf/watermark-layout';
+import { useI18n, type Locale } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { PdfOpenProblem } from '../pages/PdfOpenProblem';
 import { PageThumb } from '../pages/PageThumb';
@@ -22,23 +23,18 @@ import { PICTURE_ACCEPT, type MarkPicture } from './markPicture';
 import { MarkPreview } from './MarkPreview';
 import { ToneSlider } from './ToneSlider';
 
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-
-const KINDS: readonly SegmentOption<MarkKind>[] = [
-  { id: 'text', label: 'Words' },
-  { id: 'image', label: 'Picture' },
-];
-
-const PRESET_WORDS = ['CONFIDENTIAL', 'DRAFT', 'COPY', 'SAMPLE', 'DO NOT COPY'];
-
-const COLOR_NAMES: Record<MarkColor, string> = {
-  red: 'Red',
-  ink: 'Ink',
-  blue: 'Blue',
-  green: 'Green',
-  grey: 'Grey',
+/**
+ * Ready-made words in each language. The PDF's built-in font has no
+ * Devanagari letters, so Hindi keeps the English words it can write.
+ */
+const PRESET_WORDS: Record<Locale, readonly string[]> = {
+  en: ['CONFIDENTIAL', 'DRAFT', 'COPY', 'SAMPLE', 'DO NOT COPY'],
+  es: ['CONFIDENCIAL', 'BORRADOR', 'COPIA', 'MUESTRA', 'NO COPIAR'],
+  hi: ['CONFIDENTIAL', 'DRAFT', 'COPY', 'SAMPLE', 'DO NOT COPY'],
 };
-const COLORS = Object.keys(COLOR_NAMES) as MarkColor[];
+export const quickWords = (locale: Locale) => PRESET_WORDS[locale];
+
+const COLORS: readonly MarkColor[] = ['red', 'ink', 'blue', 'green', 'grey'];
 
 /** How many pages the strip under the preview shows. */
 const STRIP = 6;
@@ -71,6 +67,11 @@ export function WatermarkPanel({
   const page = picked.file === file ? Math.min(picked.page, Math.max(1, count)) : 1;
   const set = (patch: Partial<MarkOptions>) => onOptionsChange({ ...options, ...patch });
   const ready = markReady(options, !!picture);
+  const { t, tn } = useI18n();
+  const kinds: readonly SegmentOption<MarkKind>[] = [
+    { id: 'text', label: t('watermark.words') },
+    { id: 'image', label: t('watermark.picture') },
+  ];
 
   if (doc.status === 'error') {
     return <PdfOpenProblem name={file.name} locked={doc.locked} accent={accent} />;
@@ -79,13 +80,9 @@ export function WatermarkPanel({
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight">Add a watermark</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t('watermark.heading')}</h2>
         <p className="mt-1 text-sm text-muted">
-          {doc.status !== 'ready'
-            ? 'Opening the pages...'
-            : count === 1
-              ? 'Your one page gets the watermark.'
-              : `All ${pagesWord(count)} get the same watermark.`}
+          {doc.status !== 'ready' ? t('watermark.opening') : tn('watermark.allPages', count)}
         </p>
       </div>
 
@@ -124,8 +121,8 @@ export function WatermarkPanel({
         {/* Options */}
         <div className="flex min-w-0 flex-col gap-6">
           <Segmented
-            legend="Watermark"
-            options={KINDS}
+            legend={t('watermark.kind')}
+            options={kinds}
             value={options.kind}
             onChange={(kind) => set({ kind })}
             accent={accent}
@@ -168,34 +165,34 @@ export function WatermarkPanel({
 
           <ToneSlider
             id="mark-opacity"
-            label="Strength"
+            label={t('watermark.strength')}
             value={Math.round(options.opacity * 100)}
             min={5}
             max={100}
             step={5}
             accent={accent}
             shown={`${Math.round(options.opacity * 100)}%`}
-            ends={['Faint', 'Solid']}
+            ends={[t('watermark.faint'), t('watermark.solid')]}
             onChange={(v) => set({ opacity: v / 100 })}
           />
 
           <ToneSlider
             id="mark-size"
-            label="Size"
+            label={t('watermark.size')}
             value={Math.round(options.scale * 100)}
             min={10}
             max={100}
             step={5}
             accent={accent}
-            shown={`${Math.round(options.scale * 100)}% of the page width`}
-            ends={['Small', 'Page wide']}
+            shown={t('watermark.sizeShown', { percent: Math.round(options.scale * 100) })}
+            ends={[t('watermark.small'), t('watermark.pageWide')]}
             onChange={(v) => set({ scale: v / 100 })}
           />
         </div>
       </div>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted">You get a watermarked copy; the original is not changed.</p>
+        <p className="text-muted">{t('watermark.note')}</p>
         <Button
           variant="accent"
           accent={accent}
@@ -206,7 +203,7 @@ export function WatermarkPanel({
           className="shrink-0"
           icon={<RollerIcon />}
         >
-          Add watermark
+          {t('watermark.button')}
         </Button>
       </div>
     </div>
@@ -225,10 +222,11 @@ function WordsField({
   const id = useId();
   const hintId = useId();
   const bad = unsupportedChars(value);
+  const { t, locale } = useI18n();
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-sm font-semibold text-muted">
-        Words
+        {t('watermark.words')}
       </label>
       <input
         id={id}
@@ -245,13 +243,17 @@ function WordsField({
       />
       <p id={hintId} className={`mt-1 text-xs ${bad.length ? 'text-coral' : 'text-muted'}`}>
         {bad.length
-          ? `The PDF's built-in font can't write ${bad.slice(0, 5).join(' ')}. Use plain letters, numbers and common symbols.`
+          ? t('watermark.badChars', { chars: bad.slice(0, 5).join(' ') })
           : !value.trim()
-            ? 'Type a word or two, or pick one below.'
-            : 'Short words read best.'}
+            ? t('watermark.typeSome')
+            : t('watermark.shortBest')}
       </p>
-      <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Quick words">
-        {PRESET_WORDS.map((w) => {
+      <div
+        className="mt-3 flex flex-wrap gap-1.5"
+        role="group"
+        aria-label={t('watermark.quickWords')}
+      >
+        {PRESET_WORDS[locale].map((w) => {
           const on = value === w;
           return (
             <button
@@ -286,10 +288,12 @@ function ColorPicker({
 }) {
   const name = useId();
   const still = useStillMotion();
+  const { t } = useI18n();
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-sm font-semibold text-muted">
-        Colour <span className="font-normal">({COLOR_NAMES[value]})</span>
+        {t('watermark.colour')}{' '}
+        <span className="font-normal">({t(`watermark.color.${value}`)})</span>
       </legend>
       <div className="flex gap-2.5">
         {COLORS.map((c) => {
@@ -297,7 +301,7 @@ function ColorPicker({
           return (
             <label
               key={c}
-              title={COLOR_NAMES[c]}
+              title={t(`watermark.color.${c}`)}
               className="relative grid size-11 cursor-pointer place-items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--pick)]"
               style={{ '--pick': `var(--${accent})` } as CSSProperties}
             >
@@ -307,7 +311,7 @@ function ColorPicker({
                 checked={on}
                 onChange={() => onChange(c)}
                 className="sr-only"
-                aria-label={COLOR_NAMES[c]}
+                aria-label={t(`watermark.color.${c}`)}
               />
               {on ? (
                 <motion.span
@@ -341,9 +345,10 @@ function PicturePicker({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const hintId = useId();
+  const { t } = useI18n();
   return (
     <div>
-      <p className="mb-2 text-sm font-semibold text-muted">Picture</p>
+      <p className="mb-2 text-sm font-semibold text-muted">{t('watermark.picture')}</p>
       <div className="flex items-center gap-4">
         <div
           className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-line-strong bg-[repeating-conic-gradient(var(--line)_0_25%,transparent_0_50%)] bg-[length:14px_14px]"
@@ -374,7 +379,7 @@ function PicturePicker({
             onClick={() => input.current?.click()}
             aria-describedby={hintId}
           >
-            {picture ? 'Change picture' : 'Choose a picture'}
+            {t(picture ? 'watermark.changePicture' : 'watermark.choosePicture')}
           </Button>
           {picture ? (
             <p className="mt-1 truncate text-xs text-muted" title={picture.name}>
@@ -402,7 +407,7 @@ function PicturePicker({
         className={`mt-2 text-xs ${problem ? 'text-coral' : 'text-muted'}`}
         role={problem ? 'alert' : undefined}
       >
-        {problem ?? 'A logo or stamp. PNG with a see-through background looks best.'}
+        {problem ?? t('watermark.pictureHint')}
       </p>
     </div>
   );
@@ -418,15 +423,16 @@ function LayoutPicker({
   onChange: (l: MarkLayout) => void;
 }) {
   const name = useId();
+  const { t } = useI18n();
   const cards: { id: MarkLayout; label: string; art: ReactNode }[] = [
     {
       id: 'center',
-      label: 'One in the middle',
+      label: t('watermark.center'),
       art: <rect x="9" y="17" width="18" height="5" rx="1.5" transform="rotate(-35 18 19.5)" />,
     },
     {
       id: 'tiled',
-      label: 'Tiled across',
+      label: t('watermark.tiled'),
       art: (
         <g>
           {[
@@ -454,7 +460,7 @@ function LayoutPicker({
   ];
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-muted">Layout</legend>
+      <legend className="mb-2 text-sm font-semibold text-muted">{t('watermark.layout')}</legend>
       <div className="grid grid-cols-2 gap-2">
         {cards.map((c) => {
           const on = c.id === value;
@@ -513,12 +519,13 @@ function PageStrip({
   pages: Parameters<typeof PageThumb>[0]['pages'];
 }) {
   const labelId = useId();
+  const { t } = useI18n();
   const shown = Array.from({ length: Math.min(count, STRIP) }, (_, i) => i + 1);
   if (count > STRIP && !shown.includes(count)) shown[STRIP - 1] = count;
   return (
     <div className="mt-4">
       <p className="sr-only" id={labelId}>
-        Preview another page
+        {t('watermark.otherPage')}
       </p>
       <ul className="flex flex-wrap justify-center gap-1 sm:gap-2" aria-labelledby={labelId}>
         {shown.map((n, i) => {
@@ -535,7 +542,7 @@ function PageStrip({
                 type="button"
                 onClick={() => onPick(n)}
                 aria-pressed={on}
-                aria-label={`Page ${n}`}
+                aria-label={t('watermark.page', { n })}
                 className={`flex w-12 flex-col items-center gap-1 rounded-lg p-1 transition-colors sm:w-14 ${on ? '' : 'hover:bg-line/50'}`}
                 style={
                   on

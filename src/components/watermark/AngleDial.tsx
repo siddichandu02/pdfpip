@@ -1,15 +1,16 @@
 import { motion } from 'framer-motion';
 import { useId, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { accentText, type Accent } from '../ui/accent';
 import { dialAngle } from './markMeasure';
 
 const ANGLES = [
-  { value: 0, label: 'Flat' },
-  { value: 45, label: '45°' },
-  { value: -45, label: '-45°' },
-  { value: 90, label: 'Upright' },
-];
+  { value: 0, word: 'flat' },
+  { value: 45 },
+  { value: -45 },
+  { value: 90, word: 'upright' },
+] as const;
 
 /**
  * A half dial for the angle: drag the handle round, use the keys, or tap a
@@ -26,6 +27,7 @@ export function AngleDial({
 }) {
   const still = useStillMotion();
   const labelId = useId();
+  const { t: say } = useI18n();
   const svg = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
   const cx = 14;
@@ -68,7 +70,7 @@ export function AngleDial({
   return (
     <div>
       <p id={labelId} className="mb-2 text-sm font-semibold text-muted">
-        Angle
+        {say('dial.angle')}
       </p>
       <div className="flex items-center gap-4">
         <svg
@@ -80,7 +82,7 @@ export function AngleDial({
           aria-valuemin={-90}
           aria-valuemax={90}
           aria-valuenow={value}
-          aria-valuetext={`${value} degrees`}
+          aria-valuetext={say('dial.degrees', { n: value })}
           data-testid="angle-dial"
           onKeyDown={keys}
           onPointerDown={(e) => {
@@ -164,7 +166,7 @@ export function AngleDial({
           >
             {value}°
           </p>
-          <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Quick angles">
+          <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={say('dial.quick')}>
             {ANGLES.map((a) => (
               <button
                 key={a.value}
@@ -178,7 +180,7 @@ export function AngleDial({
                 }`}
                 style={{ '--pick': `var(--${accent})` } as CSSProperties}
               >
-                {a.label}
+                {'word' in a ? say(`dial.${a.word}`) : `${a.value}°`}
               </button>
             ))}
           </div>

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useI18n } from '../../i18n';
 import type { PdfPages } from '../drop/preview';
 import {
   markCss,
@@ -93,6 +94,7 @@ export function MarkPreview({
   accent: Accent;
 }) {
   const still = useStillMotion();
+  const { t } = useI18n();
   const size = usePageSize(pages, page);
   const url = usePageImage(pages, page, 520);
   const paintKey = `${page}|${options.kind}|${options.text}|${options.color}|${options.layout}|${picture?.url ?? ''}`;
@@ -135,9 +137,7 @@ export function MarkPreview({
         )}
         {empty ? (
           <span className="absolute inset-x-0 bottom-[6%] mx-auto w-fit rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">
-            {options.kind === 'text'
-              ? 'Type some words to see them here'
-              : 'Pick a picture to see it here'}
+            {t(options.kind === 'text' ? 'watermark.seeWords' : 'watermark.seePicture')}
           </span>
         ) : null}
       </div>

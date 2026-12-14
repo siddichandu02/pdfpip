@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { DEFAULT_MARK_OPTIONS, markCss, type MarkOptions } from '../../lib/pdf/watermark-layout';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -15,18 +16,13 @@ import { useStory } from '../wait/useStory';
 import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { loadMarkPicture, type MarkPicture } from './markPicture';
-import { WatermarkPanel } from './WatermarkPanel';
+import { quickWords, WatermarkPanel } from './WatermarkPanel';
 
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
-
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Reading your PDF' },
-  { id: 'working', label: 'Painting the watermark' },
-  { id: 'packing', label: 'Saving the new file' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Keep the picture's preview URL alive only while it is in use. */
 function usePicture() {
+  const { t } = useI18n();
   const [state, setState] = useState<{ picture: MarkPicture | null; problem: string | null }>({
     picture: null,
     problem: null,
@@ -48,7 +44,7 @@ function usePicture() {
       () =>
         setState((s) => ({
           ...s,
-          problem: `${file.name} could not be opened as a picture. Try a PNG or JPG.`,
+          problem: t('watermark.pictureFailed', { name: file.name }),
         })),
     );
   };
@@ -57,15 +53,26 @@ function usePicture() {
 
 /** Watermark PDF: words or a picture over every page, live preview, saved in a worker. */
 export function WatermarkTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`watermark.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { job: work, clock, start, reset } = useWatermarkJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const file = queue.items[0]?.file;
   const [thumb] = useThumbnails(job.status === 'running' && file ? [file] : [], 1);
   // Options are a preference, so they stay when the file changes.
-  const [options, setOptions] = useState<MarkOptions>(DEFAULT_MARK_OPTIONS);
+  // The first word is the language's own "confidential".
+  const [options, setOptions] = useState<MarkOptions>(() => ({
+    ...DEFAULT_MARK_OPTIONS,
+    text: quickWords(locale)[0] ?? DEFAULT_MARK_OPTIONS.text,
+  }));
   const [last, setLast] = useState<MarkOptions>(DEFAULT_MARK_OPTIONS);
   const { picture, problem, pick } = usePicture();
 
@@ -137,8 +144,8 @@ export function WatermarkTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title="Adding your watermark"
-                steps={STEPS}
+                title={t('watermark.title')}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -162,26 +169,24 @@ export function WatermarkTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your watermark is on"
+                title={t('watermark.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={[
-                  pagesWord(job.pages),
-                  job.perPage === 1 ? 'one mark on each' : `${job.perPage} marks on each`,
-                  formatBytes(job.blob.size),
-                ]
-                  .join(', ')
-                  .concat('.')}
-                downloadLabel="Download PDF"
+                details={t('watermark.details', {
+                  pages: tn('watermark.pages', job.pages),
+                  marks: tn('watermark.marks', job.perPage),
+                  size: formatBytes(job.blob.size),
+                })}
+                downloadLabel={t('watermark.download')}
                 actions={[
-                  { label: 'Watermark another PDF', onClick: startOver },
-                  { label: 'Change the watermark', onClick: reset },
+                  { label: t('watermark.again'), onClick: startOver },
+                  { label: t('watermark.change'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your watermark was not added"
+                title={t('watermark.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={() => run(last)}
