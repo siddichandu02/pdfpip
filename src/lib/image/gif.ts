@@ -108,14 +108,14 @@ export function secondsText(ms: number) {
   return `${parseFloat((ms / 1000).toFixed(2))} s`;
 }
 
-/** Frames per second, as people say it: "4 frames a second", "1 frame every 2 s". */
-export function rateText(ms: number) {
+/**
+ * Frames per second, rounded the way people say it (4, 2.5, 17), or null when
+ * frames are slower than one a second and read better as "1 frame every 2 s".
+ */
+export function framesPerSecond(ms: number): number | null {
   const fps = 1000 / ms;
-  if (fps >= 1) {
-    const n = fps >= 10 ? Math.round(fps) : Math.round(fps * 10) / 10;
-    return `${n} ${n === 1 ? 'frame' : 'frames'} a second`;
-  }
-  return `1 frame every ${secondsText(ms)}`;
+  if (fps < 1) return null;
+  return fps >= 10 ? Math.round(fps) : Math.round(fps * 10) / 10;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

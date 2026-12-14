@@ -9,7 +9,7 @@ import {
   HOLD,
   placePhoto,
   playTime,
-  rateText,
+  framesPerSecond,
   repeatFor,
   secondsText,
 } from './gif';
@@ -84,10 +84,11 @@ describe('words', () => {
     expect(secondsText(250)).toBe('0.25 s');
     expect(secondsText(1000)).toBe('1 s');
     expect(secondsText(1500)).toBe('1.5 s');
-    expect(rateText(250)).toBe('4 frames a second');
-    expect(rateText(1000)).toBe('1 frame a second');
-    expect(rateText(60)).toBe('17 frames a second');
-    expect(rateText(2000)).toBe('1 frame every 2 s');
+    expect(framesPerSecond(250)).toBe(4);
+    expect(framesPerSecond(400)).toBe(2.5);
+    expect(framesPerSecond(1000)).toBe(1);
+    expect(framesPerSecond(60)).toBe(17);
+    expect(framesPerSecond(2000)).toBeNull();
   });
   it('names the file after the first photo', () => {
     const day = new Date(2026, 11, 5);
