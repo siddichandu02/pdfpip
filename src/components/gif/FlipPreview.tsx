@@ -8,6 +8,7 @@ import {
   secondsText,
   type GifLook,
 } from '../../lib/image/gif';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
@@ -46,6 +47,7 @@ export function FlipPreview({
   size: { width: number; height: number };
   accent: Accent;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const [playing, setPlaying] = useState(!still);
   const [step, setStep] = useState(0);
@@ -101,7 +103,11 @@ export function FlipPreview({
           width={w}
           height={h}
           role="img"
-          aria-label={`Preview, frame ${at + 1} of ${order.length}: ${photo?.file.name ?? ''}`}
+          aria-label={t('gif.preview', {
+            n: at + 1,
+            total: order.length,
+            name: photo?.file.name ?? '',
+          })}
           data-testid="gif-preview"
           data-frame={at}
           className="block h-auto max-h-[var(--stage,24rem)] w-auto max-w-full rounded-lg shadow-soft"
@@ -117,17 +123,19 @@ export function FlipPreview({
           disabled={order.length < 2}
           aria-pressed={playing}
         >
-          {playing ? 'Pause' : 'Play'}
+          {playing ? t('gif.pause') : t('gif.play')}
         </Button>
         <p className="min-w-0 text-sm text-muted tabular-nums">
-          Frame {at + 1} of {order.length}
-          <span className="max-sm:hidden">, one pass takes {secondsText(playTime(delays))}</span>
+          {t('gif.frameOf', { n: at + 1, total: order.length })}
+          <span className="max-sm:hidden">
+            {t('gif.passTakes', { pass: secondsText(playTime(delays)) })}
+          </span>
         </p>
       </div>
 
       <ol
         ref={strip}
-        aria-label="Frames"
+        aria-label={t('gif.strip')}
         className="film-strip relative mt-3 flex snap-x gap-1.5 overflow-x-auto rounded-xl px-2 py-3.5"
       >
         {photos.map((p, i) => {
@@ -138,7 +146,7 @@ export function FlipPreview({
                 type="button"
                 onClick={() => jump(i)}
                 aria-current={on ? 'true' : undefined}
-                aria-label={`Show frame ${i + 1}, ${p.file.name}`}
+                aria-label={t('gif.show', { n: i + 1, name: p.file.name })}
                 className="relative block cursor-pointer rounded-[5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pick)]"
               >
                 <motion.span

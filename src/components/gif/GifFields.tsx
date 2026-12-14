@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
-import { useId } from 'react';
+import { useId, useMemo } from 'react';
+import { useI18n } from '../../i18n';
 import {
   MAX_DELAY,
   MIN_DELAY,
-  rateText,
+  framesPerSecond,
   secondsText,
   type GifFit,
   type GifLook,
@@ -16,27 +17,16 @@ import { Segmented, type SegmentOption } from '../ui/Segmented';
 import { Switch } from '../ui/Switch';
 import { ToneSlider } from '../watermark/ToneSlider';
 
-const LOOPS: readonly SegmentOption<GifLoop>[] = [
-  { id: 'forever', label: 'Forever' },
-  { id: 'three', label: '3 times' },
-  { id: 'once', label: 'Once' },
-];
-const SIZES: readonly SegmentOption<GifSizeId>[] = [
-  { id: 'small', label: 'Small' },
-  { id: 'medium', label: 'Medium' },
-  { id: 'large', label: 'Large' },
-];
-const FITS: readonly SegmentOption<GifFit>[] = [
-  { id: 'fit', label: 'Whole photo' },
-  { id: 'fill', label: 'Fill the frame' },
-];
+const LOOPS = ['forever', 'three', 'once'] as const satisfies readonly GifLoop[];
+const SIZES = ['small', 'medium', 'large'] as const satisfies readonly GifSizeId[];
+const FITS = ['fit', 'fill'] as const satisfies readonly GifFit[];
 const GROUNDS = [
-  { name: 'White', value: '#ffffff' },
-  { name: 'Ink', value: '#16142b' },
-  { name: 'Cream', value: '#fff3d6' },
-  { name: 'Sky', value: '#9bdcf0' },
-  { name: 'Blush', value: '#ffd6df' },
-];
+  ['white', '#ffffff'],
+  ['ink', '#16142b'],
+  ['cream', '#fff3d6'],
+  ['sky', '#9bdcf0'],
+  ['blush', '#ffd6df'],
+] as const;
 
 /*
  * The speed slider moves in steps that feel even: small steps among the fast
@@ -68,86 +58,86 @@ export function GifFields({
   frames: number;
   accent: Accent;
 }) {
+  const { t, tn, locale } = useI18n();
+  const { loops, sizes, fits } = useMemo(
+    () => ({
+      loops: LOOPS.map((id): SegmentOption<GifLoop> => ({ id, label: t(`gif.loops.${id}`) })),
+      sizes: SIZES.map((id): SegmentOption<GifSizeId> => ({ id, label: t(`gif.sizes.${id}`) })),
+      fits: FITS.map((id): SegmentOption<GifFit> => ({ id, label: t(`gif.fits.${id}`) })),
+    }),
+    // t changes with the language; the options only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
+  const fps = framesPerSecond(look.delay);
   return (
     <>
       <div>
         <ToneSlider
           id="gif-speed"
-          label="Speed"
+          label={t('gif.speed')}
           value={stopOf(look.delay)}
           min={0}
           max={SPEEDS.length - 1}
           step={1}
           accent={accent}
-          shown={`${secondsText(look.delay)} a frame`}
-          ends={['Fast', 'Slow']}
+          shown={t('gif.perFrame', { time: secondsText(look.delay) })}
+          ends={[t('gif.fast'), t('gif.slow')]}
           onChange={(i) => onChange({ delay: SPEEDS[i] ?? look.delay })}
         />
-        <p className="mt-1 text-xs text-muted">{rateText(look.delay)}</p>
+        <p className="mt-1 text-xs text-muted">
+          {fps === null ? t('gif.every', { time: secondsText(look.delay) }) : tn('gif.fps', fps)}
+        </p>
       </div>
       <Segmented
-        legend="Play"
-        options={LOOPS}
+        legend={t('gif.loop')}
+        options={loops}
         value={look.loop}
         onChange={(loop) => onChange({ loop })}
         accent={accent}
-        hint={
-          look.loop === 'forever'
-            ? 'Starts over without stopping, like most GIFs.'
-            : look.loop === 'three'
-              ? 'Plays three times, then stops on the last frame.'
-              : 'Plays once, then stops on the last frame.'
-        }
+        hint={t(`gif.loopHint.${look.loop}`)}
       />
       <Switch
         on={look.bounce && frames > 2}
         disabled={frames < 3}
         accent={accent}
         onChange={(bounce) => onChange({ bounce })}
-        label="Play forward, then back"
-        hint={
-          frames < 3
-            ? 'Needs three photos or more.'
-            : 'Runs back to the start, so the loop has no jump.'
-        }
+        label={t('gif.bounce')}
+        hint={frames < 3 ? t('gif.bounceNeeds') : t('gif.bounceHint')}
       />
       <Switch
         on={look.holdLast}
         accent={accent}
         onChange={(holdLast) => onChange({ holdLast })}
-        label="Pause on the last photo"
-        hint="Shows it three times as long before starting over."
+        label={t('gif.hold')}
+        hint={t('gif.holdHint')}
       />
       <div className="grid gap-6 border-t border-line pt-6">
         <Segmented
-          legend="Photos in the frame"
-          options={FITS}
+          legend={t('gif.fit')}
+          options={fits}
           value={look.fit}
           onChange={(fit) => onChange({ fit })}
           accent={accent}
-          hint={
-            look.fit === 'fit'
-              ? 'Every photo shows whole. The GIF takes the first photo’s shape.'
-              : 'Photos are cropped to the first photo’s shape.'
-          }
+          hint={t(`gif.fitHint.${look.fit}`)}
         />
         {look.fit === 'fit' ? (
           <Grounds value={look.ground} onChange={(ground) => onChange({ ground })} />
         ) : null}
         <Segmented
-          legend="Size"
-          options={SIZES}
+          legend={t('gif.size')}
+          options={sizes}
           value={look.size}
           onChange={(size) => onChange({ size })}
           accent={accent}
-          hint={`${pixels.width} × ${pixels.height} pixels. Smaller GIFs share and load faster.`}
+          hint={t('gif.sizeHint', { w: pixels.width, h: pixels.height })}
         />
         <Switch
           on={look.smooth}
           accent={accent}
           onChange={(smooth) => onChange({ smooth })}
-          label="Smooth colours"
-          hint="A GIF holds 256 colours per frame. This adds a fine grain so skies and skin do not show bands."
+          label={t('gif.smooth')}
+          hint={t('gif.smoothHint')}
         />
       </div>
     </>
@@ -156,9 +146,16 @@ export function GifFields({
 
 /** Background behind photos that do not fill the frame. */
 function Grounds({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { t, locale } = useI18n();
+  const grounds = useMemo(
+    () => GROUNDS.map(([key, color]) => ({ name: t(`gif.grounds.${key}`), value: color })),
+    // t changes with the language; the names only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const name = useId();
   const still = useStillMotion();
-  const picked = GROUNDS.find((g) => g.value === value);
+  const picked = grounds.find((g) => g.value === value);
   const ring = (
     <motion.span
       layoutId={still ? undefined : `${name}-ring`}
@@ -171,10 +168,10 @@ function Grounds({ value, onChange }: { value: string; onChange: (v: string) => 
   return (
     <fieldset className="-mt-2 min-w-0">
       <legend className="mb-1 text-sm font-semibold text-muted">
-        Background <span className="font-normal">({picked?.name ?? value})</span>
+        {t('gif.background')} <span className="font-normal">({picked?.name ?? value})</span>
       </legend>
       <div className="-ml-2 flex flex-wrap">
-        {GROUNDS.map((g) => (
+        {grounds.map((g) => (
           <label key={g.value} title={g.name} className={cell}>
             <input
               type="radio"
@@ -191,14 +188,14 @@ function Grounds({ value, onChange }: { value: string; onChange: (v: string) => 
             />
           </label>
         ))}
-        <label title="Your own colour" className={cell}>
+        <label title={t('gif.ownColour')} className={cell}>
           {picked ? null : ring}
           <input
             type="color"
             value={picked ? '#ffc857' : value}
             onChange={(e) => onChange(e.target.value)}
             className="sr-only"
-            aria-label="Your own colour"
+            aria-label={t('gif.ownColour')}
           />
           <span
             className="grid size-7 place-items-center rounded-full ring-1 ring-line-strong"

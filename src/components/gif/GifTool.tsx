@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { isHeic } from '../../lib/image/convert-names';
 import {
   GIF_SIZES,
@@ -27,11 +28,7 @@ import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { GifPanel } from './GifPanel';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your photos' },
-  { id: 'working', label: 'Drawing each frame' },
-  { id: 'packing', label: 'Binding the flipbook' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 const FIRST_LOOK: GifLook = {
   delay: 300,
@@ -49,10 +46,17 @@ const PREVIEW_COPY = 480;
 
 /** Images to GIF: photos become the frames of one animated GIF, drawn in a worker. */
 export function GifTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`gif.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { items } = queue;
   const { job: work, clock, start, reset } = useGifJob(undefined, items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const opened = usePhotos(items, MAX_FRAMES, PREVIEW_COPY);
@@ -122,7 +126,7 @@ export function GifTool({ tool }: { tool: ToolInfo }) {
                   />
                 ) : opened.failed.length ? (
                   <p role="alert" className="font-semibold">
-                    None of these photos could be opened. They may be damaged or not really images.
+                    {t('gif.noneOpened')}
                   </p>
                 ) : null
               }
@@ -137,8 +141,8 @@ export function GifTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={`Making a GIF of ${photos.length} photos`}
-                steps={STEPS}
+                title={tn('gif.title', photos.length)}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -156,20 +160,26 @@ export function GifTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your GIF is ready"
+                title={t('gif.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={`${job.frames} frames, ${secondsText(job.duration)} a pass, ${job.width} × ${job.height} pixels, ${formatBytes(job.blob.size)}.`}
+                details={t('gif.details', {
+                  frames: tn('gif.frames', job.frames),
+                  pass: secondsText(job.duration),
+                  w: job.width,
+                  h: job.height,
+                  size: formatBytes(job.blob.size),
+                })}
                 extra={<Result blob={job.blob} width={job.width} height={job.height} />}
-                downloadLabel="Download GIF"
+                downloadLabel={t('gif.download')}
                 actions={[
-                  { label: 'Change the GIF', onClick: reset },
-                  { label: 'Make a new one', onClick: startOver },
+                  { label: t('gif.change'), onClick: reset },
+                  { label: t('gif.again'), onClick: startOver },
                 ]}
               />
             ) : (
               <ErrorCard
-                title="Your GIF was not made"
+                title={t('gif.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 reason={job.reason}
@@ -189,6 +199,7 @@ export function GifTool({ tool }: { tool: ToolInfo }) {
  * since a browser plays an <img> GIF with no way to pause it.
  */
 function Result({ blob, width, height }: { blob: Blob; width: number; height: number }) {
+  const { t } = useI18n();
   const url = useObjectUrl(blob);
   const still = useStillMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -206,10 +217,10 @@ function Result({ blob, width, height }: { blob: Blob; width: number; height: nu
       width={width}
       height={height}
       role="img"
-      aria-label="First frame of the finished GIF"
+      aria-label={t('gif.firstFrame')}
       className={cls}
     />
   ) : (
-    <img src={url} alt="The finished GIF" width={width} height={height} className={cls} />
+    <img src={url} alt={t('gif.finished')} width={width} height={height} className={cls} />
   );
 }
