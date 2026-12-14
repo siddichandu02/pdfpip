@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { markedPages, type RedactBox } from '../../lib/pdf/redact-boxes';
 import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -16,11 +17,7 @@ import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { RedactPanel } from './RedactPanel';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your PDF' },
-  { id: 'working', label: 'Blacking out the pages' },
-  { id: 'packing', label: 'Clearing what was underneath' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 interface Draft {
   file?: File;
@@ -32,10 +29,17 @@ const MAX_UNDO = 50;
 
 /** Redact PDF: black boxes that delete what they cover. */
 export function RedactTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`redact.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const file = queue.items[0]?.file;
   const { job: work, clock, start, reset } = useRedactJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const [thumb] = useThumbnails(job.status === 'running' && file ? [file] : [], 1);
@@ -117,8 +121,8 @@ export function RedactTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={count === 1 ? 'Blacking out 1 page' : `Blacking out ${count} pages`}
-                steps={STEPS}
+                title={tn('redact.title', count)}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -129,28 +133,25 @@ export function RedactTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your redacted PDF is ready"
+                title={t('redact.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={`${job.boxes === 1 ? '1 box' : `${job.boxes} boxes`} on ${
-                  job.pages.length === 1 ? '1 page' : `${job.pages.length} pages`
-                }. What was underneath is deleted, not just hidden. ${formatBytes(job.blob.size)}.`}
-                extra={
-                  <p className="text-sm text-muted">
-                    Open the copy and look over every page before you share it. The file name is
-                    still yours to check.
-                  </p>
-                }
-                downloadLabel="Download PDF"
+                details={t('redact.done', {
+                  boxes: tn('redact.boxes', job.boxes),
+                  pages: tn('redact.pages', job.pages.length),
+                  size: formatBytes(job.blob.size),
+                })}
+                extra={<p className="text-sm text-muted">{t('redact.checkCopy')}</p>}
+                downloadLabel={t('redact.download')}
                 actions={[
-                  { label: 'Redact another PDF', onClick: startOver },
-                  { label: 'Change the boxes', onClick: reset },
+                  { label: t('redact.again'), onClick: startOver },
+                  { label: t('redact.change'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
                 reason={job.reason}
-                title="Your PDF was not redacted"
+                title={t('redact.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 onRetry={run}

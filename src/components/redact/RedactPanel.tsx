@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import {
   addBoxes,
   covers,
@@ -27,8 +28,8 @@ export interface RedactPanelProps {
 }
 
 const panel = 'rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7';
-const boxesWord = (n: number) => (n === 1 ? '1 box' : `${n} boxes`);
-const pagesWord = (n: number) => (n === 1 ? '1 page' : `${n} pages`);
+/** Stands in for the bold count inside a translated sentence. */
+const MARK = '\u0000';
 
 let made = 0;
 const newBox = (page: number, rect: Rect): RedactBox => ({ ...rect, page, id: `box-${++made}` });
@@ -36,15 +37,16 @@ const newBox = (page: number, rect: Rect): RedactBox => ({ ...rect, page, id: `b
 /** Draw black boxes on a PDF's pages, then save a copy where what they cover is gone. */
 export function RedactPanel(props: RedactPanelProps) {
   const { file, accent } = props;
+  const { t } = useI18n();
   const doc = usePdfPages(file);
   if (doc.status === 'error')
     return <PdfOpenProblem name={file.name} locked={doc.locked} accent={accent} />;
   if (doc.status !== 'ready') {
     return (
       <div className={panel}>
-        <h2 className="font-display text-xl font-bold tracking-tight">Black out the page</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t('redact.heading')}</h2>
         <p className="mt-1 text-sm text-muted" aria-live="polite">
-          Opening your PDF...
+          {t('redact.opening')}
         </p>
         <div className="mx-auto mt-6 aspect-[1/1.2] w-full max-w-xl animate-pulse rounded-md bg-line" />
       </div>
@@ -62,6 +64,7 @@ function ReadyPanel({
   onSave,
   pages,
 }: RedactPanelProps & { pages: PdfPages }) {
+  const { t, tn } = useI18n();
   const [page, setPage] = useState(() => boxes[0]?.page ?? 1);
   const [selected, setSelected] = useState<string | null>(null);
   const [peek, setPeek] = useState(false);
@@ -116,18 +119,18 @@ function ReadyPanel({
     <div ref={root} className={panel} style={{ '--pick': `var(--${accent})` } as CSSProperties}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="font-display text-xl font-bold tracking-tight">Black out the page</h2>
+          <h2 className="font-display text-xl font-bold tracking-tight">{t('redact.heading')}</h2>
           <p className="mt-1 text-sm text-muted">
-            Drag across anything you want gone.
-            <span className="hidden pointer-coarse:inline"> Use two fingers to scroll.</span>
+            {t('redact.dragHint')}
+            <span className="hidden pointer-coarse:inline"> {t('redact.twoFingers')}</span>
           </p>
           <p id="redact-keys" className="sr-only">
-            Arrow keys move the box, Shift with arrow keys resizes it, Delete removes it.
+            {t('redact.keys')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" onClick={onUndo} disabled={!canUndo}>
-            Undo
+            {t('redact.undo')}
           </Button>
           <Button
             variant="ghost"
@@ -138,7 +141,7 @@ function ReadyPanel({
             }}
             disabled={boxes.length === 0}
           >
-            Remove all boxes
+            {t('redact.removeAll')}
           </Button>
         </div>
       </div>
@@ -167,10 +170,10 @@ function ReadyPanel({
       >
         <div className="mb-4 flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" data-add-box onClick={addByButton}>
-            Add a box
+            {t('redact.addBox')}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => add(whole)} disabled={pageHidden}>
-            Cover page
+            {t('redact.coverPage')}
           </Button>
           <Button
             variant="ghost"
@@ -180,7 +183,7 @@ function ReadyPanel({
             disabled={here.length === 0}
             className={peek && here.length > 0 ? 'border-[var(--pick)]!' : ''}
           >
-            Look under
+            {t('redact.lookUnder')}
           </Button>
           {/* Always there: a row that comes and goes would move the page under the pointer. */}
           <Button
@@ -189,11 +192,11 @@ function ReadyPanel({
             onClick={() => chosen && remove(chosen.id)}
             disabled={!chosen}
           >
-            Remove box
+            {t('redact.removeBox')}
           </Button>
           {pages.count > 1 ? (
             <Button variant="ghost" size="sm" onClick={repeat} disabled={!chosen}>
-              On every page
+              {t('redact.everyPage')}
             </Button>
           ) : null}
         </div>
@@ -204,27 +207,27 @@ function ReadyPanel({
               variant="ghost"
               size="sm"
               disabled={page <= 1}
-              aria-label="Previous page"
+              aria-label={t('redact.previousPage')}
               onClick={() => goTo(page - 1)}
             >
-              Previous
+              {t('redact.previous')}
             </Button>
             <p className="text-center text-sm" aria-live="polite">
               <span className="font-semibold">
-                Page {page} of {pages.count}
+                {t('redact.pageOf', { page, count: pages.count })}
               </span>
               <span className="block text-muted">
-                {here.length === 0 ? 'No boxes here' : boxesWord(here.length)}
+                {here.length === 0 ? t('redact.noBoxes') : tn('redact.boxes', here.length)}
               </span>
             </p>
             <Button
               variant="ghost"
               size="sm"
               disabled={page >= pages.count}
-              aria-label="Next page"
+              aria-label={t('redact.nextPage')}
               onClick={() => goTo(page + 1)}
             >
-              Next
+              {t('redact.next')}
             </Button>
           </div>
         ) : null}
@@ -248,7 +251,7 @@ function ReadyPanel({
 
         {pages.count > 1 && marked.length > 0 ? (
           <div className="mt-5">
-            <p className="mb-2 text-sm font-semibold text-muted">Pages with boxes</p>
+            <p className="mb-2 text-sm font-semibold text-muted">{t('redact.marked')}</p>
             <ul className="flex gap-2 overflow-x-auto pb-1">
               {marked.map((n) => (
                 <li key={n}>
@@ -270,20 +273,17 @@ function ReadyPanel({
         className="mt-7 rounded-2xl border border-coral/50 bg-coral/10 p-4 sm:p-5"
       >
         <h3 id="redact-warn" className="font-display text-lg font-bold tracking-tight">
-          Saving is final, so check first
+          {t('redact.warnTitle')}
         </h3>
         <ul className="mt-3 grid gap-3 text-sm sm:grid-cols-3 sm:gap-5">
-          <Fact art={<PictureArt accent={accent} />} title="Covered pages become pictures">
-            Their words can no longer be selected, searched or read aloud. Pages without a box keep
-            their text.
+          <Fact art={<PictureArt accent={accent} />} title={t('redact.pictureTitle')}>
+            {t('redact.pictureText')}
           </Fact>
-          <Fact art={<TrailArt />} title="Hidden copies go too">
-            Document details, bookmarks, attachments, scripts and reading tags are removed from the
-            whole file, because they can repeat what you covered.
+          <Fact art={<TrailArt />} title={t('redact.trailTitle')}>
+            {t('redact.trailText')}
           </Fact>
-          <Fact art={<EyesArt />} title="Only boxes hide things">
-            The same name on another page, a file name or a reflection in a photo stays unless you
-            cover it. Keep your original somewhere safe.
+          <Fact art={<EyesArt />} title={t('redact.eyesTitle')}>
+            {t('redact.eyesText')}
           </Fact>
         </ul>
       </section>
@@ -291,15 +291,20 @@ function ReadyPanel({
       <div className="mt-7 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="min-w-0 text-muted" aria-live="polite" data-testid="redact-summary">
           {boxes.length === 0 ? (
-            'Draw a box to get started.'
+            t('redact.empty')
           ) : (
-            <>
-              <span className="font-semibold text-fg">{boxesWord(boxes.length)}</span> on{' '}
-              {pagesWord(marked.length)}
-              {pages.count > marked.length
-                ? `. The other ${pagesWord(pages.count - marked.length)} will not change how they look.`
-                : '.'}
-            </>
+            <Summary
+              line={
+                pages.count > marked.length
+                  ? t('redact.summaryRest', {
+                      boxes: MARK,
+                      pages: tn('redact.pages', marked.length),
+                      rest: tn('redact.pages', pages.count - marked.length),
+                    })
+                  : t('redact.summary', { boxes: MARK, pages: tn('redact.pages', marked.length) })
+              }
+              boxes={tn('redact.boxes', boxes.length)}
+            />
           )}
         </p>
         <Button
@@ -312,7 +317,7 @@ function ReadyPanel({
           className="shrink-0"
           icon={<MarkerIcon />}
         >
-          Redact for good
+          {t('redact.button')}
         </Button>
       </div>
     </div>
@@ -331,13 +336,14 @@ function MarkedPage({
   on: boolean;
   onPick: () => void;
 }) {
+  const { t, tn } = useI18n();
   const still = useStillMotion();
   return (
     <motion.button
       type="button"
       onClick={onPick}
       aria-current={on ? 'page' : undefined}
-      aria-label={`Go to page ${page}, ${boxesWord(boxes.length)}`}
+      aria-label={t('redact.goTo', { page, boxes: tn('redact.boxes', boxes.length) })}
       className={`grid min-h-11 cursor-pointer grid-cols-[auto_1fr] items-center gap-2.5 rounded-xl border px-2.5 py-2 text-sm font-semibold ${
         on
           ? 'border-[var(--pick)] bg-[color-mix(in_srgb,var(--pick)_12%,transparent)]'
@@ -370,6 +376,18 @@ function MarkedPage({
       </svg>
       {page}
     </motion.button>
+  );
+}
+
+/** The summary sentence with the box count in bold, wherever the language puts it. */
+function Summary({ line, boxes }: { line: string; boxes: string }) {
+  const [before, after] = line.split(MARK);
+  return (
+    <>
+      {before}
+      <span className="font-semibold text-fg">{boxes}</span>
+      {after}
+    </>
   );
 }
 

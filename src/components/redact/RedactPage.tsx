@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useI18n } from '../../i18n';
 import {
   fitRect,
   isTiny,
@@ -64,6 +65,7 @@ export function RedactPage({
   onChange,
   onRemove,
 }: RedactPageProps) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const size = usePageSize(pages, page);
   const url = usePageImage(pages, page, PAGE_WIDTH);
@@ -168,7 +170,7 @@ export function RedactPage({
       {url ? (
         <img
           src={url}
-          alt={`Page ${page}`}
+          alt={t('redact.pageAlt', { page })}
           className="absolute inset-0 size-full"
           draggable={false}
         />
@@ -185,7 +187,7 @@ export function RedactPage({
             role="button"
             tabIndex={0}
             aria-pressed={on}
-            aria-label={`Black box ${i + 1} on page ${page}`}
+            aria-label={t('redact.box', { n: i + 1, page })}
             aria-describedby="redact-keys"
             onFocus={() => onSelect(box.id)}
             onKeyDown={(e) => onKey(e, box)}
