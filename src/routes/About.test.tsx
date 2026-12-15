@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { loadMessages } from '../i18n/load';
 import { renderApp } from '../test/renderApp';
 
 describe('about page', () => {
@@ -39,5 +40,25 @@ describe('about page', () => {
     const link = await screen.findByRole('link', { name: "what's new" }, { timeout: 5000 });
     expect(link).toHaveAttribute('href', expect.stringContaining('CHANGELOG.md'));
     expect(link.parentElement).toHaveTextContent(/version \d+\.\d+\.\d+/);
+  });
+
+  it('reads in Spanish, tool names and links included', async () => {
+    await loadMessages('es');
+    renderApp('/about', 'es');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Herramientas pequeñas, siempre a mano.' },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
+    const group = screen.getByRole('radiogroup', { name: 'Herramienta para Pip' });
+    expect(group).toBeInTheDocument();
+    expect(screen.getByText('crea y edita cada PDF')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'licencia MIT' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'novedades' }).closest('p')).toHaveTextContent(
+      /Esta es la versión \d+\.\d+\.\d+ \(novedades\)\./,
+    );
+    document.documentElement.lang = 'en';
   });
 });

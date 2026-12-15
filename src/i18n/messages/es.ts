@@ -2474,4 +2474,37 @@ export const es: Translation<Messages> = {
     host: 'El sitio está alojado en GitHub Pages. Como cualquier alojamiento web, GitHub ve que un navegador pidió la página (su dirección y la hora) y lo trata según {link}. Nunca ve tus archivos, porque no forman parte de ninguna petición.',
     hostLink: 'su declaración de privacidad',
   },
+  aboutPage: {
+    title: 'Herramientas pequeñas, siempre a mano.',
+    lede: 'PDFPip es un conjunto de herramientas gratuitas para PDF e imágenes que funcionan en tu navegador. Existe porque unir dos PDF o reducir una foto no debería significar entregar el archivo al servidor de un desconocido.',
+    pipTitle: 'Conoce a Pip',
+    pipReady: 'Pip, listo para {tool}',
+    readyFor: 'Listo para {tool}',
+    pipStory:
+      'Pip es un zorro doblado con una sola hoja de papel. En lugar de un indicador que gira, Pip representa cada trabajo mientras se hace: saltea páginas en una sartén para Unir, corta en rebanadas un pan de páginas para Dividir, se sienta sobre una maleta hasta que cierra para Comprimir. Elige una herramienta para ver qué lleva Pip.',
+    pickTool: 'Herramienta para Pip',
+    open: 'Abrir {tool}',
+    madeTitle: 'Quién lo hace',
+    madeIntro:
+      'Chandu Siddi crea y cuida PDFPip como proyecto de código abierto. No hay ninguna empresa detrás, nada que vender ni planes de empezar a cobrar.',
+    source: 'Ver el código en GitHub',
+    suggest: 'Sugerir una herramienta o informar de un fallo',
+    creditsTitle: 'Hecho con código abierto',
+    creditsIntro:
+      'Estos proyectos hacen el trabajo pesado. Todos vienen incluidos en el sitio, así que no se descarga nada de ningún otro lugar.',
+    license: 'Licencia:',
+    credits: {
+      pdfLib: 'crea y edita cada PDF',
+      pdfjs: 'dibuja las vistas previas de las páginas',
+      heic: 'abre las fotos de iPhone',
+      exifr: 'lee lo que lleva una foto',
+      zip: 'junta varios archivos en uno',
+      three: 'pliega en 3D a los ayudantes de papel de Pip',
+      react: 'las páginas y el movimiento',
+      fonts: 'las letras, servidas desde este sitio',
+    },
+    own: 'PDFPip se publica con la {license}. Esta es la versión {version} ({news}).',
+    mit: 'licencia MIT',
+    news: 'novedades',
+  },
 };

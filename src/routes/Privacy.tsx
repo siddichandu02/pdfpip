@@ -9,6 +9,7 @@ import { useToast } from '../components/ui';
 import { forgetSettings, savedSettings } from '../lib/savedSettings';
 import { useDocumentTitle } from '../useDocumentTitle';
 import { useI18n } from '../i18n';
+import { rich } from '../i18n/rich';
 import { useStillMotion } from '../useStillMotion';
 
 /** Things the site does not have at all (keys under privacyPage.never). */
@@ -16,14 +17,6 @@ const NEVER = ['sent', 'analytics', 'cookies', 'accounts', 'requests', 'ads'] as
 
 /** Steps for checking it yourself. A real sequence, so it is numbered. */
 const TRY_IT = ['try1', 'try2', 'try3'] as const;
-
-const SLOT = '\u0000';
-
-/** A sentence with a {link} slot, split around it so a real link can sit there. */
-function aroundLink(text: string): [string, string] {
-  const [before = '', after = ''] = text.split(SLOT);
-  return [before, after];
-}
 
 const linkClass =
   'font-semibold text-fg underline decoration-line-strong decoration-2 underline-offset-4 hover:decoration-fg';
@@ -48,8 +41,6 @@ function SavedOnDevice() {
   const { t, tn } = useI18n();
   const still = useStillMotion();
   const [saved, setSaved] = useState(() => savedSettings());
-
-  const [hostBefore, hostAfter] = aroundLink(t('privacyPage.host', { link: SLOT }));
 
   const forget = () => {
     const n = forgetSettings();
@@ -102,16 +93,18 @@ function SavedOnDevice() {
         </h3>
         <p className="mt-1 text-sm leading-relaxed text-muted">{t('privacyPage.oursIntro')}</p>
         <p className="mt-4 text-sm leading-relaxed text-muted">
-          {hostBefore}
-          <a
-            href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
-            target="_blank"
-            rel="noreferrer"
-            className={linkClass}
-          >
-            {t('privacyPage.hostLink')}
-          </a>
-          {hostAfter}
+          {rich((v) => t('privacyPage.host', v), {
+            link: (
+              <a
+                href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+                target="_blank"
+                rel="noreferrer"
+                className={linkClass}
+              >
+                {t('privacyPage.hostLink')}
+              </a>
+            ),
+          })}
         </p>
       </div>
     </div>
@@ -121,7 +114,6 @@ function SavedOnDevice() {
 export default function Privacy() {
   const { t } = useI18n();
   useDocumentTitle(t('pages.privacy'));
-  const [curiousBefore, curiousAfter] = aroundLink(t('privacyPage.curious', { link: SLOT }));
 
   return (
     <InfoPage
@@ -159,11 +151,13 @@ export default function Privacy() {
               ))}
             </ol>
             <p className="mt-5 text-sm leading-relaxed text-muted">
-              {curiousBefore}
-              <a href={REPO_URL} target="_blank" rel="noreferrer" className={linkClass}>
-                {t('privacyPage.readSource')}
-              </a>
-              {curiousAfter}
+              {rich((v) => t('privacyPage.curious', v), {
+                link: (
+                  <a href={REPO_URL} target="_blank" rel="noreferrer" className={linkClass}>
+                    {t('privacyPage.readSource')}
+                  </a>
+                ),
+              })}
             </p>
           </div>
         </div>

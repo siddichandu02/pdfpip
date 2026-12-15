@@ -2395,6 +2395,39 @@ export const en = {
     host: 'The site is hosted on GitHub Pages. Like any web host, GitHub sees that a browser asked for the page (its address and the time) and handles that under {link}. It never sees your files, because they are not part of any request.',
     hostLink: 'its privacy statement',
   },
+  aboutPage: {
+    title: 'Small tools, kept close.',
+    lede: 'PDFPip is a set of free PDF and image tools that run in your browser. It exists because joining two PDFs or shrinking a photo should not mean handing the file to a stranger’s server.',
+    pipTitle: 'Meet Pip',
+    pipReady: 'Pip, ready for {tool}',
+    readyFor: 'Ready for {tool}',
+    pipStory:
+      'Pip is a fox folded from one sheet of paper. Instead of a spinner, Pip acts out each job while it runs: tossing pages in a pan for Merge, slicing a loaf of pages for Split, sitting on a suitcase until it zips for Compress. Pick a tool to see what Pip brings along.',
+    pickTool: 'Tool for Pip',
+    open: 'Open {tool}',
+    madeTitle: 'Who makes it',
+    madeIntro:
+      'PDFPip is built and looked after by Chandu Siddi as an open source project. There is no company behind it, nothing to sell, and no plan to start charging.',
+    source: 'Read the source on GitHub',
+    suggest: 'Suggest a tool or report a bug',
+    creditsTitle: 'Built on open source',
+    creditsIntro:
+      'These projects do the heavy lifting. All of them are bundled with the site, so nothing is fetched from anywhere else.',
+    license: 'License:',
+    credits: {
+      pdfLib: 'builds and edits every PDF',
+      pdfjs: 'draws page previews',
+      heic: 'opens iPhone photos',
+      exifr: 'reads what a photo carries',
+      zip: 'packs several files into one',
+      three: 'folds Pip’s paper helpers in 3D',
+      react: 'the pages and the motion',
+      fonts: 'the type, served from this site',
+    },
+    own: 'PDFPip itself is released under the {license}. This is version {version} ({news}).',
+    mit: 'MIT license',
+    news: "what's new",
+  },
 } as const;
 
 export type Messages = typeof en;
