@@ -27,7 +27,6 @@ export const hi: Translation<Messages> = {
   language: {
     button: 'भाषा: {name}',
     menu: 'भाषा चुनें',
-    note: 'टूल की स्क्रीन का अनुवाद अभी चल रहा है।',
   },
   footer: {
     line: 'आपकी फ़ाइलें आपकी हैं। हम उन्हें कभी नहीं देखते।',

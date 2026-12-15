@@ -45,7 +45,7 @@ describe('LanguageMenu', () => {
     expect(globe).toHaveFocus();
   });
 
-  it('switches the language, saves it and shows the note', async () => {
+  it('switches the language, saves it and needs no note', async () => {
     const user = userEvent.setup();
     setup();
     await user.click(screen.getByRole('button', { name: /Language/ }));
@@ -56,9 +56,8 @@ describe('LanguageMenu', () => {
     expect(localStorage.getItem('pdfpip:language')).toBe('es');
     expect(document.documentElement.lang).toBe('es');
     await user.click(screen.getByRole('button', { name: /Idioma/ }));
-    expect(screen.getByRole('menu', { name: 'Elige un idioma' })).toHaveTextContent(
-      'aún se están traduciendo',
-    );
+    // Every screen is translated now, so the menu holds only the languages.
+    expect(screen.getByRole('menu', { name: 'Elige un idioma' }).querySelector('p')).toBeNull();
   });
 
   it('closes when you click elsewhere', async () => {

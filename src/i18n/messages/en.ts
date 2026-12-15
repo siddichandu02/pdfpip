@@ -25,7 +25,6 @@ export const en = {
   language: {
     button: 'Language: {name}',
     menu: 'Choose a language',
-    note: 'Tool screens are still being translated.',
   },
   footer: {
     line: 'Your files are yours. We never see them.',

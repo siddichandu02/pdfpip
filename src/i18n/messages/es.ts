@@ -24,7 +24,6 @@ export const es: Translation<Messages> = {
   language: {
     button: 'Idioma: {name}',
     menu: 'Elige un idioma',
-    note: 'Las pantallas de las herramientas aún se están traduciendo.',
   },
   footer: {
     line: 'Tus archivos son tuyos. Nunca los vemos.',

@@ -185,11 +185,6 @@ export function LanguageMenu({ className = '' }: { className?: string }) {
                 </button>
               );
             })}
-            {locale !== 'en' ? (
-              <p className="mx-3 mt-1.5 mb-1 border-t border-dashed border-line-strong pt-2.5 text-xs leading-relaxed text-muted">
-                {t('language.note')}
-              </p>
-            ) : null}
           </motion.div>
         ) : null}
       </AnimatePresence>
