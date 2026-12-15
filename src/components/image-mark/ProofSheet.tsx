@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import type { PhotoMark } from '../../lib/image/photo-mark';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { QueuedFile } from '../drop/useFileQueue';
 import type { Accent } from '../ui/accent';
@@ -34,6 +35,7 @@ export function ProofSheet({
   accent: Accent;
   onPick: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const [all, setAll] = useState(false);
   const shown = all ? items : items.slice(0, FIRST);
   return (
@@ -49,10 +51,7 @@ export function ProofSheet({
           backgroundRepeat: 'no-repeat',
         }}
       >
-        <ul
-          className="grid grid-cols-3 gap-1.5 sm:grid-cols-4"
-          aria-label="Your photos with the watermark"
-        >
+        <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4" aria-label={t('imageMark.sheet')}>
           {shown.map((item, i) => (
             <Frame
               key={item.id}
@@ -73,7 +72,7 @@ export function ProofSheet({
           onClick={() => setAll(true)}
           className="mt-2 rounded-full px-3 py-1.5 text-sm font-semibold text-muted underline decoration-dotted underline-offset-4 hover:text-fg"
         >
-          Show all {items.length} photos
+          {t('imageMark.showAll', { count: items.length })}
         </button>
       ) : null}
     </div>
@@ -97,6 +96,7 @@ function Frame({
   accent: Accent;
   onPick: () => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const { canvas, failed } = usePhotoCanvas(file, 260);
   return (
@@ -104,7 +104,7 @@ function Frame({
       <button
         type="button"
         aria-pressed={on}
-        aria-label={`Show ${file.name}`}
+        aria-label={t('imageMark.show', { name: file.name })}
         title={file.name}
         onClick={onPick}
         className="group relative block aspect-[4/3] w-full rounded-[3px] bg-black outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"

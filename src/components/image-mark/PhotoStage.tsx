@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { markBox, markSpots, spotAt, type PhotoMark, type Spot } from '../../lib/image/photo-mark';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { Accent } from '../ui/accent';
 import type { CanvasArt } from './markArt';
@@ -23,6 +24,7 @@ export function PhotoStage({
   accent: Accent;
   onMove: (spot: Spot) => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const { canvas, failed } = usePhotoCanvas(file, EDGE);
   const frame = useRef<HTMLDivElement>(null);
@@ -35,7 +37,7 @@ export function PhotoStage({
         role="status"
         className="grid aspect-[4/3] place-items-center rounded-lg border border-dashed border-line-strong px-6 text-center text-muted"
       >
-        {file.name} could not be opened, so it will be left out.
+        {t('imageMark.cantOpen', { name: file.name })}
       </div>
     );
   }
@@ -122,7 +124,7 @@ export function PhotoStage({
         {at && box ? (
           <button
             type="button"
-            aria-label="Move the watermark. Use the arrow keys."
+            aria-label={t('imageMark.move')}
             onPointerDown={down}
             onPointerMove={move}
             onPointerUp={up}
@@ -151,9 +153,7 @@ export function PhotoStage({
         ) : null}
         {art ? null : (
           <span className="absolute inset-x-0 bottom-[6%] mx-auto w-fit rounded-full bg-black/75 px-3 py-1 text-xs font-semibold text-white">
-            {mark.kind === 'text'
-              ? 'Type some words to see them here'
-              : 'Add a logo to see it here'}
+            {mark.kind === 'text' ? t('imageMark.seeWords') : t('imageMark.seeLogo')}
           </span>
         )}
       </div>

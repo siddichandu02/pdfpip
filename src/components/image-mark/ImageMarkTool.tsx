@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import { shrunkNote } from '../../lib/image/canvas-limit';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n, type I18n } from '../../i18n';
 import { isHeic } from '../../lib/image/convert-names';
 import { prefetchHeic } from '../../lib/image/heic';
 import { defaultPhotoMark } from '../../lib/image/photo-mark';
@@ -24,20 +24,22 @@ import { ImageMarkPanel } from './ImageMarkPanel';
 import { artBlobs, loadMarkLogo, type MarkLogo } from './markArt';
 import { useMarkArt } from './useMarkArt';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your photos' },
-  { id: 'working', label: 'Rolling on the watermark' },
-  { id: 'packing', label: 'Drying the prints' },
-];
-
-const photosWord = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 /** Watermark image: words or a logo over a batch of photos, painted in a worker. */
 export function ImageMarkTool({ tool }: { tool: ToolInfo }) {
+  const i18n = useI18n();
+  const { t, tn, locale } = i18n;
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`imageMark.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const files = queue.items.map((i) => i.file);
   const { job: work, clock, start, reset } = useMarkPhotosJob(undefined, files.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const thumbs = useThumbnails(job.status === 'running' ? files : [], 4);
@@ -67,8 +69,7 @@ export function ImageMarkTool({ tool }: { tool: ToolInfo }) {
         setLogoProblem(null);
       },
       () => {
-        if (pick.current === mine)
-          setLogoProblem(`${file.name} could not be opened as a picture. Try a PNG or JPG.`);
+        if (pick.current === mine) setLogoProblem(t('imageMark.logoFailed', { name: file.name }));
       },
     );
   };
@@ -145,10 +146,12 @@ export function ImageMarkTool({ tool }: { tool: ToolInfo }) {
               <WaitStage
                 title={
                   many
-                    ? `Watermarking ${photosWord(files.length)}`
-                    : `Watermarking ${files[0]?.name ?? 'your photo'}`
+                    ? t('imageMark.titleMany', {
+                        photos: tn('imageMark.photos', files.length),
+                      })
+                    : t('imageMark.titleOne', { name: files[0]?.name ?? '' })
                 }
-                steps={STEPS}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -167,10 +170,10 @@ export function ImageMarkTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title={job.items.length > 1 ? 'Your watermarks are on' : 'Your watermark is on'}
+                title={tn('imageMark.ready', job.items.length)}
                 fileName={job.name}
                 blob={job.blob}
-                details={doneDetails(job.items, job.skipped)}
+                details={doneDetails(job.items, job.skipped, i18n)}
                 extra={
                   job.items.length > 1 ? (
                     <ZipContents
@@ -180,15 +183,17 @@ export function ImageMarkTool({ tool }: { tool: ToolInfo }) {
                     />
                   ) : undefined
                 }
-                downloadLabel={job.items.length > 1 ? 'Download ZIP' : 'Download photo'}
+                downloadLabel={
+                  job.items.length > 1 ? t('imageMark.downloadZip') : t('imageMark.downloadPhoto')
+                }
                 actions={[
-                  { label: 'Watermark other photos', onClick: startOver },
-                  { label: 'Change the watermark', onClick: reset },
+                  { label: t('imageMark.again'), onClick: startOver },
+                  { label: t('imageMark.change'), onClick: reset },
                 ]}
               />
             ) : (
               <ErrorCard
-                title={many ? 'Your photos were not watermarked' : 'Your photo was not watermarked'}
+                title={tn('imageMark.failed', files.length)}
                 message={job.message}
                 fileName={job.fileName}
                 reason={job.reason}
@@ -206,16 +211,23 @@ export function ImageMarkTool({ tool }: { tool: ToolInfo }) {
 function doneDetails(
   items: readonly { name: string; after: number; shrunk?: boolean }[],
   skipped: readonly { name: string }[],
+  { t, tn }: I18n,
 ) {
   const size = items.reduce((n, i) => n + i.after, 0);
-  const parts = [`${photosWord(items.length)}, ${formatBytes(size)}.`];
-  const shrunk = shrunkNote(items.filter((i) => i.shrunk).map((i) => i.name));
-  if (shrunk) parts.push(shrunk);
+  const parts = [
+    t('imageMark.summary', {
+      photos: tn('imageMark.photos', items.length),
+      size: formatBytes(size),
+    }),
+  ];
+  const shrunk = items.filter((i) => i.shrunk).map((i) => i.name);
+  if (shrunk.length)
+    parts.push(tn('imageMark.shrunk', shrunk.length, { names: shrunk.join(', ') }));
   if (skipped.length) {
     parts.push(
-      `Left out ${skipped.map((s) => s.name).join(', ')}: ${skipped.length === 1 ? 'it' : 'they'} could not be opened.`,
+      tn('imageMark.leftOut', skipped.length, { names: skipped.map((s) => s.name).join(', ') }),
     );
   }
-  parts.push('Camera and location details removed.');
+  parts.push(t('imageMark.cleaned'));
   return parts.join(' ');
 }

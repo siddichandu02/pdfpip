@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useI18n } from '../../i18n';
 import { photoMarkReady } from '../../lib/image/photo-mark';
 import type { QueuedFile } from '../drop/useFileQueue';
 import { formatBytes } from '../drop/validate';
@@ -8,8 +9,6 @@ import type { CanvasArt } from './markArt';
 import { MarkFields, type MarkFieldsProps } from './MarkFields';
 import { PhotoStage } from './PhotoStage';
 import { ProofSheet } from './ProofSheet';
-
-const photosWord = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
 
 /** The mark's settings next to a live photo, with the whole batch on a strip below. */
 export function ImageMarkPanel({
@@ -22,6 +21,7 @@ export function ImageMarkPanel({
   art: CanvasArt | null;
   onSave: () => void;
 }) {
+  const { t, tn } = useI18n();
   const { mark, onChange, accent, logo } = fields;
   const [pickedId, setPickedId] = useState<string | null>(null);
   const picked = items.find((i) => i.id === pickedId) ?? items[0];
@@ -31,11 +31,9 @@ export function ImageMarkPanel({
 
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
-      <h2 className="font-display text-xl font-bold tracking-tight">Your watermark</h2>
+      <h2 className="font-display text-xl font-bold tracking-tight">{t('imageMark.heading')}</h2>
       <p className="mt-1 text-sm text-muted">
-        {many
-          ? `All ${photosWord(items.length)} get it, sized to fit each one.`
-          : 'Saved at the full size of your photo.'}
+        {many ? t('imageMark.allGet', { count: items.length }) : t('imageMark.fullSize')}
       </p>
 
       <div className="mt-6 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-10">
@@ -68,9 +66,7 @@ export function ImageMarkPanel({
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted">
-          {many
-            ? `${formatBytes(total)} in total. You get the copies in one ZIP.`
-            : 'You get a watermarked copy. Your photo stays as it is.'}
+          {many ? t('imageMark.total', { size: formatBytes(total) }) : t('imageMark.oneCopy')}
         </p>
         <Button
           variant="accent"
@@ -82,7 +78,9 @@ export function ImageMarkPanel({
           className="shrink-0"
           icon={<RollerIcon />}
         >
-          {many ? `Watermark ${photosWord(items.length)}` : 'Watermark photo'}
+          {many
+            ? t('imageMark.buttonMany', { photos: tn('imageMark.photos', items.length) })
+            : t('imageMark.button')}
         </Button>
       </div>
     </div>
