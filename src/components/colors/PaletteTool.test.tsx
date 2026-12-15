@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { PaletteSettings } from '../../workers/palette-protocol';
 import type { PaletteJob } from '../../workers/usePaletteJob';
@@ -161,5 +162,60 @@ describe('PaletteTool', () => {
     expect(await screen.findByText('Your palette is saved')).toBeVisible();
     expect(screen.getByText(/palette-card\.png, palette\.css/)).toBeVisible();
     expect(screen.getByRole('img', { name: /palette card/ })).toBeVisible();
+  });
+});
+
+describe('PaletteTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi', withPhoto = true) {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <PaletteTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    if (withPhoto) await user.upload(screen.getByTestId('file-input'), jpg('sunset.jpg'));
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('reads and copies colours in Spanish', async () => {
+    const user = await inLocale('es');
+    await screen.findByRole('heading', { name: 'Los colores de tu foto' });
+    await user.click(screen.getByRole('radio', { name: 'Claros primero' }));
+    expect(chips()[0]).toHaveAttribute('data-hex', '#ffe347');
+    await user.type(screen.getByLabelText('Añadir un color por su código'), 'zz{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent('Usa seis dígitos hexadecimales');
+    await user.click(screen.getByRole('button', { name: /^red, #D62828, \d+% de las fotos/ }));
+    expect(writeText).toHaveBeenCalledWith('#D62828');
+    expect(within(screen.getByTestId('chip-strip')).getByText('Copiado')).toBeVisible();
+    expect(screen.getByTestId('contrast-white')).toHaveTextContent(
+      /Como texto sobre blanco[\d,]+ a 1: /,
+    );
+    await user.click(screen.getByRole('radio', { name: 'Tailwind' }));
+    expect(screen.getByRole('button', { name: 'Copiar Tailwind' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Guardar paleta' })).toBeEnabled();
+  });
+
+  it('shows the done card in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob(['z']),
+      card: new Blob(['c']),
+      name: 'sunset-palette.zip',
+      files: ['palette-card.png', 'palette.css'],
+    };
+    await inLocale('hi', false);
+    expect(await screen.findByText('आपका पैलेट सेव हो गया')).toBeVisible();
+    expect(screen.getByText(/अंदर: palette-card\.png, palette\.css।/)).toBeVisible();
+    expect(screen.getByRole('img', { name: /पैलेट कार्ड/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'दूसरी फ़ोटो पढ़ें' })).toBeVisible();
   });
 });
