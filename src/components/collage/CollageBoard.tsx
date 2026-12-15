@@ -14,6 +14,7 @@ import {
   photoBox,
   type CollagePlan,
 } from '../../lib/image/collage';
+import { useI18n } from '../../i18n';
 import type { Frame, Seam } from '../../lib/image/collage-layout';
 import { CENTERED, clampView, cropBox, type CropView } from '../../lib/image/resize-names';
 import { useStillMotion } from '../../useStillMotion';
@@ -64,6 +65,7 @@ export function CollageBoard({
   onSwap: (from: string, to: string) => void;
   onSeam: (seam: Seam, share: number) => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const hintId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -241,12 +243,12 @@ export function CollageBoard({
   return (
     <div className="flex justify-center">
       <p id={hintId} className="sr-only">
-        Arrow keys move the photo in its frame, plus and minus zoom.
+        {t('collage.keysHint')}
       </p>
       <div
         ref={root}
         role="group"
-        aria-label="Your collage"
+        aria-label={t('collage.yours')}
         data-testid="collage-board"
         className="relative shadow-[0_1px_2px_rgba(20,16,42,0.25),0_22px_44px_-20px_rgba(20,16,42,0.6)]"
         style={
@@ -268,7 +270,7 @@ export function CollageBoard({
               key={p.id}
               type="button"
               aria-pressed={on}
-              aria-label={`Photo ${i + 1}, ${p.file.name}`}
+              aria-label={t('collage.frame', { n: i + 1, name: p.file.name })}
               aria-describedby={hintId}
               data-testid="collage-frame"
               onClick={() => onPick(p.id)}
@@ -332,6 +334,7 @@ function SeamHandle({
   live: (on: boolean) => void;
   onShare: (share: number) => void;
 }) {
+  const { t } = useI18n();
   const row = seam.dir === 'row';
   const grab = useRef<{ at: number; share: number } | null>(null);
   const along = (e: PointerEvent) => {
@@ -347,7 +350,7 @@ function SeamHandle({
       role="separator"
       tabIndex={0}
       aria-orientation={row ? 'vertical' : 'horizontal'}
-      aria-label={`Gap ${number}, ${row ? 'left and right' : 'above and below'}`}
+      aria-label={t(row ? 'collage.gap.row' : 'collage.gap.col', { n: number })}
       aria-valuemin={15}
       aria-valuemax={85}
       aria-valuenow={Math.round(seam.share * 100)}

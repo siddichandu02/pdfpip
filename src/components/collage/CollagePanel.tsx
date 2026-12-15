@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type CSSProperties } from 'react';
+import { useI18n } from '../../i18n';
 import { photoBox, type CollagePlan } from '../../lib/image/collage';
-import type { Layout, Seam } from '../../lib/image/collage-layout';
+import { MAX_PHOTOS, type Layout, type Seam } from '../../lib/image/collage-layout';
 import { CENTERED, clampView, type CropView } from '../../lib/image/resize-names';
 import { useStillMotion } from '../../useStillMotion';
 import { Button } from '../ui';
@@ -13,10 +14,14 @@ import type { CollageLook } from './collageLook';
 import { LayoutPicker } from './LayoutPicker';
 import type { CollagePhoto } from './usePhotos';
 
-const names = (list: readonly string[]) =>
-  list.length < 3
-    ? list.join(' and ')
-    : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+/** File names joined the way the page language joins a list. */
+const names = (list: readonly string[], locale: string) => {
+  try {
+    return new Intl.ListFormat(locale, { type: 'conjunction' }).format(list);
+  } catch {
+    return list.join(', ');
+  }
+};
 
 /** The live board next to its settings. */
 export function CollagePanel({
@@ -59,6 +64,7 @@ export function CollagePanel({
   onReset: () => void;
   onSave: () => void;
 }) {
+  const { t, tn, locale } = useI18n();
   const [pickedId, setPickedId] = useState<string | null>(null);
   const at = photos.findIndex((p) => p.id === pickedId);
   const tones = photos.flatMap((p) => p.tone ?? []);
@@ -66,25 +72,18 @@ export function CollagePanel({
 
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
-      <h2 className="font-display text-xl font-bold tracking-tight">Your collage</h2>
+      <h2 className="font-display text-xl font-bold tracking-tight">{t('collage.yours')}</h2>
       <p className="mt-1 text-sm text-muted">
-        {enough
-          ? 'Drag a photo onto another to swap them. Drag the handles between photos to resize.'
-          : 'Add at least one more photo to make a collage.'}
+        {enough ? t('collage.howTo') : t('collage.oneMore')}
       </p>
       {failed.length || waiting ? (
         <div role="status" className="mt-3 text-sm font-semibold">
           {failed.length ? (
             <p className="break-words">
-              Left out {names(failed)}: {failed.length === 1 ? 'it' : 'they'} could not be opened.
+              {tn('collage.leftOut', failed.length, { names: names(failed, locale) })}
             </p>
           ) : null}
-          {waiting ? (
-            <p>
-              A collage holds 12 photos. The last {waiting === 1 ? 'one is' : `${waiting} are`} left
-              out.
-            </p>
-          ) : null}
+          {waiting ? <p>{tn('collage.tooMany', waiting, { max: MAX_PHOTOS })}</p> : null}
         </div>
       ) : null}
 
@@ -111,11 +110,11 @@ export function CollagePanel({
             <div className="lg:mt-5">
               <div className="flex flex-wrap gap-2">
                 <Button variant="ghost" size="sm" onClick={onShuffle} disabled={!enough}>
-                  Shuffle photos
+                  {t('collage.shuffle')}
                 </Button>
                 {touched ? (
                   <Button variant="ghost" size="sm" onClick={onReset}>
-                    Undo moves and sizes
+                    {t('collage.undo')}
                   </Button>
                 ) : null}
               </div>
@@ -160,11 +159,7 @@ export function CollagePanel({
       </div>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted">
-          {enough
-            ? 'Made from the full-size photos, on this device.'
-            : 'Two photos are enough to start.'}
-        </p>
+        <p className="text-muted">{enough ? t('collage.madeHere') : t('collage.twoEnough')}</p>
         <Button
           variant="accent"
           accent={accent}
@@ -174,7 +169,7 @@ export function CollagePanel({
           disabled={!enough || !ready}
           className="shrink-0"
         >
-          Make the collage
+          {t('collage.button')}
         </Button>
       </div>
     </div>
@@ -199,6 +194,7 @@ function PhotoBar({
   onSwap: (from: string, to: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const photo = photos[index];
   const frame = plan.frames[index];
@@ -223,7 +219,7 @@ function PhotoBar({
       className="overflow-hidden"
     >
       <section
-        aria-label="Picked photo"
+        aria-label={t('collage.picked')}
         className="mt-4 rounded-xl border border-line bg-canvas/50 p-4"
       >
         <div className="flex items-center justify-between gap-3">
@@ -231,20 +227,20 @@ function PhotoBar({
             {photo.file.name}
           </p>
           <Button variant="ghost" size="sm" onClick={onClose}>
-            Done
+            {t('collage.done')}
           </Button>
         </div>
         <div className="mt-2">
           <ToneSlider
             id="collage-zoom"
-            label="Zoom"
+            label={t('collage.zoom')}
             value={Math.round(view.zoom * 100)}
             min={100}
             max={400}
             step={5}
             accent={accent}
             shown={`${Math.round(view.zoom * 100)}%`}
-            ends={['Fill the frame', 'Close up']}
+            ends={[t('collage.fillFrame'), t('collage.closeUp')]}
             onChange={(v) => set({ ...view, zoom: v / 100 })}
           />
         </div>
@@ -255,7 +251,7 @@ function PhotoBar({
             disabled={!before}
             onClick={() => before && onSwap(photo.id, before.id)}
           >
-            Swap with previous
+            {t('collage.swapBack')}
           </Button>
           <Button
             variant="ghost"
@@ -263,10 +259,10 @@ function PhotoBar({
             disabled={!after}
             onClick={() => after && onSwap(photo.id, after.id)}
           >
-            Swap with next
+            {t('collage.swapNext')}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => set(CENTERED)}>
-            Re-centre
+            {t('collage.centre')}
           </Button>
         </div>
       </section>
