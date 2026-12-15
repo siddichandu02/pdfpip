@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { IconsSettings } from '../../workers/icons-protocol';
 import type { IconsJob } from '../../workers/useIconsJob';
@@ -148,5 +149,65 @@ describe('FaviconTool', () => {
     expect(screen.getByRole('img', { name: 'Your 512 pixel icon' })).toBeVisible();
     expect(screen.getByTestId('icon-tags')).toHaveTextContent('rel="apple-touch-icon"');
     expect(screen.getByRole('button', { name: 'Copy tags' })).toBeVisible();
+  });
+});
+
+describe('FaviconTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi', file?: File) {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <FaviconTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    if (file) await user.upload(screen.getByTestId('file-input'), file);
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('sets up the icons in Spanish', async () => {
+    const user = await inLocale('es', png('tiny.png'));
+    await screen.findByRole('heading', { name: 'Tus iconos' });
+    expect(screen.getByRole('note')).toHaveTextContent('Tu imagen mide 200 píxeles de ancho');
+    expect(screen.getByText(/iPhone y Android necesitan un cuadrado relleno/)).toBeVisible();
+    expect(screen.getByRole('img', { name: /pestaña del navegador, a tamaño real/ })).toBeVisible();
+    expect(screen.getByRole('img', { name: 'Icono de Apple de 180 píxeles' })).toBeVisible();
+    expect(screen.getByText('tusitio.com')).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Llenar el cuadrado' }));
+    expect(screen.getByText(/Se recortan los lados/)).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Cielo' }));
+    expect(screen.getByText('(Cielo)')).toBeVisible();
+    const theme = screen.getByLabelText('Color de la barra del navegador en móviles');
+    await user.clear(theme);
+    await user.type(theme, '#12');
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe un color como #4cc9f0.');
+    expect(screen.getByRole('button', { name: 'Guardar iconos' })).toBeDisabled();
+  });
+
+  it('says in Hindi when the picture cannot be opened', async () => {
+    await inLocale('hi', png('bad.png'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('bad.png खुल नहीं सकी।');
+  });
+
+  it('shows the done card in Hindi', async () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob(['x'], { type: 'application/zip' }),
+      preview: new Blob(['x'], { type: 'image/png' }),
+      name: 'logo-icons.zip',
+      files: ['favicon.ico', 'site.webmanifest'],
+    };
+    await inLocale('hi');
+    expect(screen.getByRole('heading', { name: 'आपके आइकन तैयार हैं' })).toBeVisible();
+    expect(screen.getByText(/2 फ़ाइलें: favicon.ico, site.webmanifest।/)).toBeVisible();
+    expect(screen.getByRole('img', { name: 'आपका 512 पिक्सेल का आइकन' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'टैग कॉपी करें' })).toBeVisible();
   });
 });
