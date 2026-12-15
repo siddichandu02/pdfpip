@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { loadMessages } from '../i18n/load';
 import { renderApp } from '../test/renderApp';
 
 describe('privacy page', () => {
@@ -32,6 +33,25 @@ describe('privacy page', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('draws the trip in Hindi', async () => {
+    await loadMessages('hi');
+    renderApp('/privacy', 'hi');
+    const diagram = await screen.findByTestId('privacy-diagram', {}, { timeout: 5000 });
+    expect(
+      within(diagram)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      expect.stringMatching(/^आपकी फ़ाइल/),
+      expect.stringMatching(/^यह टैब/),
+      expect.stringMatching(/^आपका प्रोसेसर/),
+      expect.stringMatching(/^डाउनलोड/),
+    ]);
+    expect(within(diagram).getByText('आपका डिवाइस')).toBeInTheDocument();
+    expect(diagram).toHaveAccessibleName(/वापस कुछ नहीं जाता/);
+    document.documentElement.lang = 'en';
   });
 
   it('lists saved settings and forgets them', async () => {

@@ -1,14 +1,15 @@
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { useMedia } from '../../useMedia';
 import { useStillMotion } from '../../useStillMotion';
 
 /** The four stops a file makes, all inside the visitor's own device. */
 const DEVICE_STOPS = [
-  { id: 'file', label: 'Your file', note: 'picked or dropped' },
-  { id: 'tab', label: 'This tab', note: 'reads it into memory' },
-  { id: 'cpu', label: 'Your processor', note: 'does the work' },
-  { id: 'save', label: 'Downloads', note: 'the result lands here' },
+  { id: 'file', label: 'diagram.file', note: 'diagram.fileNote' },
+  { id: 'tab', label: 'diagram.tab', note: 'diagram.tabNote' },
+  { id: 'cpu', label: 'diagram.cpu', note: 'diagram.cpuNote' },
+  { id: 'save', label: 'diagram.save', note: 'diagram.saveNote' },
 ] as const;
 
 /** One lap of the paper token round the device, in seconds. */
@@ -97,6 +98,7 @@ function Lane({
  */
 export function PrivacyDiagram({ className = '' }: { className?: string }) {
   const still = useStillMotion();
+  const { t } = useI18n();
   // Below md the parts stack, so the lanes between them run up and down.
   const stacked = useMedia('(max-width: 767px)');
   const stops = DEVICE_STOPS.length;
@@ -114,9 +116,9 @@ export function PrivacyDiagram({ className = '' }: { className?: string }) {
       {/* Your device: the whole trip happens in here. */}
       <div className="relative rounded-[24px] border-2 border-mint/45 bg-surface p-4 shadow-soft backdrop-blur-xl sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="font-display text-lg font-bold tracking-tight">Your device</p>
+          <p className="font-display text-lg font-bold tracking-tight">{t('diagram.device')}</p>
           <p className="rounded-full bg-mint/12 px-2.5 py-0.5 text-xs font-semibold text-mint ring-1 ring-mint/30">
-            Files stay in here
+            {t('diagram.stays')}
           </p>
         </div>
         <div className="relative mt-5">
@@ -166,9 +168,9 @@ export function PrivacyDiagram({ className = '' }: { className?: string }) {
                 >
                   <StopIcon id={s.id} />
                 </span>
-                <span className="mt-2 text-[13px] leading-tight font-semibold">{s.label}</span>
+                <span className="mt-2 text-[13px] leading-tight font-semibold">{t(s.label)}</span>
                 <span className="mt-0.5 hidden text-xs leading-snug text-muted sm:block">
-                  {s.note}
+                  {t(s.note)}
                 </span>
               </li>
             ))}
@@ -180,7 +182,7 @@ export function PrivacyDiagram({ className = '' }: { className?: string }) {
       <div className="flex flex-col justify-center gap-4 px-2 md:px-0" aria-hidden="true">
         <Lane
           vertical={stacked}
-          label={<span className="text-violet-ink">App code comes in, once</span>}
+          label={<span className="text-violet-ink">{t('diagram.codeIn')}</span>}
         >
           <div
             className={`absolute bg-violet/25 ${
@@ -203,7 +205,10 @@ export function PrivacyDiagram({ className = '' }: { className?: string }) {
                 />
               ))}
         </Lane>
-        <Lane vertical={stacked} label={<span className="text-coral">Files have no way out</span>}>
+        <Lane
+          vertical={stacked}
+          label={<span className="text-coral">{t('diagram.noWayOut')}</span>}
+        >
           <div
             className={`absolute border-coral/40 ${
               stacked
@@ -236,17 +241,12 @@ export function PrivacyDiagram({ className = '' }: { className?: string }) {
 
       {/* The site: a folder of static files and nothing else. */}
       <div className="rounded-[24px] border border-dashed border-line-strong p-4 sm:p-5">
-        <p className="font-display text-lg font-bold tracking-tight">The PDFPip site</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
-          Plain files on GitHub Pages: the page, its styles and its code. No server program, no
-          database, nowhere to put a file.
-        </p>
+        <p className="font-display text-lg font-bold tracking-tight">{t('diagram.site')}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{t('diagram.siteBody')}</p>
       </div>
 
       <figcaption id="privacy-diagram-caption" className="sr-only">
-        Your file goes from your device, into this browser tab, through your own processor and into
-        your Downloads folder. The only thing that crosses to the PDFPip site is the app's code
-        coming to you. Nothing goes back.
+        {t('diagram.caption')}
       </figcaption>
     </figure>
   );

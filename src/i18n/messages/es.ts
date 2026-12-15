@@ -2105,6 +2105,25 @@ export const es: Translation<Messages> = {
     offline:
       'Estás sin conexión. Las herramientas siguen funcionando, porque nunca necesitaron internet.',
   },
+  diagram: {
+    file: 'Tu archivo',
+    fileNote: 'elegido o soltado',
+    tab: 'Esta pestaña',
+    tabNote: 'lo lee en memoria',
+    cpu: 'Tu procesador',
+    cpuNote: 'hace el trabajo',
+    save: 'Descargas',
+    saveNote: 'aquí llega el resultado',
+    device: 'Tu dispositivo',
+    stays: 'Los archivos se quedan aquí',
+    codeIn: 'El código de la app llega una vez',
+    noWayOut: 'Los archivos no tienen salida',
+    site: 'El sitio de PDFPip',
+    siteBody:
+      'Archivos simples en GitHub Pages: la página, sus estilos y su código. Sin programa de servidor, sin base de datos, sin ningún sitio donde guardar un archivo.',
+    caption:
+      'Tu archivo va de tu dispositivo a esta pestaña del navegador, pasa por tu propio procesador y termina en tu carpeta de Descargas. Lo único que cruza hacia el sitio de PDFPip es el código de la app, que llega a ti. Nada vuelve.',
+  },
   shortcuts: {
     title: 'Atajos de teclado',
     intro: 'Todo funciona sin ratón.',

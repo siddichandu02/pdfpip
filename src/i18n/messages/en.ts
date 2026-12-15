@@ -2039,6 +2039,25 @@ export const en = {
     tryIt: 'Try it: add your files, turn off your Wi-Fi, then press the button. It still works.',
     offline: "You're offline. The tools keep working, because they never needed the internet.",
   },
+  diagram: {
+    file: 'Your file',
+    fileNote: 'picked or dropped',
+    tab: 'This tab',
+    tabNote: 'reads it into memory',
+    cpu: 'Your processor',
+    cpuNote: 'does the work',
+    save: 'Downloads',
+    saveNote: 'the result lands here',
+    device: 'Your device',
+    stays: 'Files stay in here',
+    codeIn: 'App code comes in, once',
+    noWayOut: 'Files have no way out',
+    site: 'The PDFPip site',
+    siteBody:
+      'Plain files on GitHub Pages: the page, its styles and its code. No server program, no database, nowhere to put a file.',
+    caption:
+      'Your file goes from your device, into this browser tab, through your own processor and into your Downloads folder. The only thing that crosses to the PDFPip site is the app’s code coming to you. Nothing goes back.',
+  },
   shortcuts: {
     title: 'Keyboard shortcuts',
     intro: 'Everything works without a mouse.',
