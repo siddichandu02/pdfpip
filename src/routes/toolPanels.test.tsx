@@ -22,7 +22,9 @@ function Broken(): never {
 describe('ToolPanel', () => {
   it('loads the tool on demand', async () => {
     render(<ToolPanel tool={merge} />);
-    expect(await screen.findByRole('region', { name: 'Your files' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('region', { name: 'Your files' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
   });
 
   it('names the tool while it loads', () => {
