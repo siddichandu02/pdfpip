@@ -62,7 +62,7 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
   const [seen, setSeen] = useState<File | null>(null);
   if (file && seen !== file) {
     setSeen(file);
-    setSite((s) => ({ ...s, name: siteNameFrom(file.name) }));
+    setSite((s) => ({ ...s, name: siteNameFrom(file.name, t('favicon.mySite')) }));
   }
   const pic = opened.status === 'open' ? opened.shot : null;
   const edge = pic ? sharpEdge(pic.width, pic.height, look.fit) : SHARP_MIN;
@@ -75,7 +75,9 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
 
   const run = () => {
     if (!file || !isHexColor(site.themeColor)) return;
-    void start([file], { look, site, name: iconsZipName(file.name) });
+    // An empty name still needs one in the manifest, in the visitor's language.
+    const named = site.name.trim() ? site : { ...site, name: t('favicon.mySite') };
+    void start([file], { look, site: named, name: iconsZipName(file.name) });
   };
   const startOver = () => {
     reset();
@@ -119,7 +121,9 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
                     onReset={() => {
                       setLook(FIRST_LOOK);
                       setSite({
-                        name: file ? siteNameFrom(file.name) : t('favicon.mySite'),
+                        name: file
+                          ? siteNameFrom(file.name, t('favicon.mySite'))
+                          : t('favicon.mySite'),
                         themeColor: FIRST_THEME,
                       });
                     }}

@@ -147,6 +147,7 @@ describe('names', () => {
     expect(iconsZipName('.png')).toBe('site-icons.zip');
     expect(siteNameFrom('moon-bakery_logo-final.png')).toBe('Moon bakery');
     expect(siteNameFrom('logo.png')).toBe('My site');
+    expect(siteNameFrom('logo-final.png', 'Mi sitio')).toBe('Mi sitio');
   });
 
   it('measures the side that ends up across the icon', () => {

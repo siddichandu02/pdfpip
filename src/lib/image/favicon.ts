@@ -293,15 +293,18 @@ export function iconsZipName(name: string) {
   return `${stem}-icons.zip`;
 }
 
-/** A starting name for the site, from the picture's file name. */
-export function siteNameFrom(fileName: string) {
+/**
+ * A starting name for the site, from the picture's file name. `fallback` is
+ * used when nothing is left, in the visitor's language.
+ */
+export function siteNameFrom(fileName: string, fallback = 'My site') {
   const stem = fileName
     .replace(/\.[^.]+$/, '')
     .replace(/[-_]+/g, ' ')
     .replace(/\b(logo|icon|favicon|final|copy|v\d+)\b/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
-  return stem ? stem.replace(/^\w/, (c) => c.toUpperCase()) : 'My site';
+  return stem ? stem.replace(/^\w/, (c) => c.toUpperCase()) : fallback;
 }
 
 /**
