@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { shortName, type IconLook, type SiteInfo } from '../../lib/image/favicon';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import type { OpenedShot } from '../shot/useShot';
 import { IconCanvas } from './IconCanvas';
@@ -11,7 +12,8 @@ function Blank({ className = '' }: { className?: string }) {
 
 /** A browser window with your icon in the front tab, as small as it really is. */
 function BrowserTabs({ pic, look, site }: { pic: OpenedShot; look: IconLook; site: SiteInfo }) {
-  const name = site.name.trim() || 'My site';
+  const { t } = useI18n();
+  const name = site.name.trim() || t('favicon.mySite');
   return (
     <figure className="min-w-0">
       <div className="overflow-hidden rounded-2xl border border-line bg-[#e7e4f3] text-[#1b1733]">
@@ -25,13 +27,7 @@ function BrowserTabs({ pic, look, site }: { pic: OpenedShot; look: IconLook; sit
             className="flex min-w-0 flex-1 items-center gap-2 rounded-t-xl bg-white px-3 py-2 sm:max-w-60"
             data-testid="tab-preview"
           >
-            <IconCanvas
-              pic={pic}
-              look={look}
-              size={32}
-              shown={16}
-              label="Your icon in a browser tab, at real size"
-            />
+            <IconCanvas pic={pic} look={look} size={32} shown={16} label={t('favicon.inTab')} />
             <span className="truncate text-[13px] font-medium">{name}</span>
             <span aria-hidden="true" className="ml-auto text-xs opacity-70">
               ×
@@ -51,11 +47,11 @@ function BrowserTabs({ pic, look, site }: { pic: OpenedShot; look: IconLook; sit
           </span>
           <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-[#f1eff8] px-3 py-1.5 text-xs">
             <IconCanvas pic={pic} look={look} size={32} shown={14} />
-            <span className="truncate opacity-75">yoursite.com</span>
+            <span className="truncate opacity-75">{t('favicon.yourSite')}</span>
           </div>
         </div>
       </div>
-      <figcaption className="mt-2 text-xs text-muted">Browser tab and address bar</figcaption>
+      <figcaption className="mt-2 text-xs text-muted">{t('favicon.tabCaption')}</figcaption>
     </figure>
   );
 }
@@ -72,7 +68,8 @@ function HomeScreen({
   site: SiteInfo;
   variant: 'apple' | 'maskable';
 }) {
-  const label = shortName(site.name);
+  const { t } = useI18n();
+  const label = shortName(site.name.trim() ? site.name : t('favicon.mySite'));
   const apple = variant === 'apple';
   // iPhones round the corners into a squircle; Android cuts maskable icons to a circle.
   const shape = apple ? 'rounded-[22%]' : 'rounded-full';
@@ -94,7 +91,7 @@ function HomeScreen({
             size={apple ? 180 : 512}
             variant={variant}
             shown={44}
-            label={apple ? 'Your icon on an iPhone home screen' : 'Your icon on an Android phone'}
+            label={apple ? t('favicon.onIphone') : t('favicon.onAndroid')}
             className={`${shape} shadow-[0_3px_10px_rgb(0_0_0/0.25)]`}
           />
           <span className="w-full truncate text-center text-[10.5px] font-semibold text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.4)]">
@@ -107,28 +104,36 @@ function HomeScreen({
         <Blank className={`size-11 bg-white/25 ${shape}`} />
       </div>
       <figcaption className="mt-2 text-xs text-muted">
-        {apple ? 'iPhone home screen' : 'Android home screen'}
+        {apple ? t('favicon.iphoneHome') : t('favicon.androidHome')}
       </figcaption>
     </figure>
   );
 }
 
 const LADDER = [
-  { size: 512, shown: 60, variant: 'plain', label: '512' },
-  { size: 192, shown: 48, variant: 'plain', label: '192' },
-  { size: 180, shown: 44, variant: 'apple', label: 'Apple' },
-  { size: 512, shown: 48, variant: 'maskable', label: 'Maskable' },
-  { size: 32, shown: 32, variant: 'plain', label: '32' },
-  { size: 16, shown: 16, variant: 'plain', label: '16' },
+  { size: 512, shown: 60, variant: 'plain' },
+  { size: 192, shown: 48, variant: 'plain' },
+  { size: 180, shown: 44, variant: 'apple' },
+  { size: 512, shown: 48, variant: 'maskable' },
+  { size: 32, shown: 32, variant: 'plain' },
+  { size: 16, shown: 16, variant: 'plain' },
 ] as const;
 
 /** Every size you get, side by side, plus the 16 pixel one up close. */
 function Ladder({ pic, look }: { pic: OpenedShot; look: IconLook }) {
+  const { t } = useI18n();
+  // Apple is a name, so it reads the same in every language.
+  const caption = (r: (typeof LADDER)[number]) =>
+    r.variant === 'apple'
+      ? 'Apple'
+      : r.variant === 'maskable'
+        ? t('favicon.maskable')
+        : `${r.size}`;
   return (
     <figure className="min-w-0">
       <ul className="flex flex-wrap items-end gap-x-3 gap-y-3 rounded-2xl border border-line bg-canvas/40 p-4">
         {LADDER.map((r) => (
-          <li key={r.label} className="flex flex-col items-center gap-1.5">
+          <li key={`${r.variant}-${r.size}`} className="flex flex-col items-center gap-1.5">
             <span className="shot-checker relative block rounded-md">
               <IconCanvas
                 pic={pic}
@@ -136,33 +141,27 @@ function Ladder({ pic, look }: { pic: OpenedShot; look: IconLook }) {
                 size={r.size}
                 variant={r.variant}
                 shown={r.shown}
-                label={`${r.size} pixel ${r.variant === 'apple' ? 'Apple ' : r.variant === 'maskable' ? 'maskable ' : ''}icon`}
+                label={t(`favicon.${r.variant}Icon`, { size: r.size })}
               />
               {r.variant === 'maskable' ? (
                 <span
                   aria-hidden="true"
-                  title="Safe zone: Android may trim anything outside this circle"
+                  title={t('favicon.safeZone')}
                   className="absolute inset-[10%] rounded-full border border-dashed border-white mix-blend-difference"
                 />
               ) : null}
             </span>
-            <span className="text-xs font-semibold text-muted">{r.label}</span>
+            <span className="text-xs font-semibold text-muted">{caption(r)}</span>
           </li>
         ))}
         <li className="flex flex-col items-center gap-1.5">
           <span className="shot-checker block rounded-md">
-            <IconCanvas
-              pic={pic}
-              look={look}
-              size={16}
-              shown={48}
-              label="The 16 pixel icon enlarged to show each pixel"
-            />
+            <IconCanvas pic={pic} look={look} size={16} shown={48} label={t('favicon.enlarged')} />
           </span>
-          <span className="text-xs font-semibold text-muted">16 up close</span>
+          <span className="text-xs font-semibold text-muted">{t('favicon.upClose')}</span>
         </li>
       </ul>
-      <figcaption className="mt-2 text-xs text-muted">Every size in the zip</figcaption>
+      <figcaption className="mt-2 text-xs text-muted">{t('favicon.everySize')}</figcaption>
     </figure>
   );
 }

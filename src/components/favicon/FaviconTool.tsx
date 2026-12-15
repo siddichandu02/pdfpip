@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { isHeic } from '../../lib/image/convert-names';
 import {
   headTags,
@@ -30,27 +31,33 @@ import { WaitStage } from '../wait/WaitStage';
 import { FIRST_LOOK } from './iconLook';
 import { IconPanel } from './IconPanel';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Measuring your picture' },
-  { id: 'working', label: 'Shrinking it to every size' },
-  { id: 'packing', label: 'Packing the zip' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 const FIRST_THEME = '#ffffff';
 
 /** Favicon and app icon generator: one picture in, every icon size a site needs out. */
 export function FaviconTool({ tool }: { tool: ToolInfo }) {
+  const { t, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`favicon.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const file = queue.items[0]?.file;
   const opened = useShot(file);
   const { job: work, clock, start, reset } = useIconsJob(undefined, Boolean(file));
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const thumbs = useThumbnails(job.status === 'running' && file ? [file] : [], 1);
 
   const [look, setLook] = useState<IconLook>(FIRST_LOOK);
-  const [site, setSite] = useState<SiteInfo>({ name: 'My site', themeColor: FIRST_THEME });
+  const [site, setSite] = useState<SiteInfo>(() => ({
+    name: t('favicon.mySite'),
+    themeColor: FIRST_THEME,
+  }));
   // Each new picture names the site after its file, which is usually close.
   const [seen, setSeen] = useState<File | null>(null);
   if (file && seen !== file) {
@@ -59,10 +66,7 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
   }
   const pic = opened.status === 'open' ? opened.shot : null;
   const edge = pic ? sharpEdge(pic.width, pic.height, look.fit) : SHARP_MIN;
-  const soft =
-    edge < SHARP_MIN
-      ? `Your picture is ${edge} pixels across here, so the 512 icons will look a little soft. A picture of ${SHARP_MIN} pixels or more works best.`
-      : null;
+  const soft = edge < SHARP_MIN ? t('favicon.soft', { edge, min: SHARP_MIN }) : null;
 
   const heic = file ? isHeic(file) : false;
   useEffect(() => {
@@ -115,7 +119,7 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
                     onReset={() => {
                       setLook(FIRST_LOOK);
                       setSite({
-                        name: file ? siteNameFrom(file.name) : 'My site',
+                        name: file ? siteNameFrom(file.name) : t('favicon.mySite'),
                         themeColor: FIRST_THEME,
                       });
                     }}
@@ -123,12 +127,11 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
                   />
                 ) : opened.status === 'failed' ? (
                   <p role="alert" className="font-semibold">
-                    {opened.file.name} could not be opened. It may be damaged or not really an
-                    image. Try another picture.
+                    {t('favicon.cantOpen', { name: opened.file.name })}
                   </p>
                 ) : opened.status === 'opening' ? (
                   <p role="status" className="text-muted">
-                    Opening your picture…
+                    {t('favicon.opening')}
                   </p>
                 ) : null
               }
@@ -143,8 +146,8 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={`Making icons from ${file?.name ?? 'your picture'}`}
-                steps={STEPS}
+                title={t('favicon.title', { name: file?.name ?? '' })}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -157,20 +160,23 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your icons are ready"
+                title={t('favicon.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={`${job.files.length} files: ${job.files.join(', ')}.`}
+                details={t('favicon.details', {
+                  count: job.files.length,
+                  names: job.files.join(', '),
+                })}
                 extra={<Result preview={job.preview} site={site} />}
-                downloadLabel="Download zip"
+                downloadLabel={t('favicon.download')}
                 actions={[
-                  { label: 'Change the icons', onClick: reset },
-                  { label: 'Make icons from another picture', onClick: startOver },
+                  { label: t('favicon.change'), onClick: reset },
+                  { label: t('favicon.again'), onClick: startOver },
                 ]}
               />
             ) : (
               <ErrorCard
-                title="Your icons were not made"
+                title={t('favicon.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 reason={job.reason}
@@ -187,6 +193,7 @@ export function FaviconTool({ tool }: { tool: ToolInfo }) {
 
 /** The big icon, plus the tags to paste into the page, with a copy button. */
 function Result({ preview, site }: { preview: Blob; site: SiteInfo }) {
+  const { t } = useI18n();
   const url = useObjectUrl(preview);
   const copier = useCopy();
   const tags = headTags(site);
@@ -195,26 +202,26 @@ function Result({ preview, site }: { preview: Blob; site: SiteInfo }) {
       {url ? (
         <img
           src={url}
-          alt="Your 512 pixel icon"
+          alt={t('favicon.bigIcon')}
           width={512}
           height={512}
           className="shot-checker mx-auto size-28 rounded-md"
         />
       ) : null}
       <div className="mt-5 flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold">Paste into your page&apos;s &lt;head&gt;</p>
+        <p className="text-sm font-semibold">{t('favicon.pasteHead')}</p>
         <button
           type="button"
-          onClick={() => void copier.copy(tags, 'tags', 'the tags')}
+          onClick={() => void copier.copy(tags, 'tags', t('favicon.theTags'))}
           className="rounded-xl border border-line bg-canvas/60 px-3.5 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sky)] active:scale-95"
         >
-          {copier.copied === 'tags' ? 'Copied' : 'Copy tags'}
+          {copier.copied === 'tags' ? t('favicon.copied') : t('favicon.copyTags')}
         </button>
       </div>
       <pre
         className="mt-2 max-h-48 overflow-auto rounded-2xl border border-line bg-[#0b0b1a] p-4 text-[12px] leading-relaxed text-[#e9e7ff]"
         tabIndex={0}
-        aria-label="Tags for your page"
+        aria-label={t('favicon.tagsLabel')}
         data-testid="icon-tags"
       >
         <code>{tags}</code>

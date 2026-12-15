@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n';
 import { isHexColor, type IconLook, type SiteInfo } from '../../lib/image/favicon';
 import { Button } from '../ui';
 import type { Accent } from '../ui/accent';
@@ -27,22 +28,21 @@ export function IconPanel({
   onReset: () => void;
   onRun: () => void;
 }) {
+  const { t } = useI18n();
   const ready = isHexColor(site.themeColor);
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="font-display text-xl font-bold tracking-tight">Your icons</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t('favicon.heading')}</h2>
         <button
           type="button"
           onClick={onReset}
           className="text-sm font-semibold text-muted underline decoration-dotted underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         >
-          Back to the first look
+          {t('favicon.firstLook')}
         </button>
       </div>
-      <p className="mt-1 text-sm text-muted">
-        See your icon where people will meet it. Each one is drawn the same way as the saved file.
-      </p>
+      <p className="mt-1 text-sm text-muted">{t('favicon.intro')}</p>
 
       <div className="mt-6 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
         <div className="min-w-0">
@@ -61,9 +61,7 @@ export function IconPanel({
       </div>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted">
-          A zip with favicon.ico, 6 PNG icons, the web app manifest and the tags for your page.
-        </p>
+        <p className="text-muted">{t('favicon.youGet')}</p>
         <Button
           variant="accent"
           accent={accent}
@@ -73,7 +71,7 @@ export function IconPanel({
           disabled={!ready}
           className="shrink-0"
         >
-          Save icons
+          {t('favicon.button')}
         </Button>
       </div>
     </div>
