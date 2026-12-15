@@ -2428,6 +2428,83 @@ export const en = {
     mit: 'MIT license',
     news: "what's new",
   },
+  faqPage: {
+    title: 'Questions, answered.',
+    lede: 'The short version: your files stay on your device, it is free, and it works offline. The longer version is below.',
+    search: 'Search the questions',
+    placeholder: 'heic, offline, password',
+    noMatch: 'No question matches that.',
+    matches: { one: '{count} question matches.', other: '{count} questions match.' },
+    topicsNav: 'Topics',
+    nothing: 'Nothing here about “{query}”. {showAll} or ask on GitHub.',
+    showAll: 'Show every question',
+    still: 'Still wondering about something? See {privacy} or {github}.',
+    stillPrivacy: 'how files stay on your device',
+    stillGithub: 'ask on GitHub',
+    topics: {
+      privacy: 'Privacy and safety',
+      files: 'Files and limits',
+      using: 'Using PDFPip',
+    },
+    q: {
+      uploaded: 'Are my files uploaded anywhere?',
+      sure: 'How can I be sure?',
+      copy: 'Do you keep a copy of my files?',
+      confidential: 'Is it fine for contracts, IDs and other private papers?',
+      size: 'How big can my files be?',
+      password: 'Can it open a PDF with a password?',
+      heic: 'Does it work with iPhone photos?',
+      quality: 'Will compressing make my file look worse?',
+      location: 'What about the location saved in my photos?',
+      offline: 'Does it work offline?',
+      browsers: 'Which browsers does it work in?',
+      cost: 'Is it really free?',
+      keyboard: 'Can I use it from the keyboard?',
+      bug: 'Something did not work. What can I do?',
+    },
+    a: {
+      uploaded:
+        'No. Every tool runs inside this browser tab, on your own processor. The site is a folder of plain files on GitHub Pages with no server program behind it, so there is nowhere a file could be sent.',
+      sure: 'The privacy page shows a live reading from your browser of every request this page has made, and it would name any other site. You can also add a file, turn off your Wi-Fi and run the tool: it still finishes.',
+      sure2: 'The code is open on GitHub, so anyone can read exactly what it does.',
+      copy: 'No. A file is held in this tab while you work on it and is gone when you close the tab. The only copy that stays is the one you save to your Downloads folder.',
+      confidential:
+        'Yes, that is what it is made for. Since nothing leaves your device, the only thing to think about is your device itself: who else uses it and where the saved file ends up.',
+      size: 'Each PDF can be up to 200 MB and each photo up to 50 MB. Work happens in your device’s memory, so a laptop handles more than a phone. Every tool gives a heads-up when your files are big for the device you are on, a little sooner on phones, and suggests smaller batches if the browser might run out of memory.',
+      password:
+        'Not yet. When a PDF is locked, the tool shows how to make an unlocked copy: open it in your browser or PDF reader with the password, choose Print, then “Save as PDF”, and add that copy instead.',
+      heic: 'Yes. Every image tool opens HEIC photos and decodes them on your device. Convert image can turn them into JPG, PNG or WebP.',
+      quality:
+        'You choose. Compress PDF’s lightest level only tidies the file and changes nothing you can see, and it never hands back a file bigger than the one you gave it. Compress image shows your own photo before and after, with the real sizes, while you move the slider.',
+      location:
+        'Remove EXIF shows what a photo carries (where and when it was taken, the camera, the apps that edited it) and strips all of it. Compress image also leaves camera and location details out of the copies it makes.',
+      offline:
+        'Yes. After your first visit your browser keeps the whole app, so it opens and works with no connection. You can also install it: Chrome, Edge and Android offer it on the home page, and on iPhone or iPad you add it from Safari’s Share menu.',
+      offline2:
+        'Image to text is the one exception: its reader and language packs are a few megabytes each, so they are only downloaded when you first use them. After that they work offline too.',
+      browsers: 'Recent versions of Chrome, Edge, Firefox and Safari, on computers and phones.',
+      cost: 'Yes. No sign-up, no paid version, no limits on how often you use it. It is open source under the MIT license.',
+      keyboard:
+        'Press Ctrl K (Cmd K on a Mac) on any page to find a tool by name or by what you want to do, and ? to see every shortcut.',
+      bug: 'Reloading the page fixes most problems after an update. If it keeps happening, open an issue on GitHub and say which tool and browser you used. Please do not attach a private file.',
+    },
+    words: {
+      uploaded: 'upload server cloud send',
+      sure: 'proof trust verify check network',
+      copy: 'store delete keep history',
+      confidential: 'confidential passport id bank tax secure sensitive',
+      size: 'size limit large mb gb memory',
+      password: 'locked encrypted protected password',
+      heic: 'heic iphone apple photo',
+      quality: 'compress quality blurry smaller',
+      location: 'exif gps location metadata camera',
+      offline: 'offline install app wifi internet pwa',
+      browsers: 'browser chrome firefox safari edge phone android ios',
+      cost: 'free price cost pay premium',
+      keyboard: 'keyboard shortcut keys search',
+      bug: 'bug error broken problem help report',
+    },
+  },
 } as const;
 
 export type Messages = typeof en;

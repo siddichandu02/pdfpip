@@ -1,13 +1,17 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FAQ, searchFaq, type FaqEntry } from '../components/info/faq';
+import { faqIn, searchFaq, type FaqEntry } from '../components/info/faq';
 import { InfoPage } from '../components/info/InfoPage';
 import { REPO_URL } from '../components/layout/Header';
 import { Pip } from '../components/pip/Pip';
 import { useDocumentTitle } from '../useDocumentTitle';
 import { useI18n } from '../i18n';
+import { rich } from '../i18n/rich';
 import { useStillMotion } from '../useStillMotion';
+
+const linkClass =
+  'font-semibold text-fg underline decoration-line-strong decoration-2 underline-offset-4 hover:decoration-fg';
 
 function Question({
   entry,
@@ -77,12 +81,14 @@ function Question({
 }
 
 export default function Faq() {
-  useDocumentTitle(useI18n().t('pages.faq'));
+  const { t, tn } = useI18n();
+  useDocumentTitle(t('pages.faq'));
+  const faq = useMemo(() => faqIn(t), [t]);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(['uploaded']));
-  const topics = searchFaq(FAQ, query);
+  const topics = searchFaq(faq, query);
   const searching = query.trim() !== '';
-  const found = topics.reduce((n, t) => n + t.entries.length, 0);
+  const found = topics.reduce((n, topic) => n + topic.entries.length, 0);
 
   const toggle = (id: string) =>
     setOpen((prev) => {
@@ -94,19 +100,14 @@ export default function Faq() {
 
   return (
     <InfoPage
-      title="Questions, answered."
-      lede={
-        <p>
-          The short version: your files stay on your device, it is free, and it works offline. The
-          longer version is below.
-        </p>
-      }
+      title={t('faqPage.title')}
+      lede={<p>{t('faqPage.lede')}</p>}
       aside={<Pip accessory="magnifier" watch className="h-36" />}
     >
       <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <label htmlFor="faq-search" className="text-sm font-semibold">
-            Search the questions
+            {t('faqPage.search')}
           </label>
           <div className="relative mt-2">
             <svg
@@ -127,31 +128,29 @@ export default function Faq() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="heic, offline, password"
+              placeholder={t('faqPage.placeholder')}
               className="h-11 w-full rounded-control border border-line-strong bg-surface pr-3 pl-10 shadow-soft backdrop-blur-xl placeholder:text-muted/70 focus:border-violet focus:outline-none"
             />
           </div>
           <p className="mt-2 text-sm text-muted" aria-live="polite">
-            {searching
-              ? found === 0
-                ? 'No question matches that.'
-                : `${found} ${found === 1 ? 'question matches' : 'questions match'}.`
-              : null}
+            {searching ? (found === 0 ? t('faqPage.noMatch') : tn('faqPage.matches', found)) : null}
           </p>
-          <nav aria-label="Topics" className="mt-6 hidden lg:block">
+          <nav aria-label={t('faqPage.topicsNav')} className="mt-6 hidden lg:block">
             <ul className="space-y-1 border-l border-line">
-              {FAQ.map((t) => (
-                <li key={t.id}>
+              {faq.map((topic) => (
+                <li key={topic.id}>
                   <a
-                    href={`#faq-${t.id}`}
+                    href={`#faq-${topic.id}`}
                     onClick={(e) => {
                       // Hash links belong to the router, so scroll by hand.
                       e.preventDefault();
-                      document.getElementById(`faq-${t.id}`)?.scrollIntoView({ block: 'start' });
+                      document
+                        .getElementById(`faq-${topic.id}`)
+                        ?.scrollIntoView({ block: 'start' });
                     }}
                     className="-ml-px block border-l-2 border-transparent py-1 pl-4 text-sm text-muted transition-colors hover:border-violet hover:text-fg"
                   >
-                    {t.title}
+                    {topic.title}
                   </a>
                 </li>
               ))}
@@ -160,18 +159,18 @@ export default function Faq() {
         </div>
 
         <div>
-          {topics.map((t) => (
+          {topics.map((topic) => (
             <section
-              key={t.id}
-              id={`faq-${t.id}`}
-              aria-labelledby={`faq-${t.id}-heading`}
+              key={topic.id}
+              id={`faq-${topic.id}`}
+              aria-labelledby={`faq-${topic.id}-heading`}
               className="scroll-mt-24 not-first:mt-12"
             >
-              <h2 id={`faq-${t.id}-heading`} className="text-sm font-bold text-violet-ink">
-                {t.title}
+              <h2 id={`faq-${topic.id}-heading`} className="text-sm font-bold text-violet-ink">
+                {topic.title}
               </h2>
               <ul className="mt-2 border-t border-line">
-                {t.entries.map((e) => (
+                {topic.entries.map((e) => (
                   <Question
                     key={e.id}
                     entry={e}
@@ -186,36 +185,39 @@ export default function Faq() {
             <div className="flex flex-col items-start gap-4 rounded-[22px] border border-dashed border-line-strong p-6">
               <Pip pose="puzzled" className="h-20" />
               <p className="leading-relaxed text-muted">
-                Nothing here about &ldquo;{query.trim()}&rdquo;.{' '}
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className="font-semibold text-fg underline decoration-violet/60 decoration-2 underline-offset-4"
-                >
-                  Show every question
-                </button>{' '}
-                or ask on GitHub.
+                {rich((v) => t('faqPage.nothing', v), {
+                  query: query.trim(),
+                  showAll: (
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      className="font-semibold text-fg underline decoration-violet/60 decoration-2 underline-offset-4"
+                    >
+                      {t('faqPage.showAll')}
+                    </button>
+                  ),
+                })}
               </p>
             </div>
           ) : null}
           <p className="mt-12 text-sm leading-relaxed text-muted">
-            Still wondering about something? See{' '}
-            <Link
-              to="/privacy"
-              className="font-semibold text-fg underline decoration-line-strong decoration-2 underline-offset-4 hover:decoration-fg"
-            >
-              how files stay on your device
-            </Link>{' '}
-            or{' '}
-            <a
-              href={`${REPO_URL}/issues`}
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-fg underline decoration-line-strong decoration-2 underline-offset-4 hover:decoration-fg"
-            >
-              ask on GitHub
-            </a>
-            .
+            {rich((v) => t('faqPage.still', v), {
+              privacy: (
+                <Link to="/privacy" className={linkClass}>
+                  {t('faqPage.stillPrivacy')}
+                </Link>
+              ),
+              github: (
+                <a
+                  href={`${REPO_URL}/issues`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={linkClass}
+                >
+                  {t('faqPage.stillGithub')}
+                </a>
+              ),
+            })}
           </p>
         </div>
       </div>

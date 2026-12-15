@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { loadMessages } from '../i18n/load';
 import { renderApp } from '../test/renderApp';
 
 describe('faq page', () => {
@@ -38,5 +39,32 @@ describe('faq page', () => {
     expect(screen.getByText('No question matches that.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Show every question' }));
     expect(screen.getByRole('button', { name: 'Is it really free?' })).toBeInTheDocument();
+  });
+
+  it('asks and searches in Spanish', async () => {
+    await loadMessages('es');
+    renderApp('/faq', 'es');
+    expect(
+      await screen.findByRole(
+        'button',
+        { name: '¿Se suben mis archivos a algún sitio?' },
+        { timeout: 5000 },
+      ),
+    ).toHaveAttribute('aria-expanded', 'true');
+    const search = screen.getByRole('searchbox', { name: 'Busca en las preguntas' });
+    // Accents are optional, and the English search words still work.
+    await userEvent.type(search, 'contrasena');
+    expect(screen.getByText('1 pregunta coincide.')).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: '¿Puede abrir un PDF con contraseña?' }),
+    ).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'free');
+    expect(screen.getByRole('region', { name: '¿De verdad es gratis?' })).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'cebra');
+    expect(screen.getByText(/Aquí no hay nada sobre «cebra»\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'pregunta en GitHub' })).toBeInTheDocument();
+    document.documentElement.lang = 'en';
   });
 });

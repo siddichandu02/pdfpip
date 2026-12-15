@@ -2507,4 +2507,82 @@ export const es: Translation<Messages> = {
     mit: 'licencia MIT',
     news: 'novedades',
   },
+  faqPage: {
+    title: 'Preguntas, respondidas.',
+    lede: 'La versión corta: tus archivos se quedan en tu dispositivo, es gratis y funciona sin conexión. La versión larga está abajo.',
+    search: 'Busca en las preguntas',
+    placeholder: 'heic, sin conexión, contraseña',
+    noMatch: 'Ninguna pregunta coincide.',
+    matches: { one: '{count} pregunta coincide.', other: '{count} preguntas coinciden.' },
+    topicsNav: 'Temas',
+    nothing: 'Aquí no hay nada sobre «{query}». {showAll} o pregunta en GitHub.',
+    showAll: 'Mostrar todas las preguntas',
+    still: '¿Te queda alguna duda? Mira {privacy} o {github}.',
+    stillPrivacy: 'cómo se quedan tus archivos en tu dispositivo',
+    stillGithub: 'pregunta en GitHub',
+    topics: {
+      privacy: 'Privacidad y seguridad',
+      files: 'Archivos y límites',
+      using: 'Cómo usar PDFPip',
+    },
+    q: {
+      uploaded: '¿Se suben mis archivos a algún sitio?',
+      sure: '¿Cómo puedo estar seguro?',
+      copy: '¿Guardáis una copia de mis archivos?',
+      confidential: '¿Sirve para contratos, documentos de identidad y otros papeles privados?',
+      size: '¿De qué tamaño pueden ser mis archivos?',
+      password: '¿Puede abrir un PDF con contraseña?',
+      heic: '¿Funciona con fotos de iPhone?',
+      quality: '¿Comprimir hará que mi archivo se vea peor?',
+      location: '¿Y la ubicación guardada en mis fotos?',
+      offline: '¿Funciona sin conexión?',
+      browsers: '¿En qué navegadores funciona?',
+      cost: '¿De verdad es gratis?',
+      keyboard: '¿Puedo usarlo con el teclado?',
+      bug: 'Algo no ha funcionado. ¿Qué puedo hacer?',
+    },
+    a: {
+      uploaded:
+        'No. Cada herramienta funciona dentro de esta pestaña, con tu propio procesador. El sitio es una carpeta de archivos sencillos en GitHub Pages sin ningún programa de servidor detrás, así que no hay ningún lugar al que se pueda enviar un archivo.',
+      sure: 'La página de privacidad muestra una lectura en directo de tu navegador con cada petición que ha hecho esta página, y nombraría cualquier otro sitio. También puedes añadir un archivo, apagar el wifi y usar la herramienta: termina igual.',
+      sure2:
+        'El código está abierto en GitHub, así que cualquiera puede leer exactamente lo que hace.',
+      copy: 'No. Un archivo se guarda en esta pestaña mientras trabajas con él y desaparece al cerrarla. La única copia que queda es la que guardas en tu carpeta de descargas.',
+      confidential:
+        'Sí, para eso está hecho. Como nada sale de tu dispositivo, lo único en lo que pensar es en el propio dispositivo: quién más lo usa y dónde acaba el archivo guardado.',
+      size: 'Cada PDF puede pesar hasta 200 MB y cada foto hasta 50 MB. El trabajo se hace en la memoria de tu dispositivo, así que un portátil puede con más que un móvil. Cada herramienta te avisa cuando tus archivos son grandes para el dispositivo que usas, algo antes en los móviles, y propone tandas más pequeñas si el navegador pudiera quedarse sin memoria.',
+      password:
+        'Todavía no. Cuando un PDF está bloqueado, la herramienta explica cómo hacer una copia desbloqueada: ábrelo en el navegador o en tu lector de PDF con la contraseña, elige Imprimir y luego «Guardar como PDF», y añade esa copia.',
+      heic: 'Sí. Todas las herramientas de imagen abren fotos HEIC y las descodifican en tu dispositivo. Convertir imagen puede pasarlas a JPG, PNG o WebP.',
+      quality:
+        'Tú decides. El nivel más suave de Comprimir PDF solo ordena el archivo y no cambia nada visible, y nunca devuelve un archivo más grande que el que le diste. Comprimir imagen muestra tu propia foto antes y después, con los tamaños reales, mientras mueves el control.',
+      location:
+        'Quitar EXIF muestra lo que lleva una foto (dónde y cuándo se hizo, la cámara, las apps que la editaron) y lo elimina todo. Comprimir imagen también deja fuera los datos de la cámara y de ubicación en las copias que hace.',
+      offline:
+        'Sí. Después de tu primera visita, el navegador guarda la app entera, así que abre y funciona sin conexión. También puedes instalarla: Chrome, Edge y Android lo ofrecen en la página de inicio, y en iPhone o iPad se añade desde el menú Compartir de Safari.',
+      offline2:
+        'Imagen a texto es la única excepción: su lector y sus paquetes de idioma ocupan unos pocos megabytes cada uno, así que solo se descargan la primera vez que los usas. Después también funcionan sin conexión.',
+      browsers: 'Versiones recientes de Chrome, Edge, Firefox y Safari, en ordenadores y móviles.',
+      cost: 'Sí. Sin registro, sin versión de pago, sin límites de uso. Es de código abierto con licencia MIT.',
+      keyboard:
+        'Pulsa Ctrl K (Cmd K en un Mac) en cualquier página para buscar una herramienta por su nombre o por lo que quieres hacer, y ? para ver todos los atajos.',
+      bug: 'Recargar la página arregla la mayoría de los problemas después de una actualización. Si sigue pasando, abre una incidencia en GitHub y di qué herramienta y qué navegador usaste. Por favor, no adjuntes ningún archivo privado.',
+    },
+    words: {
+      uploaded: 'subir servidor nube enviar',
+      sure: 'prueba confianza verificar comprobar red',
+      copy: 'guardar borrar conservar historial',
+      confidential: 'confidencial pasaporte dni banco impuestos seguro sensible',
+      size: 'tamaño límite grande mb gb memoria',
+      password: 'bloqueado cifrado protegido contraseña',
+      heic: 'heic iphone apple foto',
+      quality: 'comprimir calidad borroso pequeño',
+      location: 'exif gps ubicación metadatos cámara',
+      offline: 'sin conexión instalar app wifi internet pwa',
+      browsers: 'navegador chrome firefox safari edge móvil android ios',
+      cost: 'gratis precio coste pagar premium',
+      keyboard: 'teclado atajo teclas buscar',
+      bug: 'fallo error roto problema ayuda informar',
+    },
+  },
 };
