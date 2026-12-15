@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { __test } from '../../lib/netWatch';
 import { resetOffline, startOffline } from '../../offline/offline';
 import { PrivacyProof } from './PrivacyProof';
@@ -73,5 +74,59 @@ describe('PrivacyProof', () => {
       worker.dispatchEvent(new Event('statechange'));
     });
     expect(screen.getByTestId('saved-copy')).toHaveTextContent(/saved on this device/i);
+  });
+});
+
+describe('PrivacyProof in another language', () => {
+  afterEach(() => {
+    __test.reset();
+    setOnline(true);
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('reads the check out in Spanish', async () => {
+    await loadMessages('es');
+    render(
+      <I18nProvider initial="es">
+        <PrivacyProof since={0} scope="tool" />
+      </I18nProvider>,
+    );
+    act(() =>
+      __test.record([
+        { name: '/pdfpip/assets/merge.worker-abc.js', startTime: 1, transferSize: 2048 },
+        { name: '/pdfpip/assets/pdf-lib-def.js', startTime: 2, transferSize: 2048 },
+      ]),
+    );
+    expect(screen.getByRole('region', { name: 'Comprobación de privacidad' })).toBeVisible();
+    expect(screen.getByText('bytes enviados a otros sitios')).toBeVisible();
+    expect(screen.getByText('Comprobado en directo, sigue en cero')).toBeVisible();
+    expect(
+      screen.getByText(/^2 archivos \(.+\) llegaron de este sitio desde que abriste/),
+    ).toBeVisible();
+    expect(screen.getByTestId('last-request')).toHaveTextContent(
+      'Última petición: pdf-lib-def.js, desde este sitio',
+    );
+    act(() => setOnline(false));
+    expect(await screen.findByText(/^Estás sin conexión/)).toBeInTheDocument();
+  });
+
+  it('names another site in Hindi', async () => {
+    await loadMessages('hi');
+    render(
+      <I18nProvider initial="hi">
+        <PrivacyProof />
+      </I18nProvider>,
+    );
+    act(() =>
+      __test.record([
+        { name: 'https://tracker.example.com/p.gif', startTime: 1, transferSize: 43 },
+      ]),
+    );
+    expect(screen.getByText('tracker.example.com को अनुरोध')).toBeVisible();
+    expect(screen.getByText('दूसरी साइटों को भेजे गए')).toBeVisible();
+    expect(screen.getByTestId('last-request')).toHaveTextContent(
+      'आख़िरी अनुरोध: p.gif, tracker.example.com को',
+    );
   });
 });
