@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { ToastContext, type ToastApi, type ToastOptions, type ToastTone } from './toast-context';
 
 interface ToastItem {
@@ -21,6 +22,7 @@ const toneStyles: Record<ToastTone, { ring: string; icon: string }> = {
 let nextId = 1;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t: say } = useI18n();
   const [items, setItems] = useState<ToastItem[]>([]);
 
   const dismiss = useCallback((id: number) => {
@@ -48,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <ol
-        aria-label="Notifications"
+        aria-label={say('toast.list')}
         className="pointer-events-none fixed inset-x-0 bottom-[env(safe-area-inset-bottom)] z-[60] flex flex-col items-center gap-2.5 p-4 sm:inset-x-auto sm:right-[env(safe-area-inset-right)] sm:items-end sm:p-6"
       >
         <AnimatePresence initial={false}>
@@ -62,6 +64,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) => void }) {
+  const { t: say } = useI18n();
   const reduced = useReducedMotion();
   const [paused, setPaused] = useState(false);
   const tone = toneStyles[item.tone];
@@ -120,7 +123,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
       <button
         type="button"
         onClick={() => onDismiss(id)}
-        aria-label="Dismiss notification"
+        aria-label={say('toast.dismiss')}
         className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-surface-strong hover:text-fg"
       >
         <svg

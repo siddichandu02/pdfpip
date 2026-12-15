@@ -2085,6 +2085,16 @@ export const en = {
       pointer: 'Zoom where the pointer is',
     },
   },
+  compare: {
+    original: 'Original',
+    compressed: 'Compressed',
+    label: 'Compare original and compressed',
+    value: '{before}% original, {after}% compressed',
+  },
+  toast: {
+    list: 'Notifications',
+    dismiss: 'Dismiss notification',
+  },
   palette: {
     label: 'Search tools and actions',
     placeholder: 'What do you want to do?',

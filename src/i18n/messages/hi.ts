@@ -2072,6 +2072,16 @@ export const hi: Translation<Messages> = {
       pointer: 'पॉइंटर की जगह पर ज़ूम करें',
     },
   },
+  compare: {
+    original: 'मूल',
+    compressed: 'छोटी की गई',
+    label: 'मूल और छोटी की गई की तुलना करें',
+    value: '{before}% मूल, {after}% छोटी की गई',
+  },
+  toast: {
+    list: 'सूचनाएं',
+    dismiss: 'सूचना हटाएं',
+  },
   palette: {
     label: 'टूल और काम खोजें',
     placeholder: 'आप क्या करना चाहते हैं?',

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 import { accentFill, type Accent } from './accent';
 
 const focusRing: Record<Accent, string> = {
@@ -38,8 +39,8 @@ export function CompareSlider({
   before,
   after,
   beforeAlt,
-  beforeLabel = 'Original',
-  afterLabel = 'Compressed',
+  beforeLabel,
+  afterLabel,
   accent,
   frameClassName = 'aspect-[16/10]',
   fit = 'cover',
@@ -47,6 +48,7 @@ export function CompareSlider({
   aspect,
   testId,
 }: CompareSliderProps) {
+  const { t } = useI18n();
   const [split, setSplit] = useState(50);
   const objectFit = fit === 'cover' ? 'object-cover' : 'object-contain';
 
@@ -76,10 +78,10 @@ export function CompareSlider({
       ) : null}
 
       <span className="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
-        {beforeLabel}
+        {beforeLabel ?? t('compare.original')}
       </span>
       <span className="absolute top-3 right-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
-        {afterLabel}
+        {afterLabel ?? t('compare.compressed')}
       </span>
 
       {overlay}
@@ -113,8 +115,8 @@ export function CompareSlider({
         step={1}
         value={split}
         onChange={(e) => setSplit(Number(e.target.value))}
-        aria-label="Compare original and compressed"
-        aria-valuetext={`${split}% original, ${100 - split}% compressed`}
+        aria-label={t('compare.label')}
+        aria-valuetext={t('compare.value', { before: split, after: 100 - split })}
         className="peer absolute inset-0 size-full cursor-ew-resize opacity-0"
       />
       {/* Focus ring for keyboard users, drawn on the frame. */}

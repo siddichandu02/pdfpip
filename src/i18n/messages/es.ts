@@ -2151,6 +2151,16 @@ export const es: Translation<Messages> = {
       pointer: 'Acercar donde está el puntero',
     },
   },
+  compare: {
+    original: 'Sin comprimir',
+    compressed: 'Comprimida',
+    label: 'Comparar sin comprimir y comprimida',
+    value: '{before} % sin comprimir, {after} % comprimida',
+  },
+  toast: {
+    list: 'Avisos',
+    dismiss: 'Cerrar aviso',
+  },
   palette: {
     label: 'Buscar herramientas y acciones',
     placeholder: '¿Qué quieres hacer?',
