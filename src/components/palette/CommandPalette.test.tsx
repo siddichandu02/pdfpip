@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeAll, vi } from 'vitest';
 import {
   listenForInstall,
   remindLater,
@@ -12,6 +12,12 @@ import { TOOLS } from '../../tools';
 import { renderApp } from '../../test/renderApp';
 import { rememberTool, resetRecentCache } from './recent';
 import { closeOverlay } from './store';
+
+// The sheet is its own lazy chunk. Compile it once up front, with its own
+// time limit, so a busy machine does not eat into the first test's.
+beforeAll(async () => {
+  await import('./CommandPalette');
+}, 60_000);
 
 beforeEach(() => {
   localStorage.clear();

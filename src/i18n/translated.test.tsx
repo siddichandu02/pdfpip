@@ -4,6 +4,12 @@ import { closeOverlay } from '../components/palette/store';
 import { renderApp } from '../test/renderApp';
 import { loadMessages } from './load';
 
+// The palette sheet is its own lazy chunk. Compile it once up front, with its
+// own time limit, so a busy machine does not eat into a test's.
+beforeAll(async () => {
+  await import('../components/palette/CommandPalette');
+}, 60_000);
+
 afterEach(() => {
   // The open sheet lives in a shared store, so one test's palette must not
   // still be open in the next.
@@ -59,9 +65,7 @@ describe('tools in another language', () => {
 
   it('searches the command palette in Spanish, English words included', async () => {
     const user = userEvent.setup();
-    // Load the palette's own chunk first: on a busy machine compiling it can
-    // take longer than the wait below.
-    await Promise.all([loadMessages('es'), import('../components/palette/CommandPalette')]);
+    await loadMessages('es');
     renderApp('/', 'es');
     await screen.findByRole('heading', { level: 1 });
     await user.keyboard('{Control>}k{/Control}');
