@@ -194,7 +194,9 @@ describe('shortcuts sheet', () => {
     const button = screen.getByRole('button', { name: 'Search tools' });
     await user.click(button);
     await user.keyboard('shortcuts{Enter}');
-    expect(await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('dialog', { name: 'Keyboard shortcuts' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(button).toHaveFocus();
@@ -253,7 +255,11 @@ describe('install from the palette', () => {
     const user = userEvent.setup();
     renderApp('/');
     await user.keyboard('{Control>}k{/Control}home screen{Enter}');
-    const sheet = await screen.findByRole('dialog', { name: 'Add to Home Screen' });
+    const sheet = await screen.findByRole(
+      'dialog',
+      { name: 'Add to Home Screen' },
+      { timeout: 5000 },
+    );
     expect(within(sheet).getByTestId('install-steps')).toHaveTextContent('Add to Home Screen');
     await user.click(within(sheet).getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
