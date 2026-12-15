@@ -1,9 +1,13 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { closeOverlay } from '../components/palette/store';
 import { renderApp } from '../test/renderApp';
 import { loadMessages } from './load';
 
 afterEach(() => {
+  // The open sheet lives in a shared store, so one test's palette must not
+  // still be open in the next.
+  act(() => closeOverlay());
   localStorage.clear();
   document.documentElement.lang = 'en';
 });
@@ -129,6 +133,7 @@ describe('tools in another language', () => {
     await Promise.all([loadMessages('es'), import('../components/palette/ShortcutsSheet')]);
     const user = userEvent.setup();
     renderApp('/', 'es');
+    await screen.findByRole('heading', { level: 1 });
     await user.keyboard('?');
     const sheet = await screen.findByRole(
       'dialog',
@@ -147,6 +152,7 @@ describe('tools in another language', () => {
     await Promise.all([loadMessages('hi'), import('../components/palette/ShortcutsSheet')]);
     const user = userEvent.setup();
     renderApp('/', 'hi');
+    await screen.findByRole('heading', { level: 1 });
     await user.keyboard('?');
     const sheet = await screen.findByRole('dialog', { name: 'कीबोर्ड शॉर्टकट' }, { timeout: 5000 });
     expect(within(sheet).getByRole('heading', { name: 'पेज घुमाएं' })).toBeInTheDocument();
