@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { inkOn, toHex, type Rgb, type Spot, type Swatch } from '../../lib/image/palette';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { pixelAt, type PalettePhoto } from './usePalettePhotos';
 
@@ -33,6 +34,7 @@ export function PaletteStage({
   onPick: (rgb: Rgb, spot: Spot) => void;
   canPick: boolean;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const photo = photos[current] ?? photos[0];
   const ref = useRef<HTMLCanvasElement>(null);
@@ -76,7 +78,7 @@ export function PaletteStage({
           <canvas
             ref={ref}
             role="img"
-            aria-label={`${photo.file.name}. Click the photo to pick a colour from it.`}
+            aria-label={t('colors.photoHint', { name: photo.file.name })}
             className="block h-auto max-h-[var(--stage)] w-auto max-w-full rounded-lg"
             style={{ aspectRatio: `${photo.canvas.width} / ${photo.canvas.height}` }}
           />
@@ -124,7 +126,11 @@ export function PaletteStage({
         </div>
       </div>
       {photos.length > 1 ? (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Photos">
+        <div
+          className="mt-3 flex gap-2 overflow-x-auto pb-1"
+          role="group"
+          aria-label={t('colors.photos')}
+        >
           {photos.map((p, i) => (
             <Thumb key={p.id} photo={p} on={p === photo} onClick={() => onCurrent(i)} />
           ))}
@@ -135,6 +141,7 @@ export function PaletteStage({
 }
 
 function Thumb({ photo, on, onClick }: { photo: PalettePhoto; on: boolean; onClick: () => void }) {
+  const { t } = useI18n();
   const url = useMemo(() => {
     const c = document.createElement('canvas');
     const k = 96 / Math.max(photo.canvas.width, photo.canvas.height);
@@ -148,7 +155,7 @@ function Thumb({ photo, on, onClick }: { photo: PalettePhoto; on: boolean; onCli
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      aria-label={`Show ${photo.file.name}`}
+      aria-label={t('colors.show', { name: photo.file.name })}
       className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)] ${
         on ? 'scale-105 border-[var(--coral)]' : 'border-transparent opacity-70 hover:opacity-100'
       }`}

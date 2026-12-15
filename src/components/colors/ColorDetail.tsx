@@ -6,16 +6,17 @@ import {
   type Rgb,
   type Swatch,
 } from '../../lib/image/palette';
+import { useI18n, type Key } from '../../i18n';
 import type { CopyState } from './useCopy';
 
 const WHITE: Rgb = [255, 255, 255];
 const INK: Rgb = [11, 11, 26];
 
-function verdict(ratio: number) {
-  if (ratio >= 7) return 'AAA text';
-  if (ratio >= 4.5) return 'AA text';
-  if (ratio >= 3) return 'Large text only';
-  return 'Too faint for text';
+function verdict(ratio: number): Key {
+  if (ratio >= 7) return 'colors.verdicts.aaa';
+  if (ratio >= 4.5) return 'colors.verdicts.aa';
+  if (ratio >= 3) return 'colors.verdicts.large';
+  return 'colors.verdicts.faint';
 }
 
 /** One colour up close: its codes to copy and how readable text is on it. */
@@ -28,6 +29,7 @@ export function ColorDetail({
   index: number;
   copier: CopyState;
 }) {
+  const { t } = useI18n();
   const s = swatches[index];
   if (!s) return null;
   const name = uniqueNames(swatches)[index] ?? s.name;
@@ -39,7 +41,7 @@ export function ColorDetail({
     { label: 'HSL', value: hslText(s.rgb) },
   ];
   return (
-    <section aria-label={`${name}, up close`} className="flex flex-col gap-5 sm:flex-row">
+    <section aria-label={t('colors.upClose', { name })} className="flex flex-col gap-5 sm:flex-row">
       <div
         className="h-16 w-full shrink-0 rounded-2xl shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] sm:h-auto sm:w-24"
         style={{ background: s.hex }}
@@ -57,10 +59,10 @@ export function ColorDetail({
                 <button
                   type="button"
                   onClick={() => void copier.copy(c.value, `code-${c.label}`)}
-                  aria-label={`Copy ${c.label} ${c.value}`}
+                  aria-label={t('colors.copyCode', { label: c.label, value: c.value })}
                   className="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-muted underline decoration-dotted underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
                 >
-                  {copier.copied === `code-${c.label}` ? 'Copied' : 'Copy'}
+                  {copier.copied === `code-${c.label}` ? t('colors.copied') : t('colors.copy')}
                 </button>
               </dd>
             </div>
@@ -70,11 +72,11 @@ export function ColorDetail({
           {[
             { on: 'white', bg: '#ffffff', fg: s.hex, ratio: contrast(s.rgb, WHITE) },
             { on: 'black', bg: s.hex, fg: '#0b0b1a', ratio: contrast(s.rgb, INK) },
-          ].map((t) => (
+          ].map((sample) => (
             <div
-              key={t.on}
+              key={sample.on}
               className="overflow-hidden rounded-xl border border-line"
-              data-testid={`contrast-${t.on}`}
+              data-testid={`contrast-${sample.on}`}
             >
               {/* A sample drawn rather than written: it may be faint on purpose. */}
               <svg
@@ -82,12 +84,12 @@ export function ColorDetail({
                 viewBox="0 0 120 36"
                 className="block h-9 w-full"
                 preserveAspectRatio="xMinYMid meet"
-                style={{ background: t.bg }}
+                style={{ background: sample.bg }}
               >
                 <text
                   x="12"
                   y="26"
-                  fill={t.fg}
+                  fill={sample.fg}
                   className="font-display"
                   fontSize="20"
                   fontWeight="700"
@@ -97,10 +99,13 @@ export function ColorDetail({
               </svg>
               <div className="bg-canvas/60 px-3 py-2 text-xs">
                 <p className="font-semibold">
-                  {t.on === 'white' ? 'As text on white' : 'Black text on it'}
+                  {sample.on === 'white' ? t('colors.onWhite') : t('colors.blackOn')}
                 </p>
                 <p className="text-muted">
-                  {t.ratio.toFixed(1)} to 1: {verdict(t.ratio)}
+                  {t('colors.ratio', {
+                    ratio: Math.round(sample.ratio * 10) / 10,
+                    verdict: t(verdict(sample.ratio)),
+                  })}
                 </p>
               </div>
             </div>

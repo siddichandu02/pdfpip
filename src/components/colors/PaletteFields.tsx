@@ -6,13 +6,10 @@ import {
   type PaletteOrder,
   type Rgb,
 } from '../../lib/image/palette';
+import { useI18n } from '../../i18n';
 import { Segmented, type SegmentOption } from '../ui/Segmented';
 
-const ORDERS: readonly SegmentOption<PaletteOrder>[] = [
-  { id: 'amount', label: 'Most used' },
-  { id: 'light', label: 'Light first' },
-  { id: 'hue', label: 'Rainbow' },
-];
+const ORDER_IDS: readonly PaletteOrder[] = ['amount', 'light', 'hue'];
 
 export interface PaletteSettingsState {
   count: number;
@@ -35,6 +32,11 @@ export function PaletteFields({
   onAdd: (rgb: Rgb) => void;
   canAdd: boolean;
 }) {
+  const { t } = useI18n();
+  const orders: readonly SegmentOption<PaletteOrder>[] = ORDER_IDS.map((id) => ({
+    id,
+    label: t(`colors.orders.${id}`),
+  }));
   const countId = useId();
   const hexId = useId();
   const [hex, setHex] = useState('');
@@ -52,7 +54,7 @@ export function PaletteFields({
     <div className="flex flex-col gap-6">
       <div>
         <p id={countId} className="mb-2 text-sm font-semibold text-muted">
-          How many colours
+          {t('colors.howMany')}
         </p>
         <div
           role="group"
@@ -62,7 +64,7 @@ export function PaletteFields({
           <button
             type="button"
             className={stepBtn}
-            aria-label="Fewer colours"
+            aria-label={t('colors.fewer')}
             disabled={count <= MIN_COLORS}
             onClick={() => onChange({ count: count - 1 })}
           >
@@ -77,7 +79,7 @@ export function PaletteFields({
           <button
             type="button"
             className={stepBtn}
-            aria-label="More colours"
+            aria-label={t('colors.more')}
             disabled={count >= MAX_COLORS}
             onClick={() => onChange({ count: count + 1 })}
           >
@@ -87,8 +89,8 @@ export function PaletteFields({
       </div>
 
       <Segmented
-        legend="Order"
-        options={ORDERS}
+        legend={t('colors.order')}
+        options={orders}
         value={settings.order}
         onChange={(order) => onChange({ order })}
         accent="coral"
@@ -102,16 +104,14 @@ export function PaletteFields({
           className="mt-1 h-4 w-4 accent-[var(--coral)]"
         />
         <span>
-          <span className="block font-semibold">Leave out white and black</span>
-          <span className="block text-sm text-muted">
-            Handy for screenshots and logos on a plain background.
-          </span>
+          <span className="block font-semibold">{t('colors.skipEdges')}</span>
+          <span className="block text-sm text-muted">{t('colors.skipEdgesHint')}</span>
         </span>
       </label>
 
       <div>
         <label htmlFor={hexId} className="mb-2 block text-sm font-semibold text-muted">
-          Add a colour by its code
+          {t('colors.addByCode')}
         </label>
         <div className="flex gap-2">
           <input
@@ -138,7 +138,7 @@ export function PaletteFields({
             disabled={!canAdd}
             className="rounded-xl border border-line px-4 font-semibold transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)] active:scale-95 disabled:opacity-40"
           >
-            Add
+            {t('colors.add')}
           </button>
         </div>
         <p
@@ -146,11 +146,7 @@ export function PaletteFields({
           className="mt-1.5 text-sm text-muted"
           role={bad ? 'alert' : undefined}
         >
-          {bad
-            ? 'Use six hex digits, like #7C5CFF.'
-            : canAdd
-              ? 'Or click the photo to pick a colour from it.'
-              : 'That is as many picked colours as fit. Remove one to add another.'}
+          {bad ? t('colors.badHex') : canAdd ? t('colors.clickToPick') : t('colors.full')}
         </p>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { isHeic } from '../../lib/image/convert-names';
 import { prefetchHeic } from '../../lib/image/heic';
 import {
@@ -31,20 +32,23 @@ import { PalettePanel } from './PalettePanel';
 import { useCopy } from './useCopy';
 import { MAX_PALETTE_PHOTOS, usePalettePhotos } from './usePalettePhotos';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Opening your photo' },
-  { id: 'working', label: 'Painting the palette card' },
-  { id: 'packing', label: 'Packing the code files' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 const FIRST: PaletteSettingsState = { count: 6, order: 'amount', skipEdges: false };
 
 /** Colour palette extractor: the main colours of photos, to copy or save as code. */
 export function PaletteTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`colors.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { photos, ready, failed, waiting } = usePalettePhotos(queue.items);
   const { job: work, clock, start, reset } = usePaletteJob(undefined, queue.items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const first = photos[0]?.file;
@@ -86,7 +90,11 @@ export function PaletteTool({ tool }: { tool: ToolInfo }) {
       { hex, rgb, share: 0, name: colorName(rgb), spot, picked: true },
     ]);
     setSelected(swatches.length);
-    void copier.copy(hex.toUpperCase(), 'picked', `${hex.toUpperCase()}, added to the palette`);
+    void copier.copy(
+      hex.toUpperCase(),
+      'picked',
+      t('colors.pickedSaid', { hex: hex.toUpperCase() }),
+    );
   };
   const remove = (i: number) => {
     const p = i - found.length;
@@ -122,12 +130,8 @@ export function PaletteTool({ tool }: { tool: ToolInfo }) {
   }, [busy, still]);
 
   const notes = [
-    failed.length
-      ? `${failed.join(', ')} could not be opened, so ${failed.length === 1 ? 'it is' : 'they are'} left out.`
-      : '',
-    waiting > 0
-      ? `A palette reads up to ${MAX_PALETTE_PHOTOS} photos, so the last ${waiting} ${waiting === 1 ? 'is' : 'are'} left out.`
-      : '',
+    failed.length ? tn('colors.leftOut', failed.length, { names: failed.join(', ') }) : '',
+    waiting > 0 ? tn('colors.tooMany', waiting, { max: MAX_PALETTE_PHOTOS }) : '',
   ].filter(Boolean);
 
   return (
@@ -170,7 +174,7 @@ export function PaletteTool({ tool }: { tool: ToolInfo }) {
                     />
                   ) : queue.items.length > failed.length ? (
                     <p role="status" className="text-muted">
-                      Reading the colours…
+                      {t('colors.readingColours')}
                     </p>
                   ) : null}
                 </div>
@@ -186,8 +190,8 @@ export function PaletteTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={`Mixing the colours of ${first?.name ?? 'your photo'}`}
-                steps={STEPS}
+                title={t('colors.title', { name: first?.name ?? '' })}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -205,20 +209,23 @@ export function PaletteTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your palette is saved"
+                title={t('colors.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={`${swatches.length} colours. Inside: ${job.files.join(', ')}.`}
+                details={t('colors.details', {
+                  colours: tn('colors.colours', swatches.length),
+                  files: job.files.join(', '),
+                })}
                 extra={<Card blob={job.card} />}
-                downloadLabel="Download palette"
+                downloadLabel={t('colors.download')}
                 actions={[
-                  { label: 'Change the palette', onClick: reset },
-                  { label: 'Read another photo', onClick: startOver },
+                  { label: t('colors.change'), onClick: reset },
+                  { label: t('colors.again'), onClick: startOver },
                 ]}
               />
             ) : (
               <ErrorCard
-                title="Your palette was not saved"
+                title={t('colors.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 reason={job.reason}
@@ -234,11 +241,12 @@ export function PaletteTool({ tool }: { tool: ToolInfo }) {
 }
 
 function Card({ blob }: { blob: Blob }) {
+  const { t } = useI18n();
   const url = useObjectUrl(blob);
   return url ? (
     <img
       src={url}
-      alt="The palette card: your photo with a chip for each colour"
+      alt={t('colors.card')}
       className="mx-auto mt-6 h-auto max-h-80 w-auto max-w-full rounded-lg"
     />
   ) : null;

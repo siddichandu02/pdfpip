@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n';
 import type { Rgb, Spot, Swatch } from '../../lib/image/palette';
 import { Button } from '../ui';
 import { ChipStrip } from './ChipStrip';
@@ -46,24 +47,23 @@ export function PalettePanel({
   onReset: () => void;
   onRun: () => void;
 }) {
+  const { t } = useI18n();
   const many = photos.length > 1;
   return (
     <div className="rounded-panel border border-line bg-surface p-5 shadow-soft backdrop-blur-xl sm:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="font-display text-xl font-bold tracking-tight">
-          {many ? `The colours of ${photos.length} photos` : 'The colours of your photo'}
+          {many ? t('colors.headingMany', { count: photos.length }) : t('colors.headingOne')}
         </h2>
         <button
           type="button"
           onClick={onReset}
           className="text-sm font-semibold text-muted underline decoration-dotted underline-offset-4 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
         >
-          Start the palette over
+          {t('colors.startOver')}
         </button>
       </div>
-      <p className="mt-1 text-sm text-muted">
-        Click a chip to copy its code. Each ring on the photo shows where that colour is.
-      </p>
+      <p className="mt-1 text-sm text-muted">{t('colors.intro')}</p>
 
       <div className="mt-6 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
         <div className="min-w-0 [--stage:44svh] lg:[--stage:30rem]">
@@ -110,9 +110,7 @@ export function PalettePanel({
       </div>
 
       <div className="mt-8 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted">
-          Saves a palette card (PNG) with CSS, Tailwind, Sass and JSON files, in one zip.
-        </p>
+        <p className="text-muted">{t('colors.youGet')}</p>
         <Button
           variant="accent"
           accent="coral"
@@ -121,7 +119,7 @@ export function PalettePanel({
           onClick={onRun}
           className="shrink-0"
         >
-          Save palette
+          {t('colors.button')}
         </Button>
       </div>
     </div>

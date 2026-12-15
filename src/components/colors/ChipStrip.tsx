@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { inkOn, uniqueNames, type Swatch } from '../../lib/image/palette';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 
 /**
@@ -22,11 +23,12 @@ export function ChipStrip({
   onCopy: (i: number) => void;
   onRemove: (i: number) => void;
 }) {
+  const { t } = useI18n();
   const still = useStillMotion();
   const names = uniqueNames(swatches);
   return (
     <ul
-      aria-label="Palette"
+      aria-label={t('colors.strip')}
       className={`grid grid-cols-3 gap-1.5 min-[420px]:grid-cols-4 ${
         swatches.length > 8 ? 'sm:grid-cols-6' : 'sm:flex sm:gap-1'
       }`}
@@ -60,9 +62,15 @@ export function ChipStrip({
               onClick={() => onCopy(i)}
               onPointerEnter={() => onActive(i)}
               onFocus={() => onActive(i)}
-              aria-label={`${names[i]}, ${s.hex.toUpperCase()}${
-                s.picked ? ', picked by hand' : `, ${share}% of the photos`
-              }. Copy the hex code.`}
+              aria-label={
+                s.picked
+                  ? t('colors.chipPicked', { name: names[i] ?? '', hex: s.hex.toUpperCase() })
+                  : t('colors.chipShare', {
+                      name: names[i] ?? '',
+                      hex: s.hex.toUpperCase(),
+                      share,
+                    })
+              }
               aria-current={on ? 'true' : undefined}
               animate={{ y: on && !still ? -6 : 0 }}
               whileTap={still ? undefined : { scale: 0.96 }}
@@ -71,17 +79,17 @@ export function ChipStrip({
               style={{ background: s.hex, color: ink }}
             >
               <span className="block truncate font-display text-sm font-bold tracking-tight sm:text-base">
-                {wasCopied ? 'Copied' : s.hex.toUpperCase()}
+                {wasCopied ? t('colors.copied') : s.hex.toUpperCase()}
               </span>
               <span className="block truncate text-xs opacity-75">
-                {s.picked ? 'Picked' : `${Math.max(1, share)}%`}
+                {s.picked ? t('colors.picked') : `${Math.max(1, share)}%`}
               </span>
             </motion.button>
             {s.picked ? (
               <button
                 type="button"
                 onClick={() => onRemove(i)}
-                aria-label={`Remove ${s.hex.toUpperCase()}`}
+                aria-label={t('colors.remove', { hex: s.hex.toUpperCase() })}
                 className="absolute top-1.5 right-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/25 text-white backdrop-blur-sm hover:bg-black/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--coral)]"
               >
                 <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
