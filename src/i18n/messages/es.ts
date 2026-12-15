@@ -2124,6 +2124,59 @@ export const es: Translation<Messages> = {
     caption:
       'Tu archivo va de tu dispositivo a esta pestaña del navegador, pasa por tu propio procesador y termina en tu carpeta de Descargas. Lo único que cruza hacia el sitio de PDFPip es el código de la app, que llega a ti. Nada vuelve.',
   },
+  jobs: {
+    memory:
+      'Tu navegador se quedó sin memoria con esto. Prueba con menos archivos o más pequeños a la vez.',
+    unreadable:
+      'No se pudo abrir uno de tus archivos. Puede que se haya movido o cambiado desde que lo añadiste. Quítalo y añádelo de nuevo.',
+    oldBrowser:
+      'Este navegador todavía no puede redibujar fotos. Actualiza Safari (16.4 o posterior) o usa Chrome, Firefox o Edge.',
+    updated:
+      'PDFPip se actualizó mientras esta página estaba abierta. Recarga para tener la versión nueva y vuelve a añadir tus archivos.',
+    locked:
+      'Este PDF está protegido con contraseña. Desbloquéalo primero y luego añádelo de nuevo.',
+    ocrOld:
+      'Este navegador es demasiado antiguo para leer texto de fotos. Actualízalo (Safari 16.4 o posterior) o usa un Chrome, Firefox o Edge actual.',
+    ocrReader:
+      'No se pudo descargar el lector de texto. Revisa tu conexión e inténtalo de nuevo. Solo hace falta una vez.',
+    ocrPack: 'El paquete de idioma no se cargó bien. Recarga la página e inténtalo de nuevo.',
+    ocrOne: 'No se pudo leer esta foto. Guárdala como PNG o JPG e inténtalo de nuevo.',
+    ocrNone:
+      'No se pudo leer ninguna de estas fotos. Guárdalas como PNG o JPG e inténtalo de nuevo.',
+    photoOpen:
+      'No se pudo abrir esta foto. Puede estar dañada o en un formato que este navegador no conoce.',
+    savingPages: 'Algo falló al guardar tus páginas. Inténtalo de nuevo.',
+    splitting: 'Algo falló al dividir. Inténtalo de nuevo.',
+    resizing: 'Algo falló al cambiar el tamaño de tus fotos. Inténtalo de nuevo.',
+    makingPdf: 'Algo falló al crear tu PDF. Inténtalo de nuevo.',
+    watermarkingPhotos: 'Algo falló al poner la marca de agua en tus fotos. Inténtalo de nuevo.',
+    signing: 'Algo falló al firmar tu PDF. Inténtalo de nuevo.',
+    shrinkingPhotos: 'Algo falló al reducir tus fotos. Inténtalo de nuevo.',
+    shrinkingPdf: 'Algo falló al reducir tu PDF. Inténtalo de nuevo.',
+    saving: 'Algo falló al guardar. Inténtalo de nuevo.',
+    savingPalette: 'Algo falló al guardar tu paleta. Inténtalo de nuevo.',
+    redacting: 'Algo falló al censurar tu PDF. Inténtalo de nuevo.',
+    readingPhotos: 'Algo falló al leer tus fotos. Inténtalo de nuevo.',
+    readingForm: 'Algo falló al leer el formulario. Inténtalo de nuevo.',
+    readingDetails: 'Algo falló al leer los datos. Inténtalo de nuevo.',
+    packingPictures: 'Algo falló al empaquetar tus imágenes. Inténtalo de nuevo.',
+    numbering: 'Algo falló al numerar tus páginas. Inténtalo de nuevo.',
+    merging: 'Algo falló al unir. Inténtalo de nuevo.',
+    icons: 'Algo falló al crear tus iconos. Inténtalo de nuevo.',
+    collage: 'Algo falló al crear tu collage. Inténtalo de nuevo.',
+    gif: 'Algo falló al crear tu GIF. Inténtalo de nuevo.',
+    lookingPictures: 'Algo falló al buscar imágenes. Inténtalo de nuevo.',
+    framing: 'Algo falló al enmarcar tu captura. Inténtalo de nuevo.',
+    fillingForm: 'Algo falló al rellenar el formulario. Inténtalo de nuevo.',
+    converting: 'Algo falló al convertir tus fotos. Inténtalo de nuevo.',
+    cleaning: 'Algo falló al limpiar tus fotos. Inténtalo de nuevo.',
+    watermarking: 'Algo falló al añadir la marca de agua. Inténtalo de nuevo.',
+    toPictures: 'Algo falló al convertir tus páginas en imágenes. Inténtalo de nuevo.',
+    savingPictures: 'Algo falló al guardar tus imágenes. Inténtalo de nuevo.',
+    drawingQr: 'Algo falló al dibujar tu código QR. Inténtalo de nuevo.',
+    checkingQr: 'Algo falló al comprobar tu código QR. Inténtalo de nuevo.',
+    blackingOut: 'Algo falló al tachar tus páginas. Inténtalo de nuevo.',
+  },
   shortcuts: {
     title: 'Atajos de teclado',
     intro: 'Todo funciona sin ratón.',

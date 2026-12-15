@@ -1,5 +1,6 @@
 import { useEffect, useId, type ReactNode } from 'react';
 import { useI18n } from '../../i18n';
+import { jobMessageKey } from '../../i18n/jobMessages';
 import { playSound } from '../../lib/sound';
 import type { FailReason } from '../../workers/useWorkerJob';
 import { Pip } from '../pip/Pip';
@@ -45,6 +46,7 @@ export function ErrorCard({
   const heading = useFocusOnMount<HTMLHeadingElement>();
   useEffect(() => playSound('bonk'), []);
   const updated = reason === 'updated';
+  const known = jobMessageKey(message);
   const reload = (
     <Button key="reload" variant="primary" onClick={onReload}>
       {t('errors.reload')}
@@ -71,7 +73,7 @@ export function ErrorCard({
       >
         {updated ? t('errors.newer') : title}
       </h2>
-      <p className="mx-auto mt-3 max-w-md text-muted">{message}</p>
+      <p className="mx-auto mt-3 max-w-md text-muted">{known ? t(known) : message}</p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         {updated ? [reload, back] : fileName ? [back, retry] : [retry, back]}
       </div>

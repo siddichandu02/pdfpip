@@ -2058,6 +2058,60 @@ export const en = {
     caption:
       'Your file goes from your device, into this browser tab, through your own processor and into your Downloads folder. The only thing that crosses to the PDFPip site is the app’s code coming to you. Nothing goes back.',
   },
+  /**
+   * Messages a job can fail with. The English text must match the workers'
+   * word for word: the error card looks the text up here to show it translated.
+   */
+  jobs: {
+    memory: 'Your browser ran out of memory on this one. Try fewer or smaller files at a time.',
+    unreadable:
+      'One of your files could not be opened. It may have been moved or changed since you added it. Remove it and add it again.',
+    oldBrowser:
+      "This browser can't redraw photos yet. Update Safari (16.4 or later), or use Chrome, Firefox or Edge.",
+    updated:
+      'PDFPip was updated while this page was open. Reload to get the new version, then add your files again.',
+    locked: 'This PDF is locked with a password. Unlock it first, then add it again.',
+    ocrOld:
+      'This browser is too old to read text from photos. Update it (Safari 16.4 or later), or use a current Chrome, Firefox or Edge.',
+    ocrReader:
+      'The text reader could not be downloaded. Check your connection and try again. It is only needed once.',
+    ocrPack: 'The language pack did not load properly. Reload the page and try again.',
+    ocrOne: 'This photo could not be read. Save it as a PNG or JPG and try again.',
+    ocrNone: 'None of these photos could be read. Save them as PNG or JPG and try again.',
+    photoOpen:
+      'This photo could not be opened. It may be damaged, or in a format this browser does not know.',
+    savingPages: 'Something went wrong while saving your pages. Try again.',
+    splitting: 'Something went wrong while splitting. Try again.',
+    resizing: 'Something went wrong while resizing your photos. Try again.',
+    makingPdf: 'Something went wrong while making your PDF. Try again.',
+    watermarkingPhotos: 'Something went wrong while watermarking your photos. Try again.',
+    signing: 'Something went wrong while signing your PDF. Try again.',
+    shrinkingPhotos: 'Something went wrong while shrinking your photos. Try again.',
+    shrinkingPdf: 'Something went wrong while shrinking your PDF. Try again.',
+    saving: 'Something went wrong while saving. Try again.',
+    savingPalette: 'Something went wrong while saving your palette. Try again.',
+    redacting: 'Something went wrong while redacting your PDF. Try again.',
+    readingPhotos: 'Something went wrong while reading your photos. Try again.',
+    readingForm: 'Something went wrong while reading the form. Try again.',
+    readingDetails: 'Something went wrong while reading the details. Try again.',
+    packingPictures: 'Something went wrong while packing your pictures. Try again.',
+    numbering: 'Something went wrong while numbering your pages. Try again.',
+    merging: 'Something went wrong while merging. Try again.',
+    icons: 'Something went wrong while making your icons. Try again.',
+    collage: 'Something went wrong while making your collage. Try again.',
+    gif: 'Something went wrong while making your GIF. Try again.',
+    lookingPictures: 'Something went wrong while looking for pictures. Try again.',
+    framing: 'Something went wrong while framing your screenshot. Try again.',
+    fillingForm: 'Something went wrong while filling the form. Try again.',
+    converting: 'Something went wrong while converting your photos. Try again.',
+    cleaning: 'Something went wrong while cleaning your photos. Try again.',
+    watermarking: 'Something went wrong while adding the watermark. Try again.',
+    toPictures: 'Something went wrong while turning your pages into pictures. Try again.',
+    savingPictures: 'Something went wrong while saving your pictures. Try again.',
+    drawingQr: 'Something went wrong while drawing your QR code. Try again.',
+    checkingQr: 'Something went wrong while checking your QR code. Try again.',
+    blackingOut: 'Something went wrong while blacking out your pages. Try again.',
+  },
   shortcuts: {
     title: 'Keyboard shortcuts',
     intro: 'Everything works without a mouse.',
