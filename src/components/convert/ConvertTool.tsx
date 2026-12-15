@@ -28,7 +28,6 @@ import { WashScene } from '../wait/scenes/WashScene';
 import { useStory } from '../wait/useStory';
 import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
-import { shrunkNote } from '../../lib/image/canvas-limit';
 
 const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
@@ -198,8 +197,8 @@ function doneDetails(
 ) {
   const parts = [t('convert.converted', { photos: tn('convert.photos', items.length) })];
   if (fellBack) parts.push(t('convert.fellBack', { format: asked }));
-  const shrunk = shrunkNote(items.filter((i) => i.shrunk).map((i) => i.name));
-  if (shrunk) parts.push(shrunk);
+  const shrunk = items.filter((i) => i.shrunk).map((i) => i.name);
+  if (shrunk.length) parts.push(tn('files.shrunk', shrunk.length, { names: shrunk.join(', ') }));
   if (skipped.length)
     parts.push(
       tn('convert.leftOut', skipped.length, { names: skipped.map((s) => s.name).join(', ') }),

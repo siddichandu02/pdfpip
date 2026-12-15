@@ -27,9 +27,7 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
         <h2 className="mt-4 font-display text-2xl font-bold tracking-tight">
           {t('install.titlePhone')}
         </h2>
-        <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
-          {t('install.body')}
-        </p>
+        <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{t('install.body')}</p>
         <IosSteps className="mt-5 text-left" />
         <Button className="mt-6" onClick={onClose}>
           {t('install.gotIt')}

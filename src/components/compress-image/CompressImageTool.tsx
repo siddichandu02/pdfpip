@@ -34,7 +34,6 @@ import { useStory } from '../wait/useStory';
 import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { ZipContents } from '../result/ZipContents';
-import { shrunkNote } from '../../lib/image/canvas-limit';
 
 const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
@@ -312,8 +311,8 @@ function doneDetails(
     parts.push(
       kept === count ? t('compressImage.keptAll') : t('compressImage.keptSome', { count: kept }),
     );
-  const shrunk = shrunkNote(shrunkNames);
-  if (shrunk) parts.push(shrunk);
+  if (shrunkNames.length)
+    parts.push(tn('files.shrunk', shrunkNames.length, { names: shrunkNames.join(', ') }));
   if (skipped.length) parts.push(leftOut(skipped, words));
   parts.push(t('compressImage.cleaned'));
   return parts.join(' ');

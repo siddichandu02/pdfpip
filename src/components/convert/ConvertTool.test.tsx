@@ -208,4 +208,24 @@ describe('ConvertTool in another language', () => {
     expect(screen.getByRole('link', { name: 'ZIP डाउनलोड करें' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'दूसरा फ़ॉर्मैट चुनें' })).toBeInTheDocument();
   });
+
+  it('names a photo saved smaller in Spanish', async () => {
+    state.job = done({
+      name: 'pano.jpg',
+      items: [
+        {
+          name: 'pano.jpg',
+          from: 'image/heic',
+          type: 'image/jpeg',
+          before: 3000,
+          after: 1000,
+          shrunk: true,
+        },
+      ],
+    });
+    await inLocale('es');
+    expect(
+      await screen.findByText(/pano\.jpg era demasiado grande para dibujarla a tamaño completo/),
+    ).toBeVisible();
+  });
 });

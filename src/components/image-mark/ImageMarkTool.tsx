@@ -221,8 +221,7 @@ function doneDetails(
     }),
   ];
   const shrunk = items.filter((i) => i.shrunk).map((i) => i.name);
-  if (shrunk.length)
-    parts.push(tn('imageMark.shrunk', shrunk.length, { names: shrunk.join(', ') }));
+  if (shrunk.length) parts.push(tn('files.shrunk', shrunk.length, { names: shrunk.join(', ') }));
   if (skipped.length) {
     parts.push(
       tn('imageMark.leftOut', skipped.length, { names: skipped.map((s) => s.name).join(', ') }),

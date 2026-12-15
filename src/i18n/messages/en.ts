@@ -279,6 +279,11 @@ export const en = {
     upToMany: '{name} was left out. You can add up to {count} files.',
   },
   files: {
+    shrunk: {
+      one: '{names} was too big for this browser to draw at full size, so it was saved a little smaller.',
+      other:
+        '{count} photos were too big for this browser to draw at full size, so they were saved a little smaller.',
+    },
     label: 'Your files',
     inTotal: '{size} in total',
     remove: 'Remove',
@@ -1541,11 +1546,6 @@ export const en = {
     titleMany: 'Watermarking {photos}',
     ready: { one: 'Your watermark is on', other: 'Your watermarks are on' },
     summary: '{photos}, {size}.',
-    shrunk: {
-      one: '{names} was too big for this browser to draw at full size, so it was saved a little smaller.',
-      other:
-        '{count} photos were too big for this browser to draw at full size, so they were saved a little smaller.',
-    },
     leftOut: {
       one: 'Left out {names}: it could not be opened.',
       other: 'Left out {names}: they could not be opened.',

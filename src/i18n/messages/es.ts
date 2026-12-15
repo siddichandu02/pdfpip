@@ -289,6 +289,11 @@ export const es: Translation<Messages> = {
     upToMany: '{name} se quedó fuera. Puedes añadir hasta {count} archivos.',
   },
   files: {
+    shrunk: {
+      one: '{names} era demasiado grande para dibujarla a tamaño completo en este navegador, así que se guardó un poco más pequeña.',
+      other:
+        '{count} fotos eran demasiado grandes para dibujarlas a tamaño completo en este navegador, así que se guardaron un poco más pequeñas.',
+    },
     label: 'Tus archivos',
     inTotal: '{size} en total',
     remove: 'Quitar',
@@ -1582,11 +1587,6 @@ export const es: Translation<Messages> = {
     titleMany: 'Poniendo la marca de agua a {photos}',
     ready: { one: 'Tu marca de agua está puesta', other: 'Tus marcas de agua están puestas' },
     summary: '{photos}, {size}.',
-    shrunk: {
-      one: '{names} era demasiado grande para dibujarla a tamaño completo en este navegador, así que se guardó un poco más pequeña.',
-      other:
-        '{count} fotos eran demasiado grandes para dibujarlas a tamaño completo en este navegador, así que se guardaron un poco más pequeñas.',
-    },
     leftOut: {
       one: 'Se dejó fuera {names}: no se pudo abrir.',
       other: 'Se dejaron fuera {names}: no se pudieron abrir.',
