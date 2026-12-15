@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { isHeic } from '../../lib/image/convert-names';
 import { prefetchHeic } from '../../lib/image/heic';
 import {
@@ -35,11 +36,7 @@ import { gapOf, type CollageLook } from './collageLook';
 import { CollagePanel } from './CollagePanel';
 import { usePhotos } from './usePhotos';
 
-const STEPS: readonly WaitStep[] = [
-  { id: 'reading', label: 'Laying out your photos' },
-  { id: 'working', label: 'Pinning them to the board' },
-  { id: 'packing', label: 'Hanging up the lights' },
-];
+const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
 const FIRST_LOOK: CollageLook = {
   shape: 'square',
@@ -54,10 +51,17 @@ const FIRST_LOOK: CollageLook = {
 
 /** Collage maker: arrange photos on a live board, then draw it full size in a worker. */
 export function CollageTool({ tool }: { tool: ToolInfo }) {
+  const { t, tn, locale } = useI18n();
+  const steps: readonly WaitStep[] = useMemo(
+    () => STEP_IDS.map((id) => ({ id, label: t(`collage.${id}`) })),
+    // t changes with the language; the steps only need to follow it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   const queue = useFileQueue(tool.id);
   const { items, setItems } = queue;
   const { job: work, clock, start, reset } = useCollageJob(undefined, items.length > 0);
-  const story = useStory(work, clock, STEPS);
+  const story = useStory(work, clock, steps);
   const job = story.job;
   const still = useStillMotion();
   const opened = usePhotos(items);
@@ -195,7 +199,7 @@ export function CollageTool({ tool }: { tool: ToolInfo }) {
                   />
                 ) : opened.failed.length ? (
                   <p role="alert" className="font-semibold">
-                    None of these photos could be opened. They may be damaged or not really images.
+                    {t('collage.noneOpened')}
                   </p>
                 ) : null
               }
@@ -210,8 +214,8 @@ export function CollageTool({ tool }: { tool: ToolInfo }) {
           >
             {job.status === 'running' ? (
               <WaitStage
-                title={`Making a collage of ${photos.length} photos`}
-                steps={STEPS}
+                title={tn('collage.title', photos.length)}
+                steps={steps}
                 current={job.stage}
                 progress={job.progress}
                 accent={tool.accent}
@@ -224,22 +228,25 @@ export function CollageTool({ tool }: { tool: ToolInfo }) {
             ) : job.status === 'done' ? (
               <DoneCard
                 accent={tool.accent}
-                title="Your collage is ready"
+                title={t('collage.ready')}
                 fileName={job.name}
                 blob={job.blob}
-                details={`${photos.length} photos, ${job.width} × ${job.height} pixels, ${formatBytes(job.blob.size)}.${
-                  job.shrunk ? ' That is the biggest picture this browser can draw.' : ''
-                }`}
+                details={`${t('collage.details', {
+                  photos: tn('collage.photos', photos.length),
+                  w: job.width,
+                  h: job.height,
+                  size: formatBytes(job.blob.size),
+                })}${job.shrunk ? ` ${t('collage.biggest')}` : ''}`}
                 extra={<Result blob={job.blob} width={job.width} height={job.height} />}
-                downloadLabel="Download collage"
+                downloadLabel={t('collage.download')}
                 actions={[
-                  { label: 'Change the collage', onClick: reset },
-                  { label: 'Make a new one', onClick: startOver },
+                  { label: t('collage.change'), onClick: reset },
+                  { label: t('collage.again'), onClick: startOver },
                 ]}
               />
             ) : (
               <ErrorCard
-                title="Your collage was not made"
+                title={t('collage.failed')}
                 message={job.message}
                 fileName={job.fileName}
                 reason={job.reason}
@@ -255,11 +262,12 @@ export function CollageTool({ tool }: { tool: ToolInfo }) {
 }
 
 function Result({ blob, width, height }: { blob: Blob; width: number; height: number }) {
+  const { t } = useI18n();
   const url = useObjectUrl(blob);
   return url ? (
     <img
       src={url}
-      alt="The finished collage"
+      alt={t('collage.finished')}
       width={width}
       height={height}
       className="mx-auto mt-6 h-auto max-h-80 w-auto max-w-full rounded-sm shadow-soft"
