@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useId, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { tally, useNetEntries } from '../../lib/netWatch';
 import { useStillMotion } from '../../useStillMotion';
 import { PrivacyProof } from './PrivacyProof';
@@ -10,6 +11,7 @@ import { useOnline } from './useOnline';
  * Opens into the full check. Counts only from when this tool was opened.
  */
 export function PrivacyPill({ since, className = '' }: { since: number; className?: string }) {
+  const { t } = useI18n();
   const entries = useNetEntries();
   const online = useOnline();
   const still = useStillMotion();
@@ -37,10 +39,10 @@ export function PrivacyPill({ since, className = '' }: { since: number; classNam
           <span className={`relative size-2 rounded-full ${clean ? 'bg-mint' : 'bg-coral'}`} />
         </span>
         <span className={clean ? 'text-mint' : 'text-coral'}>
-          {clean ? '0 bytes sent' : 'Something was sent'}
+          {clean ? t('proof.pillClean') : t('proof.pillSent')}
         </span>
         <span className="font-medium text-muted">
-          {online ? 'checked live' : 'offline, still working'}
+          {online ? t('proof.pillLive') : t('proof.pillOffline')}
         </span>
         <svg
           viewBox="0 0 16 16"

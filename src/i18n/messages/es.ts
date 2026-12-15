@@ -2069,6 +2069,40 @@ export const es: Translation<Messages> = {
     sizeHint: '{w} × {h} píxeles',
     saveAs: 'Guardar como',
   },
+  proof: {
+    label: 'Comprobación de privacidad',
+    pillClean: '0 bytes enviados',
+    pillSent: 'Se envió algo',
+    pillLive: 'comprobado en directo',
+    pillOffline: 'sin conexión, sigue funcionando',
+    zeroUnit: 'bytes enviados a otros sitios',
+    sentUnit: 'enviados a otros sitios',
+    stillZero: 'Comprobado en directo, sigue en cero',
+    requestsTo: 'Peticiones a {hosts}',
+    nothingTool: 'Esta herramienta aún no ha cargado nada.',
+    nothingPage: 'Todavía no se ha cargado nada.',
+    fromSiteTool: {
+      one: '{count} archivo ({size}) llegó de este sitio desde que abriste esta herramienta: el propio código de la app, viniendo hacia ti.',
+      other:
+        '{count} archivos ({size}) llegaron de este sitio desde que abriste esta herramienta: el propio código de la app, viniendo hacia ti.',
+    },
+    fromSitePage: {
+      one: '{count} archivo ({size}) llegó de este sitio hasta ahora: el propio código de la app, viniendo hacia ti.',
+      other:
+        '{count} archivos ({size}) llegaron de este sitio hasta ahora: el propio código de la app, viniendo hacia ti.',
+    },
+    lastRequest: 'Última petición:',
+    fromThisSite: ', desde este sitio',
+    toHost: ', a {host}',
+    savedTitle: 'Guardado en este dispositivo.',
+    savedBody:
+      'Las herramientas se abren y funcionan desde la copia de tu navegador, con o sin conexión.',
+    savingTitle: 'Guardando las herramientas en este dispositivo.',
+    savingBody: 'Solo se guarda el código de la app, nunca tus archivos.',
+    tryIt: 'Pruébalo: añade tus archivos, apaga el wifi y pulsa el botón. Sigue funcionando.',
+    offline:
+      'Estás sin conexión. Las herramientas siguen funcionando, porque nunca necesitaron internet.',
+  },
   palette: {
     label: 'Buscar herramientas y acciones',
     placeholder: '¿Qué quieres hacer?',

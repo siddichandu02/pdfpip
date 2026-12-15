@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
+import { useI18n } from '../../i18n';
 import { tally, useNetEntries, type NetEntry } from '../../lib/netWatch';
 import { useStillMotion } from '../../useStillMotion';
 import { formatBytes } from '../drop/validate';
@@ -29,6 +30,7 @@ export function PrivacyProof({
   scope?: 'page' | 'tool';
   className?: string;
 }) {
+  const { t: say, tn } = useI18n();
   const entries = useNetEntries();
   const online = useOnline();
   const saved = useOfflineState();
@@ -47,7 +49,7 @@ export function PrivacyProof({
 
   return (
     <section
-      aria-label="Privacy check"
+      aria-label={say('proof.label')}
       data-testid="privacy-proof"
       data-clean={clean}
       className={`relative overflow-hidden rounded-[22px] border bg-surface shadow-soft backdrop-blur-xl ${
@@ -69,7 +71,7 @@ export function PrivacyProof({
             {clean ? '0' : formatBytes(sentBytes)}
           </motion.span>
           <span className="max-w-[6.5rem] text-sm leading-snug font-semibold text-fg">
-            {clean ? 'bytes' : ''} sent to other sites
+            {clean ? say('proof.zeroUnit') : say('proof.sentUnit')}
           </span>
         </div>
 
@@ -87,20 +89,25 @@ export function PrivacyProof({
                 className={`relative size-2.5 rounded-full ${clean ? 'bg-mint' : 'bg-coral'}`}
               />
             </span>
-            {clean ? 'Checked live, still zero' : `Requests to ${t.outsideHosts.join(', ')}`}
+            {clean
+              ? say('proof.stillZero')
+              : say('proof.requestsTo', { hosts: t.outsideHosts.join(', ') })}
           </p>
           <p className="mt-1">
             {t.appRequests === 0
-              ? `Nothing has been loaded ${scope === 'tool' ? 'by this tool' : 'yet'}.`
-              : `${t.appRequests} ${t.appRequests === 1 ? 'file' : 'files'} (${formatBytes(
-                  t.appBytes,
-                )}) came from this site ${scope === 'tool' ? 'since you opened this tool' : 'so far'}: the app's own code, coming to you.`}
+              ? say(scope === 'tool' ? 'proof.nothingTool' : 'proof.nothingPage')
+              : tn(scope === 'tool' ? 'proof.fromSiteTool' : 'proof.fromSitePage', t.appRequests, {
+                  size: formatBytes(t.appBytes),
+                })}
           </p>
           <p className="mt-1 truncate" aria-live="polite" data-testid="last-request">
             {last ? (
               <>
-                Last request: <span className="font-medium text-fg">{shortName(last)}</span>
-                {last.kind === 'app' ? ', from this site' : `, to ${last.host}`}
+                {say('proof.lastRequest')}{' '}
+                <span className="font-medium text-fg">{shortName(last)}</span>
+                {last.kind === 'app'
+                  ? say('proof.fromThisSite')
+                  : say('proof.toHost', { host: last.host })}
               </>
             ) : null}
           </p>
@@ -117,13 +124,13 @@ export function PrivacyProof({
           <span className="min-w-0 text-muted">
             {saved === 'ready' ? (
               <>
-                <span className="font-semibold text-fg">Saved on this device.</span> The tools open
-                and run from your browser&rsquo;s own copy, with or without a connection.
+                <span className="font-semibold text-fg">{say('proof.savedTitle')}</span>{' '}
+                {say('proof.savedBody')}
               </>
             ) : (
               <>
-                <span className="font-semibold text-fg">Saving the tools on this device.</span> Only
-                the app&rsquo;s own code is kept, never your files.
+                <span className="font-semibold text-fg">{say('proof.savingTitle')}</span>{' '}
+                {say('proof.savingBody')}
               </>
             )}
           </span>
@@ -143,9 +150,7 @@ export function PrivacyProof({
           data-testid="offline-tip"
         >
           <WifiIcon off={!online} />
-          {online
-            ? 'Try it: add your files, turn off your Wi-Fi, then press the button. It still works.'
-            : "You're offline. The tools keep working, because they never needed the internet."}
+          {online ? say('proof.tryIt') : say('proof.offline')}
         </motion.p>
       </AnimatePresence>
     </section>

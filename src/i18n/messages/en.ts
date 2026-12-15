@@ -2005,6 +2005,38 @@ export const en = {
     sizeHint: '{w} × {h} pixels',
     saveAs: 'Save as',
   },
+  proof: {
+    label: 'Privacy check',
+    pillClean: '0 bytes sent',
+    pillSent: 'Something was sent',
+    pillLive: 'checked live',
+    pillOffline: 'offline, still working',
+    zeroUnit: 'bytes sent to other sites',
+    sentUnit: 'sent to other sites',
+    stillZero: 'Checked live, still zero',
+    requestsTo: 'Requests to {hosts}',
+    nothingTool: 'Nothing has been loaded by this tool.',
+    nothingPage: 'Nothing has been loaded yet.',
+    fromSiteTool: {
+      one: '{count} file ({size}) came from this site since you opened this tool: the app’s own code, coming to you.',
+      other:
+        '{count} files ({size}) came from this site since you opened this tool: the app’s own code, coming to you.',
+    },
+    fromSitePage: {
+      one: '{count} file ({size}) came from this site so far: the app’s own code, coming to you.',
+      other:
+        '{count} files ({size}) came from this site so far: the app’s own code, coming to you.',
+    },
+    lastRequest: 'Last request:',
+    fromThisSite: ', from this site',
+    toHost: ', to {host}',
+    savedTitle: 'Saved on this device.',
+    savedBody: 'The tools open and run from your browser’s own copy, with or without a connection.',
+    savingTitle: 'Saving the tools on this device.',
+    savingBody: 'Only the app’s own code is kept, never your files.',
+    tryIt: 'Try it: add your files, turn off your Wi-Fi, then press the button. It still works.',
+    offline: "You're offline. The tools keep working, because they never needed the internet.",
+  },
   palette: {
     label: 'Search tools and actions',
     placeholder: 'What do you want to do?',
