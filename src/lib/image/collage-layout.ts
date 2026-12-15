@@ -21,10 +21,14 @@ export interface Split {
 /** A part of a layout: a photo frame, or a split into more parts. */
 export type LayoutNode = 'photo' | Split;
 
-/** A named layout, as the layout picker lists it. */
+/**
+ * A layout, as the layout picker lists it. The id says what kind it is (the
+ * picker names it from that); `count` is the number of rows or columns for
+ * the `rows-*` and `cols-*` grids.
+ */
 export interface Layout {
   id: string;
-  name: string;
+  count?: number;
   tree: LayoutNode;
 }
 
@@ -130,37 +134,35 @@ export function fitTree(aspects: readonly number[], boardAspect: number): Layout
 /** Every layout offered for these photos, the least cropped one first. */
 export function layoutsFor(aspects: readonly number[], boardAspect: number): Layout[] {
   const n = aspects.length;
-  const list: Layout[] = [
-    { id: 'fit', name: 'Least cropping', tree: fitTree(aspects, boardAspect) },
-  ];
+  const list: Layout[] = [{ id: 'fit', tree: fitTree(aspects, boardAspect) }];
   if (n < 2) return list;
   const seen = new Set<string>();
-  const add = (id: string, name: string, tree: LayoutNode) => {
+  const add = (id: string, tree: LayoutNode, count?: number) => {
     const key = JSON.stringify(tree);
     if (seen.has(key)) return;
     seen.add(key);
-    list.push({ id, name, tree });
+    list.push(count ? { id, count, tree } : { id, tree });
   };
   const root = Math.max(1, Math.round(Math.sqrt(n)));
   if (n > 3) {
     for (const r of [root, root + 1, root - 1]) {
       if (r < 2 || r >= n) continue;
-      add(`rows-${r}`, `${r} rows`, grid(spread(n, r), 'col'));
-      add(`cols-${r}`, `${r} columns`, grid(spread(n, r), 'row'));
+      add(`rows-${r}`, grid(spread(n, r), 'col'), r);
+      add(`cols-${r}`, grid(spread(n, r), 'row'), r);
     }
   }
   if (n < 5) {
-    add('side', 'Side by side', line('row', n));
-    add('stack', 'Stacked', line('col', n));
+    add('side', line('row', n));
+    add('stack', line('col', n));
   }
   if (n > 2) {
-    add('big-left', 'Big photo on the left', feature(n, 'row'));
-    add('big-top', 'Big photo on top', feature(n, 'col'));
-    add('big-right', 'Big photo on the right', feature(n, 'row', true));
-    add('big-bottom', 'Big photo at the bottom', feature(n, 'col', true));
+    add('big-left', feature(n, 'row'));
+    add('big-top', feature(n, 'col'));
+    add('big-right', feature(n, 'row', true));
+    add('big-bottom', feature(n, 'col', true));
   } else {
-    add('wide-left', 'Bigger on the left', split('row', ['photo', 'photo'], [2, 1]));
-    add('tall-top', 'Bigger on top', split('col', ['photo', 'photo'], [2, 1]));
+    add('wide-left', split('row', ['photo', 'photo'], [2, 1]));
+    add('tall-top', split('col', ['photo', 'photo'], [2, 1]));
   }
   return list;
 }

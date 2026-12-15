@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { useId, type CSSProperties } from 'react';
+import { useId, useMemo, type CSSProperties } from 'react';
+import { useI18n } from '../../i18n';
 import {
   SHAPES,
   type CollageGround,
@@ -14,26 +15,23 @@ import { Segmented, type SegmentOption } from '../ui/Segmented';
 import { ToneSlider } from '../watermark/ToneSlider';
 import { gapOf, PRINT_GAP, type CollageLook } from './collageLook';
 
-const STYLES: readonly SegmentOption<CollageStyle>[] = [
-  { id: 'flat', label: 'Plain' },
-  { id: 'prints', label: 'Printed photos' },
-];
-const SIZE_OPTIONS: readonly SegmentOption<SizeId>[] = [
-  { id: 'screen', label: 'Screen' },
-  { id: 'large', label: 'Large' },
-  { id: 'print', label: 'Print' },
-];
+const STYLE_IDS: readonly CollageStyle[] = ['flat', 'prints'];
+const SIZE_IDS: readonly SizeId[] = ['screen', 'large', 'print'];
 const TYPES: readonly SegmentOption<CollageType>[] = [
   { id: 'image/jpeg', label: 'JPG' },
   { id: 'image/png', label: 'PNG' },
 ];
 
-const GROUNDS: readonly { name: string; value: CollageGround }[] = [
-  { name: 'White', value: '#ffffff' },
-  { name: 'Ink', value: '#16142b' },
-  { name: 'Sand', value: '#eadfca' },
-  { name: 'Sky', value: '#9bdcf0' },
-];
+const GROUNDS = [
+  { id: 'white', value: '#ffffff' },
+  { id: 'ink', value: '#16142b' },
+  { id: 'sand', value: '#eadfca' },
+  { id: 'sky', value: '#9bdcf0' },
+] as const;
+
+/** A share of the board's edge, with the page language's decimal mark. */
+const percent = (value: number, locale: string) =>
+  new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(value / 100);
 
 /** The board's outline, drawn to its real proportions. */
 export function ShapePicker({
@@ -45,14 +43,16 @@ export function ShapePicker({
   accent: Accent;
   onChange: (id: ShapeId) => void;
 }) {
+  const { t } = useI18n();
   const name = useId();
   return (
     <fieldset className="min-w-0" style={{ '--pick': `var(--${accent})` } as CSSProperties}>
-      <legend className="mb-2 text-sm font-semibold text-muted">Shape</legend>
+      <legend className="mb-2 text-sm font-semibold text-muted">{t('collage.shape')}</legend>
       <div className="grid grid-cols-5 gap-1.5">
         {SHAPES.map((s) => {
           const on = s.id === value;
           const h = s.aspect >= 1 ? 26 / s.aspect : 26;
+          const label = t(`collage.shapes.${s.id}`);
           return (
             <label
               key={s.id}
@@ -68,7 +68,7 @@ export function ShapePicker({
                 checked={on}
                 onChange={() => onChange(s.id)}
                 className="sr-only"
-                aria-label={`${s.label} ${s.note}`}
+                aria-label={`${label} ${s.note}`}
               />
               <span aria-hidden="true" className="grid h-8 place-items-center">
                 <span
@@ -76,8 +76,8 @@ export function ShapePicker({
                   style={{ height: h, width: h * s.aspect }}
                 />
               </span>
-              <span aria-hidden="true" className="mt-1 font-semibold">
-                {s.label}
+              <span aria-hidden="true" className="mt-1 max-w-full truncate px-0.5 font-semibold">
+                {label}
               </span>
               <span aria-hidden="true" className="tabular-nums">
                 {s.note}
@@ -104,54 +104,68 @@ export function CollageFields({
   pixels: { width: number; height: number };
   accent: Accent;
 }) {
+  const { t, locale } = useI18n();
   const gap = gapOf(look);
+  const styles = useMemo<readonly SegmentOption<CollageStyle>[]>(
+    () => STYLE_IDS.map((id) => ({ id, label: t(`collage.styles.${id}`) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
+  const sizes = useMemo<readonly SegmentOption<SizeId>[]>(
+    () => SIZE_IDS.map((id) => ({ id, label: t(`collage.sizes.${id}`) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale],
+  );
   return (
     <>
       <Segmented
-        legend="Style"
-        options={STYLES}
+        legend={t('collage.style')}
+        options={styles}
         value={look.style}
         onChange={(style) => onChange({ style })}
         accent={accent}
       />
       <ToneSlider
         id="collage-gap"
-        label="Spacing"
+        label={t('collage.spacing')}
         value={gap}
         min={look.style === 'prints' ? PRINT_GAP : 0}
         max={60}
         step={2}
         accent={accent}
-        shown={gap ? `${gap / 10}%` : 'None'}
-        ends={[look.style === 'prints' ? 'Close' : 'Touching', 'Roomy']}
+        shown={gap ? percent(gap / 10, locale) : t('collage.none')}
+        ends={[
+          look.style === 'prints' ? t('collage.close') : t('collage.touching'),
+          t('collage.roomy'),
+        ]}
         onChange={(gap) => onChange({ gap })}
       />
       {look.style === 'flat' ? (
         <ToneSlider
           id="collage-radius"
-          label="Corners"
+          label={t('collage.corners')}
           value={look.radius}
           min={0}
           max={120}
           step={4}
           accent={accent}
-          shown={look.radius ? `${look.radius / 10}%` : 'Square'}
-          ends={['Square', 'Round']}
+          shown={look.radius ? percent(look.radius / 10, locale) : t('collage.square')}
+          ends={[t('collage.square'), t('collage.round')]}
           onChange={(radius) => onChange({ radius })}
         />
       ) : null}
       <Grounds value={look.ground} tones={tones} onChange={(ground) => onChange({ ground })} />
       <div className="grid gap-4 border-t border-line pt-6">
         <Segmented
-          legend="Size"
-          options={SIZE_OPTIONS}
+          legend={t('collage.size')}
+          options={sizes}
           value={look.size}
           onChange={(size) => onChange({ size })}
           accent={accent}
-          hint={`${pixels.width} × ${pixels.height} pixels`}
+          hint={t('collage.sizeHint', { w: pixels.width, h: pixels.height })}
         />
         <Segmented
-          legend="Save as"
+          legend={t('collage.saveAs')}
           options={TYPES}
           value={look.type}
           onChange={(type) => onChange({ type })}
@@ -171,15 +185,16 @@ function Grounds({
   tones: readonly string[];
   onChange: (ground: CollageGround) => void;
 }) {
+  const { t } = useI18n();
   const name = useId();
   const still = useStillMotion();
   const fromPhotos = [...new Set(tones)]
-    .filter((t) => !GROUNDS.some((g) => g.value === t))
+    .filter((tone) => !GROUNDS.some((g) => g.value === tone))
     .slice(0, 3)
-    .map((t, i) => ({ name: `Colour ${i + 1} from your photos`, value: t }));
-  const options = [
-    { name: 'Blurred photo', value: 'photo' as CollageGround },
-    ...GROUNDS,
+    .map((tone, i) => ({ name: t('collage.grounds.fromPhotos', { n: i + 1 }), value: tone }));
+  const options: { name: string; value: CollageGround }[] = [
+    { name: t('collage.grounds.photo'), value: 'photo' },
+    ...GROUNDS.map((g) => ({ name: t(`collage.grounds.${g.id}`), value: g.value })),
     ...fromPhotos,
   ];
   const picked = options.find((o) => o.value === value);
@@ -196,7 +211,7 @@ function Grounds({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1 text-sm font-semibold text-muted">
-        Background <span className="font-normal">({picked?.name ?? value})</span>
+        {t('collage.background')} <span className="font-normal">({picked?.name ?? value})</span>
       </legend>
       <div className="-ml-2 flex flex-wrap">
         {options.map((o) => (
@@ -216,14 +231,14 @@ function Grounds({
             />
           </label>
         ))}
-        <label title="Your own colour" className={cell}>
+        <label title={t('collage.ownColour')} className={cell}>
           {picked ? null : ring}
           <input
             type="color"
             value={picked ? '#ff6b8b' : value}
             onChange={(e) => onChange(e.target.value)}
             className="sr-only"
-            aria-label="Your own colour"
+            aria-label={t('collage.ownColour')}
           />
           <span
             className="grid size-7 place-items-center rounded-full ring-1 ring-line-strong"

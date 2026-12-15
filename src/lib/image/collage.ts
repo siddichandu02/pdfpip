@@ -28,11 +28,11 @@ export interface CollagePlan {
 export const COLLAGE_QUALITY = 0.93;
 
 export const SHAPES = [
-  { id: 'square', label: 'Square', note: '1:1', aspect: 1 },
-  { id: 'portrait', label: 'Portrait', note: '4:5', aspect: 4 / 5 },
-  { id: 'story', label: 'Story', note: '9:16', aspect: 9 / 16 },
-  { id: 'photo', label: 'Photo', note: '3:2', aspect: 3 / 2 },
-  { id: 'wide', label: 'Wide', note: '16:9', aspect: 16 / 9 },
+  { id: 'square', note: '1:1', aspect: 1 },
+  { id: 'portrait', note: '4:5', aspect: 4 / 5 },
+  { id: 'story', note: '9:16', aspect: 9 / 16 },
+  { id: 'photo', note: '3:2', aspect: 3 / 2 },
+  { id: 'wide', note: '16:9', aspect: 16 / 9 },
 ] as const;
 /** The board's shape, one of SHAPES. */
 export type ShapeId = (typeof SHAPES)[number]['id'];
