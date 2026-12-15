@@ -124,4 +124,32 @@ describe('tools in another language', () => {
       screen.getByRole('link', { name: 'Volver a todas las herramientas' }),
     ).toBeInTheDocument();
   });
+
+  it('lists the keyboard shortcuts in Spanish', async () => {
+    await Promise.all([loadMessages('es'), import('../components/palette/ShortcutsSheet')]);
+    const user = userEvent.setup();
+    renderApp('/', 'es');
+    await user.keyboard('?');
+    const sheet = await screen.findByRole(
+      'dialog',
+      { name: 'Atajos de teclado' },
+      { timeout: 5000 },
+    );
+    expect(within(sheet).getByText('Buscar herramientas y acciones')).toBeInTheDocument();
+    expect(within(sheet).getByText('Girar a la derecha')).toBeInTheDocument();
+    expect(within(sheet).getByText('+ flechas')).toBeInTheDocument();
+    expect(within(sheet).getByRole('region', { name: 'Lista de atajos' })).toBeInTheDocument();
+    await user.click(within(sheet).getByRole('button', { name: 'Cerrar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('lists the keyboard shortcuts in Hindi', async () => {
+    await Promise.all([loadMessages('hi'), import('../components/palette/ShortcutsSheet')]);
+    const user = userEvent.setup();
+    renderApp('/', 'hi');
+    await user.keyboard('?');
+    const sheet = await screen.findByRole('dialog', { name: 'कीबोर्ड शॉर्टकट' }, { timeout: 5000 });
+    expect(within(sheet).getByRole('heading', { name: 'पेज घुमाएं' })).toBeInTheDocument();
+    expect(within(sheet).getByText('स्क्रॉल')).toBeInTheDocument();
+  });
 });
