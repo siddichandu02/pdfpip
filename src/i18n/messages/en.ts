@@ -217,6 +217,8 @@ export const en = {
     line: 'The link might be old or mistyped. Every tool is still one click away.',
     back: 'Back to all tools',
     didYouMean: 'Did you mean',
+    unfold: 'Unfold the crumpled page',
+    crumple: 'Crumple the page back up',
   },
   result: {
     madeHere: 'Made on this device, never sent anywhere.',

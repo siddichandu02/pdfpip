@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 
 /*
@@ -34,6 +35,7 @@ const path = (pts: [number, number][]) =>
  */
 export function PaperBall({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const still = useStillMotion();
+  const { t } = useI18n();
   const spring = still
     ? { duration: 0.2 }
     : { type: 'spring' as const, stiffness: 190, damping: open ? 13 : 18 };
@@ -43,7 +45,7 @@ export function PaperBall({ open, onToggle }: { open: boolean; onToggle: () => v
       type="button"
       onClick={onToggle}
       aria-pressed={open}
-      aria-label={open ? 'Crumple the page back up' : 'Unfold the crumpled page'}
+      aria-label={open ? t('notFound.crumple') : t('notFound.unfold')}
       data-testid="paper-ball"
       className="group relative inline-grid size-[0.95em] place-items-center rounded-3xl align-[-0.12em] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-violet"
       whileHover={

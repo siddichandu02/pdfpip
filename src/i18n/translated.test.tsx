@@ -127,6 +127,9 @@ describe('tools in another language', () => {
     expect(
       screen.getByRole('link', { name: 'Volver a todas las herramientas' }),
     ).toBeInTheDocument();
+    const ball = screen.getByRole('button', { name: 'Desplegar la hoja arrugada' });
+    await userEvent.setup().click(ball);
+    expect(ball).toHaveAccessibleName('Volver a arrugar la hoja');
   });
 
   it('lists the keyboard shortcuts in Spanish', async () => {

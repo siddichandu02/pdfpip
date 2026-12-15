@@ -228,6 +228,8 @@ export const es: Translation<Messages> = {
     line: 'Puede que el enlace sea antiguo o esté mal escrito. Todas las herramientas siguen a un clic.',
     back: 'Volver a todas las herramientas',
     didYouMean: '¿Querías decir…?',
+    unfold: 'Desplegar la hoja arrugada',
+    crumple: 'Volver a arrugar la hoja',
   },
   result: {
     madeHere: 'Hecho en este dispositivo, nunca enviado a ninguna parte.',
