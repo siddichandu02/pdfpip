@@ -8,10 +8,7 @@ describe('saved settings', () => {
     expect(savedSettings()).toEqual([]);
     localStorage.setItem('pdfpip:theme', 'light');
     localStorage.setItem('pdfpip:sound', 'on');
-    expect(savedSettings().map((s) => s.label)).toEqual([
-      'Light or dark theme',
-      'Sound effects on',
-    ]);
+    expect(savedSettings().map((s) => s.name)).toEqual(['theme', 'sound']);
   });
 
   it('forgets every saved setting and leaves other keys alone', () => {

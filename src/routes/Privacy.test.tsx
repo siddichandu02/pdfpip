@@ -67,4 +67,28 @@ describe('privacy page', () => {
     expect(await screen.findByText('Forgot 2 settings')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Forget my settings' })).toBeDisabled();
   });
+
+  it('reads in Spanish, links and saved settings included', async () => {
+    localStorage.setItem('pdfpip:sound', 'on');
+    await loadMessages('es');
+    renderApp('/privacy', 'es');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: 'Nunca vemos tus archivos.' },
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Lo que este sitio no tiene' })).toBeInTheDocument();
+    expect(screen.getByText('Sin cookies')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'lee el código fuente' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('github.com'),
+    );
+    expect(screen.getByRole('link', { name: 'su declaración de privacidad' })).toBeInTheDocument();
+    expect(screen.getByTestId('saved-settings')).toHaveTextContent('Efectos de sonido activados');
+    await userEvent.click(screen.getByRole('button', { name: 'Olvidar mis ajustes' }));
+    expect(await screen.findByText('Se olvidó 1 ajuste')).toBeInTheDocument();
+    document.documentElement.lang = 'en';
+  });
 });
