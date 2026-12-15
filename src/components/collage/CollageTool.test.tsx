@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'framer-motion';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { getTool, type ToolInfo } from '../../tools';
 import type { CollageSettings } from '../../workers/collage-protocol';
 import type { CollageJob } from '../../workers/useCollageJob';
@@ -131,5 +132,86 @@ describe('CollageTool', () => {
     expect(await screen.findByText(/Left out bad.jpg/)).toBeInTheDocument();
     expect(await screen.findByText(/The last 2 are left out/)).toBeInTheDocument();
     await vi.waitFor(() => expect(screen.getAllByTestId('collage-frame')).toHaveLength(12));
+  });
+});
+
+describe('CollageTool in another language', () => {
+  async function inLocale(locale: 'es' | 'hi', ...files: File[]) {
+    await loadMessages(locale);
+    const user = userEvent.setup();
+    render(
+      <I18nProvider initial={locale}>
+        <MotionConfig reducedMotion="always">
+          <CollageTool tool={tool} />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    if (files.length) await user.upload(screen.getByTestId('file-input'), files);
+    return user;
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.lang = 'en';
+  });
+
+  it('sets up a collage in Spanish', async () => {
+    const user = await inLocale('es', jpg('a.jpg'), jpg('bad1.jpg'), jpg('bad2.jpg'), jpg('b.jpg'));
+    await screen.findByRole('heading', { name: 'Tu collage' });
+    expect(
+      await screen.findByText('Se dejaron fuera bad1.jpg y bad2.jpg: no se pudieron abrir.'),
+    ).toBeVisible();
+    const make = screen.getByRole('button', { name: 'Crear el collage' });
+    await vi.waitFor(() => expect(make).toBeEnabled());
+    expect(screen.getByText(/Arrastra una foto sobre otra/)).toBeVisible();
+
+    await user.click(screen.getByRole('radio', { name: 'Historia 9:16' }));
+    await user.click(screen.getByRole('radio', { name: 'Apiladas' }));
+    expect(screen.getByText('(Apiladas)')).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Tinta' }));
+    expect(screen.getByText('(Tinta)')).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Separación'), { target: { value: '0' } });
+    expect(screen.getByText('Ninguna')).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Esquinas'), { target: { value: '44' } });
+    expect(screen.getByText('4,4 %')).toBeVisible();
+    expect(screen.getByRole('separator', { name: 'Separación 1, arriba y abajo' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Foto 2, b.jpg' })).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Fotos impresas' }));
+    expect(screen.queryByLabelText('Esquinas')).toBeNull();
+
+    await user.click(make);
+    expect(sent()[1].plan).toMatchObject({ ground: '#16142b', style: 'prints', width: 1000 });
+  });
+
+  it('names layouts and the photos left over in Hindi', async () => {
+    const many = Array.from({ length: 13 }, (_, i) => jpg(`p${i}.jpg`));
+    await inLocale('hi', ...many);
+    await screen.findByRole('heading', { name: 'आपका कोलाज' });
+    expect(
+      await screen.findByText('एक कोलाज में 12 फ़ोटो आती हैं। आख़िरी फ़ोटो छोड़ दी गई।'),
+    ).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'सबसे कम कटाई' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '3 पंक्तियां' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'बड़ी फ़ोटो बाईं ओर' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'फ़ोटो फेंटें' })).toBeEnabled();
+  });
+
+  it('shows the done card in Spanish, with the size note', () => {
+    state.job = {
+      status: 'done',
+      blob: new Blob(['x'], { type: 'image/jpeg' }),
+      name: 'collage.jpg',
+      width: 3000,
+      height: 3000,
+      shrunk: true,
+    };
+    return inLocale('es').then(() => {
+      expect(screen.getByRole('heading', { name: 'Tu collage está listo' })).toBeVisible();
+      expect(
+        screen.getByText(/3000 × 3000 píxeles, .*\. Es la imagen más grande que este navegador/),
+      ).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Crear uno nuevo' })).toBeVisible();
+      expect(screen.getByRole('img', { name: 'El collage terminado' })).toBeInTheDocument();
+    });
   });
 });
