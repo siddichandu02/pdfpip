@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { IosSteps } from '../install/IosSteps';
 import { Button } from '../ui';
@@ -7,8 +8,9 @@ import { Sheet } from './Sheet';
 /** Safari on iPhone and iPad has no install button, so show the two taps instead. */
 export function InstallSheet({ onClose }: { onClose: () => void }) {
   const still = useStillMotion();
+  const { t } = useI18n();
   return (
-    <Sheet label="Add to Home Screen" onClose={onClose} testId="install-sheet">
+    <Sheet label={t('palette.installIos')} onClose={onClose} testId="install-sheet">
       <div className="flex flex-col items-center px-6 pt-7 pb-6 text-center">
         <motion.svg
           viewBox="0 0 64 64"
@@ -23,15 +25,14 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
           <path d="M32 14v24l14 8V22z" fill="#FF6B8B" />
         </motion.svg>
         <h2 className="mt-4 font-display text-2xl font-bold tracking-tight">
-          Keep it on your home screen
+          {t('install.titlePhone')}
         </h2>
         <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
-          It opens in its own window and works with no connection. Your files still never leave your
-          device.
+          {t('install.body')}
         </p>
         <IosSteps className="mt-5 text-left" />
         <Button className="mt-6" onClick={onClose}>
-          Got it
+          {t('install.gotIt')}
         </Button>
       </div>
     </Sheet>
