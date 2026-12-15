@@ -10,7 +10,7 @@ import {
   type MarkLayout,
   type MarkOptions,
 } from '../../lib/pdf/watermark-layout';
-import { useI18n, type Locale } from '../../i18n';
+import { useI18n } from '../../i18n';
 import { useStillMotion } from '../../useStillMotion';
 import { PdfOpenProblem } from '../pages/PdfOpenProblem';
 import { PageThumb } from '../pages/PageThumb';
@@ -20,19 +20,9 @@ import { accentText, type Accent } from '../ui/accent';
 import { Segmented, type SegmentOption } from '../ui/Segmented';
 import { AngleDial } from './AngleDial';
 import { PICTURE_ACCEPT, type MarkPicture } from './markPicture';
+import { quickWords } from './quickWords';
 import { MarkPreview } from './MarkPreview';
 import { ToneSlider } from './ToneSlider';
-
-/**
- * Ready-made words in each language. The PDF's built-in font has no
- * Devanagari letters, so Hindi keeps the English words it can write.
- */
-const PRESET_WORDS: Record<Locale, readonly string[]> = {
-  en: ['CONFIDENTIAL', 'DRAFT', 'COPY', 'SAMPLE', 'DO NOT COPY'],
-  es: ['CONFIDENCIAL', 'BORRADOR', 'COPIA', 'MUESTRA', 'NO COPIAR'],
-  hi: ['CONFIDENTIAL', 'DRAFT', 'COPY', 'SAMPLE', 'DO NOT COPY'],
-};
-export const quickWords = (locale: Locale) => PRESET_WORDS[locale];
 
 const COLORS: readonly MarkColor[] = ['red', 'ink', 'blue', 'green', 'grey'];
 
@@ -253,7 +243,7 @@ function WordsField({
         role="group"
         aria-label={t('watermark.quickWords')}
       >
-        {PRESET_WORDS[locale].map((w) => {
+        {quickWords(locale).map((w) => {
           const on = value === w;
           return (
             <button

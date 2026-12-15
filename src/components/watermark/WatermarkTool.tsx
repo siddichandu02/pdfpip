@@ -16,7 +16,8 @@ import { useStory } from '../wait/useStory';
 import { useThumbnails } from '../wait/useThumbnails';
 import { WaitStage } from '../wait/WaitStage';
 import { loadMarkPicture, type MarkPicture } from './markPicture';
-import { quickWords, WatermarkPanel } from './WatermarkPanel';
+import { quickWords } from './quickWords';
+import { WatermarkPanel } from './WatermarkPanel';
 
 const STEP_IDS = ['reading', 'working', 'packing'] as const;
 
