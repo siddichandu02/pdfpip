@@ -70,4 +70,33 @@ describe('Toast', () => {
     expect(() => render(<Trigger title="x" />)).toThrow(/ToastProvider/);
     spy.mockRestore();
   });
+
+  it('tells slips pinned to the bottom how tall the toast stack is', async () => {
+    const watchers: (() => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private cb: () => void) {
+          watchers.push(() => this.cb());
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(120);
+    const root = document.documentElement;
+    const { unmount } = setup({ title: 'Ready to work offline' });
+    expect(root.style.getPropertyValue('--toast-lift')).toBe('0px');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Notify' }));
+    await screen.findByRole('status');
+    act(() => watchers.forEach((w) => w()));
+    // The stack's height less its bottom padding (no CSS in tests, so none).
+    expect(root.style.getPropertyValue('--toast-lift')).toBe('120px');
+
+    unmount();
+    expect(root.style.getPropertyValue('--toast-lift')).toBe('');
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 });

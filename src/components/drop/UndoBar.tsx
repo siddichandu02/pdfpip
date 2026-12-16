@@ -72,7 +72,7 @@ export function UndoBar({
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom)+var(--toast-lift,0px))] z-40 flex justify-center px-4 transition-[bottom] duration-300 motion-reduce:transition-none sm:bottom-[calc(1.5rem+env(safe-area-inset-bottom))]"
       aria-live="polite"
     >
       <AnimatePresence>

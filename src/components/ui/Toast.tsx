@@ -1,5 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { useI18n } from '../../i18n';
 import { ToastContext, type ToastApi, type ToastOptions, type ToastTone } from './toast-context';
 
@@ -20,6 +28,33 @@ const toneStyles: Record<ToastTone, { ring: string; icon: string }> = {
 };
 
 let nextId = 1;
+
+/**
+ * How far the toasts reach up from the bottom of the screen, as the CSS
+ * variable --toast-lift on <html>. Other slips pinned to the bottom (the undo
+ * slip) sit on top of the stack instead of under it.
+ */
+function useToastLift(list: RefObject<HTMLOListElement | null>) {
+  useEffect(() => {
+    const el = list.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const measure = () => {
+      const cards = el.children.length;
+      const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+      // The stack's own padding is the gap the slip keeps above the cards.
+      const lift = cards ? Math.max(0, el.offsetHeight - pad) : 0;
+      root.style.setProperty('--toast-lift', `${lift}px`);
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    measure();
+    return () => {
+      watch.disconnect();
+      root.style.removeProperty('--toast-lift');
+    };
+  }, [list]);
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t: say } = useI18n();
@@ -45,11 +80,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const api = useMemo<ToastApi>(() => ({ toast, dismiss }), [toast, dismiss]);
+  const listRef = useRef<HTMLOListElement>(null);
+  useToastLift(listRef);
 
   return (
     <ToastContext.Provider value={api}>
       {children}
       <ol
+        ref={listRef}
         aria-label={say('toast.list')}
         className="pointer-events-none fixed inset-x-0 bottom-[env(safe-area-inset-bottom)] z-[60] flex flex-col items-center gap-2.5 p-4 sm:inset-x-auto sm:right-[env(safe-area-inset-right)] sm:items-end sm:p-6"
       >
