@@ -196,6 +196,10 @@ bump the counts in `src/tools.test.ts` and `e2e/tool-grid.spec.ts`. Add the id t
 `e2e/a11y.spec.ts` (axe on the page with a file added) and `e2e/recovery.spec.ts` (the worker
 fails or the app was updated mid-run).
 
+Then store its four screenshots with
+`npm run test:visual -- --update-snapshots=missing` (or the "Update screenshots" workflow);
+`build/screenshots.test.ts` fails until they are there.
+
 ## What a change needs
 
 - **Tests.** New logic in `src/lib` gets unit tests next to it (`*.test.ts`). A new tool or a
