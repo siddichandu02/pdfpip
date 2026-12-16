@@ -2463,6 +2463,7 @@ export const es: Translation<Messages> = {
       recent: 'Herramientas que abriste hace poco',
       opened: 'Herramientas nuevas que ya probaste',
       installLater: 'Cuando dijiste «ahora no» a instalar',
+      badges: 'Las insignias de Pip y cuántos resultados has hecho',
     },
     nothingSaved: 'Ahora mismo no hay nada guardado.',
     offlineCopy:

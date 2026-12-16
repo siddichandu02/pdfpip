@@ -2384,6 +2384,7 @@ export const en = {
       recent: 'Tools you opened lately',
       opened: 'New tools you have already tried',
       installLater: 'When you said “not now” to installing',
+      badges: 'Pip’s badges and how many results you have made',
     },
     nothingSaved: 'Nothing saved right now.',
     offlineCopy:

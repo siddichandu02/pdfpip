@@ -2,9 +2,10 @@ import { RECENT_KEY } from '../components/palette/recent';
 import { OPENED_KEY } from '../components/tools/opened';
 import { INSTALL_LATER_KEY } from '../offline/install';
 import { STORAGE_KEY as THEME_KEY } from '../theme/theme';
+import { BADGES_KEY } from './badges';
 import { SOUND_KEY } from './sound';
 
-export type SettingName = 'theme' | 'sound' | 'recent' | 'opened' | 'installLater';
+export type SettingName = 'theme' | 'sound' | 'recent' | 'opened' | 'installLater' | 'badges';
 
 /** Every small setting the site remembers, in this browser only. Pages word them by `name`. */
 export const SAVED_SETTINGS: readonly { key: string; name: SettingName }[] = [
@@ -13,6 +14,7 @@ export const SAVED_SETTINGS: readonly { key: string; name: SettingName }[] = [
   { key: RECENT_KEY, name: 'recent' },
   { key: OPENED_KEY, name: 'opened' },
   { key: INSTALL_LATER_KEY, name: 'installLater' },
+  { key: BADGES_KEY, name: 'badges' },
 ];
 
 function storage(): Storage | null {
