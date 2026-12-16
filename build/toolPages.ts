@@ -37,7 +37,7 @@ export function toolPageHtml(index: string, tool: ToolInfo, site = SITE): string
   const url = `${site}${toolPath(tool.id)}`;
   const title = `${tool.name}, free and private | PDFPip`;
   const description = toolDescription(tool);
-  const image = `${site}og/${tool.id}.png`;
+  const image = `${site}og/${tool.id}.jpg`;
   let html = index.replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`);
   html = setTag(html, 'name="description"', 'content', description);
   html = setTag(html, 'rel="canonical"', 'href', url);

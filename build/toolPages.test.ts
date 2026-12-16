@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TOOLS } from '../src/tools';
@@ -27,7 +27,7 @@ describe('toolPageHtml', () => {
   });
 
   it('points link previews at the tool picture', () => {
-    expect(meta(html, 'property="og:image"')).toBe(`${SITE}og/merge.png`);
+    expect(meta(html, 'property="og:image"')).toBe(`${SITE}og/merge.jpg`);
     expect(meta(html, 'name="twitter:card"')).toBe('summary_large_image');
   });
 
@@ -67,5 +67,15 @@ describe('sitemap', () => {
     expect(locs.slice(1)).toEqual(pageTools().map((t) => `${SITE}tools/${t.id}/`));
     expect(new Set(locs).size).toBe(locs.length);
     expect(pageTools().length).toBeGreaterThan(20);
+  });
+});
+
+describe('link preview pictures', () => {
+  // Made by `npm run og`. A new tool needs its picture before it ships.
+  it('exist for the home page and every tool page', () => {
+    const missing = ['home', ...pageTools().map((t) => t.id)].filter(
+      (id) => !existsSync(resolve(__dirname, `../public/og/${id}.jpg`)),
+    );
+    expect(missing).toEqual([]);
   });
 });

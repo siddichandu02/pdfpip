@@ -26,7 +26,7 @@ describe('offline copy', () => {
   });
 
   it('leaves out the files only search engines read', () => {
-    expect(offlineFiles([], ['robots.txt', 'sitemap.xml', 'og/merge.png', 'favicon.svg'])).toEqual([
+    expect(offlineFiles([], ['robots.txt', 'sitemap.xml', 'og/merge.jpg', 'favicon.svg'])).toEqual([
       'favicon.svg',
     ]);
   });
