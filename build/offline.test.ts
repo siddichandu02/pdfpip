@@ -26,7 +26,9 @@ describe('offline copy', () => {
   });
 
   it('leaves out the files only search engines read', () => {
-    expect(offlineFiles([], ['robots.txt', 'sitemap.xml', 'favicon.svg'])).toEqual(['favicon.svg']);
+    expect(offlineFiles([], ['robots.txt', 'sitemap.xml', 'og/merge.png', 'favicon.svg'])).toEqual([
+      'favicon.svg',
+    ]);
   });
 
   it('gets a new version whenever a file name changes', () => {

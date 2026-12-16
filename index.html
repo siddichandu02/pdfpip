@@ -19,11 +19,23 @@
     <meta property="og:title" content="PDFPip" />
     <meta property="og:description" content="Free PDF and image tools that stay on your device." />
     <meta property="og:url" content="https://siddichandu02.github.io/pdfpip/" />
-    <meta property="og:image" content="https://siddichandu02.github.io/pdfpip/icons/icon-512.png" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://siddichandu02.github.io/pdfpip/og/home.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PDFPip" />
     <meta name="twitter:description" content="Free PDF and image tools that stay on your device." />
     <title>PDFPip</title>
+    <script>
+      // Each tool also has its own page at tools/<id>/ for search engines and
+      // shared links. Opened there, show the tool at its usual app address.
+      (function () {
+        var m = location.pathname.match(/^(.*\/)tools\/([a-z0-9-]+)\/?(?:index\.html)?$/);
+        if (m && !location.hash) {
+          history.replaceState(null, '', m[1] + location.search + '#/tools/' + m[2]);
+        }
+      })();
+    </script>
     <script>
       // Set the theme before first paint so there is no flash of the wrong one.
       (function () {
