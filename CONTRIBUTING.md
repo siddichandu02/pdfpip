@@ -173,7 +173,10 @@ file list, your job hook, `useStory` to stretch the run into the wait story, the
 | `src/components/pip/accessories.ts` | What Pip holds when the tool's card is hovered (optional)                                          |
 
 The tool page, its title, the home grid, search and the command palette all read `TOOLS`, so
-nothing else needs touching.
+nothing else needs touching. The build also gives every ready tool its own page at
+`tools/<id>/` (title, description and link preview for search engines and shared links) and
+lists it in `sitemap.xml`; run `npm run og` once to draw its link preview picture into
+`public/og/` (a test fails until it exists).
 
 **6. A wait scene.** Every tool gets its own Pip story in `src/components/wait/scenes/`, driven
 only by `progress` (0 to 1, where 1 plays the finale). Give every paper helper a job, add a

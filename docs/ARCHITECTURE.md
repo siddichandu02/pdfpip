@@ -28,6 +28,8 @@ If you want to add a tool, read this first, then follow "Add a new tool" in
 | `src/theme/`                         | Light and dark theme, saved per browser                                           |
 | `src/i18n/`                          | Languages: the wording per language, `useI18n`, the picker's choice and loading   |
 | `e2e/`                               | Playwright tests that push real files through the production build                |
+| `build/`                             | Vite plugins: offline copy, font preloads, one page per tool and the sitemap      |
+| `public/og/`                         | Link preview pictures, drawn by `npm run og` (`scripts/og-images.mjs`)            |
 
 ## From drop to download
 

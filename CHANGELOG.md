@@ -31,6 +31,11 @@ All notable changes to PDFPip are listed here. The format follows
   New ones unfold on the done card, and the full shelf is on the About page.
   They are counted in this browser only, show up in the Privacy page's list of
   saved settings, and can be cleared there or on the shelf.
+- **A page for every tool**: each tool now has its own address
+  (`/pdfpip/tools/merge/` and so on) with its own title, description and link
+  preview picture, so search results and shared links say which tool they
+  open. The sitemap lists all of them. Opening one starts the app on that
+  tool, offline too.
 
 ### Changed
 
