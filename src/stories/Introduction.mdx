@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# PDFPip components
+
+The building blocks of [PDFPip](https://siddichandu02.github.io/pdfpip/), one place to look at
+each of them in every state without running a tool.
+
+- **Foundations**: colours, type and shadows, read live from the theme.
+- **UI**: buttons, cards, switches, segmented pickers, tooltips, toasts, the before/after slider.
+- **Files**: the drop zone and the file list (with real PDF previews drawn by pdf.js).
+- **Result**: the done card (envelope, confetti, ZIP contents) and the error card.
+- **Pip**: every pose, colour and prop, and petting.
+- **Wait**: the wait screen and **Wait scenes**, each tool's story playing on a loop. Turn `play`
+  off and drag `progress` to stop at any moment.
+
+## Toolbar
+
+Use **Theme** to switch dark and light, and **Language** for English, Spanish and Hindi. Components
+read the same theme attribute and translations as the app.
+
+## Running it
+
+```sh
+npm run stories        # http://localhost:6006
+npm run stories:build  # static copy in storybook-static/
+```
+
+The catalog is for development only. It is not part of the deployed site, and like the app it
+fetches nothing from other sites: sample files and pictures are drawn on the spot
+(`src/stories/samples.ts`).
+
+## Adding a story
+
+Put `Name.stories.tsx` next to the component. Keep the controls to the props that matter
+(`parameters.controls.include`), give the meta a short doc comment (it becomes the page's
+description) and use the sample files rather than real ones. A test checks that every component in
+`src/components/ui` and every wait scene has a story.
