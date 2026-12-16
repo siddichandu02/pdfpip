@@ -36,6 +36,9 @@ All notable changes to PDFPip are listed here. The format follows
   preview picture, so search results and shared links say which tool they
   open. The sitemap lists all of them. Opening one starts the app on that
   tool, offline too.
+- **Component catalog**: `npm run stories` opens a Storybook with every shared
+  component, Pip in every pose and prop, and each tool's wait scene playing on
+  a loop, with dark and light themes and all three languages in the toolbar.
 
 ### Changed
 

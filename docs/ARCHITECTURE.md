@@ -30,6 +30,7 @@ If you want to add a tool, read this first, then follow "Add a new tool" in
 | `e2e/`                               | Playwright tests that push real files through the production build                |
 | `build/`                             | Vite plugins: offline copy, font preloads, one page per tool and the sitemap      |
 | `public/og/`                         | Link preview pictures, drawn by `npm run og` (`scripts/og-images.mjs`)            |
+| `.storybook/`, `src/stories/`        | The component catalog: config, theme toolbar, sample files, intro and foundations |
 
 ## From drop to download
 
@@ -168,6 +169,11 @@ translated name and blurb and keeps the English words in `keywords` so search st
   files through every tool on a desktop and a phone profile. They also check that no request
   ever leaves the site, that each page passes axe, and that tools keep working offline.
   `e2e/webgl.ts` can switch WebGL off to test the flat fallbacks.
+- **Component catalog** (Storybook, `npm run stories`): each shared component has a
+  `*.stories.tsx` next to it, and `Scenes.stories.tsx` plays every wait scene through
+  `src/stories/ScenePlayer.tsx`, the real `WaitStage` driven by a loop or a slider. The catalog
+  uses the same theme attribute and translations as the app, draws its sample PDFs and photos on
+  the spot, and is never part of the deployed site.
 - CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build and e2e on every push
   and pull request. The deploy workflow builds `main` and publishes it to GitHub Pages, keeping
   the hashed files of recent builds so tabs opened before a deploy keep working.

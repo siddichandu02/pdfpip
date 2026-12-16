@@ -39,6 +39,10 @@ npm run dev
 The dev server prints a local address. The site is served under `/pdfpip/`, the same path as on
 GitHub Pages.
 
+To look at a component on its own, `npm run stories` starts the component catalog (Storybook) at
+http://localhost:6006: every UI building block, the result cards, Pip and every tool's wait scene
+playing on a loop, in both themes and all three languages.
+
 ## How the code is laid out
 
 | Where                          | What lives there                                                               |
@@ -204,6 +208,9 @@ fails or the app was updated mid-run).
 - **Small screens.** Check your change at 360px wide as well as on a laptop.
 - **Light and dark.** Use the colour tokens (`bg-surface`, `text-muted`, the accent names) rather
   than fixed colours so both themes keep working.
+- **A story.** A new shared component gets a `Name.stories.tsx` next to it, and a new wait scene
+  goes in `src/components/wait/scenes/Scenes.stories.tsx`. `src/stories/catalog.test.ts` checks
+  that none are missing.
 - **Plain words.** Interface text is short and friendly and avoids jargon. We say "your device",
   not "client side".
 
@@ -217,6 +224,7 @@ npm run typecheck
 npm run test        # Vitest
 npm run build
 npm run test:e2e    # Playwright, builds and serves the site first
+npm run stories:build  # the component catalog still builds
 ```
 
 `npm run format` fixes formatting. If a change alters how the home page or a README screenshot
