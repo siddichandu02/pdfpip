@@ -225,10 +225,35 @@ npm run test        # Vitest
 npm run build
 npm run test:e2e    # Playwright, builds and serves the site first
 npm run stories:build  # the component catalog still builds
+npm run test:visual    # screenshots of every page (needs Docker, see below)
 ```
 
 `npm run format` fixes formatting. If a change alters how the home page or a README screenshot
 looks, `npm run build && npm run media` retakes the pictures in `docs/media`.
+
+### Screenshot tests
+
+`visual/tool-pages.visual.ts` takes a picture of home and of every tool page, in light and dark,
+at 360px and 1280px, and compares it with the stored one in `visual/__screenshots__`. Pip is drawn
+flat, motion is reduced and the drifting background is left out, so the pictures only change
+when the page really does.
+
+Fonts and colours come out slightly differently on each operating system, so the pictures are
+made and checked inside the official Playwright Linux image, the same one CI uses:
+
+```bash
+npm run test:visual                                 # compare (needs Docker)
+npm run test:visual -- --update-snapshots=changed   # store new pictures after a visual change
+npm run test:visual -- -g merge                     # only the Merge PDF pictures
+```
+
+No Docker? Run the "Update screenshots" workflow from the Actions tab on your branch, download
+its `screenshots` file and unpack it into `visual/__screenshots__`. When the CI job fails, the
+`screenshot-diffs` download shows the expected picture, the actual one and the difference.
+Look at every changed picture before you commit it.
+
+`npm run test:visual:local` runs the same checks on your own machine without Docker. It is handy
+while you work, but its pictures won't match the stored ones; don't commit them.
 
 ## Pull requests
 
