@@ -21,7 +21,7 @@ export function BadgeShelf() {
   const ref = useRef<HTMLUListElement>(null);
   const [cleared, setCleared] = useState(false);
   const earnedCount = BADGE_IDS.filter((id) => state.earned[id] !== undefined).length;
-  const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 
   useEffect(() => {
     if (hash === `#${SHELF_ID}`) ref.current?.scrollIntoView({ block: 'center' });

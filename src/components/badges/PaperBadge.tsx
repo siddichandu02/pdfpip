@@ -71,7 +71,7 @@ export function PaperBadge({
   className?: string;
 }) {
   const c = `var(--${BADGE_ACCENT[id]})`;
-  const deep = `color-mix(in srgb, ${c} 72%, #15123a)`;
+  const deep = `color-mix(in srgb, ${c} 80%, #15123a)`;
   const light = `color-mix(in srgb, ${c} 55%, white)`;
   return (
     <svg
@@ -80,9 +80,14 @@ export function PaperBadge({
       aria-hidden="true"
       data-earned={earned}
       data-badge={id}
+      style={
+        earned
+          ? { filter: `drop-shadow(0 6px 8px color-mix(in srgb, ${c} 40%, transparent))` }
+          : undefined
+      }
     >
       {earned ? (
-        <g style={{ filter: `drop-shadow(0 6px 8px color-mix(in srgb, ${c} 40%, transparent))` }}>
+        <g>
           {FACETS.map((points, i) => (
             <polygon
               key={i}

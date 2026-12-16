@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n';
 import { TOOLS } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
@@ -156,7 +157,7 @@ export function HomeTour() {
   const spot = place(box ?? { top: 0, left: 0, width: 0, height: 0 }, card);
   const spring = still ? { duration: 0 } : { type: 'spring' as const, stiffness: 220, damping: 28 };
 
-  return (
+  return createPortal(
     <div
       className="pointer-events-none fixed inset-0 z-[80]"
       data-testid="home-tour"
@@ -176,7 +177,7 @@ export function HomeTour() {
         role="dialog"
         aria-modal="false"
         aria-labelledby={titleId}
-        className="pointer-events-auto absolute w-[min(22rem,calc(100vw-1.5rem))] rounded-panel border border-line bg-surface-strong p-5 pt-6 shadow-lifted backdrop-blur-xl"
+        className="pointer-events-auto absolute w-[min(22rem,calc(100vw-1.5rem))] rounded-panel border border-line bg-canvas-raised p-5 pt-6 shadow-lifted"
         initial={false}
         animate={{ top: spot.top, left: spot.left, opacity: box ? 1 : 0 }}
         transition={spring}
@@ -185,7 +186,7 @@ export function HomeTour() {
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={stop}
-            className="absolute -top-14 right-5 h-16 w-16"
+            className="absolute -top-14 left-4 h-16 w-16"
             initial={still ? { opacity: 0 } : { y: 20, opacity: 0, rotate: 8 }}
             animate={{ y: 0, opacity: 1, rotate: 0 }}
             exit={still ? { opacity: 0 } : { y: 16, opacity: 0 }}
@@ -238,6 +239,7 @@ export function HomeTour() {
           </div>
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body,
   );
 }

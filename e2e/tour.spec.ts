@@ -32,6 +32,8 @@ test('a first merge earns two badges, shown on the about page', async ({ page })
     localStorage.setItem('pdfpip:tour', 'done');
     localStorage.setItem('pdfpip:story-ms', '0');
   });
+  // Midday, so the late night badge does not join in.
+  await page.clock.setFixedTime(new Date(2026, 11, 15, 12));
   await page.goto('./#/tools/merge');
   await page.getByTestId('file-input').setInputFiles([
     { name: 'a.pdf', mimeType: 'application/pdf', buffer: makePdf(1, 'a') },

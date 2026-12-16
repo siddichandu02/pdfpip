@@ -72,7 +72,7 @@ describe('about page', () => {
     renderApp('/about#badges');
     const shelf = await screen.findByRole('region', { name: 'Pip’s badges' }, { timeout: 5000 });
     expect(shelf).toHaveTextContent('2 of 6 earned');
-    expect(shelf).toHaveTextContent('Earned December 15, 2026');
+    expect(shelf).toHaveTextContent('Earned Dec 15, 2026');
     expect(shelf).toHaveTextContent('3 of 10');
     expect(shelf).toHaveTextContent('2 of 5');
     await userEvent.click(screen.getByRole('button', { name: 'Start the count over' }));

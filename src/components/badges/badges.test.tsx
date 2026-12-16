@@ -30,12 +30,15 @@ function finish(tool: string | null, locale: Locale = 'en') {
 }
 
 beforeEach(() => {
+  // Midday, so the late night badge stays out of these tests.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 15, 12) });
   localStorage.clear();
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:result');
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   localStorage.clear();
 });
