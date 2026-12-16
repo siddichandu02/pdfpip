@@ -24,7 +24,11 @@ export default defineConfig({
       origins: [
         {
           origin: `http://localhost:${PORT}`,
-          localStorage: [{ name: 'pdfpip:story-ms', value: '0' }],
+          localStorage: [
+            { name: 'pdfpip:story-ms', value: '0' },
+            // The first-visit tour is covered by tour.spec.ts.
+            { name: 'pdfpip:tour', value: 'done' },
+          ],
         },
       ],
     },

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { MotionGlobalConfig } from 'framer-motion';
 
 afterEach(() => {
@@ -29,3 +29,10 @@ if (!('IntersectionObserver' in globalThis)) {
   }
   Object.assign(globalThis, { IntersectionObserver: NoopObserver });
 }
+
+// The first-visit tour of the home page would pop up over every app test.
+// HomeTour.test.tsx turns it back on.
+vi.mock('../components/tour/firstVisit', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../components/tour/firstVisit')>()),
+  isFirstVisit: () => false,
+}));

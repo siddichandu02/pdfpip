@@ -1,12 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../../i18n';
 import { INFO_PAGES } from '../info/pages';
+import { requestTour } from '../tour/tourRequest';
 import { GitHubIcon, REPO_URL } from './Header';
 
 const PROMISES = ['device', 'tracking', 'accounts'] as const;
 
 export function Footer() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   return (
     <footer className="relative z-10 mt-24 border-t border-line pb-[env(safe-area-inset-bottom)] later [contain-intrinsic-size:auto_200px]">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-8 md:grid-cols-[1fr_auto] md:items-end">
@@ -44,6 +46,16 @@ export function Footer() {
               {t(p.key)}
             </Link>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              requestTour();
+              navigate('/');
+            }}
+            className="rounded-md transition-colors hover:text-fg"
+          >
+            {t('footer.showAround')}
+          </button>
           <a
             href={REPO_URL}
             target="_blank"

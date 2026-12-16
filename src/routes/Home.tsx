@@ -5,6 +5,7 @@ import { HeroStory } from '../components/home/HeroStory';
 import { InstallSlip } from '../components/home/InstallSlip';
 import { PageDrop } from '../components/home/PageDrop';
 import { PrivacyProof } from '../components/privacy/PrivacyProof';
+import { HomeTour } from '../components/tour/HomeTour';
 import { PromiseStrip } from '../components/PromiseStrip';
 import { CountUp } from '../components/tools/CountUp';
 import { useI18n, useLocalTools } from '../i18n';
@@ -80,6 +81,7 @@ export default function Home() {
                 type="button"
                 aria-expanded={proofOpen}
                 aria-controls={proofId}
+                data-tour="check"
                 onClick={() => setProofOpen((o) => !o)}
                 className="tap rounded font-semibold whitespace-nowrap text-fg underline decoration-mint/70 decoration-2 underline-offset-4 hover:decoration-mint"
               >
@@ -102,7 +104,7 @@ export default function Home() {
               </AnimatePresence>
             </div>
           </div>
-          <motion.div {...hop(reduced)}>
+          <motion.div {...hop(reduced)} data-tour="drop">
             <HeroDrop id="start" />
           </motion.div>
         </div>
@@ -113,7 +115,10 @@ export default function Home() {
           aria-labelledby="tools-heading"
           className="mt-10 border-t border-dashed border-line-strong pt-8 sm:mt-14 sm:pt-10"
         >
-          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+          <div
+            data-tour="tools"
+            className="flex flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+          >
             <h2
               id="tools-heading"
               className="flex items-center gap-3 font-display text-2xl font-bold tracking-tight sm:text-3xl"
@@ -147,6 +152,7 @@ export default function Home() {
 
         <InstallSlip className="mt-6" />
       </div>
+      <HomeTour />
     </PageDrop>
   );
 }

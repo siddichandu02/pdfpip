@@ -37,6 +37,7 @@ export const en = {
     allTools: 'All tools',
     source: 'Source on GitHub',
     license: 'MIT license',
+    showAround: 'Show me around',
   },
   pages: {
     privacy: 'Privacy',
@@ -2535,6 +2536,29 @@ export const en = {
       explorer: 'Finish something with five different tools.',
       offline: 'Finish a file while your device is offline.',
       night: 'Finish a file between midnight and 5 am.',
+    },
+  },
+  tour: {
+    step: '{step} of {total}',
+    skip: 'Skip tour',
+    back: 'Back',
+    next: 'Next',
+    done: 'Got it',
+    drop: {
+      title: 'Drop a file here',
+      body: 'Any PDF or photo. Pip looks at it and suggests the right tool.',
+    },
+    tools: {
+      title: 'Or pick a tool yourself',
+      body: {
+        one: 'The {count} tool lives on these shelves. Search by what you want to do, like “join” or “smaller”.',
+        other:
+          'All {count} tools live on these shelves. Search by what you want to do, like “join” or “smaller”.',
+      },
+    },
+    check: {
+      title: 'Check it for yourself',
+      body: 'Your files are worked on in this tab and never uploaded. This shows every request the page makes, live.',
     },
   },
 } as const;

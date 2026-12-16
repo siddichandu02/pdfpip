@@ -4,6 +4,11 @@ import { makePdf } from './make-pdf';
 // The real story timing, not the shortcut the other specs use.
 test.use({ storageState: { cookies: [], origins: [] } });
 
+test.beforeEach(async ({ page }) => {
+  // Only the story timing is under test here, not the first-visit tour.
+  await page.addInitScript(() => localStorage.setItem('pdfpip:tour', 'done'));
+});
+
 const pdf = (name: string) => ({ name, mimeType: 'application/pdf', buffer: makePdf(1, name) });
 
 async function startMerge(page: import('@playwright/test').Page) {

@@ -36,6 +36,7 @@ export const es: Translation<Messages> = {
     allTools: 'Todas las herramientas',
     source: 'Código en GitHub',
     license: 'Licencia MIT',
+    showAround: 'Enséñame la web',
   },
   pages: {
     privacy: 'Privacidad',
@@ -2615,6 +2616,29 @@ export const es: Translation<Messages> = {
       explorer: 'Termina algo con cinco herramientas distintas.',
       offline: 'Termina un archivo con tu dispositivo sin conexión.',
       night: 'Termina un archivo entre la medianoche y las 5 de la mañana.',
+    },
+  },
+  tour: {
+    step: '{step} de {total}',
+    skip: 'Saltar la guía',
+    back: 'Atrás',
+    next: 'Siguiente',
+    done: 'Entendido',
+    drop: {
+      title: 'Suelta un archivo aquí',
+      body: 'Cualquier PDF o foto. Pip lo mira y te sugiere la herramienta adecuada.',
+    },
+    tools: {
+      title: 'O elige tú la herramienta',
+      body: {
+        one: 'La {count} herramienta está en estas estanterías. Busca por lo que quieres hacer, como «unir» o «comprimir».',
+        other:
+          'Las {count} herramientas están en estas estanterías. Busca por lo que quieres hacer, como «unir» o «comprimir».',
+      },
+    },
+    check: {
+      title: 'Compruébalo tú mismo',
+      body: 'Tus archivos se procesan en esta pestaña y nunca se suben. Aquí ves en directo cada petición que hace la página.',
     },
   },
 };
