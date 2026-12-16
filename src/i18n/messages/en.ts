@@ -2507,6 +2507,36 @@ export const en = {
       bug: 'bug error broken problem help report',
     },
   },
+  badges: {
+    title: 'Pip’s badges',
+    intro:
+      'Small milestones for using the tools. They are counted in this browser only, from finished results; nothing about your files is kept.',
+    newOne: 'New badge',
+    newMany: 'New badges',
+    seeAll: 'See all badges',
+    earnedOn: 'Earned {date}',
+    notYet: 'Not earned yet',
+    progress: '{have} of {need}',
+    count: { one: '{count} of {total} earned', other: '{count} of {total} earned' },
+    startOver: 'Start the count over',
+    cleared: 'Badges cleared. The count starts again from your next result.',
+    name: {
+      first: 'First fold',
+      merge: 'Glued together',
+      ten: 'Ten done',
+      explorer: 'Explorer',
+      offline: 'Off the grid',
+      night: 'Night owl',
+    },
+    how: {
+      first: 'Finish your first file with any tool.',
+      merge: 'Join PDFs into one with Merge.',
+      ten: 'Finish ten results.',
+      explorer: 'Finish something with five different tools.',
+      offline: 'Finish a file while your device is offline.',
+      night: 'Finish a file between midnight and 5 am.',
+    },
+  },
 } as const;
 
 export type Messages = typeof en;

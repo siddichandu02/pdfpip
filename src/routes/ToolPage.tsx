@@ -4,6 +4,7 @@ import { canRedrawPhotos } from '../lib/browserSupport';
 import { Link, useParams } from 'react-router-dom';
 import { rememberTool } from '../components/palette/recent';
 import { markOpened } from '../components/tools/opened';
+import { ToolIdContext } from '../components/badges/useBadges';
 import { PrivacyPill } from '../components/privacy/PrivacyPill';
 import { Badge } from '../components/ui';
 import { accentText } from '../components/ui/accent';
@@ -68,7 +69,9 @@ function ToolView({ tool }: { tool: ToolInfo }) {
         {tool.needsCanvas && !canRedrawPhotos() ? (
           <BrowserTooOld toolName={shown.name} accent={tool.accent} />
         ) : (
-          <ToolPanel tool={tool} />
+          <ToolIdContext.Provider value={tool.id}>
+            <ToolPanel tool={tool} />
+          </ToolIdContext.Provider>
         )}
       </div>
     </div>

@@ -8,6 +8,8 @@ import { accentButtonGlow, accentFill, accentText, type Accent } from '../ui/acc
 import { PaperConfetti } from './PaperConfetti';
 import { pipFor, resultPanel } from './panel';
 import { useI18n } from '../../i18n';
+import { BadgeNews } from '../badges/BadgeNews';
+import { useFreshBadges } from '../badges/useBadges';
 import { useFocusOnMount } from './useFocusOnMount';
 import { useObjectUrl } from './useObjectUrl';
 
@@ -59,6 +61,7 @@ export function DoneCard({
   const open = phase === 'open';
   const heading = useFocusOnMount<HTMLHeadingElement>(open);
   const back = useRef<HTMLDivElement>(null);
+  const fresh = useFreshBadges();
 
   useEffect(() => playSound('chime'), []);
 
@@ -130,6 +133,7 @@ export function DoneCard({
                 ))}
               </div>
             ) : null}
+            <BadgeNews fresh={open ? fresh : []} />
           </section>
         </div>
       </motion.div>
