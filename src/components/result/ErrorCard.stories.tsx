@@ -11,7 +11,7 @@ const meta = {
   component: ErrorCard,
   args: {
     title: 'The merge did not finish',
-    message: 'Something went wrong while merging. Your files are fine; try again.',
+    message: 'Something went wrong while merging. Try again.',
     onRetry: () => {},
     onBack: () => {},
   },
