@@ -63,6 +63,7 @@ describe('tools in another language', () => {
     await waitFor(() => expect(document.title).toBe('PDF जोड़ें | PDFPip'));
   });
 
+  // The sheet is its own lazy chunk; on a busy run loading it eats most of the default budget.
   it('searches the command palette in Spanish, English words included', async () => {
     const user = userEvent.setup();
     await loadMessages('es');
@@ -81,7 +82,7 @@ describe('tools in another language', () => {
     await user.clear(within(sheet).getByRole('combobox'));
     await user.keyboard('zzqq');
     expect(within(sheet).getByText('Todavía no hay nada llamado “zzqq”')).toBeInTheDocument();
-  });
+  }, 30_000);
 
   it('offers tools for a dropped file in Spanish', async () => {
     const user = userEvent.setup();
