@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { loadMessages } from '../i18n/load';
+import { BADGES_KEY } from '../lib/badges';
 import { renderApp } from '../test/renderApp';
 
 describe('about page', () => {
@@ -60,5 +61,33 @@ describe('about page', () => {
       /Esta es la versión \d+\.\d+\.\d+ \(novedades\)\./,
     );
     document.documentElement.lang = 'en';
+  });
+
+  it("shows pip's badges and can start the count over", async () => {
+    const day = new Date(2026, 11, 15).getTime();
+    localStorage.setItem(
+      BADGES_KEY,
+      JSON.stringify({ done: 3, tools: ['merge', 'split'], earned: { first: day, merge: day } }),
+    );
+    renderApp('/about#badges');
+    const shelf = await screen.findByRole('region', { name: 'Pip’s badges' }, { timeout: 5000 });
+    expect(shelf).toHaveTextContent('2 of 6 earned');
+    expect(shelf).toHaveTextContent('Earned December 15, 2026');
+    expect(shelf).toHaveTextContent('3 of 10');
+    expect(shelf).toHaveTextContent('2 of 5');
+    await userEvent.click(screen.getByRole('button', { name: 'Start the count over' }));
+    expect(shelf).toHaveTextContent('0 of 6 earned');
+    expect(screen.getByText(/Badges cleared/)).toBeInTheDocument();
+    expect(localStorage.getItem(BADGES_KEY)).toBeNull();
+  });
+
+  it('words the badges in Hindi', async () => {
+    localStorage.removeItem(BADGES_KEY);
+    await loadMessages('hi');
+    renderApp('/about', 'hi');
+    const shelf = await screen.findByRole('region', { name: 'Pip के बैज' }, { timeout: 5000 });
+    expect(shelf).toHaveTextContent('6 में से 0 मिला');
+    expect(shelf).toHaveTextContent('रात का उल्लू');
+    expect(shelf).toHaveTextContent('10 में से 0');
   });
 });

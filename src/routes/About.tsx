@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BadgeShelf, SHELF_ID } from '../components/badges/BadgeShelf';
 import { InfoPage, InfoSection } from '../components/info/InfoPage';
 import { REPO_URL } from '../components/layout/Header';
 import { Pip } from '../components/pip/Pip';
@@ -136,6 +137,12 @@ export default function About() {
       <InfoSection id="pip-heading" title={t('aboutPage.pipTitle')}>
         <MeetPip />
       </InfoSection>
+
+      <div id={SHELF_ID}>
+        <InfoSection id="badges-heading" title={t('badges.title')} intro={t('badges.intro')}>
+          <BadgeShelf />
+        </InfoSection>
+      </div>
 
       <InfoSection
         id="made-heading"
