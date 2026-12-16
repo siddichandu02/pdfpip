@@ -1,0 +1,31 @@
+name: Update screenshots
+
+# Run by hand after a change to how pages look. It stores fresh pictures for
+# every page and offers them as a download ("screenshots"), to unpack into
+# visual/__screenshots__ and commit. Same as `npm run test:visual --
+# --update-snapshots=all` with Docker.
+on:
+  workflow_dispatch:
+
+jobs:
+  update:
+    name: Make new screenshots
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright test -c playwright.visual.config.ts --update-snapshots=all
+        env:
+          HOME: /root
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: visual/__screenshots__/
+          retention-days: 7

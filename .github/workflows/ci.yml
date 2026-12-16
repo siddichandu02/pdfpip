@@ -44,3 +44,31 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  screenshots:
+    name: Screenshots
+    runs-on: ubuntu-latest
+    # Same image as `npm run test:visual`, so stored pictures match exactly.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright test -c playwright.visual.config.ts
+        # Nothing to compare with until the first pictures are stored.
+        if: hashFiles('visual/__screenshots__/*.png') != ''
+        env:
+          HOME: /root
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshot-diffs
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
