@@ -16,6 +16,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:visual": "node scripts/screenshots.mjs",
+    "test:visual:local": "playwright test -c playwright.visual.config.ts",
     "media": "node scripts/readme-media.mjs",
     "og": "node scripts/og-images.mjs",
     "stories": "storybook dev -p 6006 --no-open",
