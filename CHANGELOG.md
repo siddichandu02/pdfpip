@@ -22,6 +22,15 @@ All notable changes to PDFPip are listed here. The format follows
   Search still finds a tool by its English name. Spanish and Hindi sit in
   their own small files, so the page loads only the language you use, and all
   three work offline.
+- **Quick tour**: on a first visit the home page shows three short stops:
+  where to drop a file, where every tool lives, and how to check that nothing
+  is uploaded. Skip it any time (Escape works too); "Show me around" in the
+  footer plays it again.
+- **Pip's badges**: six small milestones (first file, first merge, ten
+  results, five different tools, a file made offline, a late night file).
+  New ones unfold on the done card, and the full shelf is on the About page.
+  They are counted in this browser only, show up in the Privacy page's list of
+  saved settings, and can be cleared there or on the shelf.
 
 ### Changed
 
