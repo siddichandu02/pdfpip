@@ -8,3 +8,4 @@ test-results/
 report.md
 .DS_Store
 Thumbs.db
+storybook-static/
