@@ -2369,6 +2369,7 @@ export const hi: Translation<Messages> = {
       opened: 'नए टूल जो आप आज़मा चुके हैं',
       installLater: 'जब आपने इंस्टॉल करने को “अभी नहीं” कहा',
       badges: 'Pip के बैज और आपने कितने नतीजे बनाए',
+      tour: 'कि आप छोटा टूर देख चुके हैं',
     },
     nothingSaved: 'अभी कुछ भी सेव नहीं है।',
     offlineCopy:
