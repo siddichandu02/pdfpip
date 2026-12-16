@@ -57,6 +57,8 @@ export const es: Translation<Messages> = {
     tipDrop: 'suelta un archivo arriba',
     tipChoose: 'elige un archivo arriba',
     tipEnd: 'y te sugerimos la herramienta adecuada.',
+    pipRanBy: 'Pip pasó corriendo a saludar.',
+    pipFound: '¡Hola! Me encontraste.',
   },
   browser: {
     all: 'Todas',

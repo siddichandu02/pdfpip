@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { isTyping } from '../../lib/isTyping';
 import { playSound } from '../../lib/sound';
 import { watchForWord } from '../../lib/typedWord';
@@ -32,6 +33,7 @@ const BITS = [
  * motion it just appears, waves and fades.
  */
 export function PipDash() {
+  const { t } = useI18n();
   const still = useStillMotion();
   const [run, setRun] = useState(0);
   const [showing, setShowing] = useState(false);
@@ -81,7 +83,7 @@ export function PipDash() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] h-36 overflow-hidden sm:h-44">
       <p role="status" className="sr-only">
-        {showing ? 'Pip ran by to say hi.' : ''}
+        {showing ? t('home.pipRanBy') : ''}
       </p>
       <AnimatePresence>
         {showing ? (
@@ -117,7 +119,7 @@ export function PipDash() {
                   }
                   style={{ originX: 0, originY: 1 }}
                 >
-                  Hi! You found me.
+                  {t('home.pipFound')}
                 </motion.div>
               ) : null}
             </AnimatePresence>

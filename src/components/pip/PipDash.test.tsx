@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
 import { afterEach, vi } from 'vitest';
+import { I18nProvider, loadMessages } from '../../i18n';
 import { PipDash } from './PipDash';
 
 const playSound = vi.fn();
@@ -58,5 +59,19 @@ describe('PipDash', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     type('pip');
     expect(screen.getByRole('status')).toHaveTextContent('Pip ran by to say hi.');
+  });
+
+  it('says hello in Spanish', async () => {
+    await loadMessages('es');
+    render(
+      <I18nProvider initial="es">
+        <MotionConfig reducedMotion="always">
+          <PipDash />
+        </MotionConfig>
+      </I18nProvider>,
+    );
+    type('pip');
+    expect(await screen.findByText('¡Hola! Me encontraste.')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Pip pasó corriendo a saludar.');
   });
 });

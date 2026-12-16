@@ -58,6 +58,8 @@ export const en = {
     tipDrop: 'drop a file at the top',
     tipChoose: 'choose a file at the top',
     tipEnd: 'and we’ll suggest the right tool.',
+    pipRanBy: 'Pip ran by to say hi.',
+    pipFound: 'Hi! You found me.',
   },
   browser: {
     all: 'All',

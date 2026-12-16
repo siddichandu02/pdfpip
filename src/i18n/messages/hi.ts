@@ -60,6 +60,8 @@ export const hi: Translation<Messages> = {
     tipDrop: 'ऊपर एक फ़ाइल छोड़ें',
     tipChoose: 'ऊपर एक फ़ाइल चुनें',
     tipEnd: 'और हम सही टूल बता देंगे।',
+    pipRanBy: 'Pip दौड़कर नमस्ते कहने आया।',
+    pipFound: 'नमस्ते! आपने मुझे ढूँढ लिया।',
   },
   browser: {
     all: 'सभी',
