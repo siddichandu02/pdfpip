@@ -12,6 +12,7 @@ import { useI18n, useLocalTool } from '../i18n';
 import { getTool, type ToolInfo } from '../tools';
 import { useDocumentTitle } from '../useDocumentTitle';
 import NotFound from './NotFound';
+import { titleSize } from './titleSize';
 import { ToolPanel } from './toolPanels';
 
 export default function ToolPage() {
@@ -54,7 +55,7 @@ function ToolView({ tool }: { tool: ToolInfo }) {
         {t('footer.allTools')}
       </Link>
       <h1
-        className={`mt-6 font-display text-5xl leading-none font-extrabold tracking-tight sm:text-7xl ${accentText[tool.accent]}`}
+        className={`mt-6 font-display ${titleSize(shown.name)} leading-none font-extrabold tracking-tight break-words sm:text-7xl ${accentText[tool.accent]}`}
       >
         {shown.name}
       </h1>
