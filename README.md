@@ -80,6 +80,18 @@ Most "free" online PDF and image tools send your files to a server to do the wor
 processes them locally, in your browser, using Web Workers. Your files are never sent anywhere, and
 there are no analytics, no trackers and no third-party requests at runtime. Fonts are self-hosted.
 
+|                         | PDFPip                                                 | A typical online PDF site                |
+| ----------------------- | ------------------------------------------------------ | ---------------------------------------- |
+| Where your files go     | Nowhere. They are read and changed in your browser     | Sent to the site's servers               |
+| Works with Wi-Fi off    | Yes, once the page has loaded (or installed)           | No                                       |
+| Account                 | None                                                   | Often needed for bigger files            |
+| Daily limits            | None                                                   | Often a few tasks a day on the free tier |
+| Size limits             | Your device's memory (200 MB per PDF, 50 MB per photo) | Set by the plan you pay for              |
+| Watermark on the result | Never                                                  | Sometimes on the free tier               |
+| Ads and trackers        | None, not even analytics                               | Common                                   |
+| Source code             | Open, MIT licensed                                     | Closed                                   |
+| Price                   | Free                                                   | Free tier, paid plans                    |
+
 The [privacy page](https://siddichandu02.github.io/pdfpip/#/privacy) shows the trip a file takes
 (all of it on your device), a live reading of every request the page has made, and the few
 settings kept in your browser, with a button to forget them. There is also a
