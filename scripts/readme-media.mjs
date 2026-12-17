@@ -4,7 +4,9 @@
 //
 // Starts `vite preview` on its own port, drives the real app with Playwright
 // and writes everything to docs/media. Sample files are made here, so nothing
-// personal ends up in a picture.
+// personal ends up in a picture. Pass names to retake only some of them:
+//
+//   npm run media -- merge-gif redact-gif
 
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -82,7 +84,11 @@ async function newPage(browser, { theme = 'dark', width = 1280, height = 800, sc
     serviceWorkers: 'block',
     reducedMotion: 'no-preference',
   });
-  await context.addInitScript((t) => localStorage.setItem('pdfpip:theme', t), theme);
+  await context.addInitScript((t) => {
+    localStorage.setItem('pdfpip:theme', t);
+    // A returning visitor: no first-visit tour over the page.
+    localStorage.setItem('pdfpip:tour', 'done');
+  }, theme);
   const page = await context.newPage();
   return page;
 }
@@ -138,6 +144,22 @@ async function addMergeFiles(page) {
   return button;
 }
 
+/** Redact: cover the title on every page, the way someone would hide a name. */
+async function addRedactFiles(page) {
+  await page.goto(`${BASE}#/tools/redact`);
+  await page.getByTestId('file-input').setInputFiles([await asFile(await report())]);
+  await page.getByTestId('redact-page').getByRole('img', { name: 'Page 1' }).waitFor();
+  await page.getByLabel('Cover a word everywhere').fill('Quarterly');
+  await page.keyboard.press('Enter');
+  await page
+    .getByTestId('find-result')
+    .getByText(/3 places/)
+    .waitFor();
+  const button = page.getByRole('button', { name: 'Redact for good' });
+  await button.waitFor();
+  return button;
+}
+
 async function split(browser) {
   // Tall, so the options, the preview and every page fit without scrolling.
   const page = await newPage(browser, { theme: 'light', height: 1900 });
@@ -170,14 +192,25 @@ async function split(browser) {
 }
 
 /**
- * The merge story as a GIF. Frames come from the browser's screencast with
- * their own timestamps, then get resampled to a steady frame rate so the
- * animation keeps its real speed.
+ * A tool's wait story as a GIF, from the click to the done card. Frames come
+ * from the browser's screencast with their own timestamps, then get resampled
+ * to a steady frame rate so the animation keeps its real speed.
  */
-async function storyGif(browser) {
+async function storyGif(browser, { addFiles, out }) {
   const fps = 10;
-  const page = await newPage(browser, { width: 1000, height: 1100 });
-  const button = await addMergeFiles(page);
+  const page = await newPage(browser, { width: 1000, height: 1240 });
+  // Every badge already earned, so the done card doesn't show a "New badges"
+  // slip (a night-time recording would even earn the night owl one).
+  await page.context().addInitScript(() => {
+    const earned = Object.fromEntries(
+      ['first', 'merge', 'ten', 'explorer', 'offline', 'night'].map((id) => [id, 1]),
+    );
+    localStorage.setItem('pdfpip:badges', JSON.stringify({ done: 10, tools: [], earned }));
+  });
+  const button = await addFiles(page);
+  // The wait story is shorter than the done card, so the footer would peek in
+  // under it. Hidden, not removed, so nothing moves.
+  await page.addStyleTag({ content: 'footer { visibility: hidden; }' });
   await settle(page, 2000);
   await button.click({ trial: true });
 
@@ -221,9 +254,14 @@ async function storyGif(browser) {
   const crop = (frame) => {
     if (!decoded.has(frame)) {
       const png = PNG.sync.read(Buffer.from(frame.data, 'base64'));
-      const out = new PNG({ width, height });
-      PNG.bitblt(png, out, x, y, width, height, 0, 0);
-      decoded.set(frame, out.data);
+      if (x < 0 || y < 0 || x + width > png.width || y + height > png.height) {
+        throw new Error(
+          `${out}: story at ${x},${y} ${width}x${height} is outside the ${png.width}x${png.height} window`,
+        );
+      }
+      const cropped = new PNG({ width, height });
+      PNG.bitblt(png, cropped, x, y, width, height, 0, 0);
+      decoded.set(frame, cropped.data);
     }
     return decoded.get(frame);
   };
@@ -240,21 +278,33 @@ async function storyGif(browser) {
     gif.writeFrame(index, width, height, { palette, delay: Math.round(1000 / fps) });
   }
   gif.finish();
-  await writeFile(`${OUT}/merge-story.gif`, gif.bytes());
+  const bytes = gif.bytes();
+  await writeFile(`${OUT}/${out}`, bytes);
+  // GitHub shows GIFs up to 10 MB inline; keep well under so the README loads fast.
+  const mb = bytes.length / 1024 / 1024;
+  if (mb > 5) console.warn(`\n${out} is ${mb.toFixed(1)} MB, over the 5 MB aim`);
 }
 
 const jobs = [
   ['home', (b) => home(b, 'dark').then(() => home(b, 'light'))],
   ['split', split],
   ['phone', phone],
-  ['gif', storyGif],
+  ['merge-gif', (b) => storyGif(b, { addFiles: addMergeFiles, out: 'merge-story.gif' })],
+  ['redact-gif', (b) => storyGif(b, { addFiles: addRedactFiles, out: 'redact-story.gif' })],
 ];
+
+/**
+ * Headless Chromium draws WebGL in software by default, and the 3D Pip then
+ * drops to a low resolution and frame rate. On Windows these flags use the
+ * real graphics card instead, so the GIFs show the 3D scenes at full quality.
+ */
+const launchArgs = process.platform === 'win32' ? ['--enable-gpu', '--use-angle=d3d11'] : [];
 
 await mkdir(OUT, { recursive: true });
 const server = startPreview();
 try {
   await waitForServer();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: launchArgs });
   try {
     for (const [name, job] of jobs) {
       if (!wanted(name)) continue;
