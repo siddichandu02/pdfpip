@@ -59,14 +59,21 @@ Without WebGL, or with reduced motion turned on, the same story plays as a calm 
 of them can be watched without a file in the
 [Pip lab](https://siddichandu02.github.io/pdfpip/#/lab/pip).
 
-<p align="center">
-  <img src="docs/media/merge-story.gif" width="632" alt="Merging two PDFs: Pip stands next to a glass jar while paper helpers stir the pages in, the progress bar walks through reading, joining and saving, then the card flips to show Your PDF is ready with a Download button.">
-</p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/merge-story.gif" alt="Merging two PDFs: Pip stands on a stool and stirs a tall glass jar with a wooden spoon while paper helpers toss the pages into the bubbling liquid. The progress bar walks through reading, joining and saving, then the card flips to show Your PDF is ready with a Download button."></td>
+    <td width="50%"><img src="docs/media/redact-story.gif" alt="Redacting a PDF: Pip holds a marker and draws a black bar over each line on an easel while a helper sweeps the scraps into a bin. The progress bar walks through opening, blacking out and clearing what was underneath, then the card flips to show Your redacted PDF is ready."></td>
+  </tr>
+  <tr>
+    <td>Merge: Pip stirs your pages together in a jar.</td>
+    <td>Redact: Pip blacks out each line, then the scraps go in the bin.</td>
+  </tr>
+</table>
 
 <table>
   <tr>
     <td width="60%"><img src="docs/media/split.png" alt="Split PDF in light mode: three mode cards with Split into parts picked, ranges 1-3, 4-6, 7-8, a You will get preview of three files and the page grid coloured by the file each page goes to."></td>
-    <td width="40%"><img src="docs/media/phone-home.png" alt="The home page on a phone: the headline, the drop area and the story of what happens to a file."></td>
+    <td width="40%"><img src="docs/media/phone-home.png" alt="The home page on a phone: the headline, the drop area with the 3D Pip juggling pages, and the story of what happens to a file."></td>
   </tr>
   <tr>
     <td>Split PDF shows the files you will get before you press the button.</td>
