@@ -267,13 +267,14 @@ production build (run `npm run build` first). `scripts/serve-dist.mjs` serves `d
 `/pdfpip/` with gzip, like GitHub Pages, and each page in `lighthouserc.cjs` is checked three
 times on a phone profile. The middle run must meet every budget:
 
-- accessibility, best practices and SEO at 100, performance at 50 or more
+- accessibility, best practices and SEO at 100; performance at 80 or more on tool pages and 50
+  or more on home
 - first paint under 3 s, largest paint under 4.5 s, layout shift under 0.05
 - JavaScript, CSS, fonts and the whole page under fixed sizes (gzipped)
 - not one request to another site
 
-Performance looks low because Lighthouse draws without a GPU, and the soft card shadows are slow
-to draw in software; phones with a GPU don't pay that. The size and timing budgets are what catch
+Home scores lower because Lighthouse draws without a GPU, and the soft card shadows and the 3D
+Pip are slow to draw in software; phones with a GPU don't pay that. The size and timing budgets are what catch
 a real slowdown. If a budget fails, open the report in the `lighthouse` download of the CI run
 (or `.lighthouseci/` locally) to see what grew. Raise a budget only when the extra weight is worth
 it, and say why in the pull request. Chrome must be installed locally; set `CHROME_PATH` if
