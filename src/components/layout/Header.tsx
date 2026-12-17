@@ -51,7 +51,8 @@ export function Header() {
             whileHover={reduced ? undefined : 'hover'}
           >
             <WordmarkIcon className="size-9 drop-shadow-[0_4px_12px_rgb(255_107_139/0.35)]" />
-            <Wordmark className="text-xl sm:text-2xl" />
+            {/* Below 360px only the fox head fits next to the four buttons. */}
+            <Wordmark className="text-xl max-[359px]:hidden sm:text-2xl" />
           </motion.span>
         </Link>
         <SearchButton />

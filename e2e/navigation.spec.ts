@@ -59,3 +59,15 @@ test('a mistyped tool link offers the right tool', async ({ page }) => {
     .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Split PDF' })).toBeVisible();
 });
+
+test('header buttons keep their full size on a 320px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./');
+  const header = page.locator('header');
+  for (const name of [/search tools/i, /language/i, /sound/i, /switch to/i]) {
+    const box = await header.getByRole('button', { name }).boundingBox();
+    expect(box?.width, String(name)).toBeGreaterThanOrEqual(44);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+  }
+  await expect(header.getByRole('link', { name: /pdfpip, home/i })).toBeVisible();
+});
