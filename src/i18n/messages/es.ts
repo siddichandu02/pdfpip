@@ -2077,7 +2077,7 @@ export const es: Translation<Messages> = {
     label: 'Comprobación de privacidad',
     pillClean: '0 bytes enviados',
     pillSent: 'Se envió algo',
-    pillLive: 'comprobado en directo',
+    pillLive: 'en directo',
     pillOffline: 'sin conexión, sigue funcionando',
     zeroUnit: 'bytes enviados a otros sitios',
     sentUnit: 'enviados a otros sitios',

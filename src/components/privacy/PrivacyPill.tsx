@@ -26,7 +26,7 @@ export function PrivacyPill({ since, className = '' }: { since: number; classNam
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className={`group tap inline-flex items-center gap-2.5 rounded-full border bg-surface py-1.5 pr-3 pl-2.5 text-sm font-semibold shadow-soft backdrop-blur-xl transition-[transform,border-color] duration-200 hover:-translate-y-0.5 active:scale-95 ${
+        className={`group tap inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-full border bg-surface py-1.5 pr-3 pl-2.5 text-sm font-semibold shadow-soft backdrop-blur-xl transition-[transform,border-color] duration-200 hover:-translate-y-0.5 active:scale-95 ${
           clean ? 'border-mint/30 hover:border-mint/60' : 'border-coral/50'
         }`}
       >
@@ -38,10 +38,10 @@ export function PrivacyPill({ since, className = '' }: { since: number; classNam
           )}
           <span className={`relative size-2 rounded-full ${clean ? 'bg-mint' : 'bg-coral'}`} />
         </span>
-        <span className={clean ? 'text-mint' : 'text-coral'}>
+        <span className={`whitespace-nowrap ${clean ? 'text-mint' : 'text-coral'}`}>
           {clean ? t('proof.pillClean') : t('proof.pillSent')}
         </span>
-        <span className="font-medium text-muted">
+        <span className="font-medium whitespace-nowrap text-muted">
           {online ? t('proof.pillLive') : t('proof.pillOffline')}
         </span>
         <svg
