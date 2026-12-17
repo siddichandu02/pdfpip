@@ -6,8 +6,20 @@ All notable changes to PDFPip are listed here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-17
+
+PDFPip now speaks Spanish and Hindi, takes files shared from other apps, has a
+page of its own for every tool, and is checked for speed and looks on every
+push. Still nothing is sent to a server.
+
 ### Added
 
+- **Share to PDFPip and Open with PDFPip**: once the app is installed, PDFs
+  and photos can be shared to it from other apps on Android, or opened with it
+  from the desktop in Chrome and Edge. They land on the home page with the
+  tools that can open them and a small tag saying where they came from. Shared
+  files are passed along by the offline copy on the device and are removed as
+  soon as the page takes them.
 - **Languages**: the site now speaks English, Spanish and Hindi. Pick one from
   the globe in the header; it starts in your browser's language and remembers
   your choice on this device. The home page (drop card, file story, install
@@ -39,6 +51,11 @@ All notable changes to PDFPip are listed here. The format follows
 - **Component catalog**: `npm run stories` opens a Storybook with every shared
   component, Pip in every pose and prop, and each tool's wait scene playing on
   a loop, with dark and light themes and all three languages in the toolbar.
+- Every tool now gives a heads-up when the files are big for the device you
+  are on (a little sooner on phones with less memory), not only Merge.
+- If a tool breaks while you use it, Pip shows a crash screen with a
+  "Start over" button and the error details to copy for a bug report,
+  instead of a blank page. The rest of the site has the same safety net.
 
 ### Changed
 
@@ -50,6 +67,19 @@ All notable changes to PDFPip are listed here. The format follows
   screenshots, and a table comparing PDFPip with a typical online PDF site.
 - Merge opens one file at a time, and the photo batch tools read each photo
   only when its turn comes, so big piles need much less memory.
+- Every push also compares a picture of home and of every tool page, light
+  and dark, on a phone and a laptop, with the stored one.
+
+### Fixed
+
+- On a slow connection the footer no longer jumps on phones while a tool is
+  still loading.
+- Long tool names (such as "Redimensionar y recortar" in Spanish) fit on small
+  phones instead of running off the edge.
+- The "0 bytes sent" check on tool pages no longer breaks its words over two
+  lines in Spanish.
+- On phones narrower than 360px the header shows just Pip's head as the logo,
+  so the search, language, sound and theme buttons keep their full size.
 
 ## [1.1.0] - 2026-12-11
 
@@ -432,6 +462,7 @@ Image tools take many files at once and hand them back in one ZIP.
 - End-to-end tests run in Chromium, with optional Firefox and WebKit runs.
   Photo tools explain clearly when a browser is too old to redraw images.
 
-[Unreleased]: https://github.com/siddichandu02/pdfpip/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/siddichandu02/pdfpip/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/siddichandu02/pdfpip/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/siddichandu02/pdfpip/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/siddichandu02/pdfpip/releases/tag/v1.0.0
