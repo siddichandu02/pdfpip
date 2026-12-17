@@ -166,9 +166,9 @@ export function HomeTour() {
       {box ? (
         <motion.div
           aria-hidden="true"
-          className="absolute rounded-[1.5rem] shadow-[0_0_0_200vmax_rgb(11_11_26/0.55)] ring-2 ring-violet/80"
+          className="absolute top-0 left-0 rounded-[1.5rem] shadow-[0_0_0_200vmax_rgb(11_11_26/0.55)] ring-2 ring-violet/80"
           initial={false}
-          animate={{ top: box.top, left: box.left, width: box.width, height: box.height }}
+          animate={{ x: box.left, y: box.top, width: box.width, height: box.height }}
           transition={spring}
         />
       ) : null}
@@ -177,9 +177,10 @@ export function HomeTour() {
         role="dialog"
         aria-modal="false"
         aria-labelledby={titleId}
-        className="pointer-events-auto absolute w-[min(22rem,calc(100vw-1.5rem))] rounded-panel border border-line bg-canvas-raised p-5 pt-6 shadow-lifted"
+        className="pointer-events-auto absolute top-0 left-0 w-[min(22rem,calc(100vw-1.5rem))] rounded-panel border border-line bg-canvas-raised p-5 pt-6 shadow-lifted"
         initial={false}
-        animate={{ top: spot.top, left: spot.left, opacity: box ? 1 : 0 }}
+        // Moved with transforms, not top/left, so the slide is not a layout shift.
+        animate={{ x: spot.left, y: spot.top, opacity: box ? 1 : 0 }}
         transition={spring}
         data-side={spot.side}
       >
