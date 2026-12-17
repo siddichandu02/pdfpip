@@ -43,3 +43,28 @@ test('the sitemap lists every tool page', async ({ request }) => {
     expect(res.ok(), loc).toBe(true);
   }
 });
+
+test('the footer stays put while a tool loads slowly', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { shifts: string[] };
+    w.shifts = [];
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as (PerformanceEntry & {
+        hadRecentInput: boolean;
+        sources: { node?: Node }[];
+      })[]) {
+        if (e.hadRecentInput) continue;
+        for (const s of e.sources) w.shifts.push((s.node as Element | undefined)?.tagName ?? '?');
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  // Hold back the scripts so the loading card shows before the tool arrives.
+  await page.route('**/assets/*.js', async (route) => {
+    await new Promise((r) => setTimeout(r, 400));
+    await route.continue();
+  });
+  await page.goto('./#/tools/merge');
+  await expect(page.getByRole('button', { name: 'Choose PDFs' })).toBeVisible({ timeout: 20_000 });
+  const shifts = await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts);
+  expect(shifts).not.toContain('FOOTER');
+});

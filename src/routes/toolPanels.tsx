@@ -37,14 +37,16 @@ export function ToolPanel({ tool }: { tool: ToolInfo }) {
 
 /**
  * Shown while the tool loads. It waits a moment before it appears, so a quick
- * load (the usual case) never flashes it.
+ * load (the usual case) never flashes it. It is tall enough to keep the footer
+ * below the first screen, as the real panel does, so nothing jumps when the
+ * tool arrives on a slow connection.
  */
 export function PanelPlaceholder({ tool }: { tool: ToolInfo }) {
   const { t } = useI18n();
   return (
     <div
       role="status"
-      className="panel-wait mt-12 flex min-h-64 flex-col items-center justify-center gap-4 rounded-panel border-2 border-dashed border-line bg-surface/50 px-6 py-12 backdrop-blur-xl sm:mt-16"
+      className="panel-wait mt-12 flex min-h-[max(16rem,min(calc(100svh-30rem),30rem))] flex-col items-center justify-center gap-4 rounded-panel border-2 border-dashed border-line bg-surface/50 px-6 py-12 backdrop-blur-xl sm:mt-16"
     >
       <span aria-hidden="true" className="panel-wait-sheets">
         <span />
