@@ -31,6 +31,7 @@ If you want to add a tool, read this first, then follow "Add a new tool" in
 | `build/`                             | Vite plugins: offline copy, font preloads, one page per tool and the sitemap      |
 | `public/og/`                         | Link preview pictures, drawn by `npm run og` (`scripts/og-images.mjs`)            |
 | `.storybook/`, `src/stories/`        | The component catalog: config, theme toolbar, sample files, intro and foundations |
+| `lighthouserc.cjs`                   | Lighthouse CI budgets; `scripts/serve-dist.mjs` serves the build gzipped for it   |
 
 ## From drop to download
 

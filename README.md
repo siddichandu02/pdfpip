@@ -220,6 +220,7 @@ npm run lint         # ESLint + Prettier check
 npm run test         # unit tests (Vitest)
 npm run test:e2e     # end-to-end tests (Playwright, builds first)
 npm run test:visual  # screenshots of every page, in Docker
+npm run lighthouse   # speed, accessibility and size budgets (after a build)
 npm run build        # type-check and production build
 npm run media        # retake the README screenshots and GIF (after a build)
 ```

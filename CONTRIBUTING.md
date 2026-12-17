@@ -230,6 +230,7 @@ npm run build
 npm run test:e2e    # Playwright, builds and serves the site first
 npm run stories:build  # the component catalog still builds
 npm run test:visual    # screenshots of every page (needs Docker, see below)
+npm run lighthouse     # speed, accessibility and size budgets (after a build, see below)
 ```
 
 `npm run format` fixes formatting. If a change alters how the home page or a README screenshot
@@ -258,6 +259,25 @@ Look at every changed picture before you commit it.
 
 `npm run test:visual:local` runs the same checks on your own machine without Docker. It is handy
 while you work, but its pictures won't match the stored ones; don't commit them.
+
+### Lighthouse budgets
+
+`npm run lighthouse` runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) on the
+production build (run `npm run build` first). `scripts/serve-dist.mjs` serves `dist/` under
+`/pdfpip/` with gzip, like GitHub Pages, and each page in `lighthouserc.cjs` is checked three
+times on a phone profile. The middle run must meet every budget:
+
+- accessibility, best practices and SEO at 100, performance at 50 or more
+- first paint under 3 s, largest paint under 4.5 s, layout shift under 0.05
+- JavaScript, CSS, fonts and the whole page under fixed sizes (gzipped)
+- not one request to another site
+
+Performance looks low because Lighthouse draws without a GPU, and the soft card shadows are slow
+to draw in software; phones with a GPU don't pay that. The size and timing budgets are what catch
+a real slowdown. If a budget fails, open the report in the `lighthouse` download of the CI run
+(or `.lighthouseci/` locally) to see what grew. Raise a budget only when the extra weight is worth
+it, and say why in the pull request. Chrome must be installed locally; set `CHROME_PATH` if
+Lighthouse can't find it.
 
 ## Pull requests
 
