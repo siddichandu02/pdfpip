@@ -45,16 +45,20 @@ playing on a loop, in both themes and all three languages.
 
 ## How the code is laid out
 
-| Where                          | What lives there                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------ |
-| `src/tools.ts`                 | The list of tools: name, accent colour, blurb, what files each one takes       |
-| `src/routes/`                  | Pages (home, tool page, privacy, FAQ, about) and the lazy loader for each tool |
-| `src/components/<tool>/`       | The screen for one tool, e.g. `merge/MergeTool.tsx`                            |
-| `src/lib/pdf`, `src/lib/image` | The actual file work (pdf-lib, canvas, exifr). Plain functions, unit tested    |
-| `src/workers/`                 | One Web Worker per tool plus a small `*-protocol.ts` with its messages         |
-| `src/components/wait/`         | The story animations that play while a tool works, one scene per tool          |
-| `src/components/drop/`         | The drop area, file list, undo and the main action button shared by tools      |
-| `e2e/`                         | Playwright tests that run real files through the production build              |
+| Where                           | What lives there                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| `src/tools.ts`                  | The list of tools: name, accent colour, blurb, what files each one takes       |
+| `src/routes/`                   | Pages (home, tool page, privacy, FAQ, about) and the lazy loader for each tool |
+| `src/components/<tool>/`        | The screen for one tool, e.g. `merge/MergeTool.tsx`                            |
+| `src/lib/pdf`, `src/lib/image`  | The actual file work (pdf-lib, canvas, exifr). Plain functions, unit tested    |
+| `src/workers/`                  | One Web Worker per tool plus a small `*-protocol.ts` with its messages         |
+| `src/components/wait/`          | The story animations that play while a tool works, one scene per tool          |
+| `src/components/drop/`          | The drop area, file list, undo and the main action button shared by tools      |
+| `src/components/pip/`, `pip3d/` | Pip, flat (SVG) and in 3D (three.js, loaded only when needed)                  |
+| `src/i18n/messages/`            | Every interface text in English, Spanish and Hindi                             |
+| `build/`                        | Vite plugins (offline copy, tool pages, font preload) and checks on the build  |
+| `scripts/`                      | One-off helpers: README pictures, link preview images, screenshot runner       |
+| `e2e/`, `visual/`               | Playwright tests on the production build, and the stored screenshot tests      |
 
 A tool is usually four pieces: the work in `src/lib`, a worker that runs it off the main thread,
 a screen in `src/components/<tool>` and an entry in `src/tools.ts` and `src/routes/toolLoaders.ts`.
@@ -233,8 +237,23 @@ npm run test:visual    # screenshots of every page (needs Docker, see below)
 npm run lighthouse     # speed, accessibility and size budgets (after a build, see below)
 ```
 
-`npm run format` fixes formatting. If a change alters how the home page or a README screenshot
-looks, `npm run build && npm run media` retakes the pictures in `docs/media`.
+`npm run format` fixes formatting.
+
+### README pictures
+
+The screenshots and GIFs in `docs/media` come from `npm run media`, which drives the production
+build with Playwright (run `npm run build` first). If a change alters how the home page, Split PDF
+or the Merge and Redact stories look, retake them; pass names to retake only some:
+
+```bash
+npm run media -- home phone          # the home page screenshots
+npm run media -- merge-gif redact-gif
+```
+
+On Windows the script asks Chromium to use the real graphics card, so the 3D scenes record at full
+quality; elsewhere it falls back to software drawing, which looks softer. Look at the GIFs before
+you commit them. `build/readme.test.ts` checks that every picture the README shows exists, has a
+description, and that each GIF stays under 5 MB.
 
 ### Screenshot tests
 
@@ -293,6 +312,12 @@ Lighthouse can't find it.
 Pip, the folded paper fox, is PDFPip's own character. If you add a tool, it deserves a scene of
 its own: Pip acts the job out instead of showing a spinner. Have a look at the scenes in
 `src/components/wait/scenes` and the Pip lab at `#/lab/pip` in the dev server before you start.
+
+Every scene is built twice. The flat SVG version always works and is what plays with reduced
+motion or without WebGL; the 3D version draws on top of it and follows its timing. Pip should
+really hold and use the tool, the helpers should always have a job, and the 3D version should
+never have fewer details than the flat one. The "3D scenes" part of
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) shows how they fit together.
 
 ## License
 
