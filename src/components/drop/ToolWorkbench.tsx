@@ -10,38 +10,6 @@ import type { ToolInfo } from '../../tools';
 import { useStillMotion } from '../../useStillMotion';
 import { prefetchPip3D } from '../wait/scenes/pilots/usePip3D';
 import { prefetchHelpers3D } from '../wait/scenes/three';
-
-/**
- * Tools whose wait story has the 3D Pip; its chunk is fetched as soon as files
- * are added. Add a tool here when its scene gets a 3D version (see Pip3DLayer).
- */
-const PIP_3D = new Set([
-  'merge',
-  'redact',
-  'split',
-  'rotate',
-  'sign',
-  'compress-pdf',
-  'compress-image',
-  'images-to-pdf',
-  'convert',
-  'resize',
-  'exif',
-  'organize',
-  'page-numbers',
-  'watermark',
-  'pdf-to-images',
-  'extract-images',
-  'edit-metadata',
-  'fill-form',
-  'image-to-text',
-  'collage',
-  'screenshot',
-  'palette',
-  'favicon',
-  'images-to-gif',
-  'image-watermark',
-]);
 import { ActionDock } from './ActionDock';
 import { DropZone, RejectionNotice } from './DropZone';
 import { FileList } from './FileList';
@@ -93,13 +61,14 @@ export function ToolWorkbench({
     if (back && (fromSlip || focusIsLost()))
       focusSoon(root.current, `[data-file-id="${back}"] [data-remove]`);
   };
-  // Fetch the 3D helpers (and Pip, where the story has it) once there are
-  // files, so they are ready (even offline) by the time the tool runs.
+  // Fetch the 3D helpers and Pip once there are files, so they are ready
+  // (even offline) by the time the tool runs. Every file tool's wait story
+  // has the 3D Pip, so there is no list to keep up to date.
   useEffect(() => {
     if (!hasFiles || still) return;
     prefetchHelpers3D();
-    if (PIP_3D.has(tool.id)) prefetchPip3D();
-  }, [hasFiles, still, tool.id]);
+    prefetchPip3D();
+  }, [hasFiles, still]);
   const room = rules.maxFiles === undefined || items.length < rules.maxFiles;
   const total = items.reduce((sum, item) => sum + item.file.size, 0);
   const swap = still
