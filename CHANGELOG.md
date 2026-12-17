@@ -44,7 +44,10 @@ All notable changes to PDFPip are listed here. The format follows
 
 - Every push now runs Lighthouse on home and four tool pages, with budgets
   for accessibility, paint times, layout shift and download size, and a check
-  that nothing is fetched from another site.
+  that nothing is fetched from another site. Tool pages must also score 80 or
+  more for speed.
+- The README shows the 3D scenes: new GIFs of Merge and Redact, fresh
+  screenshots, and a table comparing PDFPip with a typical online PDF site.
 - Merge opens one file at a time, and the photo batch tools read each photo
   only when its turn comes, so big piles need much less memory.
 

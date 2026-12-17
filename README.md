@@ -241,7 +241,7 @@ npm run test:e2e     # end-to-end tests (Playwright, builds first)
 npm run test:visual  # screenshots of every page, in Docker
 npm run lighthouse   # speed, accessibility and size budgets (after a build)
 npm run build        # type-check and production build
-npm run media        # retake the README screenshots and GIF (after a build)
+npm run media        # retake the README screenshots and GIFs (after a build)
 ```
 
 Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how
