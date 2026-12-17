@@ -9,3 +9,4 @@ report.md
 .DS_Store
 Thumbs.db
 storybook-static/
+.lighthouseci/

@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "test:visual": "node scripts/screenshots.mjs",
     "test:visual:local": "playwright test -c playwright.visual.config.ts",
+    "lighthouse": "lhci autorun",
     "media": "node scripts/readme-media.mjs",
     "og": "node scripts/og-images.mjs",
     "stories": "storybook dev -p 6006 --no-open",
@@ -55,6 +56,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.65.1",
     "@storybook/addon-docs": "^11.0.6",
     "@storybook/react-vite": "^11.0.6",
